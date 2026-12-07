@@ -9,7 +9,7 @@
 | 단축키 | VS Code · Cursor · IntelliJ(VS Code 키맵 / 기본 키맵), Figma, Chrome DevTools, Excel, PowerPoint, Word, 한글 |
 | 옵션 · 문법 | Swiper, GSAP, Lenis, jQuery, React, SCSS |
 | 스니펫 | Emmet, SCSS 믹스인 |
-| 배포 | 웹(Netlify) + Chrome 확장 프로그램 팝업(MV3) |
+| 배포 | 웹(Netlify) + Chrome 확장 프로그램 팝업(MV3) + VS Code · Cursor 확장 |
 
 ## 주요 기능
 
@@ -19,6 +19,12 @@
 - **즐겨찾기**: 줄 앞 별 버튼. 브라우저(localStorage)에 저장
 - **다국어 화면**: 브라우저 언어에 따라 한국어 / 영어 화면 문구 (데이터는 한국어)
 - **공식 문서 바로가기**: Swiper · GSAP · jQuery · React는 항목 페이지·위치(#앵커)까지 연결
+
+## VS Code · Cursor 확장
+
+- 에디터에서 **Ctrl+Alt+/** (Mac ⌘⌥/) → 한국어로 검색 → Enter로 옵션·스니펫 입력
+- 웹과 같은 데이터·검색 사용 (`vscode/`가 `src/`를 그대로 번들)
+- 사용법: [`vscode/README.md`](vscode/README.md)
 
 ## 기술 스택
 
@@ -42,6 +48,8 @@ npm run build:ext  # 확장 프로그램 zip → release/keydocs-<버전>.zip
 npm run build:data # 데이터 JSON → generated/keydocs.json
 npm run check:links # 공식 문서 링크·#앵커 검사 (버전 올린 뒤)
 npm run check:versions # 라이브러리 새 메이저 버전 확인
+npm run build:vscode   # VS Code 확장 빌드 → vscode/dist/
+npm run package:vscode # VS Code 확장 패키지 → vscode/keydocs-vscode-<버전>.vsix
 ```
 
 ## 폴더 구조
@@ -61,6 +69,10 @@ src/
 │   └── storage.ts       localStorage 래퍼
 ├── components/
 └── styles/              _tokens / _mixins / 컴포넌트별 파셜
+vscode/                  VS Code · Cursor 확장 (npm workspace)
+├── src/extension.ts     검색창(QuickPick) · 입력
+├── src/pick.ts          검색 결과 → 목록 한 줄, 파일 종류별 정렬
+└── src/insert.ts        옵션 → 입력할 코드 규칙
 ```
 
 ## 데이터 추가
@@ -107,3 +119,4 @@ s("table", "표 만들기", win("ctrl+N, T"), ["table"]);                    // 
 
 - **웹**: GitHub `main` push → Netlify 자동 배포 (`netlify.toml`)
 - **확장 프로그램**: `npm run build:ext` → `release/*.zip`을 Chrome 웹스토어에 업로드
+- **VS Code · Cursor 확장**: `npm run package:vscode` → `.vsix`를 VS Code Marketplace · Open VSX에 업로드
