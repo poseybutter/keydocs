@@ -1,6 +1,24 @@
 import type { OptionItem } from "../types/item";
 
 type Opt = { type?: string; def?: string; note?: string; tip?: string; kw?: string[] };
+/**
+ * 처음 들어온 버전. github.com/darkroomengineering/lenis 릴리스 노트에 "add ~" 등으로 적힌 것만 (2026-12-07 확인).
+ * 1.0 이전(0.2.x) 버전도 기록 그대로. lerp · smoothWheel처럼 언제 들어왔는지 안 적힌 건 비움
+ */
+export const SINCE: Record<string, string> = {
+  infinite: "0.2.12",
+  prevent: "0.2.15", // data-lenis-prevent
+  "stopped-class": "0.2.25",
+  "sync-touch": "1.0.9",
+  "prevent-wheel-touch": "1.0.16",
+  package: "1.0.44", // @studio-freight/lenis → lenis
+  react: "1.0.44", // react-lenis → lenis/react
+  "prevent-fn": "1.1.0",
+  css: "1.1.9",
+  "auto-raf": "1.1.15",
+  anchors: "1.1.19",
+};
+
 const make = (group: string) => (id: string, name: string, title: string, o: Opt = {}): OptionItem => ({
   kind: "option",
   verified: true,
@@ -10,6 +28,7 @@ const make = (group: string) => (id: string, name: string, title: string, o: Opt
   title,
   type: o.type,
   default: o.def,
+  since: SINCE[id],
   note: o.note,
   tip: o.tip,
   keywords: ["smooth scroll", "부드러운 스크롤", ...(o.kw ?? [])],
