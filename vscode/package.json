@@ -16,8 +16,8 @@
     ]
   },
   "scripts": {
-    "build": "vite build",
-    "package": "vite build && vsce package --no-dependencies --skip-license"
+    "build": "tsc && vite build",
+    "package": "tsc && vite build && vsce package --no-dependencies --skip-license"
   },
   "devDependencies": {
     "@types/vscode": "~1.74.0",
