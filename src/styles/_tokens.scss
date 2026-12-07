@@ -1,0 +1,173 @@
+// 디자인 토큰. 화면에서 값을 직접 쓰지 말고 여기 있는 것만 써요
+@use "sass:map";
+
+// ─── 색 ──────────────────────────────────────────────
+// 의미(semantic)로 이름을 붙여요. 다크모드는 변수만 갈아끼워요.
+// label: 글자·아이콘 / background: 바탕 / line: 선 / fill: 회색 면(반투명이라 어느 바탕 위에서도 자연스러움)
+@mixin light {
+  --primary-normal: #0066ff;
+  --primary-strong: #005eeb;
+  --primary-heavy: #0054d1;
+  --primary-weak: rgba(0, 102, 255, 0.08);
+
+  --label-strong: #000000;
+  --label-normal: #171719;
+  --label-neutral: rgba(46, 47, 51, 0.88);
+  --label-alternative: rgba(55, 56, 60, 0.74); // 글자 대비 4.5:1(KWCAG 2.2)이 나오는 최소값 근처
+  --label-assistive: rgba(55, 56, 60, 0.28); // 대비가 낮아서 글자·아이콘에는 쓰지 않아요 (장식용만)
+  --label-disable: rgba(55, 56, 60, 0.16);
+  --label-inverse: #ffffff;
+
+  --bg-normal: #ffffff;
+  --bg-alternative: #f7f7f8;
+
+  --line-normal: rgba(112, 115, 124, 0.22);
+  --line-alternative: rgba(112, 115, 124, 0.08);
+
+  --fill-normal: rgba(112, 115, 124, 0.08);
+  --fill-strong: rgba(112, 115, 124, 0.16);
+  --fill-alternative: rgba(112, 115, 124, 0.05);
+
+  // 인터랙션 겹침 레이어 (hover 5% / pressed 12%)
+  --state-base: 23, 23, 25;
+
+  // 앱 전용
+  --code-bg: #f7f7f8;
+  --code-ink: #2e2f33;
+  --star: #ffb800;
+  --tip-bg: #fff8e5;
+  --hl-bg: #ffeb99;
+  --chip-on-bg: #171719;
+  --chip-on-ink: #ffffff;
+  // 파란 버튼(공식 문서). 흰 글자 대비 4.8:1
+  --button-primary-bg: #0066ff;
+  --button-primary-ink: #ffffff;
+  --toast-bg: rgba(23, 23, 25, 0.92);
+  --dim: rgba(23, 23, 25, 0.48); // 바텀시트 뒤 어두운 배경
+  --header-bg: rgba(255, 255, 255, 0.84);
+  --shadow-color: 23, 23, 25;
+}
+
+@mixin dark {
+  --primary-normal: #3385ff;
+  --primary-strong: #5c9dff;
+  --primary-heavy: #85b6ff;
+  --primary-weak: rgba(51, 133, 255, 0.16);
+
+  --label-strong: #ffffff;
+  --label-normal: #f7f7f8;
+  --label-neutral: rgba(194, 196, 200, 0.88);
+  --label-alternative: rgba(174, 176, 182, 0.8); // 대비 4.5:1 맞추려고 올림
+  --label-assistive: rgba(174, 176, 182, 0.28);
+  --label-disable: rgba(174, 176, 182, 0.16);
+  --label-inverse: #171719;
+
+  --bg-normal: #1b1c1e;
+  --bg-alternative: #232427;
+
+  --line-normal: rgba(112, 115, 124, 0.32);
+  --line-alternative: rgba(112, 115, 124, 0.22);
+
+  --fill-normal: rgba(112, 115, 124, 0.22);
+  --fill-strong: rgba(112, 115, 124, 0.32);
+  --fill-alternative: rgba(112, 115, 124, 0.12);
+
+  --state-base: 247, 247, 248;
+
+  --code-bg: #2a2b2e;
+  --code-ink: #dbdcdf;
+  --star: #ffc933;
+  --tip-bg: #2e2818;
+  --hl-bg: #5c4a10;
+  --chip-on-bg: #f7f7f8;
+  --chip-on-ink: #171719;
+  // 다크도 같은 파랑: --primary-normal(#3385ff)은 흰 글자 대비가 3.6:1이라 4.5:1에 못 미쳐요
+  --button-primary-bg: #0066ff;
+  --button-primary-ink: #ffffff;
+  --toast-bg: rgba(247, 247, 248, 0.94);
+  --dim: rgba(0, 0, 0, 0.64);
+  --header-bg: rgba(27, 28, 30, 0.84);
+  --shadow-color: 0, 0, 0;
+}
+
+// ─── 글자 ────────────────────────────────────────────
+// 타이포 스케일: (크기, 줄높이, 자간). 굵기는 따로 줘요 (400 / 500 / 600 / 700)
+$type: (
+  display1: (56px, 72px, -0.0319em),
+  display2: (40px, 52px, -0.0282em),
+  display3: (36px, 48px, -0.027em),
+  title1: (32px, 44px, -0.0253em),
+  title2: (28px, 38px, -0.0236em),
+  title3: (24px, 32px, -0.023em),
+  heading1: (22px, 30px, -0.0194em),
+  heading2: (20px, 28px, -0.012em),
+  headline1: (18px, 26px, -0.002em),
+  headline2: (17px, 24px, 0em),
+  body1: (16px, 24px, 0.0057em),
+  body1-reading: (16px, 26px, 0.0057em),
+  body2: (15px, 22px, 0.0096em),
+  body2-reading: (15px, 24px, 0.0096em),
+  label1: (14px, 20px, 0.0145em),
+  label1-reading: (14px, 22px, 0.0145em),
+  label2: (13px, 18px, 0.0194em),
+  caption1: (12px, 16px, 0.0252em),
+  caption2: (11px, 14px, 0.0311em),
+);
+
+$font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+$mono: "SF Mono", ui-monospace, "D2Coding", Menlo, Consolas, monospace;
+
+// ─── 간격 ────────────────────────────────────────────
+// 4px 단위로만 써요 (8px 그리드 기준, 광학 보정만 2px)
+$space: (
+  1: 4px,
+  2: 8px,
+  3: 12px,
+  4: 16px,
+  5: 20px,
+  6: 24px,
+  8: 32px,
+  10: 40px,
+  12: 48px,
+  14: 56px,
+  20: 80px,
+);
+
+// ─── 반경 ────────────────────────────────────────────
+$radius-2xs: 4px; // 형광펜, 인라인 코드
+$radius-xs: 6px; // 배지, 작은 키캡
+$radius-sm: 8px; // 작은 버튼, 키캡
+$radius-md: 12px; // 버튼, 메뉴 항목, 줄
+$radius-lg: 16px; // 입력창, 카드, 목록 상자
+$radius-xl: 20px; // 토스트
+$radius-pill: 999px; // 칩
+
+// ─── 컨트롤 높이 ──────────────────────────────────────
+// 버튼·칩·입력창은 이 높이 중에서만 골라요
+$control: (
+  xl: 56px, // 메인 검색창
+  lg: 48px, // 메뉴 항목, 큰 버튼
+  md: 40px, // 기본 버튼, 칩
+  sm: 32px, // 작은 버튼, 줄 안 액션
+  xs: 24px, // 배지
+);
+
+// ─── 그림자 ───────────────────────────────────────────
+// 단계로만 써요. 평소엔 면 색으로 나누고 그림자는 떠 있는 것에만
+$shadow-xs: 0 1px 2px rgba(var(--shadow-color), 0.08);
+$shadow-md: 0 0 0 1px var(--line-alternative), 0 4px 12px rgba(var(--shadow-color), 0.08), 0 8px 24px rgba(var(--shadow-color), 0.06);
+
+// ─── 레이아웃 ─────────────────────────────────────────
+$header-h: 64px;
+$lnb-w: 240px;
+$layout-gap: 48px;
+$layout-pad: 24px;
+$layout-w: 1280px; // 양옆 패딩 포함. 본문은 남는 너비를 다 써요 (약 944px)
+$content-w: 760px; // 태블릿 이하 1단일 때 최대 너비
+
+@function sp($n) {
+  @return map.get($space, $n);
+}
+@function h($size) {
+  @return map.get($control, $size);
+}

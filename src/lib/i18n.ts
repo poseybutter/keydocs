@@ -1,0 +1,178 @@
+import type { Category } from "../types/item";
+
+/**
+ * 화면 문구 ko / en. 브라우저 언어가 한국어면 ko, 아니면 en (토글은 일부러 안 둬요: 덜 보여주기).
+ * 데이터(제목·메모)는 아직 한국어만이라 여기 없어요
+ */
+export type Lang = "ko" | "en";
+
+export function detectLang(): Lang {
+  try {
+    const list = navigator.languages?.length ? navigator.languages : [navigator.language];
+    return list.some((l) => l?.toLowerCase().startsWith("ko")) ? "ko" : "en";
+  } catch {
+    return "ko";
+  }
+}
+
+let current: Lang = detectLang();
+export const getLang = () => current;
+/** 테스트용. 화면에서는 시작할 때 한 번 정해져요 */
+export const setLang = (l: Lang) => {
+  current = l;
+};
+
+const ko = {
+  all: "전체",
+  fav: "즐겨찾기",
+  favOff: "즐겨찾기 해제",
+  favOf: (title: string) => `${title} 즐겨찾기`,
+  groups: { shortcut: "단축키", option: "옵션 · 문법", snippet: "스니펫" },
+  categoryNav: "카테고리",
+  close: "닫기",
+
+  heroTitle: "단축키 · 코드 검색",
+  heroSub: "새로 온 팀원이 업무 툴 단축키와 자주 쓰는 코드를 빨리 익히도록 모아 둔 온보딩용 치트시트. 이름이 기억 안 나면 하고 싶은 동작 그대로 검색",
+  favSub: "별을 누른 항목만 모아 보기",
+  skip: "결과로 바로가기",
+  home: "keydocs 처음으로",
+  popularTitle: "많이 찾는 것",
+  popular: ["자동재생", "줄 복제", "가운데 정렬", "모달 스크롤", "@use"],
+
+  placeholder: "자동재생, 줄 복제, slidesPerView…",
+  placeholderIn: (label: string) => `${label}에서 찾기`,
+  searchLabel: "단축키, 스니펫 검색",
+  clear: "검색어 지우기",
+  suggestions: "추천 검색어",
+  capture: "키로 찾기",
+  captureOff: "끄기",
+  captureNone: "이 카테고리는 단축키 없음",
+  captureLabel: "찾고 싶은 키 조합 누르기. Esc를 누르면 글자 검색으로 돌아감.",
+  capturePlaceholder: "찾을 키 누르기",
+  captureHint: "누른 조합과 같은 단축키 검색. 브라우저가 먼저 쓰는 키(⌘W, ⌘T 등)는 잡히지 않음. Esc로 끝내기",
+
+  found: (n: number) => `${n}개 찾음`,
+  pressToSearch: "키를 누르면 바로 검색",
+  queryStatus: (q: string, where: string | null, n: number) => `‘${q}’ ${where ? `${where}에서 ` : ""}${n}개`,
+  copied: "복사 완료",
+  copyFailed: "복사 실패. 코드를 직접 선택해 복사",
+
+  emptyCapture: "찾고 싶은 단축키를 그대로 누르기",
+  emptyCaptureEx: "예: ⌘ + D, Shift + Alt + ↓",
+  emptyFav: "아직 즐겨찾기 없음",
+  emptyFavSub: "자주 쓰는 항목의 별을 눌러 모아 두기",
+  notHere: (label: string) => `${label}에는 없음`,
+  foundElsewhere: (n: number) => `다른 곳에서 ${n}개 찾음`,
+  seeAll: (n: number) => `전체에서 ${n}개 보기`,
+  noCombo: "이 조합으로 등록된 단축키 없음",
+  noResult: "검색 결과 없음",
+
+  colFeature: "기능",
+  colName: "이름",
+  colDesc: "설명",
+  toolLabel: "에디터 기준",
+  keymapLabel: "IntelliJ 키맵",
+  keymapVscode: "VS Code 키맵",
+  keymapDefault: "기본 키맵",
+  hitFilter: "검색 결과 거르기",
+  jumpNav: "이 페이지 목차",
+
+  tip: "실무 팁",
+  detail: (title: string) => `${title} 상세 설명`,
+  copyName: "이름 복사",
+  copyNameOf: (name: string) => `${name} 이름 복사`,
+  copyCode: "복사",
+  copyCodeOf: (title: string) => `${title} 코드 복사`,
+  type: "타입",
+  default: "기본값",
+  docs: "공식 문서",
+  newWindow: "(새 창)",
+  expandsTo: "펼치면",
+  fold: "접기",
+  showAll: "전체 보기",
+  then: "다음",
+  noKey: "키 없음",
+};
+
+type Strings = typeof ko;
+
+const en: Strings = {
+  all: "All",
+  fav: "Favorites",
+  favOff: "Remove from favorites",
+  favOf: (title) => `Favorite ${title}`,
+  groups: { shortcut: "Shortcuts", option: "Options · Syntax", snippet: "Snippets" },
+  categoryNav: "Categories",
+  close: "Close",
+
+  heroTitle: "Shortcut & Code Search",
+  heroSub: "An onboarding cheat sheet of work-tool shortcuts and everyday code. Can't remember the name? Search for what you want to do.",
+  favSub: "Only the items you starred",
+  skip: "Skip to results",
+  home: "keydocs home",
+  popularTitle: "Popular",
+  popular: ["autoplay", "duplicate", "align center", "modal", "@use"],
+
+  placeholder: "autoplay, duplicate line, slidesPerView…",
+  placeholderIn: (label) => `Search ${label}`,
+  searchLabel: "Search shortcuts and snippets",
+  clear: "Clear search",
+  suggestions: "Suggestions",
+  capture: "Find by keys",
+  captureOff: "Stop",
+  captureNone: "No shortcuts in this category",
+  captureLabel: "Press the key combination to find. Press Esc to go back to text search.",
+  capturePlaceholder: "Press keys",
+  captureHint: "Finds shortcuts that match the keys you press. Keys the browser uses first (⌘W, ⌘T, etc.) can't be captured. Press Esc to stop",
+
+  found: (n) => `${n} found`,
+  pressToSearch: "Press keys to search",
+  queryStatus: (q, where, n) => `${n} for ‘${q}’${where ? ` in ${where}` : ""}`,
+  copied: "Copied",
+  copyFailed: "Copy failed. Select the code and copy it manually",
+
+  emptyCapture: "Press the shortcut you're looking for",
+  emptyCaptureEx: "e.g. ⌘ + D, Shift + Alt + ↓",
+  emptyFav: "No favorites yet",
+  emptyFavSub: "Star the items you use often",
+  notHere: (label) => `Nothing in ${label}`,
+  foundElsewhere: (n) => `${n} found in other categories`,
+  seeAll: (n) => `See all ${n}`,
+  noCombo: "No shortcut uses this combination",
+  noResult: "No results",
+
+  colFeature: "Action",
+  colName: "Name",
+  colDesc: "Description",
+  toolLabel: "Editor",
+  keymapLabel: "IntelliJ keymap",
+  keymapVscode: "VS Code keymap",
+  keymapDefault: "Default keymap",
+  hitFilter: "Filter results",
+  jumpNav: "On this page",
+
+  tip: "Pro tip",
+  detail: (title) => `${title} details`,
+  copyName: "Copy name",
+  copyNameOf: (name) => `Copy ${name}`,
+  copyCode: "Copy",
+  copyCodeOf: (title) => `Copy ${title} code`,
+  type: "Type",
+  default: "Default",
+  docs: "Docs",
+  newWindow: "(opens in new window)",
+  expandsTo: "Expands to",
+  fold: "Collapse",
+  showAll: "Show all",
+  then: "then",
+  noKey: "No key",
+};
+
+const STRINGS: Record<Lang, Strings> = { ko, en };
+
+/** 지금 언어의 문구. 렌더할 때마다 부르기 (모듈 맨 위에서 고정해 두면 언어가 안 바뀜) */
+export const t = (): Strings => STRINGS[current];
+
+/** 카테고리 이름·설명. 영어 문구가 없으면 한국어 그대로 */
+export const catLabel = (c: Category) => (current === "en" ? (c.en?.label ?? c.label) : c.label);
+export const catDesc = (c: Category) => (current === "en" ? (c.en?.desc ?? c.desc) : c.desc);

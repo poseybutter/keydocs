@@ -1,0 +1,179 @@
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import App from "./App";
+import { setLang } from "./lib/i18n";
+
+// jsdom에는 없는 브라우저 API만 최소로 채워요
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+window.matchMedia ??= (() => ({ matches: false })) as unknown as typeof window.matchMedia;
+window.scrollTo = () => {};
+
+let host: HTMLDivElement;
+let root: Root;
+
+// 흐름 테스트는 한국어 화면 기준 (jsdom 브라우저 언어는 en-US라서 고정)
+const mount = () => act(() => root.render(<App />));
+
+beforeEach(() => {
+  setLang("ko");
+  localStorage.clear();
+  window.history.replaceState(null, "", "/");
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+  mount();
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  host.remove();
+});
+
+const q = (sel: string) => host.querySelector(sel);
+const all = (sel: string) => Array.from(host.querySelectorAll(sel));
+const click = (el: Element | null | undefined) => act(() => (el as HTMLElement).click());
+const type = (text: string) => {
+  const input = q(".search__input") as HTMLInputElement;
+  act(() => {
+    // React가 값 변경을 알아채게 setter로 넣어요
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, text);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+};
+
+describe("App 흐름", () => {
+  it("첫 화면은 전부 늘어놓지 않고 카테고리 카드를 보여줘요", () => {
+    expect(all(".card").length).toBeGreaterThan(5);
+    expect(all(".row").length).toBe(0);
+  });
+
+  it("카드를 누르면 그 카테고리로 가고, 소제목 목차가 생겨요", () => {
+    click(all(".card").find((c) => c.textContent?.includes("Swiper")));
+    expect(q(".hero__title")?.textContent).toBe("Swiper");
+    expect(all(".jump__btn").length).toBeGreaterThan(1);
+    expect(window.location.hash).toBe("#swiper");
+  });
+
+  it("태블릿 이하 메뉴: 현재 위치 버튼을 누르면 시트가 열리고, 고르면 이동하고 닫혀요", () => {
+    click(all(".card").find((c) => c.textContent?.includes("Swiper")));
+    const btn = q(".cat-menu")!;
+    expect(btn.textContent).toContain("옵션 · 문법");
+    expect(btn.textContent).toContain("Swiper");
+    click(btn);
+    const sheet = q(".sheet") as HTMLDialogElement;
+    expect(sheet.hasAttribute("open")).toBe(true);
+    expect(btn.getAttribute("aria-expanded")).toBe("true");
+    // LNB와 같은 그룹으로 보여주고, 지금 메뉴는 눌린 상태
+    expect(all(".sheet__group-title").map((e) => e.textContent)).toEqual(["단축키", "옵션 · 문법", "스니펫"]);
+    expect(all('.sheet__item[aria-pressed="true"]').map((e) => e.textContent)).toEqual(["Swiper"]);
+    click(all(".sheet__item").find((e) => e.textContent === "Excel"));
+    expect(q(".hero__title")?.textContent).toBe("Excel");
+    expect(sheet.hasAttribute("open")).toBe(false);
+  });
+
+  it("검색은 전체에서 하고, 카테고리별 개수로 거를 수 있어요", () => {
+    type("가운데");
+    const pills = all(".hit-filter__btn");
+    expect(pills.length).toBeGreaterThan(1);
+    expect(pills[0].textContent).toContain("전체");
+    expect(q(".hl")?.textContent).toBe("가운데");
+  });
+
+  it("줄 앞 별로 바로 즐겨찾기하고, 누르면 상세 설명만 펼쳐져요", () => {
+    type("centerInsufficientSlides");
+    const row = q(".row") as HTMLElement;
+    const head = row.querySelector(".row__toggle") as HTMLButtonElement;
+    const body = row.querySelector(".row__body") as HTMLElement;
+    expect(body.hidden).toBe(true);
+    click(head);
+    expect(head.getAttribute("aria-expanded")).toBe("true");
+    expect(body.hidden).toBe(false);
+    expect(body.querySelector(".tip")?.textContent).toContain("팝업존");
+    // 즐겨찾기는 펼친 내용이 아니라 줄 앞 별
+    expect(body.querySelector("[aria-pressed]")).toBeNull();
+    const star = row.querySelector(".row__fav") as HTMLButtonElement;
+    expect(star.getAttribute("aria-pressed")).toBe("false");
+    click(star);
+    expect(star.getAttribute("aria-pressed")).toBe("true");
+    expect(star.dataset.tip).toBe("즐겨찾기 해제");
+  });
+
+  it("옵션 이름 바로 옆 아이콘으로 이름을 복사해요", () => {
+    type("centerInsufficientSlides");
+    const btn = q(".row .opt__copy") as HTMLButtonElement;
+    expect(btn.dataset.tip).toBe("이름 복사");
+    expect(btn.getAttribute("aria-label")).toContain("이름 복사");
+    // 펼친 내용에는 복사 버튼이 없어요
+    expect(q(".row__body .act:not(.act--primary)")).toBeNull();
+  });
+
+  it("펼칠 설명이 없는 단축키는 누를 수 없는 줄이에요", () => {
+    type("굵게");
+    const plain = all(".row--key").find((r) => !r.querySelector(".row__toggle"));
+    expect(plain).toBeDefined();
+    expect(plain!.querySelector(".row__chev")).toBeNull();
+    expect(plain!.querySelector(".row__fav")).not.toBeNull();
+  });
+
+  it("지금 카테고리에 없으면 전체로 넘어가는 버튼을 보여줘요", () => {
+    click(all(".card").find((c) => c.textContent?.includes("Swiper")));
+    type("@use");
+    expect(q(".empty__title")?.textContent).toContain("Swiper에는 없음");
+    click(q(".chip--primary"));
+    expect(all(".row").length).toBeGreaterThan(0);
+  });
+
+  it("단축키는 Mac · Windows 키를 한 줄에 가로로 같이 보여줘요", () => {
+    type("명령 팔레트");
+    const row = all(".row--key")[0];
+    const oses = Array.from(row.querySelectorAll(".keycol__os")).map((e) => e.textContent);
+    expect(oses).toEqual(["Mac", "Windows"]);
+    expect(row.querySelectorAll(".keycol .kbd-group").length).toBe(2);
+    // 열 순서는 OS와 상관없이 항상 Mac → Windows, 머리줄과 칸 순서도 같아요
+    expect(Array.from(q(".list__head")!.children).map((e) => e.textContent)).toEqual(["기능", "Mac", "Windows", ""]);
+    expect(Array.from(row.querySelectorAll(".keycol__os")).map((e) => e.textContent)).toEqual(["Mac", "Windows"]);
+    expect(q(".header .seg")).toBeNull(); // OS 토글은 이제 없어요
+  });
+
+  it("한쪽 OS 키를 모르면 그 칸은 비워 둬요", () => {
+    click(all(".card").find((c) => c.textContent?.includes("한글")));
+    // 개체 속성은 Mac 키를 공식 문서에서 못 찾아서 Windows 키만
+    const row = all(".row--key").find((r) => r.textContent?.includes("개체 속성"))!;
+    expect(row.querySelectorAll(".keycol .kbd-group").length).toBe(1);
+    expect(row.querySelector(".keycol__none")?.textContent).toContain("키 없음");
+  });
+
+  it("IntelliJ를 고르면 키맵 탭이 생기고, 기본 키맵으로 바꾸면 키가 바뀌어요", () => {
+    click(all(".card").find((c) => c.textContent?.includes("에디터")));
+    const segBtn = (label: string) => all(".seg__btn").find((b) => b.textContent === label);
+    expect(segBtn("기본 키맵")).toBeUndefined();
+    click(segBtn("IntelliJ"));
+    click(segBtn("기본 키맵"));
+    expect(segBtn("기본 키맵")?.getAttribute("aria-pressed")).toBe("true");
+    const dup = all(".row--key").find((r) => r.textContent?.includes("줄 복제"))!;
+    expect(dup.querySelector(".keycol .blind")?.textContent).toBe("Command + D");
+  });
+
+  it("목차를 누르면 누른 그 섹션이 칠해져요 (한 칸 밀리지 않게)", () => {
+    click(all(".card").find((c) => c.textContent?.includes("Swiper")));
+    const btns = all(".jump__btn");
+    click(btns[2]);
+    expect(btns[2].getAttribute("aria-current")).toBe("location");
+    expect(btns.filter((b) => b.getAttribute("aria-current")).length).toBe(1);
+  });
+});
+
+describe("다국어 화면 문구", () => {
+  it("브라우저 언어가 한국어가 아니면 화면 문구가 영어", () => {
+    act(() => root.unmount());
+    setLang("en");
+    root = createRoot(host);
+    mount();
+    expect(q(".hero__title")?.textContent).toBe("Shortcut & Code Search");
+    expect(all(".card__label").map((e) => e.textContent)).toContain("Editor");
+    // 영어 추천 검색어도 실제로 결과가 나와요
+    click(all(".home .chip").find((c) => c.textContent === "autoplay"));
+    expect(all(".row").length).toBeGreaterThan(0);
+  });
+});

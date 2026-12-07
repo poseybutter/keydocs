@@ -1,0 +1,9 @@
+// 토큰·믹스인은 각 파셜에서 @use 해요
+@use "base";
+@use "header";
+@use "lnb";
+@use "search";
+@use "list";
+@use "snippet";
+@use "option";
+@use "home";

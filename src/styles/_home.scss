@@ -1,0 +1,162 @@
+@use "tokens" as *;
+@use "mixins" as *;
+
+// 첫 화면: 카테고리 카드 + 많이 찾는 것
+.home {
+  display: grid;
+  gap: sp(10);
+  padding-top: sp(2);
+
+  &__head {
+    display: flex;
+    align-items: baseline;
+    gap: sp(3);
+    flex-wrap: wrap;
+    margin: 0 sp(1) sp(3);
+  }
+  &__title {
+    @include type(heading2, 700);
+  }
+  &__block > &__title {
+    margin: 0 sp(1) sp(3);
+  }
+  &__desc {
+    color: var(--label-alternative);
+    @include type(label1);
+  }
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: sp(2);
+    .chip svg {
+      color: var(--label-alternative);
+    }
+    .chip--fav svg {
+      color: var(--star);
+    }
+  }
+}
+
+// 본문이 넓어져서 데스크톱은 4열
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: sp(3);
+
+  @include mq(tablet) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  @include mq(mobile) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 96px;
+  padding: sp(5);
+  border-radius: $radius-lg;
+  background-color: var(--bg-normal);
+  box-shadow: inset 0 0 0 1px var(--line-normal);
+  text-align: left;
+  @include interaction;
+
+  &__label {
+    @include type(headline1, 700);
+  }
+  &__desc {
+    margin-top: sp(1);
+    color: var(--label-alternative);
+    @include type(label2);
+  }
+  @include mq(small) {
+    min-height: 88px;
+    padding: sp(4);
+  }
+}
+
+// 검색 중: 카테고리별 결과 개수로 거르기
+.hit-filter,
+.jump {
+  display: flex;
+  gap: sp(2);
+  margin: sp(3) (-(sp(5))) 0;
+  padding: 0 sp(5);
+  overflow-x: auto;
+  @include scrollbar-none;
+
+  @media (min-width: 769px) {
+    flex-wrap: wrap;
+    margin: sp(3) 0 0;
+    padding: 0;
+    overflow: visible;
+  }
+}
+
+.hit-filter__btn,
+.jump__btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: sp(2);
+  height: h(sm);
+  padding: 0 sp(3);
+  border-radius: $radius-pill;
+  background-color: var(--bg-normal);
+  box-shadow: inset 0 0 0 1px var(--line-normal);
+  color: var(--label-neutral);
+  @include type(label1, 600);
+  white-space: nowrap;
+  @include interaction;
+}
+
+.hit-filter__btn[aria-pressed="true"] {
+  background-color: var(--chip-on-bg);
+  box-shadow: none;
+  color: var(--chip-on-ink);
+  .hit-filter__n {
+    color: inherit;
+    opacity: 0.7;
+  }
+}
+
+.hit-filter__n {
+  color: var(--label-alternative);
+  @include type(label2);
+  font-variant-numeric: tabular-nums;
+}
+
+// 카테고리 안 목차: 지금 보는 곳은 파랗게
+.jump {
+  @media (min-width: 769px) {
+    gap: sp(1);
+  }
+}
+.jump__btn {
+  &[aria-current="location"] {
+    background-color: var(--primary-weak);
+    box-shadow: none;
+    color: var(--primary-strong);
+  }
+}
+
+// 검색어 강조
+.hl {
+  padding: 0 1px;
+  border-radius: $radius-2xs;
+  background-color: var(--hl-bg);
+  color: inherit;
+}
+
+// 목차로 이동할 때 포커스만 받는 자리 (프로그램으로만 포커스)
+.opt-group:focus {
+  outline: 0;
+}
+
+.chip--primary {
+  background-color: var(--primary-normal);
+  color: var(--label-inverse);
+}

@@ -1,0 +1,108 @@
+# keydocs: Shortcut & Cheat Sheet Search
+
+> 온보딩용 치트시트. 업무 툴 단축키, 프론트엔드 옵션·문법, 스니펫을 한곳에서 검색
+
+## 개요
+
+| 구분 | 내용 |
+|---|---|
+| 단축키 | VS Code · Cursor · IntelliJ(VS Code 키맵 / 기본 키맵), Figma, Chrome DevTools, Excel, PowerPoint, Word, 한글 |
+| 옵션 · 문법 | Swiper, GSAP, Lenis, jQuery, React, SCSS |
+| 스니펫 | Emmet, SCSS 믹스인 |
+| 배포 | 웹(Netlify) + Chrome 확장 프로그램 팝업(MV3) |
+
+## 주요 기능
+
+- **통합 검색**: 띄어쓰기 무시, 한글·영어·줄임말 검색, 자동완성
+- **키로 찾기**: 단축키를 직접 눌러서 검색 (차례로 누르는 키는 첫 키만 눌러도 검색)
+- **Mac · Windows 같이 보기**: 한 줄에 두 OS 키를 나란히 표시
+- **즐겨찾기**: 줄 앞 별 버튼. 브라우저(localStorage)에 저장
+- **다국어 화면**: 브라우저 언어에 따라 한국어 / 영어 화면 문구 (데이터는 한국어)
+- **공식 문서 바로가기**: Swiper · GSAP · jQuery · React는 항목 페이지·위치(#앵커)까지 연결
+
+## 기술 스택
+
+| 항목 | 내용 |
+|---|---|
+| UI | React 19, TypeScript 7 (strict) |
+| 빌드 | Vite 8 (`base: "./"`, 상대 경로) |
+| 스타일 | SCSS 모듈 시스템(`@use`), 디자인 토큰 |
+| 폰트 | Pretendard (웹: dynamic subset / 확장 프로그램: static subset) |
+| 테스트 | Vitest + jsdom |
+| 런타임 | Node 22 |
+
+## 실행
+
+```bash
+npm install
+npm run dev        # http://localhost:5173 (포트 고정, 사용 중이면 에러)
+npx vitest run     # 테스트 1회 (npm test는 watch 모드)
+npm run build      # dist/ 생성
+npm run build:ext  # 확장 프로그램 zip → release/keydocs-<버전>.zip
+npm run check:links # 공식 문서 링크·#앵커 검사 (버전 올린 뒤)
+npm run check:versions # 라이브러리 새 메이저 버전 확인
+```
+
+## 폴더 구조
+
+```
+src/
+├── types/item.ts        Item = ShortcutItem | SnippetItem | OptionItem
+├── data/                카테고리별 파일 하나
+│   ├── categories.ts    카테고리 목록 (type: shortcut | option | snippet)
+│   └── index.ts         새 파일 등록 위치
+├── lib/
+│   ├── keys.ts          keys() 헬퍼, 키 캡처, 비교, 화면용 라벨
+│   ├── resolve.ts       툴 · IntelliJ 키맵별 키 선택
+│   ├── i18n.ts          화면 문구 ko/en
+│   ├── search.ts        점수 기반 검색 + 자동완성
+│   ├── richtext.ts      메모 속 코드 이름 · [[키]] 구분
+│   └── storage.ts       localStorage 래퍼
+├── components/
+└── styles/              _tokens / _mixins / 컴포넌트별 파셜
+```
+
+## 데이터 추가
+
+### 단축키
+
+```ts
+s("dup-line", "줄 복제", keys("shift+alt+↓"), ["duplicate", "줄 복사"]);
+s("ij-generate", "코드 생성", keys("mod+N", "alt+Insert"), ["generate"]); // OS별 키
+s("table", "표 만들기", win("ctrl+N, T"), ["table"]);                    // 차례로 누르는 키
+```
+
+| 표기 | 의미 |
+|---|---|
+| `mod` | Mac ⌘ / Windows Ctrl |
+| 두 번째 인자 | Windows 키 (OS마다 다를 때) |
+| `, ` (쉼표 + 공백) | 차례로 누르는 키 (화면: Ctrl N 다음 T) |
+| `mac: []` | 키 없음 (화면: —) |
+| `overrides` | 툴마다 다른 키 |
+
+### 메모(note) · 팁(tip)
+
+| 표기 | 화면 |
+|---|---|
+| `[[shift+F2]]` | 키캡 (Mac · Windows 같은 키) |
+| `[[mod+alt+Enter]]` | Mac ⌘⌥Enter / Windows Ctrl+Alt+Enter |
+| `[[alt+↓\|ctrl+shift+W]]` | OS별로 다른 키 |
+| `[[mac:fn+→]]` `[[win:F5]]` | 한쪽 OS만 |
+| `` `lerp` `` | 코드 서체 (자동으로 안 잡히는 이름만) |
+
+### 작성 원칙
+
+- 문구는 명사형 마무리: "복사 완료", "Mac도 F2 가능"
+- `keywords`는 한글 검색어를 넉넉하게 (검색 품질에 가장 큰 영향)
+- 불확실한 키·옵션은 `note`에 "확인 필요" 표시
+
+## 확인 필요 데이터
+
+- `hangul.ts`: Mac 키는 한/글 2014 for Mac 도움말 기준 (최신 Mac판과 다를 수 있음). 개체 속성 Mac 키 없음
+- `excel.ts`: 빠른 채우기 Mac 키 (공식 문서에 없음)
+- `powerpoint.ts`: 조금씩 움직이기 (Windows 키도 공식 문서에 없음)
+
+## 배포
+
+- **웹**: GitHub `main` push → Netlify 자동 배포 (`netlify.toml`)
+- **확장 프로그램**: `npm run build:ext` → `release/*.zip`을 Chrome 웹스토어에 업로드

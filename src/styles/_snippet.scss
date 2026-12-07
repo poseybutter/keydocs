@@ -1,0 +1,136 @@
+@use "tokens" as *;
+@use "mixins" as *;
+
+.snips {
+  display: grid;
+  gap: sp(3);
+}
+
+.snip {
+  padding: sp(5);
+  border-radius: $radius-lg;
+  background-color: var(--bg-normal);
+  box-shadow: inset 0 0 0 1px var(--line-normal);
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: sp(2);
+    flex-wrap: wrap;
+    margin: (-(sp(1))) (-(sp(1))) sp(3) 0;
+  }
+  &__title {
+    flex: 1;
+    @include type(headline2, 700);
+  }
+  &__meta {
+    display: flex;
+    gap: sp(1);
+  }
+
+  &__body {
+    position: relative;
+
+    &.is-folded {
+      max-height: 280px;
+      overflow: hidden;
+      &::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        height: sp(20);
+        border-radius: 0 0 $radius-md $radius-md;
+        background: linear-gradient(transparent, var(--code-bg));
+        pointer-events: none;
+      }
+    }
+  }
+
+  &__more {
+    width: 100%;
+    min-height: h(md);
+    margin-top: sp(2);
+    border-radius: $radius-md;
+    color: var(--label-neutral);
+    @include type(label1, 600);
+    @include interaction;
+  }
+
+  &__foot {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: sp(3);
+    margin-top: sp(3);
+  }
+  &__note {
+    display: flex;
+    gap: sp(2);
+    max-width: 40em;
+    color: var(--label-neutral);
+    @include type(label1-reading);
+    svg {
+      flex: none;
+      margin-top: 2px;
+      color: var(--label-alternative);
+    }
+  }
+  &__docs {
+    flex: none;
+  }
+}
+
+.code {
+  margin: 0;
+  padding: sp(4) sp(20) sp(4) sp(5);
+  border-radius: $radius-md;
+  background-color: var(--code-bg);
+  color: var(--code-ink);
+  @include type(label2);
+  line-height: 1.7; // 코드는 줄 간격을 넉넉하게
+  letter-spacing: 0;
+  overflow-x: auto;
+  tab-size: 2;
+}
+
+.copy {
+  position: absolute;
+  top: sp(3);
+  right: sp(3);
+  display: inline-flex;
+  align-items: center;
+  gap: sp(1);
+  height: h(sm);
+  padding: 0 sp(3);
+  border-radius: $radius-sm;
+  background-color: var(--bg-normal);
+  box-shadow: inset 0 0 0 1px var(--line-normal);
+  color: var(--label-neutral);
+  @include type(label2, 600);
+  @include interaction;
+}
+
+.emmet {
+  display: grid;
+  gap: sp(2);
+
+  &__abbr {
+    display: block;
+    padding: sp(4) sp(20) sp(4) sp(5);
+    border-radius: $radius-md;
+    background-color: var(--primary-weak);
+    color: var(--primary-strong);
+    @include type(headline2, 700);
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+  }
+  &__arrow {
+    display: grid;
+    place-items: center;
+    color: var(--label-alternative);
+    transform: rotate(90deg);
+  }
+  .code {
+    padding-right: sp(5);
+  }
+}
