@@ -2,6 +2,32 @@ import type { OptionItem, SnippetItem } from "../types/item";
 
 type Opt = { note?: string; tip?: string; kw?: string[] };
 const DOCS = "https://sass-lang.com/documentation/";
+/**
+ * 처음 들어온 Dart Sass 버전. sass-lang.com 문서의 Compatibility 표 + dart-sass CHANGELOG 기준 (2026-12-07 확인).
+ * sass:map 같은 내장 모듈 함수는 모듈 시스템이 들어온 1.23.0부터. 여러 개 묶은 건 전부 쓸 수 있는 버전.
+ * 문서에 버전이 없는 오래된 문법(&, @mixin, @if …)과 도구 항목은 비움
+ */
+export const SINCE: Record<string, string> = {
+  use: "1.23.0", "use-as-star": "1.23.0", "use-as": "1.23.0", "use-with": "1.23.0",
+  forward: "1.23.0", "forward-show": "1.23.0", "forward-prefix": "1.23.0",
+  "content-using": "1.15.0",
+  apply: "1.69.0", // meta.get-mixin() · meta.apply()
+  call: "1.23.0",
+  "math-div": "1.33.0",
+  "map-get": "1.23.0", "map-merge": "1.23.0", "map-keys": "1.23.0", "map-has": "1.23.0",
+  "map-deep": "1.27.0", // map.get()에 키 여러 개
+  "map-set": "1.27.0",
+  "map-deep-merge": "1.27.0",
+  "list-append": "1.23.0", "list-length": "1.23.0", nth: "1.23.0",
+  "math-etc": "1.25.0", // math.clamp() · math.pow()가 1.25.0
+  string: "1.23.0",
+  "load-css": "1.23.0",
+  "color-adjust": "1.23.0", "color-scale": "1.23.0", "color-change": "1.23.0", "color-mix": "1.23.0",
+  "color-channel": "1.79.0", "color-space": "1.79.0",
+  "mixed-decls": "1.92.0", // 1.77.7에 경고, 1.92.0부터 CSS 중첩과 같은 순서로 출력
+  calc: "1.40.0", // calc() 안 Sass 변수를 계산식으로 읽기 시작
+};
+
 const make = (group: string) => (id: string, name: string, title: string, o: Opt = {}): OptionItem => ({
   kind: "option",
   verified: true,
@@ -9,6 +35,7 @@ const make = (group: string) => (id: string, name: string, title: string, o: Opt
   id: `scss-${id}`,
   name,
   title,
+  since: SINCE[id],
   note: o.note,
   tip: o.tip,
   keywords: o.kw ?? [],

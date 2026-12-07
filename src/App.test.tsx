@@ -108,6 +108,18 @@ describe("App 흐름", () => {
     expect(q(".row__body .act:not(.act--primary)")).toBeNull();
   });
 
+  it("최근 버전에 들어온 옵션만 줄에 since 배지, 오래된 건 펼친 설명에만", () => {
+    type("get-mixin");
+    const recent = all(".row").find((r) => r.textContent?.includes("meta.get-mixin()"))!;
+    expect(recent.querySelector(".badge--since")?.textContent).toContain("v1.69.0+");
+
+    type("math.div");
+    const old = all(".row").find((r) => r.textContent?.includes("math.div()"))!;
+    expect(old.querySelector(".badge--since")).toBeNull();
+    click(old.querySelector(".row__toggle"));
+    expect(old.querySelector(".spec")?.textContent).toContain("추가 버전v1.33.0");
+  });
+
   it("펼칠 설명이 없는 단축키는 누를 수 없는 줄이에요", () => {
     type("굵게");
     const plain = all(".row--key").find((r) => !r.querySelector(".row__toggle"));

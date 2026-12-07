@@ -100,6 +100,8 @@ export type OptionItem = Base & {
   type?: string;
   /** 기본값. 확실할 때만 적어요 */
   default?: string;
+  /** 처음 들어온 버전 "1.69.0". 공식 문서·CHANGELOG에서 확인한 것만 (모르면 비움) */
+  since?: string;
   /** 카테고리 안에서 묶을 소제목. 예: "ScrollTrigger" */
   group?: string;
   library: LibraryRef;

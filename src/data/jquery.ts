@@ -32,6 +32,18 @@ function apiPage(name: string): string | undefined {
   return m ? `${API}${m[1]}/` : undefined;
 }
 
+/**
+ * 처음 들어온 버전. api.jquery.com 각 페이지의 "version added" 중 가장 낮은 것 (2026-12-07 확인).
+ * 여러 개를 묶은 건 전부 쓸 수 있는 버전(가장 높은 것). "모던 JS랑 같이 쓰기"는 jQuery 기능이 아니라서 없음
+ */
+export const SINCE: Record<string, string> = {
+  ready: "1.0", on: "1.7", delegate: "1.7", off: "1.7", one: "1.1", trigger: "1.0",
+  find: "1.0", closest: "1.3", parent: "1.0", siblings: "1.0", eq: "1.1.2", index: "1.0", filter: "1.0", each: "1.0", is: "1.0", length: "1.0",
+  class: "1.0", "toggle-class": "1.0", "has-class": "1.2", attr: "1.0", prop: "1.6", data: "1.2.3", val: "1.0",
+  slide: "1.0", fade: "1.0", stop: "1.2", animate: "1.0",
+  "scroll-top": "1.2.6", offset: "1.2", position: "1.2", outer: "1.2.6", size: "1.0",
+};
+
 const make = (group: string) => (id: string, name: string, title: string, o: Opt = {}): OptionItem => ({
   kind: "option",
   verified: true,
@@ -40,6 +52,7 @@ const make = (group: string) => (id: string, name: string, title: string, o: Opt
   name,
   title,
   type: "method",
+  since: SINCE[id],
   note: o.note,
   tip: o.tip,
   keywords: o.kw ?? [],

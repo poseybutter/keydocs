@@ -6,7 +6,7 @@ import { KeyCols } from "./Kbd";
 import { Hl } from "./Highlight";
 import { RichText } from "./RichText";
 import { t } from "../lib/i18n";
-import { versionLabel } from "../lib/version";
+import { isRecent, versionLabel } from "../lib/version";
 
 const TOOL_LABEL: Record<Tool, string> = { vscode: "VS Code", cursor: "Cursor", intellij: "IntelliJ" };
 
@@ -158,12 +158,18 @@ export function OptionRow({ item, fav, onToggleFav, onCopy, q }: Omit<Common, "o
                 <Icon name="copy" size={16} />
               </button>
             )}
+            {item.since && isRecent(item.library.name, item.since) && (
+              <span className="badge badge--since">
+                <span aria-hidden="true">v{item.since}+</span>
+                <span className="blind">{t().sinceOf(item.since)}</span>
+              </span>
+            )}
           </span>
           <span className="opt__desc"><Hl text={item.title} q={q} /></span>
         </span>
       }
     >
-      {(type || item.default !== undefined) && (
+      {(type || item.default !== undefined || item.since) && (
         <dl className="spec">
           {type && (
             <div className="spec__item">
@@ -175,6 +181,12 @@ export function OptionRow({ item, fav, onToggleFav, onCopy, q }: Omit<Common, "o
             <div className="spec__item">
               <dt>{t().default}</dt>
               <dd><code>{item.default}</code></dd>
+            </div>
+          )}
+          {item.since && (
+            <div className="spec__item">
+              <dt>{t().since}</dt>
+              <dd>v{item.since}</dd>
             </div>
           )}
         </dl>
