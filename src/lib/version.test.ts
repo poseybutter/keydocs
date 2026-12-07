@@ -35,8 +35,14 @@ describe("내 버전 고르기", () => {
     expect(c[2].max).toBeUndefined();
   });
 
-  it("가장 낮은 지점이 X.0이면 그 아래 칸은 없음", () => {
+  it("가장 낮은 지점이 X.0이거나 0.x면 그 아래 칸은 없음", () => {
     expect(versionChoices(["1.0", "1.7"], ">=3.7 <4").map((c) => c.value)).toEqual(["1.7", "1.0"]);
+    expect(versionChoices(["0.2.12", "1.0.9", "1.1.0"], ">=1 <2").map((c) => c.value)).toEqual(["1.1", "1.0", "0.2"]);
+  });
+
+  it("맨 위 칸은 메이저가 기준보다 낮으면 기준 버전까지 범위, 같으면 '이상'", () => {
+    expect(versionChoices(["1.0", "1.7"], ">=3.7 <4")[0]).toEqual({ value: "1.7", min: "1.7", max: "3.7" });
+    expect(versionChoices(["3.8.0", "3.13.0"], ">=3 <4")[0]).toEqual({ value: "3.13", min: "3.13", top: true });
   });
 
   it("나중에 들어온 건 missing, 고른 버전 중간부터면 partial", () => {

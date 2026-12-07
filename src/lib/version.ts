@@ -77,15 +77,16 @@ export function versionChoices(sinces: string[], range: string): VersionChoice[]
   const points = [...new Set(sinces.map((s) => cut(s, 2)))].sort((a, b) => compareVersions(b, a));
   const out: VersionChoice[] = points.map((p, i) => {
     const prev = points[i - 1];
-    if (!prev) return { value: p, min: p, top: true }; // 이 버전 이상 전부
     const [pMaj, pMin] = p.split(".").map(Number);
+    // 맨 위 칸: 메이저가 지금보다 낮으면 "v1.7 ~ 3.7"처럼 기준 버전까지, 같으면 "v3.13 이상"
+    if (!prev) return pMaj < cur ? { value: p, min: p, max: versionLabel(range) } : { value: p, min: p, top: true };
     const [qMaj, qMin] = prev.split(".").map(Number);
     if (pMaj !== qMaj) return { value: p, min: p, max: `${pMaj}.x` };
     return { value: p, min: p, max: qMin - 1 > pMin ? `${pMaj}.${qMin - 1}` : undefined };
   });
-  // 가장 낮은 지점이 X.0이면 그 아래는 이전 메이저라 기록이 없어서 뺌
+  // 그 아래 칸: 가장 낮은 지점이 X.0(아래는 이전 메이저라 기록 없음)이거나 0.x(1.0 이전)면 뺌
   const low = points.at(-1);
-  if (low && !low.endsWith(".0")) out.push({ value: `<${low}`, min: low, below: true });
+  if (low && !low.endsWith(".0") && !low.startsWith("0.")) out.push({ value: `<${low}`, min: low, below: true });
   return out;
 }
 
