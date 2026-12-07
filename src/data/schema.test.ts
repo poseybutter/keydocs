@@ -6,6 +6,7 @@ import { SINCE as SCSS_SINCE } from "./scss";
 import { SINCE as SWIPER_SINCE } from "./swiper";
 import { SINCE as GSAP_SINCE } from "./gsap";
 import { SINCE as LENIS_SINCE } from "./lenis";
+import { SINCE as REACT_SINCE } from "./react";
 import type { Item, Library, LibraryRef, SnippetItem } from "../types/item";
 
 // 데이터 스키마 검사. 다른 입구(VS Code 확장, MCP)가 같은 JSON을 읽어서 여기서 막아요
@@ -88,6 +89,7 @@ describe("since (처음 들어온 버전)", () => {
       ...Object.keys(SWIPER_SINCE).map((k) => `swiper-${k}`),
       ...Object.keys(GSAP_SINCE).map((k) => `gsap-${k}`),
       ...Object.keys(LENIS_SINCE).map((k) => `lenis-${k}`),
+      ...Object.keys(REACT_SINCE).map((k) => `react-${k}`),
     ].filter((id) => !ids.has(id));
     expect(missing).toEqual([]);
   });

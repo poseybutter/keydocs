@@ -35,6 +35,7 @@ export const RECENT_SINCE: Partial<Record<Library, string>> = {
   swiper: "7.0", // v7에서 모듈·Grid·클래스 이름이 크게 바뀜. 예전 v4~6 프로젝트 유지보수 때 걸리는 것
   gsap: "3.10", // quickTo · normalizeScroll · Observer · ScrollSmoother(3.10), matchMedia · context(3.11), 무료화(3.13)
   lenis: "1.0.44", // 패키지 이름이 lenis로 바뀐 버전부터 (예전 @studio-freight/lenis 프로젝트와 다른 점)
+  react: "18.0", // useId · useTransition · createRoot(18), Actions · use(19)
   jquery: "3.0", // 회사 기준 3.7. 3.x에서 들어온 메서드만
   sass: "1.60", // 1.23 모듈 시스템은 이제 기본. 1.69 first-class 믹스인, 1.79 색 공간, 1.92 mixed-decls 정도
 };

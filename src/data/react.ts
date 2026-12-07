@@ -6,6 +6,26 @@ const COMMON = `${DOM}components/common`;
 const BLOG_19 = "https://react.dev/blog/2024/12/05/react-19";
 
 type Opt = { type?: string; note?: string; tip?: string; kw?: string[]; docs?: string };
+/**
+ * 처음 들어온 버전. facebook/react CHANGELOG.md의 "Add ~" · "New ~" 기준 (2026-12-07 확인).
+ * JSX 속성(className, key …)처럼 처음부터 있던 건 비움
+ */
+export const SINCE: Record<string, string> = {
+  portal: "16.0.0",
+  fragment: "16.2.0", // Fragment named export
+  "strict-mode": "16.3.0",
+  "create-context": "16.3.0", // "new officially supported context API"
+  memo: "16.6.0",
+  lazy: "16.6.0",
+  suspense: "16.6.0", // unstable_Placeholder → Suspense
+  // 16.8.0 "Add Hooks"
+  "use-state": "16.8.0", "use-reducer": "16.8.0", "use-ref": "16.8.0", "use-context": "16.8.0",
+  "use-effect": "16.8.0", "use-layout-effect": "16.8.0", "use-memo": "16.8.0", "use-callback": "16.8.0",
+  "use-id": "18.0.0", "use-transition": "18.0.0", "use-deferred-value": "18.0.0", "create-root": "18.0.0",
+  use: "19.0.0", "use-action-state": "19.0.0", "use-optimistic": "19.0.0", "use-form-status": "19.0.0",
+  "form-action": "19.0.0", "ref-prop": "19.0.0", "context-provider": "19.0.0", metadata: "19.0.0",
+};
+
 const make = (group: string) => (id: string, name: string, title: string, o: Opt = {}): OptionItem => ({
   kind: "option",
   verified: true,
@@ -14,6 +34,7 @@ const make = (group: string) => (id: string, name: string, title: string, o: Opt
   name,
   title,
   type: o.type ?? "method",
+  since: SINCE[id],
   note: o.note,
   tip: o.tip,
   keywords: ["react", "리액트", ...(o.kw ?? [])],
