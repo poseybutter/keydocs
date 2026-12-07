@@ -56,5 +56,5 @@ for (const [name, versions] of ours) {
 }
 
 console.log(`\n새 메이저 버전 ${outdated}개 · 확인 실패 ${failed}개`);
-if (outdated) console.log("※ CLAUDE.md \"라이브러리 버전 올리기\" 순서대로 데이터 확인");
+if (outdated) console.log("※ 공식 마이그레이션 가이드·CHANGELOG에서 삭제·이름 변경·기본값 변경 확인 후 데이터 수정");
 process.exit(outdated || failed ? 1 : 0);

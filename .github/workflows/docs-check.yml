@@ -44,7 +44,7 @@ jobs:
             echo "## 공식 문서 링크"
             echo '```'; cat links.txt; echo '```'
             echo
-            echo 'CLAUDE.md "라이브러리 버전 올리기" 순서대로 확인 후, 다 고치면 이 이슈 닫기'
+            echo '공식 마이그레이션 가이드·CHANGELOG에서 삭제·이름 변경·기본값 변경 확인 후 데이터 수정, 다 고치면 이 이슈 닫기'
           } > body.md
           gh label create docs-check --color FBCA04 --description "자동 점검 알림" 2>/dev/null || true
           num=$(gh issue list --label docs-check --state open --json number --jq '.[0].number')
