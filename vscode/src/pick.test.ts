@@ -66,3 +66,35 @@ describe("keyLabel · plainText", () => {
     expect(plainText("[[win:F5]]", "mac")).toBe("Windows F5");
   });
 });
+
+describe("에디터 · 파일 종류", () => {
+  it("파일 종류에 맞는 라이브러리가 위로 와요", () => {
+    expect(findPicks("자동", "win", { languageId: "typescriptreact" })[0].id).toBe("swiper-autoplay");
+    expect(findPicks("상태", "win", { languageId: "typescriptreact" })[0].id).toBe("react-use-reducer");
+    const scss = findPicks("색", "win", { languageId: "scss" }).slice(0, 3);
+    expect(scss.every((p) => p.id.startsWith("scss-"))).toBe(true);
+  });
+  it("이름이 정확히 맞으면 다른 라이브러리여도 그대로 1등", () => {
+    expect(findPicks("loop", "win", { languageId: "scss" })[0].id).toBe("swiper-loop");
+  });
+  it("에디터 밖 프로그램 단축키는 뒤로 (빠지진 않음)", () => {
+    // 둘 다 키워드 일치(60점). 웹에서는 데이터 순서대로 Figma가 앞
+    const ids = findPicks("간격", "win").map((p) => p.id);
+    expect(ids.indexOf("swiper-space")).toBeLessThan(ids.indexOf("figma-measure"));
+    expect(ids).toContain("figma-measure");
+  });
+  it("키 조합 검색은 그대로 단축키가 1등", () => {
+    expect(findPicks("ctrl+shift+p", "win", { languageId: "scss" })[0].id).toBe("editor-palette");
+  });
+  it("검색어가 없으면 파일 종류에 맞는 것부터", () => {
+    expect(findPicks("", "win", { languageId: "html" })[0].id.startsWith("emmet-")).toBe(true);
+    expect(findPicks("", "win", { languageId: "typescriptreact" })[0].id.startsWith("react-")).toBe(true);
+    const kinds = findPicks("", "win").map((p) => p.id.split("-")[0]);
+    expect(kinds.lastIndexOf("editor")).toBeLessThan(kinds.indexOf("figma"));
+  });
+  it("Cursor에서는 Cursor 전용 단축키가 나와요", () => {
+    const cursorOnly = allItems.find((i) => i.kind === "shortcut" && i.tools?.length === 1 && i.tools[0] === "cursor")!;
+    expect(findPicks("", "win", { tool: "cursor" }).some((p) => p.id === cursorOnly.id)).toBe(true);
+    expect(findPicks("", "win", { tool: "vscode" }).some((p) => p.id === cursorOnly.id)).toBe(false);
+  });
+});

@@ -73,11 +73,19 @@ function comboScore(item: Resolved, combo: string[] | null, os: Os): number {
   return 0;
 }
 
-export function searchItems(items: Resolved[], query: string, os: Os): Resolved[] {
+/**
+ * bonus: 걸린 항목에만 더하는 점수. VS Code 확장이 지금 파일에 맞는 라이브러리를 올리고
+ * 다른 프로그램 단축키를 내릴 때 써요 (웹은 안 씀). 안 걸린 항목(0점)은 bonus가 있어도 안 나와요.
+ * 가장 낮은 점수가 15라서 bonus를 -15 아래로 주면 걸린 항목도 빠져요
+ */
+export function searchItems(items: Resolved[], query: string, os: Os, bonus?: (item: Resolved) => number): Resolved[] {
   if (!query.trim()) return items;
   const combo = parseComboQuery(query);
   return items
-    .map((item) => ({ item, score: Math.max(comboScore(item, combo, os), scoreItem(item, query, os)) }))
+    .map((item) => {
+      const score = Math.max(comboScore(item, combo, os), scoreItem(item, query, os));
+      return { item, score: score > 0 && bonus ? score + bonus(item) : score };
+    })
     .filter((r) => r.score > 0)
     .sort((a, b) => b.score - a.score)
     .map((r) => r.item);
