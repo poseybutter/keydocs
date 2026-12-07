@@ -49,3 +49,57 @@ export function isRecent(lib: Library, since: string): boolean {
 export function majorOf(range: string): number {
   return Number(versionLabel(range).split(".")[0]);
 }
+
+/* ── 내 버전 고르기 ─────────────────────────────────────────────
+ * 데이터는 한 버전만 담고 있어서, 옛 버전은 since(추가된 버전)로만 비교해요.
+ * 삭제·이름 변경은 모르고, since가 빈 항목은 판단하지 않아요 (화면에 안내 문구)
+ */
+
+/** select 한 칸. value가 비교 기준, min~max는 화면 표시용 */
+export type VersionChoice = { value: string; min: string; max?: string; top?: boolean; below?: boolean };
+
+/** 앞에서 n자리만: ("7.4.0", 1) → "7" */
+const cut = (v: string, n: number) => v.split(".").slice(0, n).join(".");
+
+/**
+ * select에 넣을 버전 (최신 기준 버전은 빼고, 높은 것부터).
+ * - since가 걸친 메이저가 3개 이상이면 메이저 단위 (Swiper v13 … v3, React 18 … 16)
+ * - 아니면 since가 바뀌는 마이너 지점 단위 (GSAP 3.13 · 3.11~3.12 · 3.10 · 3.8~3.9 · 3.8 미만)
+ */
+export function versionChoices(sinces: string[], range: string): VersionChoice[] {
+  const cur = majorOf(range);
+  const majors = new Set([cur, ...sinces.map((s) => Number(cut(s, 1)))]);
+  if (majors.size >= 3) {
+    const out: VersionChoice[] = [];
+    for (let m = cur - 1; m >= Math.min(...majors); m--) out.push({ value: String(m), min: String(m) });
+    return out;
+  }
+  const points = [...new Set(sinces.map((s) => cut(s, 2)))].sort((a, b) => compareVersions(b, a));
+  const out: VersionChoice[] = points.map((p, i) => {
+    const prev = points[i - 1];
+    if (!prev) return { value: p, min: p, top: true }; // 이 버전 이상 전부
+    const [pMaj, pMin] = p.split(".").map(Number);
+    const [qMaj, qMin] = prev.split(".").map(Number);
+    if (pMaj !== qMaj) return { value: p, min: p, max: `${pMaj}.x` };
+    return { value: p, min: p, max: qMin - 1 > pMin ? `${pMaj}.${qMin - 1}` : undefined };
+  });
+  // 가장 낮은 지점이 X.0이면 그 아래는 이전 메이저라 기록이 없어서 뺌
+  const low = points.at(-1);
+  if (low && !low.endsWith(".0")) out.push({ value: `<${low}`, min: low, below: true });
+  return out;
+}
+
+/**
+ * 고른 버전에서 이 항목을 쓸 수 있는지.
+ * - missing: 고른 버전보다 나중에 들어옴
+ * - partial: 고른 메이저(마이너) 안의 중간 버전부터 (예: v7 골랐는데 7.4.0부터)
+ */
+export function availability(since: string | undefined, selected: string | undefined): "ok" | "partial" | "missing" {
+  if (!since || !selected) return "ok";
+  if (selected.startsWith("<")) return compareVersions(since, selected.slice(1)) >= 0 ? "missing" : "ok";
+  const n = selected.split(".").length;
+  const d = compareVersions(cut(since, n), selected);
+  if (d > 0) return "missing";
+  if (d < 0) return "ok";
+  return compareVersions(since, cut(since, n)) > 0 ? "partial" : "ok";
+}

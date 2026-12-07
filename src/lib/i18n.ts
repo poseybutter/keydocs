@@ -1,4 +1,5 @@
 import type { Category } from "../types/item";
+import type { VersionChoice } from "./version";
 
 /**
  * 화면 문구 ko / en. 브라우저 언어가 한국어면 ko, 아니면 en (토글은 일부러 안 둬요: 덜 보여주기).
@@ -87,6 +88,12 @@ const ko = {
   default: "기본값",
   since: "추가 버전",
   sinceOf: (v: string) => `v${v}부터 지원`,
+  missingOf: (v: string) => `이 버전에 없음. v${v}부터 지원`,
+  versionLabel: "내 버전",
+  versionLatest: (v: string) => `최신 (v${v} 기준)`,
+  versionChoice: (c: VersionChoice) =>
+    c.below ? `v${c.min} 미만` : c.top ? `v${c.min} 이상` : c.max ? `v${c.min} ~ ${c.max}` : `v${c.min}`,
+  versionHint: "추가 버전을 확인한 항목만 비교. 삭제·이름이 바뀐 옵션은 미반영",
   docs: "공식 문서",
   newWindow: "(새 창)",
   expandsTo: "펼치면",
@@ -163,6 +170,12 @@ const en: Strings = {
   default: "Default",
   since: "Since",
   sinceOf: (v) => `Since v${v}`,
+  missingOf: (v) => `Not in this version. Since v${v}`,
+  versionLabel: "My version",
+  versionLatest: (v) => `Latest (v${v})`,
+  versionChoice: (c) =>
+    c.below ? `Below v${c.min}` : c.top ? `v${c.min}+` : c.max ? `v${c.min} – ${c.max}` : `v${c.min}`,
+  versionHint: "Only items with a verified version are compared. Removed or renamed options are not covered",
   docs: "Docs",
   newWindow: "(opens in new window)",
   expandsTo: "Expands to",

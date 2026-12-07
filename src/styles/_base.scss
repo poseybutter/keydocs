@@ -110,6 +110,19 @@ code, pre, kbd {
   }
 }
 
+// 네이티브 select (내 버전 고르기). 화살표·목록은 브라우저 기본 그대로, 터치 영역 40px
+.select {
+  min-height: h(md);
+  padding: 0 sp(2) 0 sp(3);
+  border: 1px solid var(--line-normal);
+  border-radius: $radius-md;
+  background-color: var(--bg-normal);
+  color: var(--label-normal);
+  @include type(label1, 600);
+  cursor: pointer;
+  @include focus-ring;
+}
+
 // 공통 세그먼트 컨트롤 (안쪽 반경 = 바깥 반경 - 패딩)
 .seg {
   display: inline-flex;

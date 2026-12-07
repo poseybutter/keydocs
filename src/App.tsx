@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { Category, CategoryId, Keymap, Os, Tool } from "./types/item";
+import type { Category, CategoryId, Keymap, Library, OptionItem, Os, Tool } from "./types/item";
 import { allItems } from "./data";
 import { categories } from "./data/categories";
 import { resolveForTool, targetOf, type Resolved } from "./lib/resolve";
@@ -8,9 +8,10 @@ import { OS_LABEL, OS_ORDER, matchesCombo } from "./lib/keys";
 import { detectOs, isExtension, load, save } from "./lib/storage";
 import { currentSection } from "./lib/scroll";
 import { catDesc, catLabel, t } from "./lib/i18n";
+import { versionChoices, versionLabel, type VersionChoice } from "./lib/version";
 import { Header } from "./components/Header";
 import { SearchBar } from "./components/SearchBar";
-import { ToolSegment, type Scope } from "./components/Chips";
+import { ToolSegment, VersionBar, type Scope } from "./components/Chips";
 import { CatMenu } from "./components/CatMenu";
 import { OptionRow, ShortcutRow, SnippetCard } from "./components/ItemViews";
 import { Lnb } from "./components/Lnb";
@@ -19,6 +20,18 @@ import { HitFilter, JumpNav, type JumpTarget } from "./components/InPageNav";
 
 /** 단축키가 없는 카테고리. 여기서는 키로 찾기를 꺼요 */
 const NO_CAPTURE: Scope[] = categories.filter((c) => c.type !== "shortcut").map((c) => c.id);
+
+// "내 버전" select: 옵션 카테고리마다 라이브러리 · 기준 버전 · 고를 수 있는 버전 (since가 있는 것만)
+type LibInfo = { name: Library; range: string; choices: VersionChoice[] };
+const LIB_OF = new Map<CategoryId, LibInfo>();
+for (const c of categories) {
+  const opts = allItems.filter((i): i is OptionItem => i.kind === "option" && i.category === c.id);
+  const sinces = opts.flatMap((o) => (o.since ? [o.since] : []));
+  if (!sinces.length) continue;
+  const { name, versionRange } = opts[0].library;
+  LIB_OF.set(c.id, { name, range: versionRange, choices: versionChoices(sinces, versionRange) });
+}
+const CHOICES_BY_LIB = new Map([...LIB_OF.values()].map((l) => [l.name, l.choices]));
 
 // #swiper 같은 해시로 카테고리를 바로 열어요 (공유용)
 const SCOPES: Scope[] = ["all", "fav", ...categories.map((c) => c.id)];
@@ -64,6 +77,7 @@ export default function App() {
   const [keymap, setKeymap] = useState<Keymap>(() => load("keydocs:keymap", "vscode"));
   const [scope, setScope] = useState<Scope>(() => scopeFromHash() ?? load("keydocs:scope", "all"));
   const [favs, setFavs] = useState<string[]>(() => load("keydocs:favs", []));
+  const [libVersion, setLibVersion] = useState<Partial<Record<Library, string>>>(() => load("keydocs:libVersion", {}));
   const [query, setQuery] = useState("");
   const [capture, setCapture] = useState(false);
   const [captured, setCaptured] = useState<string[] | null>(null);
@@ -76,6 +90,12 @@ export default function App() {
   useEffect(() => save("keydocs:tool", tool), [tool]);
   useEffect(() => save("keydocs:keymap", keymap), [keymap]);
   useEffect(() => save("keydocs:favs", favs), [favs]);
+  useEffect(() => save("keydocs:libVersion", libVersion), [libVersion]);
+  // 저장된 값이 지금 선택지에 없으면(데이터가 바뀐 경우) 최신으로
+  const versionFor = (name: Library) => {
+    const v = libVersion[name];
+    return v && CHOICES_BY_LIB.get(name)?.some((c) => c.value === v) ? v : undefined;
+  };
   useEffect(() => {
     save("keydocs:scope", scope);
     const url = scope === "all" ? window.location.pathname + window.location.search : `#${scope}`;
@@ -186,6 +206,7 @@ export default function App() {
   }, [results, query]);
 
   const currentCat = categories.find((c) => c.id === scope);
+  const currentLib = LIB_OF.get(scope as CategoryId);
   const showHome = scope === "all" && !searching;
 
   // 카테고리 안 목차: 소제목이 2개 이상일 때만
@@ -342,6 +363,14 @@ export default function App() {
           {showToolBar && (
             <ToolSegment value={tool} onChange={setTool} keymap={keymap} onKeymapChange={setKeymap} lnbCovers={scope === "editor"} />
           )}
+          {currentLib && (
+            <VersionBar
+              latest={versionLabel(currentLib.range)}
+              choices={currentLib.choices}
+              value={versionFor(currentLib.name) ?? ""}
+              onChange={(v) => setLibVersion((prev) => ({ ...prev, [currentLib.name]: v || undefined }))}
+            />
+          )}
 
           <p className={`status${statusText ? "" : " blind"}`} role="status" aria-live="polite">
             {statusText}
@@ -395,7 +424,7 @@ export default function App() {
                             <ul className="rows">
                               {b.items.map((i) =>
                                 i.kind === "option" ? (
-                                  <OptionRow key={i.id} item={i} q={query} fav={favs.includes(i.id)} onToggleFav={() => toggleFav(i.id)} onCopy={copy} />
+                                  <OptionRow key={i.id} item={i} q={query} fav={favs.includes(i.id)} onToggleFav={() => toggleFav(i.id)} onCopy={copy} version={versionFor(i.library.name)} />
                                 ) : (
                                   <ShortcutRow key={i.id} item={i} q={query} fav={favs.includes(i.id)} onToggleFav={() => toggleFav(i.id)} />
                                 )

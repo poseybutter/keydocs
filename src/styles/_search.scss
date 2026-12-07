@@ -176,6 +176,12 @@
     @include type(label1, 600);
   }
 
+  // 내 버전을 골랐을 때 비교 한계 안내
+  &__hint {
+    color: var(--label-alternative);
+    @include type(label2);
+  }
+
   // 에디터 기준 / IntelliJ 키맵, 한 묶음씩
   &__group {
     display: flex;

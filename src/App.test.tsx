@@ -120,6 +120,26 @@ describe("App 흐름", () => {
     expect(old.querySelector(".spec")?.textContent).toContain("추가 버전v1.33.0");
   });
 
+  it("내 버전을 고르면 그 버전에 없는 옵션은 옅게, 중간 버전부터면 배지만", () => {
+    click(all(".card").find((c) => c.textContent?.includes("Swiper")));
+    const select = q("#version-select") as HTMLSelectElement;
+    expect(select.value).toBe("");
+    const row = (name: string) => all(".row").find((r) => r.querySelector(".opt__name")?.textContent === name)!;
+
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(select, "6");
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(row("rewind").classList).toContain("is-missing");
+    expect(row("rewind").querySelector(".blind")?.textContent).toContain("이 버전에 없음");
+    expect(row("slidesPerView").classList).not.toContain("is-missing");
+    // 6.6.0부터: v6 안에서는 중간부터라 옅게 하지 않고 배지만
+    expect(row("autoplay.pauseOnMouseEnter").classList).not.toContain("is-missing");
+    expect(row("autoplay.pauseOnMouseEnter").querySelector(".badge--since")).not.toBeNull();
+    expect(q(".tool-bar__hint")).not.toBeNull();
+    expect(JSON.parse(localStorage.getItem("keydocs:libVersion")!)).toEqual({ swiper: "6" });
+  });
+
   it("펼칠 설명이 없는 단축키는 누를 수 없는 줄이에요", () => {
     type("굵게");
     const plain = all(".row--key").find((r) => !r.querySelector(".row__toggle"));

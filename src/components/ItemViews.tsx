@@ -6,7 +6,7 @@ import { KeyCols } from "./Kbd";
 import { Hl } from "./Highlight";
 import { RichText } from "./RichText";
 import { t } from "../lib/i18n";
-import { isRecent, versionLabel } from "../lib/version";
+import { availability, isRecent, versionLabel } from "../lib/version";
 
 const TOOL_LABEL: Record<Tool, string> = { vscode: "VS Code", cursor: "Cursor", intellij: "IntelliJ" };
 
@@ -63,12 +63,12 @@ type Common = { os: Os; fav: boolean; onToggleFav: () => void; /** 검색어. �
  * 처음 보는 화면에 정보가 너무 많으면 오히려 못 찾아서요. 펼칠 게 없으면 누를 수도 없게 둬요.
  * 펼치기 버튼은 줄 전체를 덮는 투명 버튼이에요. 버튼 안에 버튼(이름 복사)을 넣을 수 없어서요
  */
-function Row({ id, head, children, fav, onToggleFav, title, variant }: { id: string; head: React.ReactNode; children: React.ReactNode; fav: boolean; onToggleFav: () => void; title: string; variant?: "key" | "opt" }) {
+function Row({ id, head, children, fav, onToggleFav, title, variant, muted }: { id: string; head: React.ReactNode; children: React.ReactNode; fav: boolean; onToggleFav: () => void; title: string; variant?: "key" | "opt"; /** 고른 버전에 없는 옵션 */ muted?: boolean }) {
   const [open, setOpen] = useState(false);
   const bodyId = `row-${id}`;
   const hasBody = Children.toArray(children).length > 0;
   return (
-    <li className={`row${variant ? ` row--${variant}` : ""}${open ? " is-open" : ""}`}>
+    <li className={`row${variant ? ` row--${variant}` : ""}${open ? " is-open" : ""}${muted ? " is-missing" : ""}`}>
       <button
         type="button"
         className="fav row__fav"
@@ -138,14 +138,18 @@ export function ShortcutRow({ item, fav, onToggleFav, q }: Omit<Common, "os"> & 
   );
 }
 
-export function OptionRow({ item, fav, onToggleFav, onCopy, q }: Omit<Common, "os"> & { item: OptionItem; onCopy: (text: string) => void }) {
+export function OptionRow({ item, fav, onToggleFav, onCopy, q, version }: Omit<Common, "os"> & { item: OptionItem; onCopy: (text: string) => void; /** 고른 "내 버전". 없으면 최신 */ version?: string }) {
   // "a · b"처럼 여러 개를 묶은 건 그대로 붙여 넣을 수 없어서 복사 버튼을 빼요
   const copyable = !item.name.includes(" · ");
   const type = item.type && item.type !== "method" ? item.type : undefined;
+  const avail = availability(item.since, version);
+  // 버전을 골랐으면 그 버전 기준(없음 · 중간부터)만, 안 골랐으면 최근에 들어온 것만 배지
+  const showRecent = !version && item.since && isRecent(item.library.name, item.since);
   return (
     <Row
       id={item.id}
       variant="opt"
+      muted={avail === "missing"}
       fav={fav}
       onToggleFav={onToggleFav}
       title={item.name}
@@ -158,10 +162,10 @@ export function OptionRow({ item, fav, onToggleFav, onCopy, q }: Omit<Common, "o
                 <Icon name="copy" size={16} />
               </button>
             )}
-            {item.since && isRecent(item.library.name, item.since) && (
-              <span className="badge badge--since">
+            {(showRecent || avail !== "ok") && (
+              <span className={`badge ${avail === "missing" ? "badge--missing" : "badge--since"}`}>
                 <span aria-hidden="true">v{item.since}+</span>
-                <span className="blind">{t().sinceOf(item.since)}</span>
+                <span className="blind">{avail === "missing" ? t().missingOf(item.since!) : t().sinceOf(item.since!)}</span>
               </span>
             )}
           </span>
