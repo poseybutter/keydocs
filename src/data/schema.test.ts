@@ -21,7 +21,7 @@ const isHttps = (s: string) => {
   }
 };
 
-/** 접두어 → 라이브러리 (docs/ROADMAP.md 접두어 규칙) */
+/** 접두어 → 라이브러리 (스니펫 prefix는 라이브러리와 맞아야 함) */
 const PREFIX: Record<string, Library> = { sw: "swiper", gs: "gsap", ln: "lenis", mx: "sass", jq: "jquery" };
 
 describe("데이터 스키마", () => {
