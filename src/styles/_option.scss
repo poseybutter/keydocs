@@ -24,6 +24,9 @@
   &__copy {
     margin-block: -(sp(2)); // 줄 높이는 글자 기준으로 유지
   }
+  &__label > .badge {
+    flex: none; // 이름이 길어도 since 배지는 안 줄어들게
+  }
   &__name {
     color: var(--primary-strong);
     @include type(body2, 700);

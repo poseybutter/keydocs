@@ -145,7 +145,9 @@ code, pre, kbd {
   white-space: nowrap;
   vertical-align: middle;
 
-  &--lib {
+  // since 배지: 최근 버전에 들어온 옵션 (옅은 파란 면 위 글자는 --primary-strong)
+  &--lib,
+  &--since {
     background-color: var(--primary-weak);
     color: var(--primary-strong);
   }

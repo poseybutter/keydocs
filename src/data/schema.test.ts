@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { allItems } from "./index";
 import { compareVersions, majorOf, parseRange } from "../lib/version";
+import { SINCE as JQUERY_SINCE } from "./jquery";
+import { SINCE as SCSS_SINCE } from "./scss";
 import type { Item, Library, LibraryRef, SnippetItem } from "../types/item";
 
 // 데이터 스키마 검사. 다른 입구(VS Code 확장, MCP)가 같은 JSON을 읽어서 여기서 막아요
@@ -60,6 +62,28 @@ describe("데이터 스키마", () => {
     }
     const mixed = [...byLib].filter(([, v]) => v.size > 1).map(([n, v]) => `${n}: ${[...v].join(", ")}`);
     expect(mixed).toEqual([]);
+  });
+});
+
+describe("since (처음 들어온 버전)", () => {
+  const withSince = allItems.filter((i) => i.kind === "option" && i.since !== undefined);
+
+  it("버전 꼴이고 지금 버전 범위 상한보다 낮아요", () => {
+    const wrong = withSince.filter((i) => {
+      if (i.kind !== "option") return true;
+      const r = parseRange(i.library.versionRange);
+      return !/^\d+(\.\d+){0,2}$/.test(i.since!) || !r || compareVersions(i.since!, r.max) >= 0;
+    });
+    expect(wrong.map((i) => i.id)).toEqual([]);
+  });
+
+  it("SINCE 표의 id가 전부 실제 항목이에요 (오타 방지)", () => {
+    const ids = new Set(allItems.map((i) => i.id));
+    const missing = [
+      ...Object.keys(JQUERY_SINCE).map((k) => `jquery-${k}`),
+      ...Object.keys(SCSS_SINCE).map((k) => `scss-${k}`),
+    ].filter((id) => !ids.has(id));
+    expect(missing).toEqual([]);
   });
 });
 
