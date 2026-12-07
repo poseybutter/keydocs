@@ -1,5 +1,5 @@
 // 검색 결과(Resolved) → QuickPick 한 줄. vscode 모듈을 안 써서 vitest로 바로 테스트해요
-import type { Os } from "../../src/types/item";
+import type { CategoryId, Os, Tool } from "../../src/types/item";
 import { allItems } from "../../src/data";
 import { categories } from "../../src/data/categories";
 import { labelOf, steps, OS_LABEL } from "../../src/lib/keys";
@@ -96,13 +96,56 @@ export function toPick(item: Resolved, os: Os): Pick {
   };
 }
 
-/** VS Code 기준으로 푼 전체 데이터. Cursor 감지는 3단계에서 */
-const ITEMS: Resolved[] = allItems.map((i) => resolveForTool(i, "vscode")).filter((i): i is Resolved => i !== null);
+/** 확장이 도는 에디터. vscode.env.appName이 "Cursor"면 cursor (Cursor product.json의 nameLong) */
+export type EditorTool = Extract<Tool, "vscode" | "cursor">;
 
-/** 검색어가 비면 넣을 수 있는 옵션·스니펫을 먼저, 단축키는 뒤로 */
-export function findPicks(query: string, os: Os, items: Resolved[] = ITEMS): Pick[] {
+/** 에디터 기준으로 푼 전체 데이터. Cursor 전용 단축키는 Cursor에서만 나와요 */
+const cache = new Map<EditorTool, Resolved[]>();
+function itemsFor(tool: EditorTool): Resolved[] {
+  let items = cache.get(tool);
+  if (!items) {
+    items = allItems.map((i) => resolveForTool(i, tool)).filter((i): i is Resolved => i !== null);
+    cache.set(tool, items);
+  }
+  return items;
+}
+
+const JS: CategoryId[] = ["swiper", "gsap", "lenis", "jquery", "react"];
+/** 파일 언어(languageId) → 먼저 보여줄 카테고리 (앞에 있을수록 먼저) */
+const LANG_FIRST: Record<string, CategoryId[]> = {
+  scss: ["scss"],
+  sass: ["scss"],
+  css: ["scss"],
+  html: ["emmet"],
+  javascript: JS,
+  typescript: JS,
+  javascriptreact: ["react", "gsap", "swiper", "lenis"],
+  typescriptreact: ["react", "gsap", "swiper", "lenis"],
+};
+/**
+ * 지금 파일에 맞는 카테고리에 더하는 점수. 이름이 정확히 맞는 것(100)은 못 넘고,
+ * "키워드에 들어감"(40) 정도를 "키워드와 같음"(55) 바로 아래까지 올려요
+ */
+const LANG_BONUS = 10;
+/** 에디터 밖 프로그램(Figma·Excel·한글 …) 단축키는 같은 만큼 내려요. 빠지진 않고 순서만 뒤로 */
+const otherApp = (i: Resolved) => i.kind === "shortcut" && i.category !== "editor";
+
+export function findPicks(query: string, os: Os, ctx: { tool?: EditorTool; languageId?: string } = {}): Pick[] {
+  const items = itemsFor(ctx.tool ?? "vscode");
+  const first = (ctx.languageId && LANG_FIRST[ctx.languageId]) || [];
   const hits = query.trim()
-    ? searchItems(items, query, os)
-    : [...items.filter((i) => i.kind !== "shortcut"), ...items.filter((i) => i.kind === "shortcut")];
+    ? searchItems(items, query, os, (i) => (first.includes(i.category) ? LANG_BONUS : otherApp(i) ? -LANG_BONUS : 0))
+    : emptyOrder(items, first);
   return hits.map((i) => toPick(i, os));
+}
+
+/** 검색어가 비면: 지금 파일에 맞는 카테고리(정한 순서) → 나머지 옵션·스니펫 → 에디터 단축키 → 다른 프로그램 단축키 */
+function emptyOrder(items: Resolved[], first: CategoryId[]): Resolved[] {
+  const rank = (i: Resolved) => {
+    const f = first.indexOf(i.category);
+    if (f >= 0) return f;
+    return first.length + (i.kind !== "shortcut" ? 0 : otherApp(i) ? 2 : 1);
+  };
+  // sort는 같은 순위끼리 원래 순서를 지켜요 (ES2019부터 안정 정렬)
+  return [...items].sort((a, b) => rank(a) - rank(b));
 }

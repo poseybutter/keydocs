@@ -1,11 +1,13 @@
 // 한국어로 검색해서 넣기 (Ctrl+Alt+/ / ⌘⌥/, Ctrl+Alt+K는 Claude Code가 써서 피함). 검색·표시는 pick.ts(웹 앱 search.ts 그대로), 여기선 VS Code 화면만
 import * as vscode from "vscode";
 import type { Os } from "../../src/types/item";
-import { findPicks, type Pick } from "./pick";
+import { findPicks, type EditorTool, type Pick } from "./pick";
 
 // @types/node 없이 OS만 알면 돼서 필요한 것만 선언 (확장은 Node에서 돌아요)
 declare const process: { platform: string };
 const OS: Os = process.platform === "darwin" ? "mac" : "win";
+// Cursor의 product.json nameLong이 "Cursor" (VS Code는 "Visual Studio Code")
+const TOOL: EditorTool = /cursor/i.test(vscode.env.appName) ? "cursor" : "vscode";
 
 type Item = vscode.QuickPickItem & { pick: Pick };
 
@@ -33,7 +35,7 @@ export function activate(context: vscode.ExtensionContext) {
 
       const update = (q: string) => {
         // VS Code 기본 거르기는 label(영어) 기준이라 한국어 입력이면 다 숨어요 → 우리가 거른 건 alwaysShow
-        qp.items = findPicks(q, OS).map((pick) => ({
+        qp.items = findPicks(q, OS, { tool: TOOL, languageId: editor?.document.languageId }).map((pick) => ({
           label: pick.label,
           description: pick.description,
           detail: pick.detail,
