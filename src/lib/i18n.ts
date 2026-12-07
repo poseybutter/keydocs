@@ -77,7 +77,7 @@ const ko = {
   hitFilter: "검색 결과 거르기",
   jumpNav: "이 페이지 목차",
 
-  tip: "실무 팁",
+  tip: "팁",
   detail: (title: string) => `${title} 상세 설명`,
   copyName: "이름 복사",
   copyNameOf: (name: string) => `${name} 이름 복사`,
@@ -153,7 +153,7 @@ const en: Strings = {
   hitFilter: "Filter results",
   jumpNav: "On this page",
 
-  tip: "Pro tip",
+  tip: "Tip",
   detail: (title) => `${title} details`,
   copyName: "Copy name",
   copyNameOf: (name) => `Copy ${name}`,

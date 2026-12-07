@@ -34,7 +34,7 @@ function FavButton({ on, onToggle, title }: { on: boolean; onToggle: () => void;
   );
 }
 
-// 실무 팁: 제목을 달아서 메모(동작 설명)와 구분해요
+// 팁: 제목을 달아서 메모(동작 설명)와 구분해요
 function Tip({ text }: { text: string }) {
   return (
     <div className="tip">
