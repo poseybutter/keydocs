@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "build:ext": "tsc -b && vite build --mode ext && node scripts/build-ext.mjs",
+    "build:data": "node scripts/build-data.mjs",
     "icons": "node scripts/icons.mjs",
     "check:links": "node scripts/check-links.mjs",
     "check:versions": "node scripts/check-versions.mjs",

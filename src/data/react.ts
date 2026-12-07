@@ -8,6 +8,7 @@ const BLOG_19 = "https://react.dev/blog/2024/12/05/react-19";
 type Opt = { type?: string; note?: string; tip?: string; kw?: string[]; docs?: string };
 const make = (group: string) => (id: string, name: string, title: string, o: Opt = {}): OptionItem => ({
   kind: "option",
+  verified: true,
   category: "react",
   id: `react-${id}`,
   name,
@@ -17,7 +18,7 @@ const make = (group: string) => (id: string, name: string, title: string, o: Opt
   tip: o.tip,
   keywords: ["react", "리액트", ...(o.kw ?? [])],
   group,
-  library: { name: "react", version: "19" },
+  library: { name: "react", versionRange: ">=19 <20" },
   // 따로 안 주면 Hook·API 이름 그대로 react.dev 레퍼런스 주소
   docsUrl: o.docs ?? `${REF}${name}`,
 });

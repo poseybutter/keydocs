@@ -6,6 +6,7 @@ import { KeyCols } from "./Kbd";
 import { Hl } from "./Highlight";
 import { RichText } from "./RichText";
 import { t } from "../lib/i18n";
+import { versionLabel } from "../lib/version";
 
 const TOOL_LABEL: Record<Tool, string> = { vscode: "VS Code", cursor: "Cursor", intellij: "IntelliJ" };
 
@@ -205,7 +206,7 @@ export function SnippetCard({ item, fav, onToggleFav, onCopy, q }: Common & { it
         <div className="snip__meta">
           {item.library && (
             <span className="badge badge--lib">
-              {LIB_LABEL[item.library.name]} v{item.library.version}
+              {LIB_LABEL[item.library.name]} v{versionLabel(item.library.versionRange)}
             </span>
           )}
         </div>

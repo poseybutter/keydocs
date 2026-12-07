@@ -39,6 +39,7 @@ npm run dev        # http://localhost:5173 (포트 고정, 사용 중이면 에�
 npx vitest run     # 테스트 1회 (npm test는 watch 모드)
 npm run build      # dist/ 생성
 npm run build:ext  # 확장 프로그램 zip → release/keydocs-<버전>.zip
+npm run build:data # 데이터 JSON → generated/keydocs.json
 npm run check:links # 공식 문서 링크·#앵커 검사 (버전 올린 뒤)
 npm run check:versions # 라이브러리 새 메이저 버전 확인
 ```
@@ -94,7 +95,7 @@ s("table", "표 만들기", win("ctrl+N, T"), ["table"]);                    // 
 
 - 문구는 명사형 마무리: "복사 완료", "Mac도 F2 가능"
 - `keywords`는 한글 검색어를 넉넉하게 (검색 품질에 가장 큰 영향)
-- 불확실한 키·옵션은 `note`에 "확인 필요" 표시
+- 불확실한 키·옵션은 `note`에 "확인 필요" 표시 + `verified: false`
 
 ## 확인 필요 데이터
 

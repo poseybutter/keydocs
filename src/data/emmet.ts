@@ -2,6 +2,7 @@ import type { SnippetItem } from "../types/item";
 
 const e = (id: string, title: string, code: string, preview: string, keywords: string[], note?: string, lang: SnippetItem["lang"] = "emmet"): SnippetItem => ({
   kind: "snippet",
+  verified: true,
   category: "emmet",
   id: `emmet-${id}`,
   title,

@@ -39,6 +39,7 @@ function docsUrl(id: string, name: string): string {
 
 const make = (group: string) => (id: string, name: string, title: string, o: Opt = {}): OptionItem => ({
   kind: "option",
+  verified: true,
   category: "swiper",
   id: `swiper-${id}`,
   name,
@@ -49,7 +50,7 @@ const make = (group: string) => (id: string, name: string, title: string, o: Opt
   tip: o.tip,
   keywords: o.kw ?? [],
   group,
-  library: { name: "swiper", version: "14" },
+  library: { name: "swiper", versionRange: ">=14 <15" },
   docsUrl: docsUrl(id, name),
 });
 

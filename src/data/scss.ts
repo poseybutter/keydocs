@@ -4,6 +4,7 @@ type Opt = { note?: string; tip?: string; kw?: string[] };
 const DOCS = "https://sass-lang.com/documentation/";
 const make = (group: string) => (id: string, name: string, title: string, o: Opt = {}): OptionItem => ({
   kind: "option",
+  verified: true,
   category: "scss",
   id: `scss-${id}`,
   name,
@@ -12,7 +13,7 @@ const make = (group: string) => (id: string, name: string, title: string, o: Opt
   tip: o.tip,
   keywords: o.kw ?? [],
   group,
-  library: { name: "sass", version: "1" },
+  library: { name: "sass", versionRange: ">=1 <2" },
   docsUrl: DOCS,
 });
 
@@ -101,8 +102,10 @@ const syntax: OptionItem[] = [
   val("comment", "// · /* */", "한 줄 주석 · 여러 줄 주석", { note: "//는 CSS에 안 남고, /* */는 남음 (압축 출력이면 빠짐)", kw: ["주석", "comment"] }),
 ];
 
-const sc = (id: string, title: string, code: string, keywords: string[], note?: string): SnippetItem => ({
+// 믹스인은 @mixin · @if · @content만 써서 Dart Sass 1.x 어디서나 동작
+const sc = (id: string, title: string, code: string, keywords: string[], note?: string, tags?: string[]): SnippetItem => ({
   kind: "snippet",
+  verified: true,
   category: "scss",
   id: `scss-${id}`,
   title,
@@ -111,6 +114,9 @@ const sc = (id: string, title: string, code: string, keywords: string[], note?: 
   keywords,
   note,
   group: "자주 쓰는 믹스인",
+  prefix: `mx-${id}`,
+  tags,
+  library: { name: "sass", versionRange: ">=1 <2" },
 });
 
 /** 값이 팀마다 다르지 않은 것만 남겼어요 */
@@ -128,7 +134,7 @@ const mixins: SnippetItem[] = [
   border: 0;
 }
 
-.blind { @include blind; }`, ["blind", "sr-only", "숨김", "스크린리더", "접근성", "ir"], "display:none은 스크린리더도 못 읽음"),
+.blind { @include blind; }`, ["blind", "sr-only", "숨김", "스크린리더", "접근성", "ir"], "display:none은 스크린리더도 못 읽음", ["a11y"]),
   sc("ellipsis", "말줄임 (한 줄 / 여러 줄)", `@mixin ellipsis($lines: 1) {
   overflow: hidden;
   @if $lines == 1 {
@@ -158,7 +164,7 @@ const mixins: SnippetItem[] = [
   }
 }
 
-a, button { @include focus-ring; }`, ["focus", "focus-visible", "포커스", "outline", "접근성", "키보드"], "outline: none만 주고 끝내면 접근성 위반"),
+a, button { @include focus-ring; }`, ["focus", "focus-visible", "포커스", "outline", "접근성", "키보드"], "outline: none만 주고 끝내면 접근성 위반", ["a11y"]),
 ];
 
 export const scss: Array<OptionItem | SnippetItem> = [...syntax, ...mixins];

@@ -44,7 +44,19 @@ type Base = {
   note?: string;
   /** 실무 팁. note와 따로 💡 박스로 보여줘요. 예: "팝업존처럼 등록 개수가 바뀌는 곳에 좋아요" */
   tip?: string;
+  /** 공식 문서로 확인한 데이터인지. note에 "확인 필요"가 있으면 false (테스트로 검사) */
+  verified: boolean;
+  /** 직접 다시 확인한 날 "YYYY-MM-DD". 기존 데이터는 확인 날짜를 몰라서 비워 둬요 */
+  verifiedAt?: string;
+  /** 어디서 가져왔는지 (URL). Chrome 확장·MCP로 저장할 때 채워요 */
+  source?: string;
 };
+
+/**
+ * 이 데이터가 맞는 버전. semver 범위를 ">=14 <15"처럼 하한 + 상한 한 가지 꼴로만 써요.
+ * 라이브러리마다 한 버전만 관리해서 범위도 하나 (docs/ROADMAP.md)
+ */
+export type LibraryRef = { name: Library; versionRange: string };
 
 export type ShortcutItem = Base & {
   kind: "shortcut";
@@ -59,14 +71,21 @@ export type Library = "swiper" | "gsap" | "lenis" | "jquery" | "sass" | "react";
 
 export type SnippetItem = Base & {
   kind: "snippet";
-  lang: "js" | "scss" | "html" | "emmet";
+  lang: "js" | "ts" | "scss" | "html" | "emmet";
+  /** 에디터 자리 표시자(${1:3000}) 포함 가능 */
   code: string;
   /** Emmet처럼 펼친 결과를 보여줄 때 */
   preview?: string;
-  library?: { name: Library; version: string };
+  library?: LibraryRef;
   docsUrl?: string;
   /** 카테고리 안 소제목. 예: "자주 쓰는 믹스인" */
   group?: string;
+  /** 에디터 자동완성 접두어. sw- gs- ln- mx- jq- (Emmet은 에디터에 내장이라 없음) */
+  prefix?: string;
+  /** "convention"(팀 컨벤션), "a11y" 등 */
+  tags?: string[];
+  /** 이전 메이저 버전 문법 (마이그레이션 진단용) */
+  replaces?: { versionRange: string; code: string; note: string }[];
 };
 
 /**
@@ -83,7 +102,7 @@ export type OptionItem = Base & {
   default?: string;
   /** 카테고리 안에서 묶을 소제목. 예: "ScrollTrigger" */
   group?: string;
-  library: { name: Library; version: string };
+  library: LibraryRef;
   docsUrl?: string;
 };
 

@@ -3,6 +3,7 @@ import type { OptionItem } from "../types/item";
 type Opt = { type?: string; def?: string; note?: string; tip?: string; kw?: string[] };
 const make = (group: string) => (id: string, name: string, title: string, o: Opt = {}): OptionItem => ({
   kind: "option",
+  verified: true,
   category: "lenis",
   id: `lenis-${id}`,
   name,
@@ -13,7 +14,7 @@ const make = (group: string) => (id: string, name: string, title: string, o: Opt
   tip: o.tip,
   keywords: ["smooth scroll", "부드러운 스크롤", ...(o.kw ?? [])],
   group,
-  library: { name: "lenis", version: "1" },
+  library: { name: "lenis", versionRange: ">=1 <2" },
   docsUrl: "https://github.com/darkroomengineering/lenis",
 });
 

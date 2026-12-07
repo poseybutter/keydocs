@@ -73,6 +73,7 @@ const DOCS: Record<string, string> = {
 
 const make = (group: string) => (id: string, name: string, title: string, o: Opt = {}): OptionItem => ({
   kind: "option",
+  verified: true,
   category: "gsap",
   id: `gsap-${id}`,
   name,
@@ -83,7 +84,7 @@ const make = (group: string) => (id: string, name: string, title: string, o: Opt
   tip: o.tip,
   keywords: o.kw ?? [],
   group,
-  library: { name: "gsap", version: "3" },
+  library: { name: "gsap", versionRange: ">=3 <4" },
   docsUrl: DOCS[id] ?? (group === "ScrollTrigger" ? ST : V3),
 });
 
