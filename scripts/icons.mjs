@@ -1,4 +1,4 @@
-// public/favicon.svg 로고를 확장 프로그램용 PNG(16/32/48/128)로 그려요.
+// public/favicon.svg 로고를 확장 프로그램용 PNG(16/32/48/128)와 VS Code 확장 아이콘(256)으로 그려요.
 // 의존성 없이 Node zlib만 써요. 로고를 바꾸면 이 도형 값도 같이 바꾸고 `npm run icons` 다시 실행
 import { deflateSync, crc32 } from "node:zlib";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -99,3 +99,7 @@ for (const [size, pad] of [[16, 0], [32, 0], [48, 0], [128, 16]]) {
   writeFileSync(`public/icons/icon-${size}.png`, png(size, render(size, pad)));
   console.log(`public/icons/icon-${size}.png`);
 }
+
+// VS Code 마켓플레이스: 128px 이상 PNG (레티나는 256 권장, SVG 금지). 웹스토어처럼 큰 여백은 없이 살짝만
+writeFileSync("vscode/icon.png", png(256, render(256, 8)));
+console.log("vscode/icon.png");
