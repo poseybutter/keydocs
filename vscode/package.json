@@ -12,7 +12,7 @@
   "contributes": {
     "commands": [{ "command": "keydocs.search", "title": "keydocs: 검색해서 넣기" }],
     "keybindings": [
-      { "command": "keydocs.search", "key": "ctrl+alt+k", "mac": "cmd+alt+k", "when": "editorTextFocus" }
+      { "command": "keydocs.search", "key": "ctrl+alt+/", "mac": "cmd+alt+/", "when": "editorTextFocus" }
     ]
   },
   "scripts": {

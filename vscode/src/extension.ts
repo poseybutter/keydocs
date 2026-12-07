@@ -1,4 +1,4 @@
-// 한국어로 검색해서 넣기 (Ctrl+Alt+K / ⌘⌥K). 검색·표시는 pick.ts(웹 앱 search.ts 그대로), 여기선 VS Code 화면만
+// 한국어로 검색해서 넣기 (Ctrl+Alt+/ / ⌘⌥/, Ctrl+Alt+K는 Claude Code가 써서 피함). 검색·표시는 pick.ts(웹 앱 search.ts 그대로), 여기선 VS Code 화면만
 import * as vscode from "vscode";
 import type { Os } from "../../src/types/item";
 import { findPicks, type Pick } from "./pick";
