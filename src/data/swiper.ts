@@ -37,6 +37,37 @@ function docsUrl(id: string, name: string): string {
   return anchor ? `${DOCS}#${anchor}` : DOCS;
 }
 
+/**
+ * 처음 들어온 버전. Swiper CHANGELOG.md(v3.0.0부터 있음)에서 "New ~" · "add ~"로 적힌 것만 (2026-12-07 확인).
+ * v3 이전부터 있던 기본 옵션(slidesPerView, loop …)과 추가 시점이 안 적힌 것(breakpointsBase, autoplayTimeLeft, hashNavigation …)은 비움.
+ * 여러 개 묶은 건 전부 쓸 수 있는 버전
+ */
+export const SINCE: Record<string, string> = {
+  "auto-height": "3.2.5",
+  parallax: "3.0.3",
+  a11y: "3.0.5",
+  destroy: "3.0.6", // 두 번째 인자 cleanStyles
+  "real-index": "3.4.0",
+  zoom: "3.4.0",
+  virtual: "4.0.0",
+  "watch-overflow": "4.1.0", // 7.0.0부터 기본값 true
+  "autoplay-reverse": "4.1.0",
+  "slide-to": "4.1.5", // slideToLoop()
+  "center-insufficient": "4.4.0",
+  thumbs: "4.4.0",
+  "css-mode": "5.0.0",
+  "autoplay-hover": "6.6.0",
+  enabled: "6.6.0", // enabled · enable() · disable()
+  modules: "7.0.0",
+  grid: "7.0.0", // slidesPerColumn → Grid 모듈
+  creative: "7.0.0",
+  cards: "7.0.0",
+  "per-group-auto": "7.0.0",
+  rewind: "7.4.0",
+  element: "9.0.0",
+  lazy: "9.0.0", // Lazy 모듈 대신 네이티브 loading="lazy"
+};
+
 const make = (group: string) => (id: string, name: string, title: string, o: Opt = {}): OptionItem => ({
   kind: "option",
   verified: true,
@@ -46,6 +77,7 @@ const make = (group: string) => (id: string, name: string, title: string, o: Opt
   title,
   type: o.type,
   default: o.def,
+  since: SINCE[id],
   note: o.note,
   tip: o.tip,
   keywords: o.kw ?? [],

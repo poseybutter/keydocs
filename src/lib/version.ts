@@ -32,6 +32,7 @@ export function compareVersions(a: string, b: string): number {
  * 전부 달면 배지가 잡음이 돼서, 라이브러리마다 "예전 프로젝트에 없을 수도 있는" 기준을 정해요. 없으면 배지 없음
  */
 export const RECENT_SINCE: Partial<Record<Library, string>> = {
+  swiper: "7.0", // v7에서 모듈·Grid·클래스 이름이 크게 바뀜. 예전 v4~6 프로젝트 유지보수 때 걸리는 것
   jquery: "3.0", // 회사 기준 3.7. 3.x에서 들어온 메서드만
   sass: "1.60", // 1.23 모듈 시스템은 이제 기본. 1.69 first-class 믹스인, 1.79 색 공간, 1.92 mixed-decls 정도
 };
