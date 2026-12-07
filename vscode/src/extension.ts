@@ -1,34 +1,52 @@
-// 0단계 시험판: 한국어로 쳐도 결과가 안 사라지는지(alwaysShow), 우리가 정한 순서가 유지되는지 확인용.
-// 결과는 일부러 알파벳 역순(zoom → loop → autoplay.delay)으로 둬요. VS Code가 다시 정렬하면 바로 보여요
+// 한국어로 검색해서 넣기 (Ctrl+Alt+K / ⌘⌥K). 검색·표시는 pick.ts(웹 앱 search.ts 그대로), 여기선 VS Code 화면만
 import * as vscode from "vscode";
-import { versionLabel } from "../../src/lib/version";
+import type { Os } from "../../src/types/item";
+import { findPicks, type Pick } from "./pick";
 
-type Sample = { label: string; description: string; keywords: string[]; code: string };
+// @types/node 없이 OS만 알면 돼서 필요한 것만 선언 (확장은 Node에서 돌아요)
+declare const process: { platform: string };
+const OS: Os = process.platform === "darwin" ? "mac" : "win";
 
-const SAMPLES: Sample[] = [
-  { label: "zoom", description: "Swiper · 확대", keywords: ["확대", "줌", "자동"], code: "zoom: ${1:true}," },
-  { label: "loop", description: "Swiper · 무한 반복", keywords: ["무한", "반복", "자동"], code: "loop: ${1:false}," },
-  { label: "autoplay.delay", description: "Swiper · 자동재생 간격", keywords: ["자동재생", "간격", "자동"], code: "autoplay: {\n\tdelay: ${1:3000},\n}," },
-];
+type Item = vscode.QuickPickItem & { pick: Pick };
+
+async function run(editor: vscode.TextEditor | undefined, pick: Pick) {
+  const { action } = pick;
+  if (action.type === "info") {
+    const DOCS = "공식 문서";
+    const choice = await vscode.window.showInformationMessage(action.message, ...(action.url ? [DOCS] : []));
+    if (choice === DOCS && action.url) vscode.env.openExternal(vscode.Uri.parse(action.url));
+    return;
+  }
+  if (!editor) return;
+  // text도 SnippetString으로 넣으면 들여쓰기 맞춤 · 여러 커서가 snippet과 똑같이 동작해요
+  const snippet = action.type === "snippet" ? new vscode.SnippetString(action.code) : new vscode.SnippetString().appendText(action.text);
+  editor.insertSnippet(snippet);
+}
 
 export function activate(context: vscode.ExtensionContext) {
   context.subscriptions.push(
     vscode.commands.registerCommand("keydocs.search", () => {
       const editor = vscode.window.activeTextEditor;
-      const qp = vscode.window.createQuickPick<vscode.QuickPickItem & { code: string }>();
-      qp.placeholder = `한국어로 검색 (예: 자동) · 공용 코드 연결 확인: Swiper v${versionLabel(">=14 <15")}`;
+      const qp = vscode.window.createQuickPick<Item>();
+      qp.placeholder = "한국어로 검색 (예: 자동재생, 간격, 말줄임)";
+      qp.matchOnDetail = false;
 
       const update = (q: string) => {
-        const hits = q ? SAMPLES.filter((s) => s.keywords.some((k) => k.includes(q)) || s.label.includes(q)) : SAMPLES;
         // VS Code 기본 거르기는 label(영어) 기준이라 한국어 입력이면 다 숨어요 → 우리가 거른 건 alwaysShow
-        qp.items = hits.map((s) => ({ label: s.label, description: s.description, detail: s.code.replace(/\$\{\d+:([^}]*)\}/g, "$1"), code: s.code, alwaysShow: true }));
+        qp.items = findPicks(q, OS).map((pick) => ({
+          label: pick.label,
+          description: pick.description,
+          detail: pick.detail,
+          alwaysShow: true,
+          pick,
+        }));
       };
       update("");
       qp.onDidChangeValue(update);
       qp.onDidAccept(() => {
         const picked = qp.selectedItems[0];
         qp.hide();
-        if (picked && editor) editor.insertSnippet(new vscode.SnippetString(picked.code));
+        if (picked) run(editor, picked.pick);
       });
       qp.onDidHide(() => qp.dispose());
       qp.show();

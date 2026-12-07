@@ -1,7 +1,8 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2022"],
+    // DOM은 타입만: 웹 앱 lib/keys.ts가 KeyboardEvent 타입을 써요 (확장에서 DOM API는 안 씀)
+    "lib": ["ES2022", "DOM"],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "strict": true,
