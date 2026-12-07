@@ -54,7 +54,7 @@ type Base = {
 
 /**
  * 이 데이터가 맞는 버전. semver 범위를 ">=14 <15"처럼 하한 + 상한 한 가지 꼴로만 써요.
- * 라이브러리마다 한 버전만 관리해서 범위도 하나 (docs/ROADMAP.md)
+ * 라이브러리마다 한 버전만 관리해서 범위도 하나 (예전 버전 프로젝트가 거의 없어서 버전 탭 없음)
  */
 export type LibraryRef = { name: Library; versionRange: string };
 
