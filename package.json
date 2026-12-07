@@ -4,11 +4,16 @@
   "version": "0.1.0",
   "description": "keydocs: Shortcut & Cheat Sheet Search — 단축키·옵션·스니펫 검색",
   "type": "module",
+  "workspaces": [
+    "vscode"
+  ],
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "build:ext": "tsc -b && vite build --mode ext && node scripts/build-ext.mjs",
     "build:data": "node scripts/build-data.mjs",
+    "build:vscode": "npm run build -w vscode",
+    "package:vscode": "npm run package -w vscode",
     "icons": "node scripts/icons.mjs",
     "check:links": "node scripts/check-links.mjs",
     "check:versions": "node scripts/check-versions.mjs",

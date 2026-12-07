@@ -1,0 +1,26 @@
+{
+  "name": "keydocs-vscode",
+  "displayName": "keydocs",
+  "description": "한국어로 검색해서 Swiper · GSAP · SCSS 옵션과 스니펫을 바로 넣기",
+  "version": "0.0.1",
+  "publisher": "poseybutter",
+  "license": "UNLICENSED",
+  "repository": { "type": "git", "url": "https://github.com/poseybutter/keydocs.git" },
+  "engines": { "vscode": "^1.74.0" },
+  "categories": ["Snippets", "Other"],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [{ "command": "keydocs.search", "title": "keydocs: 검색해서 넣기" }],
+    "keybindings": [
+      { "command": "keydocs.search", "key": "ctrl+alt+k", "mac": "cmd+alt+k", "when": "editorTextFocus" }
+    ]
+  },
+  "scripts": {
+    "build": "vite build",
+    "package": "vite build && vsce package --no-dependencies --skip-license"
+  },
+  "devDependencies": {
+    "@types/vscode": "~1.74.0",
+    "@vscode/vsce": "^4.1.1"
+  }
+}
