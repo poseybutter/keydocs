@@ -9,3 +9,8 @@ release
 *.tsbuildinfo
 generated
 *.vsix
+
+# 개발용 문서 (AI 작업 지침 · 내부 로드맵). 사용자용 문서(README 등)만 올림
+CLAUDE.md
+docs/ROADMAP.md
+.claude
