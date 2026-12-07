@@ -3,6 +3,7 @@ import { allItems } from "./index";
 import { compareVersions, majorOf, parseRange } from "../lib/version";
 import { SINCE as JQUERY_SINCE } from "./jquery";
 import { SINCE as SCSS_SINCE } from "./scss";
+import { SINCE as SWIPER_SINCE } from "./swiper";
 import type { Item, Library, LibraryRef, SnippetItem } from "../types/item";
 
 // 데이터 스키마 검사. 다른 입구(VS Code 확장, MCP)가 같은 JSON을 읽어서 여기서 막아요
@@ -82,6 +83,7 @@ describe("since (처음 들어온 버전)", () => {
     const missing = [
       ...Object.keys(JQUERY_SINCE).map((k) => `jquery-${k}`),
       ...Object.keys(SCSS_SINCE).map((k) => `scss-${k}`),
+      ...Object.keys(SWIPER_SINCE).map((k) => `swiper-${k}`),
     ].filter((id) => !ids.has(id));
     expect(missing).toEqual([]);
   });
