@@ -1,5 +1,6 @@
 import type { CategoryId, Keymap, Tool } from "../types/item";
 import { t } from "../lib/i18n";
+import type { VersionChoice } from "../lib/version";
 
 export type Scope = "all" | "fav" | CategoryId;
 
@@ -56,6 +57,37 @@ export function ToolSegment({
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * 라이브러리 카테고리 위 "내 버전" select. 고르면 그 버전에 없는 옵션을 옅게 표시해요.
+ * 선택지가 길 수 있어서(Swiper v13~v3) 세그먼트 대신 네이티브 select
+ */
+export function VersionBar({
+  latest,
+  choices,
+  value,
+  onChange,
+}: {
+  latest: string;
+  choices: VersionChoice[];
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <div className="tool-bar">
+      <div className="tool-bar__group">
+        <label className="tool-bar__label" htmlFor="version-select">{t().versionLabel}</label>
+        <select id="version-select" className="select" value={value} onChange={(e) => onChange(e.target.value)}>
+          <option value="">{t().versionLatest(latest)}</option>
+          {choices.map((c) => (
+            <option key={c.value} value={c.value}>{t().versionChoice(c)}</option>
+          ))}
+        </select>
+      </div>
+      {value && <p className="tool-bar__hint">{t().versionHint}</p>}
     </div>
   );
 }

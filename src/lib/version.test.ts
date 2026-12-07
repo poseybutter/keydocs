@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compareVersions, majorOf, parseRange, versionLabel } from "./version";
+import { availability, compareVersions, majorOf, parseRange, versionChoices, versionLabel } from "./version";
 
 describe("versionRange", () => {
   it("하한 + 상한 꼴만 읽어요", () => {
@@ -18,5 +18,34 @@ describe("versionRange", () => {
     expect(compareVersions("3.7", "4")).toBeLessThan(0);
     expect(compareVersions("4", "4.0.0")).toBe(0);
     expect(compareVersions("14.1", "14")).toBeGreaterThan(0);
+  });
+});
+
+describe("내 버전 고르기", () => {
+  it("since가 걸친 메이저가 3개 이상이면 메이저 단위", () => {
+    expect(versionChoices(["3.4.0", "7.4.0", "9.0.0"], ">=14 <15").map((c) => c.value)).toEqual(
+      ["13", "12", "11", "10", "9", "8", "7", "6", "5", "4", "3"]
+    );
+  });
+
+  it("아니면 since가 바뀌는 마이너 지점 + 그 아래", () => {
+    const c = versionChoices(["3.8.0", "3.10.0", "3.11.0", "3.13.0"], ">=3 <4");
+    expect(c.map((x) => x.value)).toEqual(["3.13", "3.11", "3.10", "3.8", "<3.8"]);
+    expect(c[1]).toEqual({ value: "3.11", min: "3.11", max: "3.12" });
+    expect(c[2].max).toBeUndefined();
+  });
+
+  it("가장 낮은 지점이 X.0이면 그 아래 칸은 없음", () => {
+    expect(versionChoices(["1.0", "1.7"], ">=3.7 <4").map((c) => c.value)).toEqual(["1.7", "1.0"]);
+  });
+
+  it("나중에 들어온 건 missing, 고른 버전 중간부터면 partial", () => {
+    expect(availability("7.4.0", "6")).toBe("missing");
+    expect(availability("7.4.0", "7")).toBe("partial");
+    expect(availability("7.0.0", "7")).toBe("ok");
+    expect(availability("3.10.0", "<3.8")).toBe("missing");
+    expect(availability("1.0.44", "1.0")).toBe("partial");
+    expect(availability(undefined, "6")).toBe("ok");
+    expect(availability("9.0.0", undefined)).toBe("ok");
   });
 });
