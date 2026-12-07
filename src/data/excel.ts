@@ -3,6 +3,7 @@ import { keys } from "../lib/keys";
 
 const s = (id: string, title: string, k: ShortcutItem["keys"], keywords: string[], note?: string, tip?: string): ShortcutItem => ({
   kind: "shortcut",
+  verified: true,
   category: "excel",
   id: `excel-${id}`,
   title,
@@ -41,7 +42,7 @@ export const excel: ShortcutItem[] = [
   s("replace", "찾아 바꾸기", keys("ctrl+H"), ["replace", "바꾸기", "치환"]),
   s("link", "하이퍼링크", keys("mod+K"), ["hyperlink", "링크"]),
   s("fill-all", "선택한 셀에 한 번에 입력", keys("mod+Enter", "ctrl+Enter"), ["fill selection", "동시 입력", "여러 셀 입력", "일괄 입력"], "범위를 잡고 값을 친 뒤 누르기. Mac은 [[mac:ctrl+Enter]]도 가능"),
-  s("flash-fill", "빠른 채우기", winOnly("ctrl+E"), ["flash fill", "자동 채우기", "패턴 채우기"], "Mac 키는 확인 필요", "이름·전화번호 쪼개기처럼 옆 열에 예시 한두 개만 쓰고 누르면 나머지를 채움"),
+  { ...s("flash-fill", "빠른 채우기", winOnly("ctrl+E"), ["flash fill", "자동 채우기", "패턴 채우기"], "Mac 키는 확인 필요", "이름·전화번호 쪼개기처럼 옆 열에 예시 한두 개만 쓰고 누르면 나머지를 채움"), verified: false },
   s("paste-special", "선택하여 붙여넣기", keys("meta+ctrl+V", "ctrl+alt+V"), ["paste special", "값만 붙여넣기", "값 붙여넣기", "서식 없이"]),
   s("repeat", "마지막 작업 반복", keys("meta+Y", "F4"), ["repeat", "반복", "다시 실행"], "수식을 고치는 중에는 [[win:F4]]가 참조 바꾸기로 동작"),
   s("goto", "이동", keys("ctrl+G", "F5"), ["go to", "셀 이동", "이동 옵션"], "Windows는 [[win:ctrl+G]]도 가능"),

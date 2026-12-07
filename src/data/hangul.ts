@@ -3,6 +3,7 @@ import { keys } from "../lib/keys";
 
 const s = (id: string, title: string, k: ShortcutItem["keys"], keywords: string[], note?: string, tip?: string): ShortcutItem => ({
   kind: "shortcut",
+  verified: true,
   category: "hangul",
   id: `hangul-${id}`,
   title,
@@ -61,6 +62,6 @@ export const hangul: ShortcutItem[] = [
   s("page-num", "쪽 번호 매기기", keys("ctrl+N, P"), ["page number", "페이지 번호", "쪽번호"]),
   s("header", "머리말/꼬리말", keys("ctrl+N, H"), ["header", "footer", "머리글", "바닥글", "꼬리말"]),
   s("footnote", "각주", keys("ctrl+N, N"), ["footnote", "주석"]),
-  s("object", "개체 속성", win("ctrl+N, K"), ["object properties", "고치기", "표 속성", "그림 속성"], "표·그림을 고른 상태에서 누르기. Mac 키는 확인 필요"),
+  { ...s("object", "개체 속성", win("ctrl+N, K"), ["object properties", "고치기", "표 속성", "그림 속성"], "표·그림을 고른 상태에서 누르기. Mac 키는 확인 필요"), verified: false },
   s("page-view", "쪽 윤곽 보기", keys("ctrl+G, L"), ["page view", "쪽 윤곽", "인쇄 모양", "여백 보기"], "켜면 용지 모양 그대로 보임"),
 ];

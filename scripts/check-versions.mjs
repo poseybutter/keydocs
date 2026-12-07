@@ -1,5 +1,5 @@
-// 라이브러리 새 메이저 버전 확인: 데이터의 library.version과 npm 최신 버전 비교.
-// 데이터는 메이저 버전 기준이라("14") 메이저가 올라갔을 때만 알려요.
+// 라이브러리 새 메이저 버전 확인: 데이터의 library.versionRange와 npm 최신 버전 비교.
+// 범위 하한의 메이저(">=14 <15" → 14) 기준이라 메이저가 올라갔을 때만 알려요.
 // 사용: npm run check:versions   (인터넷 필요, 의존성 없음)
 // 새 버전이 있으면 종료 코드 1 → GitHub Actions(.github/workflows/docs-check.yml)가 이슈로 알림
 import { createServer } from "vite";
@@ -12,15 +12,16 @@ const PINNED = { jquery: "회사 기준 3.7.1 유지. 4에서 달라지는 점�
 
 const server = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
 const { allItems } = await server.ssrLoadModule("/src/data/index.ts");
+const { majorOf, versionLabel } = await server.ssrLoadModule("/src/lib/version.ts");
 await server.close();
 
 // 라이브러리마다 데이터가 기준으로 삼는 버전 (한 라이브러리 안에서 다르면 그것도 알려요)
 const ours = new Map();
 for (const item of allItems) {
   if (!item.library) continue;
-  const { name, version } = item.library;
+  const { name, versionRange } = item.library;
   if (!ours.has(name)) ours.set(name, new Set());
-  ours.get(name).add(version);
+  ours.get(name).add(versionRange);
 }
 
 const major = (v) => Number(String(v).split(".")[0]);
@@ -39,9 +40,9 @@ for (const [name, versions] of ours) {
     const res = await fetch(`https://registry.npmjs.org/${pkg}/latest`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const latest = (await res.json()).version;
-    const base = Math.max(...[...versions].map(major));
+    const base = Math.max(...[...versions].map(majorOf));
     if (PINNED[name]) {
-      console.log(`· ${name}: v${[...versions][0]} 고정 (npm ${latest}) - ${PINNED[name]}`);
+      console.log(`· ${name}: v${versionLabel([...versions][0])} 고정 (npm ${latest}) - ${PINNED[name]}`);
     } else if (major(latest) > base) {
       outdated++;
       console.log(`↑ ${name}: 새 메이저 버전 ${latest} (데이터는 v${base} 기준)`);

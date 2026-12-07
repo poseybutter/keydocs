@@ -3,6 +3,7 @@ import { keys } from "../lib/keys";
 
 const s = (id: string, title: string, k: ShortcutItem["keys"], keywords: string[], note?: string, tip?: string): ShortcutItem => ({
   kind: "shortcut",
+  verified: true,
   category: "powerpoint",
   id: `powerpoint-${id}`,
   title,
@@ -41,7 +42,7 @@ export const powerpoint: ShortcutItem[] = [
   s("straight", "수평·수직으로만 이동", keys("shift"), ["straight", "일직선", "수평 이동", "수직 이동"], "누른 채로 도형 끌기"),
   s("rotate15", "15도씩 회전", keys("shift"), ["rotate", "회전", "각도"], "누른 채로 회전 핸들 끌기"),
   s("from-center", "가운데 기준으로 크기 조절", keys("alt", "ctrl"), ["resize from center", "중심", "가운데 기준"], "누른 채로 모서리 끌기. [[shift]]까지 누르면 비율도 유지"),
-  s("nudge", "조금씩 움직이기", winOnly("ctrl+→"), ["nudge", "미세 이동", "1픽셀"], "방향키 4개 다 가능. Mac 키는 확인 필요"),
+  { ...s("nudge", "조금씩 움직이기", winOnly("ctrl+→"), ["nudge", "미세 이동", "1픽셀"], "방향키 4개 다 가능. Mac 키는 확인 필요"), verified: false },
   s("guides", "안내선 보기", keys("meta+alt+ctrl+G", "alt+F9"), ["guides", "가이드", "안내선"]),
   s("goto-slide", "쇼 중에 원하는 슬라이드로", keys("Enter"), ["go to slide", "슬라이드 이동", "번호"], "슬라이드 번호를 누른 다음 [[Enter]]"),
   s("presenter", "발표자 보기로 쇼 시작", keys("alt+Enter", "alt+F5"), ["presenter view", "발표자 도구", "슬라이드 노트"]),

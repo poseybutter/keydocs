@@ -3,6 +3,7 @@ import { keys } from "../lib/keys";
 
 const s = (id: string, title: string, k: ShortcutItem["keys"], keywords: string[], note?: string, tip?: string): ShortcutItem => ({
   kind: "shortcut",
+  verified: true,
   category: "word",
   id: `word-${id}`,
   title,

@@ -58,6 +58,7 @@ const s = (id: string, title: string, k: ShortcutItem["keys"], keywords: string[
   const ij = IJ[id];
   return {
     kind: "shortcut",
+    verified: true,
     category: "editor",
     id: `editor-${id}`,
     title,

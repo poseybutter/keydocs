@@ -34,6 +34,7 @@ function apiPage(name: string): string | undefined {
 
 const make = (group: string) => (id: string, name: string, title: string, o: Opt = {}): OptionItem => ({
   kind: "option",
+  verified: true,
   category: "jquery",
   id: `jquery-${id}`,
   name,
@@ -43,7 +44,7 @@ const make = (group: string) => (id: string, name: string, title: string, o: Opt
   tip: o.tip,
   keywords: o.kw ?? [],
   group,
-  library: { name: "jquery", version: "3.7" },
+  library: { name: "jquery", versionRange: ">=3.7 <4" },
   docsUrl: DOCS[id] ?? apiPage(name) ?? API,
 });
 
