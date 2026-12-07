@@ -7,6 +7,7 @@ import { codeParts } from "../../src/lib/richtext";
 import { resolveForTool, type Resolved } from "../../src/lib/resolve";
 import { searchItems } from "../../src/lib/search";
 import { versionLabel } from "../../src/lib/version";
+import { insertCode } from "./insert";
 
 /**
  * Enter를 눌렀을 때 할 일
@@ -64,6 +65,7 @@ export function toPick(item: Resolved, os: Os): Pick {
     };
   }
   if (item.kind === "option") {
+    const code = insertCode(item);
     // 한 줄에 "Swiper v14 · number | "auto" · 기본값 1 · 7.0부터"
     const meta = [
       `${base.description} v${versionLabel(item.library.versionRange)}`,
@@ -76,8 +78,10 @@ export function toPick(item: Resolved, os: Os): Pick {
       label: item.name,
       description: item.title,
       detail: meta.join(" · "),
-      // 넣기 규칙(name: ${1:default},)은 2단계에서. 지금은 이름·설명만 알려줘요
-      action: { type: "info", message: `${item.name}: ${item.title}${item.note ? ` (${plainText(item.note, os)})` : ""}`, url: item.docsUrl },
+      // 넣기 규칙은 insert.ts. 규칙이 없는 이름(x · y 묶음, 문법 설명)은 설명 알림 + 공식 문서
+      action: code
+        ? { type: "snippet", code }
+        : { type: "info", message: `${item.name}: ${item.title}${item.note ? ` (${plainText(item.note, os)})` : ""}`, url: item.docsUrl },
     };
   }
   const lib = item.library ? ` v${versionLabel(item.library.versionRange)}` : "";
