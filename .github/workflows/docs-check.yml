@@ -1,0 +1,55 @@
+# 매달 1번: 라이브러리 새 메이저 버전 + 공식 문서 링크 점검.
+# 문제가 있으면 "docs-check" 라벨 이슈로 알림 (이미 열린 이슈가 있으면 댓글로). GitHub 알림·메일로 받아요
+name: 문서·버전 점검
+
+on:
+  schedule:
+    - cron: "0 0 1 * *" # 매달 1일 09:00 (한국 시간)
+  workflow_dispatch: # Actions 탭에서 직접 실행
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+
+      - name: 점검
+        id: check
+        run: |
+          set +e
+          npm run --silent check:versions > versions.txt 2>&1; v=$?
+          npm run --silent check:links > links.txt 2>&1; l=$?
+          cat versions.txt links.txt
+          if [ $v -ne 0 ] || [ $l -ne 0 ]; then echo "fail=1" >> "$GITHUB_OUTPUT"; fi
+
+      - name: 이슈로 알림
+        if: steps.check.outputs.fail == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "자동 점검 결과: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            echo
+            echo "## 라이브러리 버전"
+            echo '```'; cat versions.txt; echo '```'
+            echo "## 공식 문서 링크"
+            echo '```'; cat links.txt; echo '```'
+            echo
+            echo 'CLAUDE.md "라이브러리 버전 올리기" 순서대로 확인 후, 다 고치면 이 이슈 닫기'
+          } > body.md
+          gh label create docs-check --color FBCA04 --description "자동 점검 알림" 2>/dev/null || true
+          num=$(gh issue list --label docs-check --state open --json number --jq '.[0].number')
+          if [ -n "$num" ]; then
+            gh issue comment "$num" --body-file body.md
+          else
+            gh issue create --title "문서·버전 점검 필요" --label docs-check --body-file body.md
+          fi

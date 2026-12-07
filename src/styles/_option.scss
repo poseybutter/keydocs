@@ -1,0 +1,116 @@
+@use "tokens" as *;
+@use "mixins" as *;
+
+// 라이브러리 옵션 한 줄: 이름 + 짧은 설명 + 기본값
+.opt-group {
+  & + & {
+    margin-top: sp(8);
+  }
+  &__title {
+    margin: 0 sp(1) sp(3);
+    color: var(--label-normal);
+    @include type(headline2, 700);
+  }
+}
+
+.opt {
+  // 이름 + 바로 오른쪽 복사 아이콘
+  &__label {
+    display: flex;
+    align-items: center;
+    gap: sp(1);
+    min-width: 0;
+  }
+  &__copy {
+    margin-block: -(sp(2)); // 줄 높이는 글자 기준으로 유지
+  }
+  &__name {
+    color: var(--primary-strong);
+    @include type(body2, 700);
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+  }
+  &__desc {
+    color: var(--label-neutral);
+    @include type(body2);
+
+    @include mq(mobile) {
+      @include type(label1);
+    }
+  }
+}
+
+// 검색 자동완성: 떠 있는 레이어라 그림자 단계 md
+.suggest {
+  position: absolute;
+  top: calc(100% + #{sp(2)});
+  left: 0;
+  right: 0;
+  z-index: 25;
+  max-height: 320px;
+  padding: sp(2);
+  border-radius: $radius-lg;
+  background-color: var(--bg-normal);
+  box-shadow: $shadow-md;
+  overflow-y: auto;
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: sp(3);
+    min-height: h(lg) - sp(1);
+    padding: 0 sp(3);
+    border-radius: $radius-md;
+    color: var(--label-normal);
+    @include type(body2);
+    cursor: pointer;
+
+    svg {
+      flex: none;
+      color: var(--label-alternative);
+    }
+    @include hover {
+      background-color: var(--fill-alternative);
+    }
+    &[aria-selected="true"] {
+      background-color: var(--fill-normal);
+    }
+  }
+}
+
+// 카테고리 바꿀 때 살짝 올라오며 등장
+.results .group {
+  animation: rise 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(sp(2));
+  }
+}
+
+// 실무 팁 박스 (단축키·옵션·스니펫 공통): 제목 + 본문
+.tip {
+  max-width: 40em;
+  padding: sp(3) sp(4);
+  border-radius: $radius-md;
+  background-color: var(--tip-bg);
+
+  &__title {
+    color: var(--label-normal);
+    @include type(label2, 700);
+  }
+  &__text {
+    margin-top: sp(1);
+    color: var(--label-neutral);
+    @include type(label1-reading);
+  }
+
+  .snip > & {
+    margin-top: sp(3);
+  }
+}

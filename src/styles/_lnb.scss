@@ -1,0 +1,294 @@
+@use "tokens" as *;
+@use "mixins" as *;
+
+.lnb {
+  position: sticky;
+  top: $header-h;
+  align-self: start;
+  max-height: calc(100vh - #{$header-h});
+  padding: sp(6) 0 sp(10);
+  overflow-y: auto;
+  @include scrollbar-none;
+
+  @include mq(tablet) {
+    display: none;
+  }
+
+  &__item.is-empty {
+    opacity: 0.4;
+  }
+
+  &__group {
+    margin-top: sp(6);
+  }
+
+  &__title {
+    padding: 0 sp(3) sp(2);
+    color: var(--label-alternative);
+    @include type(label2, 600);
+  }
+
+  &__list {
+    display: grid;
+    gap: 2px;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: sp(3);
+    width: 100%;
+    min-height: h(lg) - sp(1); // 44px: 터치 영역 최소값
+    padding: 0 sp(3);
+    border-radius: $radius-md;
+    color: var(--label-neutral);
+    @include type(body2, 500);
+    text-align: left;
+    @include interaction;
+
+    svg {
+      flex: none;
+      color: var(--label-alternative);
+    }
+
+    // 옅은 파란 면 위라 primary-strong (primary-normal은 대비 4.5:1이 안 나와요)
+    &[aria-pressed="true"] {
+      background-color: var(--primary-weak);
+      color: var(--primary-strong);
+      font-weight: 700;
+
+      svg {
+        color: var(--primary-strong);
+      }
+      .lnb__count {
+        color: var(--primary-strong);
+      }
+    }
+
+    &--fav svg,
+    &--fav[aria-pressed="true"] svg {
+      color: var(--star);
+    }
+  }
+
+  // 2depth: 에디터 > VS Code / Cursor / IntelliJ
+  &__sub {
+    display: grid;
+    gap: 2px;
+    margin: 2px 0 sp(2) sp(5);
+    padding-left: sp(3);
+    border-left: 1px solid var(--line-alternative);
+  }
+
+  &__subitem {
+    display: flex;
+    align-items: center;
+    gap: sp(2);
+    width: 100%;
+    min-height: h(sm) + sp(1); // 36px
+    padding: 0 sp(3);
+    border-radius: $radius-sm;
+    color: var(--label-alternative);
+    @include type(label1, 500);
+    text-align: left;
+    @include interaction;
+
+    &[aria-pressed="true"] {
+      color: var(--primary-normal);
+      font-weight: 700;
+
+      .lnb__count {
+        color: var(--primary-normal);
+      }
+    }
+  }
+
+  &__label {
+    flex: 1;
+  }
+
+  &__count {
+    color: var(--label-alternative);
+    @include type(label2, 500);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// ─── 태블릿 이하 메뉴: 현재 위치 버튼 + 바텀시트 (CatMenu.tsx) ───
+// 가로 꽉 찬 셀렉트 박스 모양 + 앞에 메뉴 아이콘: 누르면 메뉴가 열린다는 게 바로 보이게
+.cat-menu {
+  display: none;
+  align-items: center;
+  gap: sp(1);
+  width: 100%;
+  height: h(lg);
+  margin-top: sp(3);
+  padding: 0 sp(4) 0 sp(3);
+  border-radius: $radius-lg;
+  background-color: var(--bg-normal);
+  box-shadow: inset 0 0 0 1px var(--line-normal);
+  color: var(--label-normal);
+  @include type(body2, 600);
+  white-space: nowrap;
+  @include interaction;
+
+  @include mq(tablet) {
+    display: flex;
+  }
+
+  // 파란 아이콘 상자 (강조색은 primary 하나)
+  &__icon {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: h(sm);
+    height: h(sm);
+    margin-right: sp(2);
+    border-radius: $radius-sm;
+    background-color: var(--primary-weak);
+    color: var(--primary-strong);
+  }
+  &__group {
+    color: var(--label-alternative);
+    @include type(body2, 500);
+  }
+  > svg {
+    flex: none;
+    color: var(--label-alternative);
+  }
+  &__current {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  // 오른쪽 끝 화살표를 아래로 돌려서 ▾. 상자째 돌리면 왼쪽 여백이 위로 가서 아이콘만 돌려요
+  &__caret {
+    display: inline-grid;
+    place-items: center;
+    margin-left: auto;
+    padding-left: sp(2);
+    color: var(--label-neutral);
+    svg {
+      transform: rotate(90deg);
+    }
+  }
+}
+
+.sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: min(80vh, 640px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: $radius-xl $radius-xl 0 0;
+  background-color: var(--bg-normal);
+  color: var(--label-normal);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  &::backdrop {
+    background-color: var(--dim);
+  }
+
+  &[open] {
+    animation: sheet-up 0.22s ease-out;
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  &__body {
+    max-width: $content-w;
+    margin: 0 auto;
+    padding: 0 sp(5) sp(8);
+  }
+
+  // 끌어서 닫는 손잡이 영역 (머리 전체). 브라우저 스크롤 대신 우리가 끌기를 받아요
+  &__head {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: sp(5) 0 sp(2);
+    background-color: var(--bg-normal);
+    touch-action: none;
+    cursor: grab;
+  }
+  // 위쪽 가운데 짧은 막대: 끌 수 있다는 표시 (장식이라 assistive 색)
+  &__handle {
+    position: absolute;
+    top: sp(2);
+    left: 50%;
+    width: sp(10);
+    height: sp(1);
+    border-radius: $radius-pill;
+    background-color: var(--label-assistive);
+    transform: translateX(-50%);
+  }
+  // 손을 떼면 제자리로 / 닫히는 쪽으로 부드럽게
+  &.is-settling {
+    transition: transform 0.2s ease-out;
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+  &__title {
+    @include type(heading2, 700);
+  }
+
+  &__group {
+    margin-top: sp(5);
+  }
+  &__group-title {
+    padding-bottom: sp(2);
+    color: var(--label-alternative);
+    @include type(label2, 600);
+  }
+
+  // 엄지로 누르기 쉽게 3열, 줄 높이 44px
+  &__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: sp(1);
+    @include mq(small) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: sp(2);
+    width: 100%;
+    height: h(lg) - sp(1); // 44px
+    padding: 0 sp(3);
+    border-radius: $radius-md;
+    color: var(--label-neutral);
+    @include type(body2, 500);
+    text-align: left;
+    @include interaction;
+
+    &[aria-pressed="true"] {
+      background-color: var(--fill-normal);
+      color: var(--label-strong);
+      font-weight: 700;
+    }
+    &--fav svg {
+      color: var(--star);
+    }
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+// 시트가 열려 있으면 뒤 페이지는 안 움직이게
+html:has(.sheet[open]) {
+  overflow: hidden;
+}

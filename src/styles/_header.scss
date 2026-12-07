@@ -1,0 +1,62 @@
+@use "tokens" as *;
+@use "mixins" as *;
+
+.header {
+  // LNB와 콘텐츠를 나누는 선 대신 헤더 아래에만 얇게
+  box-shadow: inset 0 -1px 0 var(--line-alternative);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: $header-h;
+  background-color: var(--header-bg);
+  backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+
+  &__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: $layout-w;
+    height: 100%;
+    margin: 0 auto;
+    padding: 0 $layout-pad;
+
+    @include mq(tablet) {
+      max-width: $content-w;
+      padding: 0 sp(5);
+    }
+  }
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: sp(2);
+  text-decoration: none;
+  border-radius: $radius-sm;
+
+  &__mark {
+    width: 28px;
+    height: 28px;
+  }
+  &__text {
+    @include type(heading2, 700);
+    letter-spacing: -0.03em; // 워드마크라 자간만 따로 좁혀요
+  }
+}
+
+.hero {
+  padding: fluid(sp(8), sp(14)) 0 sp(5);
+
+  &__title {
+    @include type(title1, 700);
+    @include mq(mobile) {
+      @include type(title3, 700);
+    }
+  }
+  &__sub {
+    margin-top: sp(2);
+    color: var(--label-alternative);
+    @include type(body2-reading);
+  }
+}

@@ -1,0 +1,199 @@
+@use "tokens" as *;
+@use "mixins" as *;
+
+.sticky {
+  position: sticky;
+  top: $header-h;
+  z-index: 20;
+  margin: 0 (-(sp(5)));
+  padding: sp(1) sp(5) sp(3);
+  background-color: var(--bg-normal);
+}
+
+.search {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: sp(2);
+
+  &__field {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: sp(3);
+    min-height: h(xl);
+    padding: 0 sp(2) 0 sp(5);
+    border-radius: $radius-lg;
+    background-color: var(--bg-normal);
+    box-shadow: inset 0 0 0 1px var(--line-normal);
+    color: var(--label-alternative);
+    cursor: text;
+    transition: box-shadow 0.15s ease;
+
+    &:focus-within {
+      box-shadow: inset 0 0 0 2px var(--primary-normal);
+    }
+  }
+
+  &__input {
+    flex: 1;
+    height: h(xl);
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--label-normal);
+    font: inherit;
+    @include type(headline2, 500);
+
+    &::placeholder {
+      color: var(--label-alternative);
+      font-weight: 400;
+    }
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
+  }
+
+  &__clear {
+    display: grid;
+    place-items: center;
+    width: h(sm);
+    height: h(sm);
+    border-radius: 50%;
+    background-color: var(--fill-strong);
+    color: var(--label-neutral);
+    @include interaction;
+  }
+
+  &__capture {
+    cursor: default;
+    outline: 0;
+    background-color: var(--primary-weak);
+    color: var(--primary-normal);
+    box-shadow: inset 0 0 0 2px var(--primary-normal);
+
+    &:focus-within,
+    &:focus {
+      background-color: var(--primary-weak);
+    }
+  }
+
+  &__placeholder {
+    color: var(--primary-strong);
+    @include type(headline2, 600);
+    animation: blink 1.4s ease-in-out infinite;
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  &__mode {
+    display: inline-flex;
+    align-items: center;
+    gap: sp(2);
+    min-height: h(xl);
+    padding: 0 sp(5);
+    border-radius: $radius-lg;
+    background-color: var(--bg-normal);
+    box-shadow: inset 0 0 0 1px var(--line-normal);
+    color: var(--label-neutral);
+    @include type(body2, 600);
+    white-space: nowrap;
+    @include interaction;
+
+    &[aria-pressed="true"] {
+      background-color: var(--primary-normal);
+      box-shadow: none;
+      color: var(--label-inverse);
+    }
+    &:disabled {
+      opacity: 0.4;
+    }
+  }
+
+  &__hint {
+    flex-basis: 100%;
+    padding: 0 sp(1);
+    color: var(--label-alternative);
+    @include type(label2);
+  }
+
+  @include mq(small) {
+    &__mode span {
+      @include blind;
+    }
+    &__mode {
+      padding: 0 sp(4);
+    }
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+// 칩: 높이 36px(md - 4) 하나로 통일
+.chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: sp(1);
+  height: h(md) - sp(1); // 36px
+  padding: 0 sp(4);
+  border-radius: $radius-pill;
+  background-color: var(--bg-normal);
+  box-shadow: inset 0 0 0 1px var(--line-normal);
+  color: var(--label-neutral);
+  @include type(label1, 600);
+  white-space: nowrap;
+  @include interaction;
+
+  &[aria-pressed="true"] {
+    background-color: var(--chip-on-bg);
+    box-shadow: none;
+    color: var(--chip-on-ink);
+  }
+  &--fav svg {
+    color: var(--star);
+  }
+}
+
+.tool-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: sp(3);
+  flex-wrap: wrap;
+  margin-top: sp(2);
+  padding: sp(3) sp(4);
+  border-radius: $radius-lg;
+  box-shadow: inset 0 0 0 1px var(--line-normal);
+
+  &__label {
+    color: var(--label-neutral);
+    @include type(label1, 600);
+  }
+
+  // 에디터 기준 / IntelliJ 키맵, 한 묶음씩
+  &__group {
+    display: flex;
+    align-items: center;
+    gap: sp(3);
+    flex-wrap: wrap;
+  }
+
+  &--lnb,
+  &__group--lnb {
+    @media (min-width: 1025px) {
+      display: none;
+    }
+  }
+}
+
+.status {
+  margin: sp(5) sp(1) sp(2);
+  color: var(--label-alternative);
+  @include type(label1, 500);
+}

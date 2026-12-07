@@ -1,0 +1,59 @@
+// 라이브러리 새 메이저 버전 확인: 데이터의 library.version과 npm 최신 버전 비교.
+// 데이터는 메이저 버전 기준이라("14") 메이저가 올라갔을 때만 알려요.
+// 사용: npm run check:versions   (인터넷 필요, 의존성 없음)
+// 새 버전이 있으면 종료 코드 1 → GitHub Actions(.github/workflows/docs-check.yml)가 이슈로 알림
+import { createServer } from "vite";
+
+// 데이터의 library.name → npm 패키지 이름
+const NPM = { swiper: "swiper", gsap: "gsap", lenis: "lenis", jquery: "jquery", sass: "sass", react: "react" };
+
+// 회사에서 일부러 예전 버전을 쓰는 라이브러리: 새 버전이 나와도 알림 안 보냄 (결과에만 표시)
+const PINNED = { jquery: "회사 기준 3.7.1 유지. 4에서 달라지는 점은 note에 메모" };
+
+const server = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
+const { allItems } = await server.ssrLoadModule("/src/data/index.ts");
+await server.close();
+
+// 라이브러리마다 데이터가 기준으로 삼는 버전 (한 라이브러리 안에서 다르면 그것도 알려요)
+const ours = new Map();
+for (const item of allItems) {
+  if (!item.library) continue;
+  const { name, version } = item.library;
+  if (!ours.has(name)) ours.set(name, new Set());
+  ours.get(name).add(version);
+}
+
+const major = (v) => Number(String(v).split(".")[0]);
+let outdated = 0;
+let failed = 0;
+
+for (const [name, versions] of ours) {
+  const pkg = NPM[name];
+  if (!pkg) {
+    failed++;
+    console.log(`? ${name}: npm 패키지 이름을 몰라요 (scripts/check-versions.mjs의 NPM 표에 추가)`);
+    continue;
+  }
+  if (versions.size > 1) console.log(`? ${name}: 데이터 안에 버전이 섞여 있어요 (${[...versions].join(", ")})`);
+  try {
+    const res = await fetch(`https://registry.npmjs.org/${pkg}/latest`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const latest = (await res.json()).version;
+    const base = Math.max(...[...versions].map(major));
+    if (PINNED[name]) {
+      console.log(`· ${name}: v${[...versions][0]} 고정 (npm ${latest}) - ${PINNED[name]}`);
+    } else if (major(latest) > base) {
+      outdated++;
+      console.log(`↑ ${name}: 새 메이저 버전 ${latest} (데이터는 v${base} 기준)`);
+    } else {
+      console.log(`✓ ${name}: v${base} 최신 (npm ${latest})`);
+    }
+  } catch (e) {
+    failed++;
+    console.log(`✗ ${name}: npm 확인 실패 (${e.message})`);
+  }
+}
+
+console.log(`\n새 메이저 버전 ${outdated}개 · 확인 실패 ${failed}개`);
+if (outdated) console.log("※ CLAUDE.md \"라이브러리 버전 올리기\" 순서대로 데이터 확인");
+process.exit(outdated || failed ? 1 : 0);

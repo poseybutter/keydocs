@@ -1,0 +1,106 @@
+import type { Os } from "../types/item";
+import { categoryLabel } from "../data/categories";
+import { comboText, matchesCombo, parseComboQuery } from "./keys";
+import type { Resolved } from "./resolve";
+
+/** 공백 무시: "자동 재생" == "자동재생" */
+const norm = (s: string) => s.toLowerCase().replace(/\s+/g, "");
+
+function scoreTerm(item: Resolved, term: string, os: Os): number {
+  const q = norm(term);
+  if (!q) return 0;
+  // 옵션은 코드에 쓰는 이름이 제일 중요해요
+  if (item.kind === "option") {
+    const name = norm(item.name);
+    if (name === q) return 100;
+    if (name.startsWith(q)) return 85;
+    if (name.includes(q)) return 65;
+  }
+  const title = norm(item.title);
+  if (title === q) return 100;
+  if (title.startsWith(q)) return 80;
+  if (title.includes(q)) return 60;
+
+  const kws = item.keywords.map(norm);
+  if (kws.some((k) => k === q)) return 55;
+  if (kws.some((k) => k.includes(q))) return 40;
+
+  const meta = [
+    categoryLabel(item.category),
+    item.category,
+    item.kind === "shortcut" ? "" : (item.library?.name ?? ""),
+    item.kind === "option" ? (item.group ?? "") : "",
+    item.kind === "shortcut" ? (item.resolvedNote ?? "") : (item.note ?? ""),
+    item.tip ?? "",
+  ].join(" ");
+  if (norm(meta).includes(q)) return 25;
+
+  if (item.kind === "shortcut") {
+    const k = item.resolvedKeys ?? item.keys;
+    // 위에 둔 OS 키가 맞으면 조금 더 쳐줘요
+    if (norm(comboText(k[os])).includes(q)) return 20;
+    if (norm(comboText(k[os === "mac" ? "win" : "mac"])).includes(q)) return 18;
+  } else if (item.kind === "snippet" && norm(item.code).includes(q)) {
+    return 15;
+  }
+  return 0;
+}
+
+/**
+ * 전체 문장으로 먼저 찾고, 안 걸리면 단어별 AND 검색.
+ * "swiper 자동" → swiper도 맞고 자동도 맞는 것만
+ */
+export function scoreItem(item: Resolved, query: string, os: Os): number {
+  const whole = scoreTerm(item, query, os);
+  if (whole > 0) return whole;
+  const terms = query.trim().split(/\s+/).filter(Boolean);
+  if (terms.length < 2) return 0;
+  let total = 0;
+  for (const t of terms) {
+    const s = scoreTerm(item, t, os);
+    if (s === 0) return 0;
+    total += s;
+  }
+  return total / terms.length;
+}
+
+/** 검색어가 키 조합이면("⌘⇧P", "ctrl + shift + v") 그 키 그대로인 단축키를 맨 위로 */
+function comboScore(item: Resolved, combo: string[] | null, os: Os): number {
+  if (!combo || item.kind !== "shortcut") return 0;
+  const k = item.resolvedKeys ?? item.keys;
+  if (matchesCombo(k[os], combo)) return 200;
+  if (matchesCombo(k[os === "mac" ? "win" : "mac"], combo)) return 190;
+  return 0;
+}
+
+export function searchItems(items: Resolved[], query: string, os: Os): Resolved[] {
+  if (!query.trim()) return items;
+  const combo = parseComboQuery(query);
+  return items
+    .map((item) => ({ item, score: Math.max(comboScore(item, combo, os), scoreItem(item, query, os)) }))
+    .filter((r) => r.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map((r) => r.item);
+}
+
+/**
+ * 검색창 아래 자동완성. 제목·옵션 이름·키워드 중 입력이 들어간 걸 최대 limit개.
+ * 앞에서부터 맞는 걸 먼저 보여줘요
+ */
+export function suggest(items: Resolved[], query: string, limit = 8): string[] {
+  const q = norm(query);
+  if (!q) return [];
+  const seen = new Set<string>();
+  const head: string[] = [];
+  const mid: string[] = [];
+  for (const i of items) {
+    const words = [i.title, ...(i.kind === "option" ? [i.name] : []), ...i.keywords];
+    for (const w of words) {
+      const n = norm(w);
+      if (n === q || seen.has(n) || !n.includes(q)) continue;
+      seen.add(n);
+      (n.startsWith(q) ? head : mid).push(w);
+    }
+  }
+  return [...head, ...mid].slice(0, limit);
+}

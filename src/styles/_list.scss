@@ -1,0 +1,467 @@
+@use "tokens" as *;
+@use "mixins" as *;
+
+.results {
+  outline: 0;
+}
+
+.group {
+  padding-top: sp(8);
+
+  & + & {
+    margin-top: sp(2);
+  }
+
+  &__head {
+    display: flex;
+    align-items: baseline;
+    gap: sp(3);
+    flex-wrap: wrap;
+    margin: 0 sp(1) sp(3);
+  }
+  &__title {
+    @include type(heading1, 700);
+  }
+  &__desc {
+    color: var(--label-alternative);
+    @include type(label1);
+  }
+}
+
+// 목록 상자: 흰 바탕 + 얇은 테두리, 줄 사이는 구분선
+.list {
+  // 단축키 표 열: 기능 | 키 | 키 | 끝(즐겨찾기·펼침)
+  --key-col: 200px;
+  --cols: minmax(0, 1fr) var(--key-col) var(--key-col) #{sp(12)};
+  // 옵션 표 열: 이름 | 설명 | 끝
+  --opt-cols: minmax(0, 2fr) minmax(0, 3fr) #{sp(12)};
+
+  border: 1px solid var(--line-normal); // inset 그림자는 머리줄 배경에 가려져서 진짜 테두리로
+  border-radius: $radius-lg;
+  background-color: var(--bg-normal);
+  overflow: hidden;
+
+  & + .snips {
+    margin-top: sp(3);
+  }
+
+  @include mq(tablet) {
+    --key-col: 168px;
+  }
+
+  &__head {
+    display: grid;
+    grid-template-columns: var(--cols);
+    column-gap: sp(4);
+    align-items: center;
+    min-height: h(md);
+    padding: 0 sp(4) 0 sp(12); // 줄 앞 별(4 + 40 + 4)만큼 비워서 열을 맞춰요. 오른쪽은 .row__head와 같게
+    border-bottom: 1px solid var(--line-alternative);
+    background-color: var(--bg-alternative);
+    color: var(--label-alternative);
+    @include type(caption1, 600);
+
+    @include mq(small) {
+      display: none;
+    }
+  }
+  &__head--opt {
+    grid-template-columns: var(--opt-cols);
+
+    @include mq(mobile) {
+      display: none;
+    }
+  }
+}
+
+// 한 줄 = 별(즐겨찾기) + 펼치기 버튼(이름·설명·키) + 펼친 내용(메모·팁·액션)
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  padding-left: sp(1);
+  transition: background-color 0.15s ease;
+
+  & + & {
+    border-top: 1px solid var(--line-alternative);
+  }
+  &.is-open {
+    background-color: var(--bg-alternative);
+  }
+  // 별 말고 줄을 가리킬 때만 줄 전체를 칠해요 (펼칠 게 없는 줄은 div라서 안 칠함)
+  &:has(> .row__head > .row__toggle:hover) {
+    background-color: var(--fill-alternative);
+  }
+
+  // 줄 앞 별: 첫 줄(56px) 가운데에 맞춰요
+  &__fav {
+    margin-top: (h(xl) - h(md)) * 0.5;
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: sp(4);
+    width: 100%;
+    min-height: h(xl);
+    position: relative;
+    padding: sp(3) sp(4) sp(3) sp(1);
+    text-align: left;
+  }
+
+  // 줄 전체를 덮는 투명 펼치기 버튼. 이름 복사처럼 위에 올라가는 버튼만 z-index로 띄워요
+  &__toggle {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    &:focus-visible {
+      outline-offset: -2px; // 목록 상자 overflow에 잘리지 않게 안쪽으로
+    }
+  }
+
+  &__text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: sp(2);
+    flex-wrap: wrap;
+    @include type(body1, 600);
+    color: var(--label-normal);
+  }
+
+  &__end {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: sp(1);
+  }
+
+  &__chev {
+    display: grid;
+    color: var(--label-alternative);
+    transform: rotate(90deg);
+    transition: transform 0.2s ease, color 0.15s ease;
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+  &__head:hover &__chev,
+  &.is-open &__chev {
+    color: var(--label-neutral);
+  }
+  &.is-open &__chev {
+    transform: rotate(-90deg);
+  }
+
+  // 펼친 내용: 타입·기본값 → 메모 → 팁 → 버튼. 블록 사이는 gap 하나로 맞춰요
+  &__body:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: sp(3);
+    grid-column: 1 / -1;
+    padding: 0 sp(5) sp(5) h(md) + sp(1); // 제목 시작 위치에 맞춰요
+  }
+  &__note {
+    max-width: 40em; // 한 줄이 너무 길면 읽기 힘들어요
+    color: var(--label-neutral);
+    @include type(body2-reading);
+  }
+
+  // 단축키 줄: 머리줄과 같은 열로 맞춰요
+  &--key &__head {
+    display: grid;
+    grid-template-columns: var(--cols);
+    column-gap: sp(4);
+  }
+
+  // 옵션 줄: 이름 | 설명 두 열. 모바일은 이름 아래 설명
+  &--opt &__head {
+    display: grid;
+    grid-template-columns: var(--opt-cols);
+    column-gap: sp(4);
+
+    @include mq(mobile) {
+      display: flex;
+    }
+  }
+  &--opt &__text {
+    display: contents;
+
+    @include mq(mobile) {
+      display: flex;
+    }
+  }
+
+  @include mq(small) {
+    &__head {
+      gap: sp(2);
+      padding-right: sp(3);
+    }
+    &__fav {
+      margin-top: sp(1);
+    }
+    &__title {
+      @include type(body2, 600);
+    }
+    // 좁으면 제목 아래에 Mac · Windows 키를 가로로
+    &--key &__head {
+      grid-template-columns: minmax(0, 1fr) auto;
+      row-gap: sp(2);
+    }
+    &--key &__end {
+      grid-column: 2;
+      grid-row: 1;
+    }
+  }
+}
+
+// Mac · Windows 두 칸. 데스크톱은 칸이 그대로 표의 열이 돼요
+.keycols {
+  display: contents;
+
+  // 좁으면 가로 두 칸이 안 들어가서(키 3개짜리면 넘침) 줄마다 배치가 달라져요.
+  // 그래서 항상 Mac / Windows 두 줄로 쌓고, 라벨 너비를 고정해서 키 시작 위치를 맞춰요
+  @include mq(small) {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: sp(1);
+  }
+}
+
+.keycol {
+  display: flex;
+  align-items: center;
+  gap: sp(2);
+
+  &__os {
+    @include blind; // 데스크톱은 머리줄이 열 이름을 보여줘요
+
+    @include mq(small) {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      clip: auto;
+      clip-path: none;
+      color: var(--label-alternative);
+      @include type(caption1, 500);
+    }
+  }
+  &__none {
+    color: var(--label-alternative);
+  }
+
+  // 좁으면 키캡을 sm(24px)로 줄여서 Mac · Windows가 한 줄에 들어가게
+  @include mq(small) {
+    display: grid;
+    grid-template-columns: sp(14) auto; // 라벨 56px ("Windows")
+    justify-content: start;
+    column-gap: sp(2);
+    .kbd {
+      min-width: h(xs);
+      height: h(xs);
+      padding: 0 sp(2) - 2px;
+      border-radius: $radius-xs;
+      @include type(label2, 600);
+      line-height: 1;
+    }
+  }
+}
+
+// 펼친 줄 · 스니펫 카드의 버튼 (공식 문서는 파란 버튼 --primary)
+.act {
+  display: inline-flex;
+  align-items: center;
+  gap: sp(1);
+  height: h(sm);
+  padding: 0 sp(3);
+  border-radius: $radius-sm;
+  background-color: var(--bg-normal);
+  box-shadow: inset 0 0 0 1px var(--line-normal);
+  color: var(--label-neutral);
+  @include type(label2, 600);
+  text-decoration: none;
+  @include interaction;
+
+  svg {
+    color: var(--label-alternative);
+  }
+  &--primary {
+    background-color: var(--button-primary-bg);
+    box-shadow: none;
+    color: var(--button-primary-ink);
+  }
+}
+
+.kbd-group {
+  display: inline-flex;
+  align-items: center;
+  gap: sp(1);
+  flex-wrap: nowrap;
+}
+// 메모 글 안의 키: 글줄 높이에 맞춰 작게, 키캡 사이도 좁게
+.kbd-group--inline {
+  gap: 2px;
+  vertical-align: 1px;
+
+  .kbd-then {
+    margin: 0;
+  }
+}
+
+// 차례로 누르는 키 사이 "다음" (키캡이 아니라서 상자 없이 작은 글자로)
+.kbd-then {
+  margin: 0 2px; // 광학 보정
+  color: var(--label-alternative);
+  @include type(caption1, 500);
+  white-space: nowrap;
+}
+
+// 키캡: 크기 3단계 (sm 24 / md 28 / lg 40)
+.kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 sp(2);
+  border-radius: $radius-sm;
+  background-color: var(--bg-normal);
+  box-shadow: inset 0 0 0 1px var(--line-normal), 0 1px 0 var(--line-normal);
+  color: var(--label-neutral);
+  font-family: $font;
+  @include type(label1, 600);
+  line-height: 1;
+  white-space: nowrap;
+
+  &--inline,
+  .kbd-group--inline & {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 sp(1);
+    border-radius: $radius-xs;
+    @include type(caption1, 600);
+    line-height: 1;
+    vertical-align: 1px;
+  }
+}
+
+.kbd-group--sm .kbd {
+  min-width: h(xs);
+  height: h(xs);
+  padding: 0 sp(2) - 2px;
+  border-radius: $radius-xs;
+  @include type(label2, 600);
+  line-height: 1;
+}
+
+.kbd-group--lg .kbd {
+  min-width: h(md);
+  height: h(md);
+  padding: 0 sp(3);
+  border-radius: $radius-md;
+  color: var(--primary-strong);
+  @include type(headline1, 600);
+  line-height: 1;
+}
+
+// 아이콘만 있는 작은 버튼 (이름 복사). 이름은 aria-label, 눈으로는 툴팁
+.icon-btn {
+  position: relative;
+  z-index: 1;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: h(md) - sp(1); // 터치 영역 36px
+  height: h(md) - sp(1);
+  border-radius: $radius-sm;
+  color: var(--label-alternative);
+  @include interaction;
+}
+
+.fav {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: h(md);
+  height: h(md);
+  border-radius: $radius-md;
+  color: var(--label-alternative);
+  @include interaction;
+  &[aria-pressed="true"] {
+    color: var(--star);
+  }
+}
+
+.empty {
+  padding: sp(14) sp(5);
+  border-radius: $radius-lg;
+  box-shadow: inset 0 0 0 1px var(--line-normal);
+  text-align: center;
+
+  &__title {
+    @include type(headline1, 700);
+  }
+  &__sub {
+    margin-top: sp(2);
+    color: var(--label-alternative);
+    @include type(body2);
+  }
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: sp(2);
+    margin-top: sp(5);
+  }
+}
+
+// 펼친 옵션의 타입 · 기본값: "number · 기본 1"처럼 붙여 쓰지 않고 라벨을 달아 나눠요
+.spec {
+  display: flex;
+  flex-wrap: wrap;
+  gap: sp(2);
+  margin: 0;
+
+  &__item {
+    display: inline-flex;
+    align-items: center;
+    gap: sp(2);
+    min-height: h(sm);
+    padding: 0 sp(3);
+    border-radius: $radius-sm;
+    background-color: var(--bg-normal);
+    box-shadow: inset 0 0 0 1px var(--line-alternative);
+  }
+  dt {
+    color: var(--label-alternative);
+    @include type(caption1, 600);
+  }
+  dd {
+    margin: 0;
+    color: var(--label-normal);
+    font-family: $mono;
+    @include type(label2, 500);
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+// 메모·팁 안의 코드 이름
+.ic {
+  padding: 1px sp(1);
+  border-radius: $radius-2xs;
+  background-color: var(--fill-normal);
+  color: var(--label-normal);
+  font-family: $mono;
+  font-size: 0.9em;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
