@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { allItems } from "../../src/data";
 import type { OptionItem } from "../../src/types/item";
 import { objectContext, openBrackets } from "./context";
-import { OPTION_SCOPES, entriesOf, entryDocs, entrySnippet, optionAt, optionCompletions } from "./complete";
+import { OPTION_SCOPES, entriesOf, entryDocs, entrySnippet, objectStops, optionAt, optionCompletions, prefixSnippets } from "./complete";
 
 const known = (s: string) => OPTION_SCOPES.has(s);
 const scope = (text: string) => objectContext(text, known)?.scope;
@@ -123,5 +123,28 @@ describe("넣을 코드 · 설명", () => {
     expect(md).toContain("`number`");
     expect(md).toContain("기본값 `3000`");
     expect(md).toContain("[공식 문서](https://swiperjs.com/swiper-api#param-autoplay-delay)");
+  });
+});
+
+describe("접두어 뼈대 스니펫", () => {
+  it("파일 자리에 맞는 것만", () => {
+    expect(prefixSnippets("js").map((s) => s.prefix)).toEqual(expect.arrayContaining(["sw-init", "gs-to", "ln-init"]));
+    expect(prefixSnippets("html").map((s) => s.prefix)).toEqual(["sw-html"]);
+    expect(prefixSnippets("scss").every((s) => s.prefix?.startsWith("mx-"))).toBe(true);
+  });
+  it("따옴표 안 자리(선택자)는 옵션 자리로 안 세요", () => {
+    expect(objectStops('gsap.to("${1:.box}", {\n  $0\n});')).toBe(1);
+    expect(objectStops('gsap.fromTo("${1:.box}", { $2 }, {\n  $0\n});')).toBe(2);
+    expect(objectStops("import Lenis from \"lenis\";")).toBe(0);
+  });
+  it("뼈대의 옵션 자리는 전부 옵션 객체로 인식돼요", () => {
+    const wrong = prefixSnippets("js").flatMap((s) =>
+      [...s.code.matchAll(/(?<!")\$\{?\d/g)].flatMap((m) => {
+        // 그 자리 앞 코드 (앞 자리 표시자는 기본값으로)
+        const before = s.code.slice(0, m.index).replace(/\$\{\d+:([^}]*)\}/g, "$1").replace(/\$\d+/g, "");
+        return optionCompletions(before).length > 0 ? [] : [`${s.prefix} @${m.index}`];
+      })
+    );
+    expect(wrong).toEqual([]);
   });
 });
