@@ -28,6 +28,29 @@
 - 기본값을 모르는 옵션은 값을 지어내지 않고 빈칸
 - 목록 아랫줄에 라이브러리 · 버전 · 값 형태 · 기본값 · 추가된 버전 표시
 
+## 옵션 객체 안 자동완성
+
+옵션 객체 안에서 키를 치면 그 자리에 맞는 옵션만 한국어 설명과 같이 추천
+
+```js
+new Swiper(".x", { au│ })            // autoHeight, autoplay …
+new Swiper(".x", { autoplay: { │ } })  // delay, pauseOnMouseEnter …
+gsap.to(".box", { scrollTrigger: { │ } }) // start, end, scrub …
+new Lenis({ │ })                      // lerp, autoRaf …
+```
+
+| 객체 | 추천 |
+|---|---|
+| `new Swiper(…, { })` (`breakpoints: { 768: { } }` 안 포함) | Swiper 옵션 |
+| `autoplay` · `pagination` · `navigation` · `scrollbar` · `grid` · `thumbs: { }` | 그 안 옵션 |
+| `gsap.to` · `from` · `fromTo` · `set`, `tl.to` … | 트윈 옵션 |
+| `scrollTrigger: { }` · `ScrollTrigger.create({ })` | ScrollTrigger 옵션 |
+| `new Lenis({ })` | Lenis 옵션 |
+
+- 고르면 `이름: 기본값,` 입력 (Enter 검색과 같은 규칙), 이미 적은 옵션은 목록에서 빠짐
+- 옵션 이름에 마우스를 올리면 설명 · 기본값 · 공식 문서 링크
+- `.js` · `.ts` · `.jsx` · `.tsx`, `.html` · `.vue` · `.svelte`의 `<script>` 안
+
 ## 담긴 내용
 
 | 구분 | 기준 버전 |
@@ -69,3 +92,5 @@ Ctrl+K Ctrl+S(바로 가기 키 설정) → `keydocs.search` 검색 → 원하�
 - 데이터 설명은 한국어만
 - 라이브러리마다 위 기준 버전 하나만 담음 (예전 버전에서 이름이 바뀐 옵션은 반영 안 됨)
 - 문법 설명형 항목(약 130개)은 입력 없이 설명만
+- 자동완성은 위 표의 모양으로 쓴 객체만 인식 (`const opts = { }`처럼 변수에 따로 담으면 안 나옴)
+- TypeScript 타입이 있는 라이브러리는 에디터 기본 추천(영어)과 같이 나옴

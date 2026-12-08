@@ -70,9 +70,11 @@ src/
 ├── components/
 └── styles/              _tokens / _mixins / 컴포넌트별 파셜
 vscode/                  VS Code · Cursor 확장 (npm workspace)
-├── src/extension.ts     검색창(QuickPick) · 입력
+├── src/extension.ts     검색창(QuickPick) · 입력 · 자동완성 · Hover 등록
 ├── src/pick.ts          검색 결과 → 목록 한 줄, 파일 종류별 정렬
-└── src/insert.ts        옵션 → 입력할 코드 규칙
+├── src/insert.ts        옵션 → 입력할 코드 규칙
+├── src/context.ts       커서가 어느 옵션 객체 안인지
+└── src/complete.ts      옵션 객체 자동완성 · Hover 내용
 ```
 
 ## 데이터 추가
