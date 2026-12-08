@@ -1,4 +1,4 @@
-import type { OptionItem } from "../types/item";
+import type { OptionItem, SnippetItem } from "../types/item";
 
 type Opt = { type?: string; def?: string; note?: string; tip?: string; kw?: string[] };
 const DOCS = "https://swiperjs.com/swiper-api";
@@ -91,7 +91,7 @@ const auto = make("자동재생 · autoplay");
 const page = make("페이지네이션 · 내비게이션");
 const etc = make("기능 · 이벤트");
 
-export const swiper: OptionItem[] = [
+const options: OptionItem[] = [
   base("per-view", "slidesPerView", "한 화면에 보이는 슬라이드 수", { type: 'number | "auto"', def: "1", note: '"auto"면 .swiper-slide 너비를 CSS로 지정', kw: ["개수", "몇 개", "너비", "가변"] }),
   base("space", "spaceBetween", "슬라이드 사이 간격(px)", { type: "number", def: "0", kw: ["간격", "gap", "여백", "마진"] }),
   base("per-group", "slidesPerGroup", "한 번에 넘어가는 슬라이드 수", { type: "number", def: "1", kw: ["그룹", "여러 개씩"] }),
@@ -156,3 +156,57 @@ export const swiper: OptionItem[] = [
   etc("time-left", "autoplayTimeLeft", "자동재생 남은 시간 이벤트", { type: "event", note: "on: { autoplayTimeLeft(s, time, progress) {} }로 원형 진행 바 그리기", kw: ["진행 바", "남은 시간", "원형", "progress"] }),
   etc("transition-end", "slideChangeTransitionEnd · reachEnd", "넘김이 끝났을 때 · 마지막에 닿았을 때 이벤트", { type: "event", kw: ["이벤트", "끝", "마지막"] }),
 ];
+
+/**
+ * 뼈대 코드. 에디터에서 접두어(sw-)로 넣으면 $0 자리(옵션 객체 안)에서 옵션 목록이 바로 떠요.
+ * 코드는 swiperjs.com/get-started 예제 그대로 (2026-12-08 확인), 웹 화면 · 복사는 자리 표시자를 뺀 코드(lib/snippet.ts)
+ */
+const sk = (id: string, title: string, code: string, keywords: string[], o: { lang?: "js" | "html"; note?: string; anchor?: string } = {}): SnippetItem => ({
+  kind: "snippet",
+  verified: true,
+  category: "swiper",
+  id: `swiper-sk-${id}`,
+  title,
+  lang: o.lang ?? "js",
+  code,
+  keywords,
+  note: o.note,
+  group: "뼈대 코드",
+  prefix: `sw-${id}`,
+  library: { name: "swiper", versionRange: ">=14 <15" },
+  docsUrl: `https://swiperjs.com/get-started#${o.anchor ?? "initialize-swiper"}`,
+});
+
+const skeletons: SnippetItem[] = [
+  sk("init", "Swiper 기본 뼈대", `const swiper = new Swiper(".swiper", {
+  $0
+});`, ["시작", "초기화", "init", "기본", "뼈대"]),
+  sk("nav", "Swiper 페이지네이션 · 화살표 뼈대", `const swiper = new Swiper(".swiper", {
+  modules: [Navigation, Pagination],
+  pagination: {
+    el: ".swiper-pagination",
+  },
+  navigation: {
+    nextEl: ".swiper-button-next",
+    prevEl: ".swiper-button-prev",
+  },
+  $0
+});`, ["페이지네이션", "화살표", "내비게이션", "점", "뼈대"], { note: "npm으로 쓸 때 Navigation · Pagination 모듈 import 필요 (sw-import)" }),
+  sk("import", "Swiper npm import (모듈 · CSS)", `import Swiper from "swiper";
+import { Navigation, Pagination } from "swiper/modules";
+import "swiper/css";
+import "swiper/css/navigation";
+import "swiper/css/pagination";`, ["import", "설치", "npm", "모듈", "css"], { note: "CDN swiper-bundle은 모든 모듈 포함이라 modules · import 불필요", anchor: "install-from-npm" }),
+  sk("html", "Swiper HTML 구조", `<div class="swiper">
+  <div class="swiper-wrapper">
+    <div class="swiper-slide">Slide 1</div>
+    <div class="swiper-slide">Slide 2</div>
+    <div class="swiper-slide">Slide 3</div>
+  </div>
+  <div class="swiper-pagination"></div>
+  <div class="swiper-button-prev"></div>
+  <div class="swiper-button-next"></div>
+</div>`, ["html", "마크업", "구조", "wrapper", "slide"], { lang: "html", note: "swiper · swiper-wrapper · swiper-slide 클래스는 필수", anchor: "add-swiper-html-layout" }),
+];
+
+export const swiper: Array<OptionItem | SnippetItem> = [...skeletons, ...options];

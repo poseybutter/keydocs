@@ -85,7 +85,7 @@ describe("data", () => {
 describe("Swiper 공식 문서 링크", () => {
   it("모든 옵션이 문서의 그 위치(#앵커)로 바로 가요", async () => {
     const { swiper } = await import("../data/swiper");
-    const noAnchor = swiper.filter((i) => !i.docsUrl?.includes("#") && i.id !== "swiper-element").map((i) => i.name);
+    const noAnchor = swiper.filter((i) => i.kind === "option").filter((i) => !i.docsUrl?.includes("#") && i.id !== "swiper-element").map((i) => i.name);
     expect(noAnchor).toEqual([]);
     expect(swiper.find((i) => i.id === "swiper-autoplay-delay")?.docsUrl).toBe("https://swiperjs.com/swiper-api#param-autoplay-delay");
     expect(swiper.find((i) => i.id === "swiper-real-index")?.docsUrl).toBe("https://swiperjs.com/swiper-api#prop-swiper-realIndex");
@@ -97,7 +97,7 @@ describe("GSAP · jQuery 공식 문서 링크", () => {
     const { gsap } = await import("../data/gsap");
     const { jquery } = await import("../data/jquery");
     const roots = ["https://gsap.com/docs/v3/", "https://gsap.com/docs/v3/Plugins/ScrollTrigger/", "https://api.jquery.com/"];
-    expect([...gsap, ...jquery].filter((i) => roots.includes(i.docsUrl ?? "")).map((i) => i.name)).toEqual([]);
+    expect([...gsap, ...jquery].filter((i) => i.kind === "option").filter((i) => roots.includes(i.docsUrl ?? "")).map((i) => i.name)).toEqual([]);
     expect(jquery.find((i) => i.id === "jquery-closest")?.docsUrl).toBe("https://api.jquery.com/closest/");
     expect(gsap.find((i) => i.id === "gsap-scrub")?.docsUrl).toBe("https://gsap.com/docs/v3/Plugins/ScrollTrigger/#scrub");
   });
