@@ -19,7 +19,8 @@
     "onLanguage:typescriptreact",
     "onLanguage:html",
     "onLanguage:vue",
-    "onLanguage:svelte"
+    "onLanguage:svelte",
+    "onLanguage:scss"
   ],
   "contributes": {
     "commands": [{ "command": "keydocs.search", "title": "keydocs: 검색해서 넣기" }],

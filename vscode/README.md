@@ -28,6 +28,25 @@
 - 기본값을 모르는 옵션은 값을 지어내지 않고 빈칸
 - 목록 아랫줄에 라이브러리 · 버전 · 값 형태 · 기본값 · 추가된 버전 표시
 
+## 뼈대 코드 (접두어)
+
+`sw` · `gs` · `ln`까지만 치면 뼈대 목록 → 고르면 커서가 옵션 객체 안으로 가고 **옵션 목록이 바로 뜸**
+
+| 접두어 | 넣는 코드 |
+|---|---|
+| `sw-init` · `sw-nav` | `new Swiper(".swiper", { │ })` · 페이지네이션 · 화살표 포함 |
+| `sw-import` | Swiper npm import (모듈 · CSS) |
+| `sw-html` | Swiper HTML 구조 (`.html` 파일) |
+| `gs-to` · `gs-from` · `gs-fromto` | `gsap.to(".box", { │ })` … |
+| `gs-tl` | 타임라인 + `tl.to()` |
+| `gs-st` | `scrollTrigger: { trigger, │ }` 트윈 |
+| `gs-import` | GSAP · ScrollTrigger import + `registerPlugin` |
+| `ln-init` · `ln-gsap` · `ln-import` | `new Lenis({ autoRaf: true, │ })` · ScrollTrigger 연동 · import |
+| `mx-blind` · `mx-ellipsis` · `mx-hover` · `mx-focus` | SCSS 믹스인 (`.scss` 파일) |
+
+- 선택자(`".box"`)가 먼저 선택된 상태 → 바꾸고 Tab → 옵션 목록
+- 코드는 각 라이브러리 공식 문서 예제 기준
+
 ## 옵션 객체 안 자동완성
 
 옵션 객체 안에서 키를 치면 그 자리에 맞는 옵션만 한국어 설명과 같이 추천

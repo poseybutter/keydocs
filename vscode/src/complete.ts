@@ -1,5 +1,5 @@
 // 옵션 객체 안 자동완성 · 마우스 올리면 설명(Hover). 어느 객체인지는 context.ts, 여기선 데이터 → 목록 · 설명 글
-import type { OptionItem, Os } from "../../src/types/item";
+import type { OptionItem, Os, SnippetItem } from "../../src/types/item";
 import { allItems } from "../../src/data";
 import { categories } from "../../src/data/categories";
 import { OS_LABEL } from "../../src/lib/keys";
@@ -125,3 +125,17 @@ export function entryDocs(e: OptionEntry, os: Os): string {
     .filter(Boolean)
     .join("\n\n");
 }
+
+/** 접두어로 넣는 스니펫 (sw-init · gs-to · mx-ellipsis …) */
+const PREFIX_SNIPPETS = allItems.filter((i): i is SnippetItem => i.kind === "snippet" && i.prefix !== undefined);
+
+/** 이 자리에 맞는 접두어 스니펫. js 자리엔 ts 스니펫도 */
+export function prefixSnippets(lang: "js" | "html" | "scss"): SnippetItem[] {
+  return PREFIX_SNIPPETS.filter((s) => s.lang === lang || (lang === "js" && s.lang === "ts"));
+}
+
+/**
+ * 넣은 뒤 옵션 목록을 띄울 자리 수. 따옴표 안 자리(선택자 "${1:.box}")는 빼요.
+ * gsap.fromTo("${1:.box}", { $2 }, { $0 }) → 2
+ */
+export const objectStops = (code: string) => code.match(/(?<!")\$\{?\d/g)?.length ?? 0;
