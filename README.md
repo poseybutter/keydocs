@@ -66,6 +66,7 @@ src/
 │   ├── i18n.ts          화면 문구 ko/en
 │   ├── search.ts        점수 기반 검색 + 자동완성
 │   ├── richtext.ts      메모 속 코드 이름 · [[키]] 구분
+│   ├── snippet.ts       스니펫 자리 표시자 빼기 (화면 · 복사용)
 │   └── storage.ts       localStorage 래퍼
 ├── components/
 └── styles/              _tokens / _mixins / 컴포넌트별 파셜

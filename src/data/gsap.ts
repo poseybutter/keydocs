@@ -1,4 +1,4 @@
-import type { OptionItem } from "../types/item";
+import type { OptionItem, SnippetItem } from "../types/item";
 
 type Opt = { type?: string; def?: string; note?: string; tip?: string; kw?: string[] };
 const V3 = "https://gsap.com/docs/v3/";
@@ -111,7 +111,7 @@ const tw = make("트윈 옵션");
 const fn = make("메서드");
 const st = make("ScrollTrigger");
 
-export const gsap: OptionItem[] = [
+const options: OptionItem[] = [
   tw("duration", "duration", "재생 시간(초)", { type: "number", def: "0.5", kw: ["시간", "속도"] }),
   tw("delay", "delay", "시작 전 기다리는 시간(초)", { type: "number", def: "0", kw: ["지연", "대기"] }),
   tw("ease", "ease", "속도 곡선", { type: "string", def: '"power1.out"', note: '"none"이면 일정한 속도라 scrub이랑 잘 맞음', kw: ["이징", "easing", "곡선"] }),
@@ -172,3 +172,52 @@ export const gsap: OptionItem[] = [
   st("batch", "ScrollTrigger.batch()", "여러 요소를 들어오는 대로 묶어서 처리", { type: "method", note: "같이 들어온 것끼리 묶어서 순차 재생할 때 유용", kw: ["카드", "리스트", "등장", "무한스크롤"] }),
 
 ];
+
+/**
+ * 뼈대 코드. 에디터에서 접두어(gs-)로 넣으면 $0 자리(옵션 객체 안)에서 옵션 목록이 바로 떠요.
+ * 코드는 gsap.com 문서 · GSAP README 예제 그대로 (2026-12-08 확인), 웹 화면 · 복사는 자리 표시자를 뺀 코드(lib/snippet.ts)
+ */
+const sk = (id: string, title: string, code: string, keywords: string[], o: { lang?: "js" | "html"; note?: string; docsUrl?: string } = {}): SnippetItem => ({
+  kind: "snippet",
+  verified: true,
+  category: "gsap",
+  id: `gsap-sk-${id}`,
+  title,
+  lang: o.lang ?? "js",
+  code,
+  keywords,
+  note: o.note,
+  group: "뼈대 코드",
+  prefix: `gs-${id}`,
+  library: { name: "gsap", versionRange: ">=3 <4" },
+  docsUrl: o.docsUrl ?? DOCS[id === "fromto" ? "from-to" : id === "tl" ? "timeline" : id],
+});
+
+const skeletons: SnippetItem[] = [
+  sk("to", "gsap.to() 뼈대 (지금 상태 → 값)", `gsap.to("\${1:.box}", {
+  $0
+});`, ["to", "애니메이션", "트윈", "뼈대"]),
+  sk("from", "gsap.from() 뼈대 (값 → 지금 상태)", `gsap.from("\${1:.box}", {
+  $0
+});`, ["from", "등장", "트윈", "뼈대"]),
+  sk("fromto", "gsap.fromTo() 뼈대 (시작 값 → 끝 값)", `gsap.fromTo("\${1:.box}", { $2 }, {
+  $0
+});`, ["fromTo", "시작 끝", "트윈", "뼈대"]),
+  sk("tl", "타임라인 뼈대", `const tl = gsap.timeline();
+
+tl.to("\${1:.box}", {
+  $0
+});`, ["timeline", "타임라인", "순서", "연속", "뼈대"]),
+  sk("st", "ScrollTrigger 트윈 뼈대", `gsap.to("\${1:.box}", {
+  scrollTrigger: {
+    trigger: "\${2:.box}",
+    $0
+  },
+});`, ["scrolltrigger", "스크롤", "스크롤 애니메이션", "뼈대"], { note: "gsap.registerPlugin(ScrollTrigger) 먼저 (gs-import)", docsUrl: `${ST}#simple-example` }),
+  sk("import", "GSAP · ScrollTrigger import + 등록", `import gsap from "gsap";
+import ScrollTrigger from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);`, ["import", "설치", "npm", "registerPlugin", "플러그인 등록"], { docsUrl: "https://github.com/greensock/GSAP#readme" }),
+];
+
+export const gsap: Array<OptionItem | SnippetItem> = [...skeletons, ...options];

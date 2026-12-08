@@ -7,6 +7,7 @@ import { Hl } from "./Highlight";
 import { RichText } from "./RichText";
 import { t } from "../lib/i18n";
 import { availability, isRecent, versionLabel } from "../lib/version";
+import { plainCode } from "../lib/snippet";
 
 const TOOL_LABEL: Record<Tool, string> = { vscode: "VS Code", cursor: "Cursor", intellij: "IntelliJ" };
 
@@ -210,7 +211,9 @@ export function OptionRow({ item, fav, onToggleFav, onCopy, q, version }: Omit<C
 const LONG = 12;
 
 export function SnippetCard({ item, fav, onToggleFav, onCopy, q }: Common & { item: SnippetItem; onCopy: (text: string) => void }) {
-  const lines = item.code.split("\n").length + (item.preview ? item.preview.split("\n").length : 0);
+  // 에디터 자리 표시자(${1:.box})는 빼고 보여주고 복사해요
+  const code = item.lang === "emmet" ? item.code : plainCode(item.code);
+  const lines = code.split("\n").length + (item.preview ? item.preview.split("\n").length : 0);
   const isLong = lines > LONG;
   const [open, setOpen] = useState(false);
   const codeId = `code-${item.id}`;
@@ -243,9 +246,9 @@ export function SnippetCard({ item, fav, onToggleFav, onCopy, q }: Common & { it
             )}
           </div>
         ) : (
-          <pre className="code"><code>{item.code}</code></pre>
+          <pre className="code"><code>{code}</code></pre>
         )}
-        <button type="button" className="copy" onClick={() => onCopy(item.code)} aria-label={t().copyCodeOf(item.title)}>
+        <button type="button" className="copy" onClick={() => onCopy(code)} aria-label={t().copyCodeOf(item.title)}>
           <Icon name="copy" size={16} />
           <span>{t().copyCode}</span>
         </button>
