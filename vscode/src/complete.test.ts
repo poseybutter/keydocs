@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { allItems } from "../../src/data";
 import type { OptionItem } from "../../src/types/item";
 import { objectContext, openBrackets } from "./context";
-import { OPTION_SCOPES, entriesOf, entryDocs, entrySnippet, objectStops, optionAt, optionCompletions, prefixSnippets } from "./complete";
+import { entryDocs, entrySnippet, objectStops, prefixSnippets } from "./complete";
+import { OPTION_SCOPES, entriesOf, optionAt, optionCompletions } from "./options";
 
 const known = (s: string) => OPTION_SCOPES.has(s);
 const scope = (text: string) => objectContext(text, known)?.scope;
