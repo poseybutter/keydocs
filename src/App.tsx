@@ -27,8 +27,9 @@ const LIB_OF = new Map<CategoryId, LibInfo>();
 for (const c of categories) {
   const opts = allItems.filter((i): i is OptionItem => i.kind === "option" && i.category === c.id);
   const sinces = opts.flatMap((o) => (o.since ? [o.since] : []));
-  if (!sinces.length) continue;
-  const { name, versionRange } = opts[0].library;
+  const lib = opts[0]?.library;
+  if (!sinces.length || !lib) continue;
+  const { name, versionRange } = lib;
   LIB_OF.set(c.id, { name, range: versionRange, choices: versionChoices(sinces, versionRange) });
 }
 const CHOICES_BY_LIB = new Map([...LIB_OF.values()].map((l) => [l.name, l.choices]));
@@ -424,7 +425,7 @@ export default function App() {
                             <ul className="rows">
                               {b.items.map((i) =>
                                 i.kind === "option" ? (
-                                  <OptionRow key={i.id} item={i} q={query} fav={favs.includes(i.id)} onToggleFav={() => toggleFav(i.id)} onCopy={copy} version={versionFor(i.library.name)} />
+                                  <OptionRow key={i.id} item={i} q={query} fav={favs.includes(i.id)} onToggleFav={() => toggleFav(i.id)} onCopy={copy} version={i.library && versionFor(i.library.name)} />
                                 ) : (
                                   <ShortcutRow key={i.id} item={i} q={query} fav={favs.includes(i.id)} onToggleFav={() => toggleFav(i.id)} />
                                 )

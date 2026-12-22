@@ -68,7 +68,7 @@ export function toPick(item: Resolved, os: Os): Pick {
     const code = insertCode(item);
     // 한 줄에 "Swiper v14 · number | "auto" · 기본값 1 · 7.0부터"
     const meta = [
-      `${base.description} v${versionLabel(item.library.versionRange)}`,
+      item.library ? `${base.description} v${versionLabel(item.library.versionRange)}` : base.description,
       item.type === "method" ? undefined : item.type, // 웹 화면처럼 "method"는 안 보여줘요
       item.default !== undefined ? `기본값 ${item.default}` : undefined,
       item.since ? `${item.since}부터` : undefined,
@@ -110,7 +110,7 @@ function itemsFor(tool: EditorTool): Resolved[] {
   return items;
 }
 
-const JS: CategoryId[] = ["swiper", "gsap", "lenis", "jquery", "react"];
+const JS: CategoryId[] = ["swiper", "gsap", "lenis", "jquery", "react", "javascript"];
 /** 파일 언어(languageId) → 먼저 보여줄 카테고리 (앞에 있을수록 먼저) */
 const LANG_FIRST: Record<string, CategoryId[]> = {
   scss: ["scss"],

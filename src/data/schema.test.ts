@@ -50,6 +50,13 @@ describe("데이터 스키마", () => {
     expect(wrong.map((i) => i.id)).toEqual([]);
   });
 
+  it("옵션은 library 필수 (javascript는 브라우저 내장이라 없음 · since도 없음)", () => {
+    const wrong = allItems.filter(
+      (i) => i.kind === "option" && (i.category === "javascript" ? !!i.library || i.since !== undefined : !i.library)
+    );
+    expect(wrong.map((i) => i.id)).toEqual([]);
+  });
+
   it("versionRange는 \">=14 <15\" 꼴이고 하한 < 상한", () => {
     const wrong = withLib.filter((i) => {
       const r = parseRange(i.library.versionRange);
@@ -74,7 +81,7 @@ describe("since (처음 들어온 버전)", () => {
 
   it("버전 꼴이고 지금 버전 범위 상한보다 낮아요", () => {
     const wrong = withSince.filter((i) => {
-      if (i.kind !== "option") return true;
+      if (i.kind !== "option" || !i.library) return true;
       const r = parseRange(i.library.versionRange);
       return !/^\d+(\.\d+){0,2}$/.test(i.since!) || !r || compareVersions(i.since!, r.max) >= 0;
     });
