@@ -89,11 +89,14 @@ function ownKeys(body: string): string[] {
 /** 이 `{` 앞이 `키:`면 그 키 이름 (따옴표 키 · 숫자 키 포함) */
 const keyBefore = (before: string) => /(?:^|[{,\s])(?:["']([^"']+)["']|([\w$]+))\s*:\s*$/.exec(before)?.slice(1).find(Boolean);
 
+const WINDOW = 200;
+
 /** `{` 하나(stack[idx])가 어떤 옵션 객체인지. 키 값이면 부모를 거슬러 올라가요 */
 function scopeOf(text: string, stack: Open[], idx: number, known: (scope: Scope) => boolean): Scope | undefined {
   const open = stack[idx];
   if (open.ch !== "{") return undefined;
-  const before = text.slice(0, open.at);
+  // 키 이름 · 함수 이름만 보면 돼서 바로 앞 200자만 (파일 전체 검사에서 { 마다 처음부터 읽지 않게)
+  const before = text.slice(Math.max(0, open.at - WINDOW), open.at);
   const key = keyBefore(before);
   if (key !== undefined) {
     if (idx === 0 || stack[idx - 1].ch !== "{") return undefined;
@@ -106,7 +109,7 @@ function scopeOf(text: string, stack: Open[], idx: number, known: (scope: Scope)
   }
   // 함수 인자: 바로 바깥이 ( 이고 그 ( 앞이 new Swiper · gsap.to …
   if (idx === 0 || stack[idx - 1].ch !== "(") return undefined;
-  const callee = text.slice(0, stack[idx - 1].at);
+  const callee = text.slice(Math.max(0, stack[idx - 1].at - WINDOW), stack[idx - 1].at);
   return CALLS.find(([re]) => re.test(callee))?.[1];
 }
 
@@ -138,4 +141,76 @@ function lastTopLevelComma(s: string): number {
     else if (c === "," && depth === 0) return i;
   }
   return -1;
+}
+
+/* ── 파일 전체 검사용 (lint.ts) ─────────────────────────────── */
+
+/**
+ * 주석은 공백으로, 문자열은 따옴표만 남기고 내용을 공백으로 (글자 위치 · 줄바꿈은 그대로).
+ * keepStrings면 문자열 내용은 남겨요 (import 경로 · ease 이름 검사용)
+ */
+export function mask(text: string, keepStrings = false): string {
+  const out = text.split("");
+  const blank = (from: number, to: number) => {
+    for (let k = from; k < to; k++) if (out[k] !== "\n") out[k] = " ";
+  };
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === "/" && text[i + 1] === "/") {
+      const end = text.indexOf("\n", i);
+      const to = end < 0 ? text.length : end;
+      blank(i, to);
+      i = to;
+    } else if (c === "/" && text[i + 1] === "*") {
+      const end = text.indexOf("*/", i + 2);
+      const to = end < 0 ? text.length : end + 2;
+      blank(i, to);
+      i = to - 1;
+    } else if (c === '"' || c === "'" || c === "`") {
+      let j = i + 1;
+      while (j < text.length && text[j] !== c) {
+        if (text[j] === "\\") j++;
+        else if (text[j] === "\n" && c !== "`") break;
+        j++;
+      }
+      if (!keepStrings) blank(i + 1, Math.min(j, text.length));
+      i = j;
+    }
+  }
+  return out.join("");
+}
+
+export type KeyAt = { name: string; start: number; end: number };
+export type ObjectAt = { scope: Scope; keys: KeyAt[] };
+
+/**
+ * 파일 전체의 옵션 객체와 그 안에 바로 적은 키 위치.
+ * masked는 mask()를 거친 글자 (문자열 · 주석 안 괄호에 안 걸리게)
+ */
+export function scanObjects(masked: string, known: (scope: Scope) => boolean): ObjectAt[] {
+  const stack: Open[] = [];
+  const objs: (ObjectAt | undefined)[] = [];
+  const result: ObjectAt[] = [];
+  for (let i = 0; i < masked.length; i++) {
+    const c = masked[i];
+    if (c === "{" || c === "(" || c === "[") {
+      stack.push({ ch: c, at: i });
+      const scope = c === "{" ? scopeOf(masked, stack, stack.length - 1, known) : undefined;
+      const obj = scope && scope !== "swiper.breakpoints" ? { scope, keys: [] } : undefined;
+      objs.push(obj);
+      if (obj) result.push(obj);
+    } else if (c === "}" || c === ")" || c === "]") {
+      stack.pop();
+      objs.pop();
+    } else if (/[A-Za-z_$]/.test(c) && !/[\w$.]/.test(masked[i - 1] ?? "")) {
+      const name = /^[A-Za-z_$][\w$]*/.exec(masked.slice(i, i + 80))![0];
+      const obj = objs[objs.length - 1];
+      // 키 자리: 바로 앞(공백 빼고)이 { 또는 , 이고 뒤에 콜론
+      if (obj && /^\s*:/.test(masked.slice(i + name.length, i + name.length + 40)) && /[{,]\s*$/.test(masked.slice(Math.max(0, i - 40), i))) {
+        obj.keys.push({ name, start: i, end: i + name.length });
+      }
+      i += name.length - 1;
+    }
+  }
+  return result;
 }

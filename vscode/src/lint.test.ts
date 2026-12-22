@@ -1,0 +1,207 @@
+import { describe, expect, it } from "vitest";
+import { allItems } from "../../src/data";
+import { legacyRules } from "../../src/data/legacy";
+import { plainCode } from "../../src/lib/snippet";
+import type { SnippetItem } from "../../src/types/item";
+import { closest, lint, scriptOnly, type LintEnv } from "./lint";
+import { mask, scanObjects } from "./context";
+import { OPTION_SCOPES } from "./options";
+import { typeKeys } from "./types";
+
+const js: LintEnv = { lang: "js" };
+/** 걸린 규칙 id · 밑줄 글자 */
+const hits = (text: string, env: LintEnv = js) => lint(text, env).map((f) => `${f.code}:${text.slice(f.start, f.end)}`);
+const fixOf = (text: string, env: LintEnv = js) => lint(text, env).map((f) => f.fix?.text);
+
+describe("mask · scanObjects", () => {
+  it("주석 · 문자열 내용은 공백, 위치는 그대로", () => {
+    const src = 'a("x{") // }\n/* { */ b';
+    const m = mask(src);
+    expect(m.length).toBe(src.length);
+    expect(m).toBe('a("  ")     \n        b');
+    expect(mask(src, true)).toBe('a("x{")     \n        b');
+  });
+  it("옵션 객체 키 위치 (중첩 · breakpoints 포함)", () => {
+    const src = 'new Swiper(".s", {\n  loop: true,\n  autoplay: { delay: 3000 },\n  breakpoints: { 768: { slidesPerView: 2 } },\n  a: b ? c : d,\n});';
+    const objs = scanObjects(mask(src), (s) => OPTION_SCOPES.has(s));
+    expect(objs.map((o) => `${o.scope}=${o.keys.map((k) => k.name).join(",")}`)).toEqual([
+      "swiper=loop,autoplay,breakpoints,a",
+      "swiper.autoplay=delay",
+      "swiper=slidesPerView",
+    ]);
+  });
+});
+
+describe("옛 문법", () => {
+  it("GSAP 2 문법", () => {
+    expect(hits("TweenMax.to(el, 1, { x: 100 });")).toEqual(["gsap-tweenmax-call:TweenMax"]);
+    expect(fixOf("TweenLite.from(el, { x: 1 })")).toEqual(["gsap"]);
+    expect(hits("const tl = new TimelineMax({ repeat: 1 });")).toEqual(["gsap-timeline-new:new TimelineMax("]);
+    expect(hits('import { TweenMax } from "gsap";')).toEqual(["gsap-old-class:TweenMax"]);
+    // ease: 객체면 따옴표 붙이고, 문자열 안이면 그대로
+    expect(fixOf("gsap.to(el, { ease: Power3.easeInOut })")).toEqual(['"power3.inOut"']);
+    expect(fixOf('gsap.to(el, { ease: "Power2.easeOut" })')).toEqual(["power2.out"]);
+    expect(fixOf("gsap.to(el, { ease: Linear.easeNone })")).toEqual(['"none"']);
+    // Elastic.easeOut.config()는 바꾸는 법이 달라서 안 건드려요
+    expect(hits("gsap.to(el, { ease: Elastic.easeOut.config(1, 0.3) })")).toEqual([]);
+    expect(hits("gsap.to(el, { cycle: { x: [1, 2] }, className: '+=on' })")).toEqual(["gsap-cycle:cycle", "gsap-classname:className"]);
+    // 새 문법은 조용히
+    expect(hits('gsap.to(".box", { x: 100, ease: "power2.out", stagger: 0.1 })')).toEqual([]);
+  });
+
+  it("Swiper", () => {
+    expect(hits('new Swiper(".s", { lazy: true, watchSlidesVisibility: true })')).toEqual([
+      "swiper-lazy:lazy",
+      "swiper-watch-visibility:watchSlidesVisibility",
+    ]);
+    expect(fixOf('import { Navigation, Pagination } from "swiper";')).toEqual(['"swiper/modules"']);
+    // 본체와 같이 불러오면 두 줄로 나눠야 해서 수정 없이 안내만
+    expect(hits("import Swiper, { Navigation } from 'swiper';")).toEqual(["swiper-modules-import:'swiper'"]);
+    expect(fixOf("import Swiper, { Navigation } from 'swiper';")).toEqual([undefined]);
+    // import { Swiper } from "swiper"는 v14에서도 맞는 문법
+    expect(hits('import { Swiper } from "swiper";')).toEqual([]);
+    expect(fixOf('import "swiper/scss/navigation";')).toEqual(["swiper/css"]);
+  });
+
+  it("Lenis", () => {
+    expect(fixOf('import Lenis from "@studio-freight/lenis";')).toEqual(["lenis"]);
+    expect(fixOf("new Lenis({ wheelEventsTarget: el })")).toEqual(["eventsTarget"]);
+  });
+
+  it("jQuery: 고칠 것만, 네이티브 코드는 안 건드려요", () => {
+    const src = `$(".a").bind("click", fn);
+$(".a").click(function () {});
+$(".a").on("click", () => {});
+const f = handler.bind(this);
+input.focus(options);
+$(".a").size();
+$.isArray(x);
+$("li:first, li:first-child");`;
+    expect(hits(src)).toEqual([
+      "jquery-bind:bind",
+      "jquery-event-shorthand:click(",
+      "jquery-size:size()",
+      "jquery-is-array:$.isArray",
+      "jquery-position-selector::first",
+    ]);
+    expect(fixOf(src).slice(0, 4)).toEqual(["on", 'on("click", ', "length", "Array.isArray"]);
+    // jQuery를 안 쓰는 파일이면 아무것도
+    expect(hits('el.click(handler);\nconst n = list.size();')).toEqual([]);
+  });
+
+  it("React 19", () => {
+    const src = `import React from "react";
+import ReactDOM from "react-dom";
+ReactDOM.render(<App />, root);
+Button.defaultProps = { size: 16 };
+class Old extends React.Component {}
+Old.defaultProps = { a: 1 };`;
+    expect(hits(src, { lang: "jsx" })).toEqual(["react-dom-render:render", "react-default-props:defaultProps"]);
+    expect(hits('import React from "react";\n<input ref="name" />', { lang: "jsx" })).toEqual(['react-string-ref:"name"']);
+    // .js에선 문자열 ref를 안 봐요 (JSX 아님)
+    expect(hits('import React from "react";\nconst a = { ref: "x" }', js)).toEqual([]);
+  });
+
+  it("Sass", () => {
+    const scss: LintEnv = { lang: "scss" };
+    expect(hits('@import "tokens";\n@import url("x.css");\n@import "a.css";\n.a { color: darken($c, 10%); width: map-get($m, a); }', scss)).toEqual([
+      "sass-import:@import",
+      "sass-color-functions:darken",
+      "sass-map-get:map-get",
+    ]);
+    // scss 규칙은 js 파일에서 안 봐요
+    expect(hits('const s = "@import \\"x\\""', js)).toEqual([]);
+  });
+
+  it("설치된 버전이 낮으면 그 버전 기준 (아직 안 바뀐 문법은 안 띄움)", () => {
+    expect(hits('new Swiper(".s", { lazy: true })', { lang: "js", installed: { swiper: "8.4.7" } })).toEqual([]);
+    expect(hits("$.trim(s);", { lang: "js", installed: { jquery: "3.4.1" } })).toEqual([]);
+    expect(hits("$.trim(s);", { lang: "js", installed: { jquery: "3.7.1" } })).toEqual(["jquery-trim:$.trim"]);
+  });
+
+  it("규칙 데이터: id 유일 · https 문서 · 이름 붙은 hit 그룹은 하나", () => {
+    const ids = legacyRules.map((r) => r.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(legacyRules.filter((r) => !r.docsUrl.startsWith("https://")).map((r) => r.id)).toEqual([]);
+    expect(legacyRules.filter((r) => "code" in r.find && /g/.test(r.find.code.flags)).map((r) => r.id)).toEqual([]);
+    // 키 규칙의 scope는 자동완성이 아는 scope
+    expect(legacyRules.filter((r) => "scope" in r.find && !OPTION_SCOPES.has(r.find.scope)).map((r) => r.id)).toEqual([]);
+  });
+});
+
+describe("버전 · 타입 · 오타", () => {
+  it("설치된 버전보다 나중에 들어온 옵션", () => {
+    const entry = [...OPTION_SCOPES.get("swiper")!].find((e) => e.item.since)!;
+    const since = entry.item.since!.replace(/^v/, "");
+    const f = lint(`new Swiper(".s", { ${entry.key}: 1 })`, { lang: "js", installed: { swiper: "3.0.0" } });
+    expect(f.map((x) => x.code)).toEqual(["version"]);
+    expect(f[0].message).toContain(`${since}부터`);
+    expect(lint(`new Swiper(".s", { ${entry.key}: 1 })`, { lang: "js", installed: { swiper: "99.0.0" } })).toEqual([]);
+  });
+
+  const DTS = `
+import type { SwiperOptions as PublicSwiperOptions } from './options';
+export interface SwiperOptions extends PublicSwiperOptions { breakpoints?: { [w: number]: SwiperOptions } }
+export interface SwiperOptions {
+  /** 설명 { 괄호 } */
+  slidesPerView?: number | 'auto';
+  spaceBetween?: number | string;
+  loop?: boolean;
+  speed?: number;
+  direction?: 'horizontal' | 'vertical';
+  on?: { [event: string]: (...args: any[]) => void };
+  effect?: string;
+  centeredSlides?: boolean;
+  initialSlide?: number;
+  grabCursor?: boolean;
+  autoplay?: AutoplayOptions | boolean;
+}
+export interface AutoplayOptions { delay?: number; disableOnInteraction?: boolean; }`;
+
+  it(".d.ts → scope별 키", () => {
+    const t = typeKeys("swiper", [DTS])!;
+    expect([...t.get("swiper")!]).toContain("slidesPerView");
+    expect([...t.get("swiper.autoplay")!]).toEqual(["delay", "disableOnInteraction"]);
+    // 너무 적게 읽히면 파싱이 깨진 걸로
+    expect(typeKeys("swiper", ["export interface SwiperOptions { a?: 1 }"])).toBeUndefined();
+  });
+
+  it("타입에 없는 옵션은 경고 + 비슷한 이름 수정", () => {
+    const types = { swiper: typeKeys("swiper", [DTS])! };
+    const env: LintEnv = { lang: "js", installed: { swiper: "14.5.0" }, types };
+    const src = 'new Swiper(".s", { slidePerView: 2, madeUp: 1, autoplay: { dealy: 100 }, loop: true })';
+    expect(hits(src, env)).toEqual(["unknown-option:slidePerView", "unknown-option:madeUp", "unknown-option:dealy"]);
+    expect(fixOf(src, env)).toEqual(["slidesPerView", undefined, "delay"]);
+  });
+
+  it("타입을 못 읽으면 데이터 기준 오타 힌트만 (GSAP 트윈은 CSS 속성이라 안 봄)", () => {
+    const f = lint('new Swiper(".s", { slidesPerVeiw: 2, myCustomThing: 1 })', js);
+    expect(f.map((x) => [x.code, x.severity, x.fix?.text])).toEqual([["typo", "info", "slidesPerView"]]);
+    expect(lint("gsap.to(el, { opcity: 0, rotate: 30 })", js)).toEqual([]);
+  });
+
+  it("closest: 짧은 이름은 대소문자만", () => {
+    expect(closest("lop", ["loop"])).toBeUndefined();
+    expect(closest("Loop", ["loop"])).toBe("loop");
+    expect(closest("centeredSlide", ["centeredSlides", "centeredSlidesBounds"])).toBe("centeredSlides");
+    expect(closest("loop", ["loop", "Loop"])).toBeUndefined();
+  });
+});
+
+it("keydocs 스니펫(최신 문법)은 밑줄 없음: 오탐 검사", () => {
+  const wrong = allItems
+    .filter((i): i is SnippetItem => i.kind === "snippet" && i.lang !== "emmet" && i.lang !== "html")
+    .flatMap((s) => {
+      // jQuery 4 · React 19처럼 데이터 기준 버전으로 검사
+      const lang = s.lang === "scss" ? "scss" : "jsx";
+      return lint(plainCode(s.code), { lang }).map((f) => `${s.id} ${f.code}: ${plainCode(s.code).slice(f.start, f.end)}`);
+    });
+  expect(wrong).toEqual([]);
+});
+
+it("scriptOnly: <script> 안만 남겨요", () => {
+  const html = '<p>it\'s $(".a").size()</p>\n<script>\n$(".a").size();\n</script>';
+  const out = scriptOnly(html);
+  expect(out.length).toBe(html.length);
+  expect(hits(out)).toEqual(["jquery-size:size()"]);
+});
