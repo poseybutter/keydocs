@@ -1,0 +1,658 @@
+// 옛 문법 진단 규칙 (VS Code 확장 "AI 코드 검사"용). AI가 예전 코드로 배워서 자주 내는 삭제·이름 변경 문법
+// 공식 마이그레이션 가이드 · API 문서 · 릴리스 노트에 문장으로 있는 것만 (2026-12-14 확인). 추측으로 넣지 않기
+// 웹 화면 Item이 아니라 따로 관리 (정규식이 있어서 JSON 데이터와 섞지 않아요)
+import type { Library } from "../types/item";
+
+/**
+ * - removed: 그 버전에서 삭제 (동작 안 함)
+ * - deprecated: 동작은 하지만 경고 · 다음 메이저에서 삭제 예정
+ * - legacy: 아직 지원하지만 새 문법 권장 (GSAP 3의 TweenMax처럼)
+ */
+export type LegacyStatus = "removed" | "deprecated" | "legacy";
+
+export type LegacyFind =
+  /** 옵션 객체 키 (scope는 vscode/src/context.ts와 같은 이름: swiper · gsap · lenis …) */
+  | { scope: string; key: string }
+  /**
+   * 코드 글자. 주석은 항상 빼고, 문자열 내용도 빼요(따옴표는 남음). strings: true면 문자열 내용까지 봐요 (import 경로 · ease 이름)
+   * 이름 붙은 그룹 hit이 있으면 그 부분만 밑줄 · 바꾸기, 없으면 전체
+   */
+  | { code: RegExp; strings?: boolean };
+
+export type LegacyRule = {
+  id: string;
+  library: Library;
+  status: LegacyStatus;
+  /** 삭제 · deprecated된 버전. 설치된 버전이 이보다 낮으면 안 띄워요 */
+  since: string;
+  find: LegacyFind;
+  /**
+   * AI 규칙 파일(AGENTS.md)에 "쓰지 말 것"으로 적는 옛 이름. message에 옛 이름이 없을 때만 (키 규칙은 키 이름을 써요)
+   * 예: "$.isArray()" + message "Array.isArray() 사용"
+   */
+  old?: string;
+  /** 대신 쓸 것 (명사형). 화면: "jQuery 3.0부터 deprecated: .bind() → .on()" */
+  message: string;
+  /** 빠른 수정: hit(키 규칙은 키 이름)을 이 글자로. 함수가 undefined를 돌려주면 수정 없음 */
+  fix?: string | ((m: RegExpMatchArray, text: string) => string | undefined);
+  /** jsx · tsx 파일에서만 (문자열 ref) */
+  jsxOnly?: boolean;
+  /** 이 줄에만 해당하는지 더 따질 때 (함수 컴포넌트의 defaultProps) */
+  test?: (m: RegExpMatchArray, text: string) => boolean;
+  docsUrl: string;
+};
+
+/** 핸들러 함수가 바로 오는 인자: function · async · (a) => · a => · 함수 이름 하나 */
+const HANDLER = String.raw`(?=function\b|async\b|\([^()]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>|[A-Za-z_$][\w$.]*\s*\))`;
+
+const GSAP3 = "https://gsap.com/resources/3-migration/";
+const SWIPER_CHANGELOG = "https://github.com/nolimits4web/swiper/blob/master/CHANGELOG.md";
+const R19 = "https://react.dev/blog/2024/04/25/react-19-upgrade-guide";
+const jq = (name: string) => `https://api.jquery.com/${name}/`;
+
+/** ease 이름 바꾸기: Power3.easeInOut → "power3.inOut". 문자열 안이면 따옴표 없이 */
+function easeFix(m: RegExpMatchArray, text: string): string {
+  const { name, type } = m.groups!;
+  const ease = `${name.toLowerCase()}.${type === "InOut" ? "inOut" : type.toLowerCase()}`;
+  return /["'`]/.test(text[m.index! - 1] ?? "") ? ease : `"${ease}"`;
+}
+
+/** Swiper 모듈 이름 (swiper/modules에서 불러오는 것) */
+const SWIPER_MODULES =
+  "Navigation|Pagination|Scrollbar|Autoplay|A11y|Grid|FreeMode|Thumbs|Mousewheel|Keyboard|Parallax|Zoom|Controller|History|HashNavigation|Virtual|Manipulation|EffectFade|EffectCube|EffectFlip|EffectCoverflow|EffectCards|EffectCreative";
+
+export const legacyRules: LegacyRule[] = [
+  /* ── GSAP 3 (gsap.com/resources/3-migration) ───────────────── */
+  {
+    id: "gsap-tweenmax-call",
+    library: "gsap",
+    status: "legacy",
+    since: "3.0",
+    find: { code: /\b(?<hit>TweenMax|TweenLite)(?=\s*\.\s*(?:to|from|fromTo|set)\s*\()/ },
+    message: "TweenMax · TweenLite 대신 gsap",
+    fix: "gsap",
+    docsUrl: `${GSAP3}#new-tweentimeline-syntax-optional`,
+  },
+  {
+    id: "gsap-timeline-new",
+    library: "gsap",
+    status: "legacy",
+    since: "3.0",
+    find: { code: /\bnew\s+(?:TimelineMax|TimelineLite)\s*\(/ },
+    message: "new TimelineMax() 대신 gsap.timeline()",
+    fix: "gsap.timeline(",
+    docsUrl: `${GSAP3}#new-tweentimeline-syntax-optional`,
+  },
+  {
+    id: "gsap-old-class",
+    library: "gsap",
+    status: "legacy",
+    since: "3.0",
+    // 위 두 규칙이 잡는 자리는 빼요
+    find: { code: /(?<!new\s+)\b(?:TweenMax|TweenLite|TimelineMax|TimelineLite)\b(?!\s*\.\s*(?:to|from|fromTo|set)\s*\()/ },
+    message: "TweenMax · TimelineMax 같은 옛 클래스 대신 gsap · gsap.timeline()",
+    docsUrl: `${GSAP3}#new-tweentimeline-syntax-optional`,
+  },
+  {
+    id: "gsap-ease",
+    library: "gsap",
+    status: "legacy",
+    since: "3.0",
+    find: { code: /\b(?<hit>(?<name>Power[0-4]|Back|Bounce|Circ|Elastic|Expo|Sine)\.ease(?<type>InOut|In|Out))\b(?!\s*\.\s*config)/, strings: true },
+    message: 'Power3.easeInOut 대신 "power3.inOut" 문자열',
+    fix: easeFix,
+    docsUrl: `${GSAP3}#easing-optional`,
+  },
+  {
+    id: "gsap-ease-linear",
+    library: "gsap",
+    status: "legacy",
+    since: "3.0",
+    find: { code: /\b(?<hit>Linear\.easeNone)\b/, strings: true },
+    message: 'Linear.easeNone 대신 "none"',
+    fix: (m, text) => (/["'`]/.test(text[m.index! - 1] ?? "") ? "none" : '"none"'),
+    docsUrl: `${GSAP3}#easing-optional`,
+  },
+  {
+    id: "gsap-stagger-methods",
+    old: "staggerTo() · staggerFrom() · staggerFromTo()",
+    library: "gsap",
+    status: "legacy",
+    since: "3.0",
+    find: { code: /\.(?<hit>stagger(?:To|From|FromTo))\s*\(/ },
+    message: "옛 stagger 메서드 대신 트윈의 stagger 속성. 옛 메서드는 배열이 아니라 타임라인을 돌려줌",
+    docsUrl: `${GSAP3}#staggers-optional`,
+  },
+  {
+    id: "gsap-cycle",
+    library: "gsap",
+    status: "removed",
+    since: "3.0",
+    find: { scope: "gsap", key: "cycle" },
+    message: "cycle 대신 gsap.utils.wrap()",
+    docsUrl: `${GSAP3}#cycle`,
+  },
+  {
+    id: "gsap-classname",
+    library: "gsap",
+    status: "removed",
+    since: "3.0",
+    find: { scope: "gsap", key: "className" },
+    message: "className 트윈 삭제. 속성을 직접 애니메이션하거나 onComplete에서 classList.add()",
+    docsUrl: `${GSAP3}#classname-tweens-removed`,
+  },
+  ...["onStartScope", "onUpdateScope", "onCompleteScope", "onReverseCompleteScope"].map(
+    (key): LegacyRule => ({
+      id: `gsap-${key}`,
+      library: "gsap",
+      status: "removed",
+      since: "3.0",
+      find: { scope: "gsap", key },
+      message: `${key} 삭제. callbackScope 또는 함수에 .bind()`,
+      docsUrl: `${GSAP3}#callback-scope`,
+    })
+  ),
+  {
+    id: "gsap-throwprops",
+    library: "gsap",
+    status: "removed",
+    since: "3.0",
+    find: { code: /\bThrowPropsPlugin\b/ },
+    message: "ThrowPropsPlugin → InertiaPlugin (이름 변경)",
+    fix: "InertiaPlugin",
+    docsUrl: `${GSAP3}#throwpropsplugin-renamed-inertiaplugin`,
+  },
+  {
+    id: "gsap-bezier-plugin",
+    library: "gsap",
+    status: "removed",
+    since: "3.0",
+    find: { code: /\bBezierPlugin\b/ },
+    message: "BezierPlugin 대신 MotionPathPlugin",
+    docsUrl: `${GSAP3}#motionpathplugin-replaces-bezierplugin`,
+  },
+  {
+    id: "gsap-bezier-key",
+    library: "gsap",
+    status: "removed",
+    since: "3.0",
+    find: { scope: "gsap", key: "bezier" },
+    message: "bezier 대신 motionPath (MotionPathPlugin)",
+    docsUrl: `${GSAP3}#motionpathplugin-replaces-bezierplugin`,
+  },
+  {
+    id: "gsap-add-callback",
+    library: "gsap",
+    status: "removed",
+    since: "3.0",
+    find: { code: /\.(?<hit>addCallback)\s*\(/ },
+    message: "timeline.addCallback() 대신 .call() (인자 순서 다름)",
+    docsUrl: `${GSAP3}#removed-methodsproperties`,
+  },
+  {
+    id: "gsap-gstransform",
+    library: "gsap",
+    status: "removed",
+    since: "3.0",
+    find: { code: /\.(?<hit>_gsTransform)\b/ },
+    message: "_gsTransform 대신 gsap.getProperty()",
+    docsUrl: `${GSAP3}#getting-an-objects-properties`,
+  },
+
+  /* ── Swiper (마이그레이션 가이드 v9~v11 · CHANGELOG) ──────────── */
+  {
+    id: "swiper-watch-visibility",
+    library: "swiper",
+    status: "removed",
+    since: "7.0",
+    find: { scope: "swiper", key: "watchSlidesVisibility" },
+    message: "watchSlidesProgress 하나로 합쳐짐",
+    fix: "watchSlidesProgress",
+    docsUrl: SWIPER_CHANGELOG,
+  },
+  {
+    id: "swiper-slides-per-column",
+    library: "swiper",
+    status: "removed",
+    since: "7.0",
+    find: { scope: "swiper", key: "slidesPerColumn" },
+    message: "Grid 모듈로 이동 → grid: { rows }",
+    docsUrl: SWIPER_CHANGELOG,
+  },
+  {
+    id: "swiper-lazy",
+    library: "swiper",
+    status: "removed",
+    since: "9.0",
+    find: { scope: "swiper", key: "lazy" },
+    message: "Lazy 모듈 삭제, 코어에 통합 (마이그레이션 가이드 v9)",
+    docsUrl: "https://swiperjs.com/migration-guide-v9",
+  },
+  {
+    id: "swiper-modules-import",
+    old: "import { Navigation } from \"swiper\"",
+    library: "swiper",
+    status: "removed",
+    since: "10.0",
+    find: {
+      code: new RegExp(String.raw`\bimport\s*(?<def>[\w$]+\s*,\s*)?\{(?<names>[^}]*\b(?:${SWIPER_MODULES})\b[^}]*)\}\s*from\s*(?<hit>["']swiper["'])`),
+      strings: true,
+    },
+    message: '모듈은 "swiper/modules"에서 불러오기',
+    // import { Navigation } from "swiper"만 바로 바꿔요. Swiper 본체를 같이 불러오면 두 줄로 나눠야 해서 안내만
+    fix: (m) => {
+      const { def, names, hit } = m.groups!;
+      if (def || /\bSwiper\b/.test(names)) return undefined;
+      return `${hit[0]}swiper/modules${hit[0]}`;
+    },
+    docsUrl: "https://swiperjs.com/migration-guide-v10",
+  },
+  {
+    id: "swiper-looped-slides",
+    library: "swiper",
+    status: "removed",
+    since: "11.0",
+    find: { scope: "swiper", key: "loopedSlides" },
+    message: "loopedSlides 삭제. 루프가 깨지면 loopAdditionalSlides",
+    docsUrl: "https://swiperjs.com/migration-guide-v11",
+  },
+  {
+    id: "swiper-scss-import",
+    old: "swiper/scss",
+    library: "swiper",
+    status: "removed",
+    since: "12.0",
+    find: { code: /["'](?<hit>swiper\/scss)(?:\/[\w-]+)?["']/, strings: true },
+    message: "SCSS 스타일 삭제 → swiper/css",
+    fix: "swiper/css",
+    docsUrl: SWIPER_CHANGELOG,
+  },
+
+  /* ── Lenis (GitHub 릴리스 노트) ────────────────────────────── */
+  {
+    id: "lenis-package",
+    old: "@studio-freight/lenis",
+    library: "lenis",
+    status: "deprecated",
+    since: "1.0.44",
+    find: { code: /["'](?<hit>@studio-freight\/lenis)["']/, strings: true },
+    message: '패키지 이름 변경 → "lenis"',
+    fix: "lenis",
+    docsUrl: "https://github.com/darkroomengineering/lenis/releases/tag/v1.0.44",
+  },
+  {
+    id: "lenis-react-package",
+    old: "@studio-freight/react-lenis",
+    library: "lenis",
+    status: "deprecated",
+    since: "1.0.44",
+    find: { code: /["'](?<hit>@studio-freight\/react-lenis)["']/, strings: true },
+    message: '패키지 이름 변경 → "lenis/react"',
+    fix: "lenis/react",
+    docsUrl: "https://github.com/darkroomengineering/lenis/releases/tag/v1.0.44",
+  },
+  {
+    id: "lenis-wheel-events-target",
+    library: "lenis",
+    status: "deprecated",
+    since: "1.0.26",
+    find: { scope: "lenis", key: "wheelEventsTarget" },
+    message: "wheelEventsTarget 대신 eventsTarget",
+    fix: "eventsTarget",
+    docsUrl: "https://github.com/darkroomengineering/lenis/releases/tag/v1.0.26",
+  },
+  {
+    id: "lenis-naive-dimensions",
+    library: "lenis",
+    status: "deprecated",
+    since: "1.3.17",
+    find: { scope: "lenis", key: "__experimental__naiveDimensions" },
+    message: "이름 변경 → naiveDimensions",
+    fix: "naiveDimensions",
+    docsUrl: "https://github.com/darkroomengineering/lenis/releases/tag/v1.3.17",
+  },
+
+  /* ── jQuery (api.jquery.com 각 항목 페이지) ─────────────────── */
+  {
+    id: "jquery-bind",
+    library: "jquery",
+    status: "deprecated",
+    since: "3.0",
+    // 이벤트 이름 문자열이 오는 것만 (함수의 .bind(this)와 구분)
+    find: { code: /\.(?<hit>bind)\(\s*(?=["'`])/ },
+    message: ".bind() 대신 .on()",
+    fix: "on",
+    docsUrl: jq("bind"),
+  },
+  {
+    id: "jquery-unbind",
+    library: "jquery",
+    status: "deprecated",
+    since: "3.0",
+    find: { code: /\.(?<hit>unbind)\s*\(/ },
+    message: ".unbind() 대신 .off()",
+    fix: "off",
+    docsUrl: jq("unbind"),
+  },
+  {
+    id: "jquery-delegate",
+    library: "jquery",
+    status: "deprecated",
+    since: "3.0",
+    find: { code: /\.(?<hit>delegate)\s*\(/ },
+    message: ".delegate() 대신 .on() (인자 순서 다름: 이벤트, 선택자, 핸들러)",
+    docsUrl: jq("delegate"),
+  },
+  {
+    id: "jquery-undelegate",
+    library: "jquery",
+    status: "deprecated",
+    since: "3.0",
+    find: { code: /\.(?<hit>undelegate)\s*\(/ },
+    message: ".undelegate() 대신 .off()",
+    docsUrl: jq("undelegate"),
+  },
+  {
+    id: "jquery-live",
+    library: "jquery",
+    status: "removed",
+    since: "1.9",
+    find: { code: /\.(?<hit>live|die)\s*\(/ },
+    message: ".live() · .die() 대신 .on() · .off()",
+    docsUrl: jq("live"),
+  },
+  {
+    id: "jquery-and-self",
+    library: "jquery",
+    status: "removed",
+    since: "3.0",
+    find: { code: /\.(?<hit>andSelf)\s*\(/ },
+    message: ".andSelf() 대신 .addBack()",
+    fix: "addBack",
+    docsUrl: jq("andSelf"),
+  },
+  {
+    id: "jquery-size",
+    library: "jquery",
+    status: "removed",
+    since: "3.0",
+    find: { code: /\.(?<hit>size\(\s*\))/ },
+    message: ".size() 대신 .length",
+    fix: "length",
+    docsUrl: jq("size"),
+  },
+  {
+    id: "jquery-load-shorthand",
+    old: ".load(핸들러) · .unload() · .error()",
+    library: "jquery",
+    status: "removed",
+    since: "3.0",
+    // .load(url)는 Ajax 메서드라 그대로 있어요. 핸들러를 넘기는 것만
+    find: { code: new RegExp(String.raw`\.(?<hit>(?<ev>load|unload|error)\(\s*)${HANDLER}`) },
+    message: '이벤트 단축 메서드 삭제 → .on("load", 핸들러)',
+    fix: (m) => `on("${m.groups!.ev}", `,
+    docsUrl: jq("load-shorthand"),
+  },
+  {
+    id: "jquery-event-shorthand",
+    library: "jquery",
+    status: "deprecated",
+    since: "3.3",
+    // 네이티브 el.focus(옵션) · window.scroll(옵션)과 헷갈리는 "이름 하나만 넘기기"는 빼요
+    find: {
+      code: new RegExp(
+        String.raw`\.(?!(?:focus|scroll)\(\s*[A-Za-z_$][\w$.]*\s*\))(?<hit>(?<ev>click|dblclick|contextmenu|blur|focus|focusin|focusout|change|select|submit|keydown|keypress|keyup|mousedown|mouseup|mouseenter|mouseleave|mousemove|mouseout|mouseover|resize|scroll)\(\s*)${HANDLER}`
+      ),
+    },
+    message: '.click(핸들러) 같은 단축 메서드 대신 .on("click", 핸들러)',
+    fix: (m) => `on("${m.groups!.ev}", `,
+    docsUrl: jq("click-shorthand"),
+  },
+  {
+    id: "jquery-hover",
+    library: "jquery",
+    status: "deprecated",
+    since: "3.3",
+    find: { code: /\.(?<hit>hover)\s*\(/ },
+    message: '.hover() 대신 .on("mouseenter", …).on("mouseleave", …)',
+    docsUrl: jq("hover"),
+  },
+  {
+    id: "jquery-is-array",
+    old: "$.isArray()",
+    library: "jquery",
+    status: "deprecated",
+    since: "3.2",
+    find: { code: /(?<hit>(?:\$|\bjQuery)\.isArray)\s*\(/ },
+    message: "Array.isArray() 사용",
+    fix: "Array.isArray",
+    docsUrl: jq("jQuery.isArray"),
+  },
+  {
+    id: "jquery-parse-json",
+    old: "$.parseJSON()",
+    library: "jquery",
+    status: "deprecated",
+    since: "3.0",
+    find: { code: /(?<hit>(?:\$|\bjQuery)\.parseJSON)\s*\(/ },
+    message: "JSON.parse() 사용",
+    fix: "JSON.parse",
+    docsUrl: jq("jQuery.parseJSON"),
+  },
+  {
+    id: "jquery-now",
+    old: "$.now()",
+    library: "jquery",
+    status: "deprecated",
+    since: "3.3",
+    find: { code: /(?<hit>(?:\$|\bjQuery)\.now)\s*\(/ },
+    message: "Date.now() 사용",
+    fix: "Date.now",
+    docsUrl: jq("jQuery.now"),
+  },
+  {
+    id: "jquery-trim",
+    old: "$.trim()",
+    library: "jquery",
+    status: "deprecated",
+    since: "3.5",
+    find: { code: /(?<hit>(?:\$|\bjQuery)\.trim)\s*\(/ },
+    message: "문자열.trim() 사용",
+    docsUrl: jq("jQuery.trim"),
+  },
+  {
+    id: "jquery-is-function",
+    old: "$.isFunction()",
+    library: "jquery",
+    status: "deprecated",
+    since: "3.3",
+    find: { code: /(?<hit>(?:\$|\bjQuery)\.isFunction)\s*\(/ },
+    message: 'typeof x === "function" 사용',
+    docsUrl: jq("jQuery.isFunction"),
+  },
+  {
+    id: "jquery-proxy",
+    old: "$.proxy()",
+    library: "jquery",
+    status: "deprecated",
+    since: "3.3",
+    find: { code: /(?<hit>(?:\$|\bjQuery)\.proxy)\s*\(/ },
+    message: "함수.bind() 사용",
+    docsUrl: jq("jQuery.proxy"),
+  },
+  {
+    id: "jquery-unique",
+    old: "$.unique()",
+    library: "jquery",
+    status: "deprecated",
+    since: "3.0",
+    find: { code: /(?:\$|\bjQuery)\.(?<hit>unique)\s*\(/ },
+    message: "jQuery.uniqueSort() 사용",
+    fix: "uniqueSort",
+    docsUrl: jq("jQuery.unique"),
+  },
+  {
+    id: "jquery-position-selector",
+    library: "jquery",
+    status: "deprecated",
+    since: "3.4",
+    // 문자열 안 선택자. CSS의 :first-child · :last-of-type은 빼요
+    find: { code: /["'][^"'\n]*?(?<hit>:(?:eq|gt|lt)\(\s*-?\d+\s*\)|:(?:first|last|even|odd)(?![\w-]))/, strings: true },
+    message: ":eq() · :first 같은 jQuery 전용 선택자 대신 .eq() · .first() 메서드",
+    docsUrl: jq("eq-selector"),
+  },
+
+  /* ── React 19 (업그레이드 가이드) ───────────────────────────── */
+  {
+    id: "react-dom-render",
+    old: "ReactDOM.render()",
+    library: "react",
+    status: "removed",
+    since: "19.0",
+    find: { code: /\bReactDOM\s*\.\s*(?<hit>render)\s*\(/ },
+    message: "createRoot(el).render(<App />) 사용 (react-dom/client)",
+    docsUrl: `${R19}#removed-reactdom-render`,
+  },
+  {
+    id: "react-dom-render-import",
+    library: "react",
+    status: "removed",
+    since: "19.0",
+    find: { code: /\bimport\s*\{[^}]*\b(?<hit>render|hydrate)\b[^}]*\}\s*from\s*["']react-dom["']/, strings: true },
+    message: "render · hydrate 대신 react-dom/client의 createRoot · hydrateRoot",
+    docsUrl: `${R19}#removed-reactdom-render`,
+  },
+  {
+    id: "react-dom-hydrate",
+    old: "ReactDOM.hydrate()",
+    library: "react",
+    status: "removed",
+    since: "19.0",
+    find: { code: /\bReactDOM\s*\.\s*(?<hit>hydrate)\s*\(/ },
+    message: "hydrateRoot() 사용 (react-dom/client)",
+    docsUrl: `${R19}#removed-reactdom-hydrate`,
+  },
+  {
+    id: "react-unmount",
+    old: "unmountComponentAtNode()",
+    library: "react",
+    status: "removed",
+    since: "19.0",
+    find: { code: /\b(?<hit>unmountComponentAtNode)\s*\(/ },
+    message: "root.unmount() 사용",
+    docsUrl: `${R19}#removed-unmountcomponentatnode`,
+  },
+  {
+    id: "react-find-dom-node",
+    old: "findDOMNode()",
+    library: "react",
+    status: "removed",
+    since: "19.0",
+    find: { code: /\b(?<hit>findDOMNode)\s*\(/ },
+    message: "DOM ref(useRef) 사용",
+    docsUrl: `${R19}#removed-reactdom-finddomnode`,
+  },
+  {
+    id: "react-prop-types",
+    library: "react",
+    status: "removed",
+    since: "19.0",
+    find: { code: /\.(?<hit>propTypes)\s*=/ },
+    message: "propTypes 검사 삭제 (조용히 무시됨). TypeScript 타입 사용",
+    docsUrl: `${R19}#removed-proptypes-and-defaultprops`,
+  },
+  {
+    id: "react-default-props",
+    library: "react",
+    status: "removed",
+    since: "19.0",
+    find: { code: /\b(?<name>[A-Z][\w$]*)\.(?<hit>defaultProps)\s*=/ },
+    // 클래스 컴포넌트의 defaultProps는 그대로라서 같은 이름 class가 있으면 빼요
+    test: (m, text) => !new RegExp(String.raw`\bclass\s+${m.groups!.name}\b`).test(text),
+    message: "함수 컴포넌트 defaultProps 삭제. 매개변수 기본값 사용 ({ size = 16 })",
+    docsUrl: `${R19}#removed-proptypes-and-defaultprops`,
+  },
+  {
+    id: "react-legacy-context",
+    old: "contextTypes · getChildContext()",
+    library: "react",
+    status: "removed",
+    since: "19.0",
+    find: { code: /\b(?<hit>getChildContext|childContextTypes|contextTypes)\b/ },
+    message: "옛 Context 삭제. createContext() 사용",
+    docsUrl: `${R19}#removed-removing-legacy-context`,
+  },
+  {
+    id: "react-string-ref",
+    old: "ref=\"문자열\"",
+    library: "react",
+    status: "removed",
+    since: "19.0",
+    find: { code: /\bref\s*=\s*(?<hit>["'][^"'\n]*["'])/, strings: true },
+    jsxOnly: true,
+    message: "문자열 ref 삭제. useRef() · ref 콜백 사용",
+    docsUrl: `${R19}#removed-string-refs`,
+  },
+  {
+    id: "react-create-factory",
+    library: "react",
+    status: "removed",
+    since: "19.0",
+    find: { code: /\b(?<hit>createFactory)\s*\(/ },
+    message: "createFactory 삭제. JSX 사용",
+    docsUrl: `${R19}#removed-createfactory`,
+  },
+  {
+    id: "react-test-utils",
+    old: "react-dom/test-utils",
+    library: "react",
+    status: "removed",
+    since: "19.0",
+    find: { code: /["'](?<hit>react-dom\/test-utils)["']/, strings: true },
+    message: 'act는 "react"에서 불러오기',
+    docsUrl: `${R19}#removed-react-dom-test-utils`,
+  },
+  {
+    id: "react-forward-ref",
+    library: "react",
+    status: "legacy",
+    since: "19.0",
+    find: { code: /\b(?<hit>forwardRef)\s*[(<]/ },
+    message: "19부터 forwardRef 불필요. ref를 prop으로 바로 받기 (나중에 deprecated 예정)",
+    docsUrl: "https://react.dev/reference/react/forwardRef",
+  },
+
+  /* ── Sass (sass-lang.com breaking changes) ─────────────────── */
+  {
+    id: "sass-import",
+    library: "sass",
+    status: "deprecated",
+    since: "1.80.0",
+    // 일반 CSS @import(url() · .css · http)는 그대로라서 빼요
+    find: { code: /(?<hit>@import)\s+(?!url\()["'](?![^"'\n]*\.css["'])(?!https?:)/, strings: true },
+    message: "@import 대신 @use · @forward (Dart Sass 3.0에서 삭제 예정)",
+    docsUrl: "https://sass-lang.com/documentation/breaking-changes/import/",
+  },
+  ...(["get", "merge", "has-key"] as const).map(
+    (fn): LegacyRule => ({
+      id: `sass-map-${fn}`,
+      library: "sass",
+      status: "deprecated",
+      since: "1.80.0",
+      find: { code: new RegExp(String.raw`(?<![\w.$-])(?<hit>map-${fn})\s*\(`) },
+      message: `전역 map-${fn}() 대신 map.${fn}() (@use "sass:map" 필요)`,
+      fix: `map.${fn}`,
+      docsUrl: "https://sass-lang.com/documentation/breaking-changes/import/",
+    })
+  ),
+  {
+    id: "sass-color-functions",
+    old: "darken() · lighten() · adjust-hue()",
+    library: "sass",
+    status: "deprecated",
+    since: "1.79.0",
+    find: { code: /(?<![\w.$-])(?<hit>darken|lighten|adjust-hue)\s*\(/ },
+    message: "color.scale() · color.adjust() 사용 (@use \"sass:color\", Dart Sass 2.0에서 삭제 예정)",
+    docsUrl: "https://sass-lang.com/documentation/breaking-changes/color-functions/#single-channel-adjustment-functions",
+  },
+];
