@@ -75,7 +75,8 @@ vscode/                  VS Code · Cursor 확장 (npm workspace)
 ├── src/pick.ts          검색 결과 → 목록 한 줄, 파일 종류별 정렬
 ├── src/insert.ts        옵션 → 입력할 코드 규칙
 ├── src/context.ts       커서가 어느 옵션 객체 안인지
-└── src/complete.ts      옵션 객체 자동완성 · Hover 내용
+├── src/options.ts       옵션 표 · 커서 위치 옵션 (공용)
+└── src/complete.ts      옵션 → 넣을 코드 · 자동완성 · Hover 글
 ```
 
 ## 데이터 추가
