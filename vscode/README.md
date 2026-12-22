@@ -2,7 +2,7 @@
 
 한국어로 찾아서 바로 넣는 프론트엔드 옵션 · 스니펫
 
-English: see **English** at the bottom
+웹에서 보기: [keydocs.netlify.app](https://keydocs.netlify.app) · English: see **English** at the bottom
 
 ## 검색해서 넣기
 
@@ -11,6 +11,8 @@ English: see **English** at the bottom
 - `자동재생`, `간격`, `말줄임`처럼 한국어 검색
 - 옵션은 `loop: false,`처럼 기본값까지, 메서드는 괄호 안에 커서
 - 명령 팔레트 `keydocs: 검색해서 넣기`도 같음
+
+![자동재생 검색 결과 목록](media/screenshots/editor-quickpick.png)
 
 ## 사이드바
 
@@ -40,6 +42,8 @@ new Swiper(".x", { autoplay: { │ } })     // delay, pauseOnMouseEnter …
 gsap.to(".box", { scrollTrigger: { │ } }) // start, end, scrub …
 ```
 
+![autoplay 객체 안 옵션 목록 · 설명](media/screenshots/editor-completion.png)
+
 ## AI 코드 검사
 
 옛 문법 · 설치 버전에 없는 옵션 · 오타에 밑줄. **Ctrl+.** 으로 바로 고치기
@@ -50,6 +54,8 @@ $(".a").bind("click", fn)                    // → .on()
 ```
 
 끄기: 설정 `keydocs.lint.enable`
+
+![TweenMax 옛 문법 밑줄 · 설명](media/screenshots/editor-lint.png)
 
 ## AI 규칙 파일
 
@@ -72,7 +78,7 @@ Swiper 14 · GSAP 3 · Lenis 1 · jQuery 3.7 · React 19 · Sass · Emmet, 단�
 <details>
 <summary><b>English</b></summary>
 
-Search front-end library options and snippets, then insert them in one step.
+Search front-end library options and snippets, then insert them in one step. Web version: [keydocs.netlify.app](https://keydocs.netlify.app)
 
 #### Search and insert
 

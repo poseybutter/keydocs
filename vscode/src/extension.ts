@@ -88,8 +88,11 @@ const completionProvider: vscode.CompletionItemProvider = {
       // 문자열 · 주석 안이면 아무것도 안 줘요
       return openBrackets(text) ? snippetItems(doc, pos, "js") : undefined;
     }
-    return options.map((e) => {
+    return options.map((e, i) => {
       const item = new vscode.CompletionItem({ label: e.key, description: e.item.title }, vscode.CompletionItemKind.Property);
+      // 빈 키 자리({ │ })에선 VS Code가 sortText(없으면 label) 순으로 섞어서 TS 전역 이름(AbortController …)이 앞에 와요.
+      // TS는 sortText "11" · "15" 같은 숫자 문자열이라 "0"으로 시작하면 우리 옵션이 데이터 순서 그대로 맨 위
+      item.sortText = `0${String(i).padStart(3, "0")}`;
       item.insertText = new vscode.SnippetString(entrySnippet(e));
       item.detail = entryDetail(e);
       item.documentation = new vscode.MarkdownString(entryDocs(e, OS));
