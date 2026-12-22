@@ -1,0 +1,14 @@
+{
+  "name": "keydocs",
+  "owner": {
+    "name": "poseybutter"
+  },
+  "description": "keydocs: AI가 짠 프론트엔드 코드 검수 플러그인",
+  "plugins": [
+    {
+      "name": "keydocs",
+      "source": "./claude-plugin",
+      "description": "AI가 짠 프론트엔드 코드 검수: 옛 문법 · 프로젝트 버전에 없는 옵션 · 팀 기준보다 낮은 라이브러리 (npm 없는 JSP · CDN 프로젝트 포함)"
+    }
+  ]
+}

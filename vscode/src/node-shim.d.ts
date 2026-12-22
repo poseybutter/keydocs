@@ -28,3 +28,7 @@ declare const process: {
   stdout: { write(text: string): boolean };
   stderr: { write(text: string): boolean };
 };
+
+declare module "node:child_process" {
+  export function execFileSync(file: string, args: string[], options: { cwd: string; encoding: "utf8" }): string;
+}

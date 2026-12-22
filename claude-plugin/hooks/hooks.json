@@ -1,0 +1,17 @@
+{
+  "description": "에이전트가 파일을 고칠 때마다 고친 줄만 keydocs로 검수. 문제 있으면 에이전트에게 돌려줌(종료 코드 2), 없으면 조용히 통과",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/keydocs.cjs\" hook",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

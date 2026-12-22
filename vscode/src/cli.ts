@@ -2,6 +2,7 @@
 //   keydocs check [경로...] [--json] [--fail-on warning|info|none]   폴더 · 파일 검사
 //   keydocs hook                                                     Claude Code PostToolUse 훅 (stdin JSON)
 import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { checkText, formatJson, formatText, langOf, summarize, type CheckResult } from "./check";
@@ -35,6 +36,7 @@ const HELP = `keydocs: AI가 쓴 프론트엔드 코드 검수 (옛 문법 · �
   keydocs check [경로...]          파일 · 폴더 검사 (기본: 지금 폴더)
   keydocs check src --json         JSON 출력 (에이전트 · CI용)
   keydocs check --fail-on info     정보도 실패로 (기본 warning, none이면 항상 성공)
+  keydocs check --changed          git에서 바뀐 파일만 보고 (버전은 프로젝트 전체에서 찾음)
   keydocs hook                     Claude Code 훅: stdin JSON의 파일에서 방금 고친 부분만 검사
 
 종료 코드: check 0 문제 없음 · 1 실패 기준에 걸림 · 2 사용법 오류
@@ -135,13 +137,14 @@ function projectReader() {
 
 /* ── check ───────────────────────────────────────────── */
 
-type Args = { paths: string[]; json: boolean; failOn: "warning" | "info" | "none" };
+type Args = { paths: string[]; json: boolean; changed: boolean; failOn: "warning" | "info" | "none" };
 
 function parseCheck(rest: string[]): Args | string {
-  const args: Args = { paths: [], json: false, failOn: "warning" };
+  const args: Args = { paths: [], json: false, changed: false, failOn: "warning" };
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i];
     if (a === "--json") args.json = true;
+    else if (a === "--changed") args.changed = true;
     else if (a === "--fail-on") {
       const v = rest[++i];
       if (v !== "warning" && v !== "info" && v !== "none") return `--fail-on은 warning · info · none 중 하나\n\n${HELP}`;
@@ -166,16 +169,36 @@ async function runCheck(rest: string[]) {
   const versions = versionsFromIndex(index);
   const projectOf = projectReader();
   const results: CheckResult[] = [];
+  const changed = args.changed ? changedFiles(cwd) : undefined;
+  if (changed === null) {
+    process.stderr.write("--changed: git 저장소가 아니거나 git을 실행할 수 없음\n");
+    process.exitCode = 2;
+    return;
+  }
   for (const [file, text] of texts) {
+    if (changed && !changed.has(resolve(file).toLowerCase())) continue;
     const project = await projectOf(file);
     // node_modules에서 찾은 버전이 파일 · 페이지에서 찾은 버전보다 우선
     const installed = { ...versions.versionsOf(file), ...project.installed };
     results.push(...checkText(shownPath(cwd, file), text, { ...project, installed }, { resolveSrc: versions.resolveSrc }));
   }
-  const sum = summarize(results, texts.size, skipped.map((f) => shownPath(cwd, f)));
+  const checked = changed ? [...texts.keys()].filter((f) => changed.has(resolve(f).toLowerCase())).length : texts.size;
+  const sum = summarize(results, checked, skipped.map((f) => shownPath(cwd, f)));
   process.stdout.write(args.json ? formatJson(results, sum, versions.fallback) : formatText(results, sum, versions.fallback));
   const failed = args.failOn === "warning" ? sum.warnings > 0 : args.failOn === "info" ? results.length > 0 : false;
   process.exitCode = failed ? 1 : 0;
+}
+
+/** git에서 바뀐 파일 (커밋 안 한 수정 · 스테이징 · 새 파일). 절대 경로 소문자. git이 아니면 null */
+function changedFiles(cwd: string): Set<string> | null {
+  const git = (args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" });
+  try {
+    const top = git(["rev-parse", "--show-toplevel"]).trim();
+    const list = [...git(["diff", "--name-only", "HEAD"]).split("\n"), ...git(["ls-files", "--others", "--exclude-standard"]).split("\n")];
+    return new Set(list.filter(Boolean).map((p) => resolve(top, p).toLowerCase()));
+  } catch {
+    return null;
+  }
 }
 
 /* ── hook ────────────────────────────────────────────── */
@@ -234,7 +257,9 @@ async function runHook() {
   const versions = versionsFromIndex(index);
   const project = await projectReader()(file);
   const installed = { ...versions.versionsOf(file), ...project.installed };
-  const shown = shownPath(root, file);
+  // 프로젝트 밖 파일은 ../../ 대신 그대로
+  const rel = shownPath(root, file);
+  const shown = rel.startsWith("..") ? file.replace(/\\/g, "/") : rel;
   const all = checkText(shown, text, { ...project, installed }, { resolveSrc: versions.resolveSrc });
   const results = onlyEdited(all, text, editedRanges(input, text));
   if (results.length === 0) return;
