@@ -1,26 +1,44 @@
-// keydocs check: 터미널 · CI · AI 에이전트 훅에서 쓰는 검사 명령 (VS Code 없이 Node만)
-// node keydocs.cjs check [경로...] [--json] [--fail-on warning|info|none]
-// 결과는 사람용(파일:줄:칸) 또는 JSON, 실패 기준에 걸리면 종료 코드 1 → 에이전트가 보고 스스로 고침
-import { readFile, readdir, stat } from "node:fs/promises";
+// keydocs CLI: 터미널 · CI · AI 에이전트 훅에서 쓰는 검사 명령 (VS Code 없이 Node만)
+//   keydocs check [경로...] [--json] [--fail-on warning|info|none]   폴더 · 파일 검사
+//   keydocs hook                                                     Claude Code PostToolUse 훅 (stdin JSON)
+import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { checkText, formatJson, formatText, langOf, summarize, type CheckResult } from "./check";
+import { editedRanges, hookMessage, onlyEdited, type HookInput } from "./hook";
 import { loadProject, type Project, type ProjectFs } from "./project";
-import { isExternalCode, isLibraryPage, isVendorCandidate, vendorDirsOf, projectVersions, versionFromBanner, versionFromName, type Found } from "./vendor";
+import {
+  indexOf,
+  isExternalCode,
+  isLibraryPage,
+  isVendorCandidate,
+  scriptSrcs,
+  vendorDirsOf,
+  versionFromBanner,
+  versionFromName,
+  versionsFromIndex,
+  type Found,
+  type ProjectIndex,
+} from "./vendor";
 
 /** 안 들어가는 폴더: 설치물 · 빌드 결과. 점(.)으로 시작하는 폴더(.git · .metadata 같은 도구 폴더)도 */
-const SKIP_DIRS = new Set(["node_modules", "dist", "build", "out", "coverage", ".next", ".nuxt", ".svelte-kit", ".output", ".cache", "vendor", "target"]);
+const SKIP_DIRS = new Set(["node_modules", "dist", "build", "out", "coverage", "vendor", "target"]);
 const skipDir = (name: string) => SKIP_DIRS.has(name) || name.startsWith(".");
 /** 이보다 큰 파일은 번들 · 생성물로 보고 건너뜀 */
 const MAX_BYTES = 1_000_000;
+/** 훅 색인 캐시 유효 시간: 라이브러리 파일 · 페이지 <script>가 바뀌어도 이 안에는 옛 색인 (고친 페이지 자신은 늘 새로 읽음) */
+const INDEX_TTL_MS = 10 * 60 * 1000;
 
-const HELP = `keydocs check: AI가 쓴 프론트엔드 코드의 옛 문법 · 설치 버전에 없는 옵션 검사
+const HELP = `keydocs: AI가 쓴 프론트엔드 코드 검수 (옛 문법 · 버전 안 맞는 옵션 · 팀 기준보다 낮은 라이브러리)
 
 사용법
   keydocs check [경로...]          파일 · 폴더 검사 (기본: 지금 폴더)
   keydocs check src --json         JSON 출력 (에이전트 · CI용)
   keydocs check --fail-on info     정보도 실패로 (기본 warning, none이면 항상 성공)
+  keydocs hook                     Claude Code 훅: stdin JSON의 파일에서 방금 고친 부분만 검사
 
-종료 코드: 0 문제 없음 · 1 실패 기준에 걸림 · 2 사용법 오류
+종료 코드: check 0 문제 없음 · 1 실패 기준에 걸림 · 2 사용법 오류
+           hook  0 문제 없음 · 2 문제 있음(stderr가 에이전트에게 전달)
 `;
 
 const nodeFs: ProjectFs<string> = {
@@ -45,9 +63,11 @@ const nodeFs: ProjectFs<string> = {
   },
 };
 
-/** 경로들 → 검사할 파일 목록 (폴더는 안까지) */
-async function collect(paths: string[]): Promise<{ files: string[]; vendors: string[] }> {
-  const out: string[] = [];
+const shownPath = (cwd: string, file: string) => relative(cwd, file).replace(/\\/g, "/") || file;
+
+/** 경로들 → 검사할 파일 · 라이브러리 파일 목록 (폴더는 안까지) */
+async function collect(roots: string[]): Promise<{ files: string[]; vendors: string[] }> {
+  const files: string[] = [];
   /** 버전을 읽어 볼 라이브러리 파일 (.min.js 포함, 검사는 안 함) */
   const vendors: string[] = [];
   const walk = async (p: string) => {
@@ -64,20 +84,60 @@ async function collect(paths: string[]): Promise<{ files: string[]; vendors: str
         if (e.isDirectory() ? !skipDir(e.name) : langOf(e.name) || isVendorCandidate(e.name)) await walk(join(p, e.name));
       }
     } else if (s.isFile()) {
-      if (s.size <= MAX_BYTES && langOf(p)) out.push(p);
+      if (s.size <= MAX_BYTES && langOf(p)) files.push(p);
       if (isVendorCandidate(basename(p))) vendors.push(p);
     }
   };
-  const roots = paths.map((p) => resolve(p));
   for (const p of roots) await walk(p);
-  return { files: out, vendors };
+  return { files, vendors };
 }
+
+/**
+ * 프로젝트 읽기: 검사할 글자들 + 버전 색인.
+ * 복사해 넣은 외부 라이브러리 · SDK(맨 위 라이선스 주석)와 라이브러리 예제 · 데모 페이지는 팀 코드 검사 · 버전 근거에서 빼요
+ */
+async function scan(roots: string[]): Promise<{ texts: Map<string, string>; skipped: string[]; index: ProjectIndex }> {
+  const { files, vendors } = await collect(roots);
+  const texts = new Map<string, string>();
+  for (const file of files) {
+    const text = await nodeFs.readText(file);
+    if (text !== undefined) texts.set(file, text);
+  }
+  const vendorFound = new Map<string, Found | undefined>();
+  for (const path of vendors) {
+    const head = await nodeFs.readText(path);
+    vendorFound.set(path, versionFromName(path) ?? (head === undefined ? undefined : versionFromBanner(head)));
+  }
+  const skipped: string[] = [];
+  const vendorDirs = vendorDirsOf(vendors);
+  for (const [file, text] of texts) {
+    if (isExternalCode(text) || (langOf(file)?.markup && isLibraryPage(file, vendorDirs))) {
+      skipped.push(file);
+      texts.delete(file);
+    }
+  }
+  return { texts, skipped, index: indexOf({ texts, isMarkup: (p) => !!langOf(p)?.markup, vendors: vendorFound, roots }) };
+}
+
+/** 폴더마다 node_modules 설치 버전 · 타입 한 번만 읽기 */
+function projectReader() {
+  const cache = new Map<string, Promise<Project>>();
+  return (file: string) => {
+    const dir = dirname(file);
+    let p = cache.get(dir);
+    if (!p) {
+      p = loadProject(nodeFs, dir).catch(() => ({}));
+      cache.set(dir, p);
+    }
+    return p;
+  };
+}
+
+/* ── check ───────────────────────────────────────────── */
 
 type Args = { paths: string[]; json: boolean; failOn: "warning" | "info" | "none" };
 
-function parse(argv: string[]): Args | string {
-  const [cmd, ...rest] = argv;
-  if (cmd !== "check") return HELP;
+function parseCheck(rest: string[]): Args | string {
   const args: Args = { paths: [], json: false, failOn: "warning" };
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i];
@@ -94,63 +154,104 @@ function parse(argv: string[]): Args | string {
   return args;
 }
 
-async function main() {
-  const args = parse(process.argv.slice(2));
+async function runCheck(rest: string[]) {
+  const args = parseCheck(rest);
   if (typeof args === "string") {
     process.stdout.write(args);
     process.exitCode = args === HELP ? 0 : 2;
     return;
   }
   const cwd = process.cwd();
-  const { files, vendors } = await collect(args.paths);
-  const texts = new Map<string, string>();
-  for (const file of files) {
-    const text = await nodeFs.readText(file);
-    if (text !== undefined) texts.set(file, text);
-  }
-  // 라이브러리 파일 버전 (이름 → 맨 위 주석)
-  const vendorFound = new Map<string, Found | undefined>();
-  for (const path of vendors) {
-    const head = await nodeFs.readText(path);
-    vendorFound.set(path, versionFromName(path) ?? (head === undefined ? undefined : versionFromBanner(head)));
-  }
-  // 복사해 넣은 외부 라이브러리 · SDK(맨 위 라이선스 주석)와 라이브러리 예제 · 데모 페이지는 팀 코드 검사 · 버전 근거에서 빼요
-  const skipped: string[] = [];
-  const vendorDirs = vendorDirsOf(vendors);
-  for (const [file, text] of texts) {
-    if (isExternalCode(text) || (langOf(file)?.markup && isLibraryPage(file, vendorDirs))) {
-      skipped.push(relative(cwd, file).replace(/\\/g, "/"));
-      texts.delete(file);
-    }
-  }
-  const versions = projectVersions({ texts, isMarkup: (p) => !!langOf(p)?.markup, vendors: vendorFound, roots: args.paths.map((p) => resolve(p)) });
-  // 폴더마다 설치 버전 · 타입 한 번만 읽기
-  const projects = new Map<string, Promise<Project>>();
-  const projectOf = (file: string) => {
-    const dir = dirname(file);
-    let p = projects.get(dir);
-    if (!p) {
-      p = loadProject(nodeFs, dir).catch(() => ({}));
-      projects.set(dir, p);
-    }
-    return p;
-  };
-
+  const { texts, skipped, index } = await scan(args.paths.map((p) => resolve(p)));
+  const versions = versionsFromIndex(index);
+  const projectOf = projectReader();
   const results: CheckResult[] = [];
   for (const [file, text] of texts) {
-    const shown = relative(cwd, file).replace(/\\/g, "/") || file;
     const project = await projectOf(file);
     // node_modules에서 찾은 버전이 파일 · 페이지에서 찾은 버전보다 우선
     const installed = { ...versions.versionsOf(file), ...project.installed };
-    results.push(...checkText(shown, text, { ...project, installed }, { resolveSrc: versions.resolveSrc }));
+    results.push(...checkText(shownPath(cwd, file), text, { ...project, installed }, { resolveSrc: versions.resolveSrc }));
   }
-  const sum = summarize(results, texts.size, skipped);
+  const sum = summarize(results, texts.size, skipped.map((f) => shownPath(cwd, f)));
   process.stdout.write(args.json ? formatJson(results, sum, versions.fallback) : formatText(results, sum, versions.fallback));
   const failed = args.failOn === "warning" ? sum.warnings > 0 : args.failOn === "info" ? results.length > 0 : false;
   process.exitCode = failed ? 1 : 0;
 }
 
-main().catch((e) => {
-  process.stderr.write(`keydocs check 오류: ${e instanceof Error ? e.message : String(e)}\n`);
+/* ── hook ────────────────────────────────────────────── */
+
+function readStdin(): Promise<string> {
+  return new Promise((ok) => {
+    let data = "";
+    process.stdin.setEncoding("utf8");
+    process.stdin.on("data", (c) => (data += c));
+    process.stdin.on("end", () => ok(data));
+  });
+}
+
+/** 같은 글자 → 같은 숫자 (캐시 파일 이름용, FNV-1a) */
+function hash(s: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0;
+  return h.toString(16);
+}
+
+/** 프로젝트 버전 색인: 임시 폴더 캐시 → 없거나 오래됐으면 새로 훑기 (htgs 같은 큰 프로젝트도 파일 고칠 때마다 수십 초 안 걸리게) */
+async function cachedIndex(root: string): Promise<ProjectIndex> {
+  const file = join(tmpdir(), "keydocs", `index-${hash(root.toLowerCase())}.json`);
+  try {
+    const s = await stat(file);
+    if (Date.now() - s.mtimeMs < INDEX_TTL_MS) return JSON.parse(await readFile(file, "utf8")) as ProjectIndex;
+  } catch {
+    /* 없으면 새로 */
+  }
+  const { index } = await scan([root]);
+  try {
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, JSON.stringify(index));
+  } catch {
+    /* 캐시를 못 써도 검사는 계속 */
+  }
+  return index;
+}
+
+async function runHook() {
+  let input: HookInput;
+  try {
+    input = JSON.parse(await readStdin()) as HookInput;
+  } catch {
+    return; // 훅 입력이 아니면 조용히 통과 (에이전트 작업을 막지 않게)
+  }
+  const file = input.tool_input?.file_path;
+  if (!file || !langOf(file)) return;
+  const text = await nodeFs.readText(file);
+  if (text === undefined || isExternalCode(text)) return;
+
+  const root = resolve(process.env.CLAUDE_PROJECT_DIR ?? input.cwd ?? dirname(file));
+  const index = await cachedIndex(root);
+  // 고친 파일이 페이지면 <script>는 지금 글자로 (캐시는 고치기 전일 수 있어서)
+  if (langOf(file)?.markup) index.pages = [...index.pages.filter(([p]) => p !== file), [file, scriptSrcs(text)]];
+  const versions = versionsFromIndex(index);
+  const project = await projectReader()(file);
+  const installed = { ...versions.versionsOf(file), ...project.installed };
+  const shown = shownPath(root, file);
+  const all = checkText(shown, text, { ...project, installed }, { resolveSrc: versions.resolveSrc });
+  const results = onlyEdited(all, text, editedRanges(input, text));
+  if (results.length === 0) return;
+  process.stderr.write(hookMessage(shown, results) + "\n");
   process.exitCode = 2;
+}
+
+async function main() {
+  const [cmd, ...rest] = process.argv.slice(2);
+  if (cmd === "check") return runCheck(rest);
+  if (cmd === "hook") return runHook();
+  process.stdout.write(HELP);
+  process.exitCode = cmd === undefined || cmd === "-h" || cmd === "--help" ? 0 : 2;
+}
+
+main().catch((e) => {
+  process.stderr.write(`keydocs 오류: ${e instanceof Error ? e.message : String(e)}\n`);
+  // 훅에서 keydocs 자체 오류로 에이전트 작업을 막지 않게 1(비차단 오류)
+  process.exitCode = 1;
 });

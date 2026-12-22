@@ -190,12 +190,32 @@ export type ProjectVersions = {
 const keyOf = (path: string) => "/" + path.replace(/\\/g, "/").toLowerCase();
 
 /**
+ * 버전 계산에 필요한 것만 뽑은 프로젝트 색인 (JSON으로 저장 가능 → 에이전트 훅이 파일 고칠 때마다 프로젝트 전체를 다시 안 읽게).
+ * pages: 마크업 경로 → <script src> 주소들 · scripts: 스크립트 파일 경로 · vendors: 라이브러리 파일 → 버전
+ */
+export type ProjectIndex = { pages: [string, string[]][]; scripts: string[]; vendors: [string, Found | null][]; roots: string[] };
+
+export function indexOf(input: VersionInput): ProjectIndex {
+  const pages: [string, string[]][] = [];
+  const scripts: string[] = [];
+  for (const [path, text] of input.texts) {
+    if (input.isMarkup(path)) pages.push([path, scriptSrcs(text)]);
+    else scripts.push(path);
+  }
+  return { pages, scripts, vendors: [...input.vendors].map(([p, f]) => [p, f ?? null]), roots: input.roots ?? [] };
+}
+
+/**
  * 프로젝트의 페이지별 라이브러리 버전.
  * 한 버전으로 프로젝트 전체를 보면 외부 예제 페이지 하나(jQuery 1.4)나 옛 페이지 때문에 새 페이지 검사가 꺼져서, 페이지마다 따로 봐요
  */
-export function projectVersions(input: VersionInput): ProjectVersions {
-  const vendorKeys = [...input.vendors.keys()].map((path) => ({ path, key: keyOf(path) }));
-  const fileKeys = [...input.texts.keys()].filter((p) => !input.isMarkup(p)).map((path) => ({ path, key: keyOf(path) }));
+export const projectVersions = (input: VersionInput): ProjectVersions => versionsFromIndex(indexOf(input));
+
+export function versionsFromIndex(ix: ProjectIndex): ProjectVersions {
+  const vendors = new Map(ix.vendors.map(([p, f]) => [p, f ?? undefined] as const));
+  const pages = new Map(ix.pages);
+  const vendorKeys = [...vendors.keys()].map((path) => ({ path, key: keyOf(path) }));
+  const fileKeys = ix.scripts.map((path) => ({ path, key: keyOf(path) }));
 
   /** 주소 끝 경로가 맞는 파일들 (앞의 컨텍스트 경로 /webzine 같은 건 한 칸씩 떼며 다시, 최소 2칸) */
   const hitsByTail = (src: string, keys: { path: string; key: string }[]) => {
@@ -213,7 +233,7 @@ export function projectVersions(input: VersionInput): ProjectVersions {
     if (!resolved.has(src)) {
       const found =
         versionFromName(src) ??
-        Object.values(lowestPerLib(hitsByTail(src, vendorKeys).flatMap((p) => input.vendors.get(p) ?? [])))[0];
+        Object.values(lowestPerLib(hitsByTail(src, vendorKeys).flatMap((p) => vendors.get(p) ?? [])))[0];
       resolved.set(src, found);
     }
     return resolved.get(src);
@@ -222,10 +242,9 @@ export function projectVersions(input: VersionInput): ProjectVersions {
   const evidence: Evidence[] = [];
   const pageOwn = new Map<string, Found[]>();
   const consumers = new Map<string, string[]>();
-  for (const [path, text] of input.texts) {
-    if (!input.isMarkup(path)) continue;
+  for (const [path, srcs] of pages) {
     const own: Found[] = [];
-    for (const src of scriptSrcs(text)) {
+    for (const src of srcs) {
       const found = resolveSrc(src);
       if (found) {
         own.push(found);
@@ -235,18 +254,18 @@ export function projectVersions(input: VersionInput): ProjectVersions {
     }
     pageOwn.set(path, own);
   }
-  for (const [path, found] of input.vendors) if (found) evidence.push({ ...found, via: "file", source: path });
+  for (const [path, found] of vendors) if (found) evidence.push({ ...found, via: "file", source: path });
 
   const fallback = pickVersions(evidence);
   const base = Object.fromEntries(Object.values(fallback).map((e) => [e.lib, e.version])) as Partial<Record<VendorLib, string>>;
   const asMap = (found: Found[]) => Object.fromEntries(Object.values(lowestPerLib(found)).map((f) => [f.lib, f.version]));
 
   // 폴더 → 그 아래 라이브러리 파일 버전들 (검사 시작 폴더 자체 · 그 위는 빼요)
-  const roots = (input.roots ?? []).map((r) => keyOf(r).replace(/\/$/, ""));
+  const roots = ix.roots.map((r) => keyOf(r).replace(/\/$/, ""));
   const dirOf = (key: string) => key.slice(0, key.lastIndexOf("/"));
   const isRootOrAbove = (dir: string) => dir === "" || roots.some((r) => r === dir || r.startsWith(dir + "/"));
   const underDir = new Map<string, Found[]>();
-  for (const [path, found] of input.vendors) {
+  for (const [path, found] of vendors) {
     if (!found) continue;
     for (let d = dirOf(keyOf(path)); !isRootOrAbove(d); d = dirOf(d)) underDir.set(d, [...(underDir.get(d) ?? []), found]);
   }
@@ -263,7 +282,7 @@ export function projectVersions(input: VersionInput): ProjectVersions {
     fallback,
     resolveSrc,
     versionsOf(path) {
-      const own = input.isMarkup(path) ? (pageOwn.get(path) ?? []) : (consumers.get(path) ?? []).flatMap((p) => pageOwn.get(p) ?? []);
+      const own = pages.has(path) ? (pageOwn.get(path) ?? []) : (consumers.get(path) ?? []).flatMap((p) => pageOwn.get(p) ?? []);
       // 라이브러리마다 따로: 페이지에서 찾은 것 > 가까운 폴더 > 기본값
       return { ...base, ...asMap(nearest(path)), ...asMap(own) };
     },
