@@ -1,0 +1,97 @@
+import { describe, expect, it } from "vitest";
+import { checkText, formatJson, formatText, langOf, summarize } from "./check";
+import { installedVersions, loadProject, type ProjectFs } from "./project";
+
+describe("langOf: 확장자 → 검사 언어", () => {
+  it("JS · TS · JSX · SCSS · 마크업", () => {
+    expect(langOf("a.js")).toEqual({ lang: "js" });
+    expect(langOf("a.ts")).toEqual({ lang: "js" });
+    expect(langOf("a.tsx")).toEqual({ lang: "jsx" });
+    expect(langOf("a.scss")).toEqual({ lang: "scss" });
+    expect(langOf("a.html")).toEqual({ lang: "js", markup: true });
+    expect(langOf("index.jsp")).toEqual({ lang: "js", markup: true });
+  });
+
+  it("압축 파일 · 타입 선언 · 그 밖은 검사 안 함", () => {
+    expect(langOf("jquery.min.js")).toBeUndefined();
+    expect(langOf("swiper.d.ts")).toBeUndefined();
+    expect(langOf("a.css")).toBeUndefined();
+    expect(langOf("README")).toBeUndefined();
+  });
+});
+
+describe("checkText", () => {
+  it("옛 문법 → 줄 · 칸 위치와 바꿀 글자", () => {
+    const code = 'import { TweenMax } from "gsap";\n\nTweenMax.to(".box", 1, { x: 100 });\n';
+    const r = checkText("menu.js", code);
+    const hit = r.find((x) => x.line === 3);
+    // GSAP 옛 문법은 아직 동작해서 정보(info), 삭제된 옵션은 경고(warning)
+    expect(hit).toMatchObject({ file: "menu.js", line: 3, column: 1, severity: "info", fix: "gsap" });
+    expect(hit?.code).toMatch(/^gsap-/);
+  });
+
+  it("BOM이 있어도 첫 줄 칸이 안 밀림", () => {
+    const a = checkText("a.js", 'import gsap from "gsap"; TweenMax.to(".a", 1, {});');
+    const b = checkText("a.js", '﻿import gsap from "gsap"; TweenMax.to(".a", 1, {});');
+    expect(b.map((x) => x.column)).toEqual(a.map((x) => x.column));
+  });
+
+  it("HTML은 <script> 안만, 위치는 원래 파일 기준", () => {
+    const html = '<p>TweenMax</p>\n<script>\nTweenMax.to(".a", 1, {});\n</script>\n';
+    const r = checkText("index.html", html);
+    expect(r.map((x) => x.line)).toEqual([3]);
+  });
+
+  it("검사 안 하는 파일은 빈 결과", () => {
+    expect(checkText("a.min.js", 'TweenMax.to(".a", 1, {});')).toEqual([]);
+  });
+
+  it("최신 문법은 결과 없음", () => {
+    expect(checkText("a.js", 'import gsap from "gsap";\ngsap.to(".box", { x: 100, ease: "power2.out" });\n')).toEqual([]);
+  });
+});
+
+describe("출력", () => {
+  const results = checkText("menu.js", 'import { TweenMax } from "gsap";\nTweenMax.to(".box", 1, { x: 100 });\n');
+
+  it("사람용: 파일:줄:칸 + 요약 한 줄", () => {
+    const out = formatText(results, summarize(results, 1));
+    expect(out).toMatch(/^menu\.js:2:1 {2}정보 {2}.* → gsap {2}\[gsap-tweenmax-call\]$/m);
+    expect(out.trim().split("\n").at(-1)).toBe("파일 1개 검사: 경고 0개 · 정보 2개");
+    expect(formatText([], summarize([], 3))).toBe("✓ 파일 3개 검사, 문제 없음\n");
+  });
+
+  it("JSON: summary + results", () => {
+    const json = JSON.parse(formatJson(results, summarize(results, 1)));
+    expect(json.summary.files).toBe(1);
+    expect(json.results[0]).toHaveProperty("line");
+  });
+});
+
+describe("project: node_modules 찾기 (가짜 파일 시스템)", () => {
+  // 경로 문자열 "/" 구분
+  const files: Record<string, string> = {
+    "/app/node_modules/swiper/package.json": JSON.stringify({ version: "8.4.7" }),
+    "/node_modules/gsap/package.json": JSON.stringify({ version: "3.12.5" }),
+    "/app/node_modules/lenis/package.json": "{ 깨진 json",
+  };
+  const fs: ProjectFs<string> = {
+    readText: async (p) => files[p],
+    readDir: async () => [],
+    join: (p, ...parts) => [p.replace(/\/$/, ""), ...parts].join("/"),
+    parent: (p) => (p === "/" || p === "" ? undefined : p.slice(0, p.lastIndexOf("/")) || "/"),
+  };
+
+  it("위로 올라가며 찾기 (모노레포 끌어올림) · 깨진 package.json은 없는 걸로", async () => {
+    expect(await installedVersions(fs, "/app/src")).toEqual({ swiper: "8.4.7", gsap: "3.12.5" });
+  });
+
+  it("설치 버전이 검사에 반영 (Swiper 8에선 v9 삭제 규칙 안 걸림)", async () => {
+    const project = await loadProject(fs, "/app/src");
+    const code = 'import Swiper from "swiper";\nnew Swiper(".x", { lazy: true });\n';
+    const withV8 = checkText("a.js", code, project).filter((r) => r.code.includes("lazy"));
+    const latest = checkText("a.js", code).filter((r) => r.code.includes("lazy"));
+    expect(withV8).toEqual([]);
+    expect(latest.length).toBeGreaterThan(0);
+  });
+});

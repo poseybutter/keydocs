@@ -1,14 +1,9 @@
-// AI 코드 검사를 VS Code 화면에: 밑줄(진단) · 빠른 수정 · 설치된 버전과 .d.ts 읽기. 판단은 lint.ts
+// AI 코드 검사를 VS Code 화면에: 밑줄(진단) · 빠른 수정. 판단은 lint.ts, 설치 버전 · .d.ts 읽기는 project.ts
 import * as vscode from "vscode";
 import type { Library } from "../../src/types/item";
-import { OPTION_SCOPES } from "./options";
-import { lint, scriptOnly, type Finding, type LintEnv, type LintLang } from "./lint";
-import { SKIP_TYPE_DIRS, TYPED_ROOT, typeKeys, type TypedLib, type TypeKeys } from "./types";
+import { lint, scriptOnly, type Finding, type LintLang } from "./lint";
+import { installedVersions as installedIn, loadProject, type Project, type ProjectFs } from "./project";
 
-/** 라이브러리 → npm 패키지 (scripts/check-versions.mjs의 NPM 표와 같아요) */
-const NPM: Record<Library, string> = { swiper: "swiper", gsap: "gsap", lenis: "lenis", jquery: "jquery", react: "react", sass: "sass" };
-/** .d.ts를 이보다 많이 읽지 않아요 (Swiper 14 약 130개) */
-const MAX_DTS = 400;
 const DEBOUNCE_MS = 500;
 
 const LANG: Record<string, LintLang> = {
@@ -23,90 +18,31 @@ const LANG: Record<string, LintLang> = {
 };
 const MARKUP = new Set(["html", "vue", "svelte"]);
 
-type Project = Pick<LintEnv, "installed" | "types">;
-
-async function readText(uri: vscode.Uri): Promise<string | undefined> {
-  try {
-    return new TextDecoder().decode(await vscode.workspace.fs.readFile(uri));
-  } catch {
-    return undefined;
-  }
-}
-
-/** 문서 폴더에서 위로 올라가며 node_modules/<이름> 찾기 (모노레포 끌어올림 대응) */
-async function findPackage(dir: vscode.Uri, name: string): Promise<{ root: vscode.Uri; version: string } | undefined> {
-  for (let d = dir, i = 0; i < 30; i++) {
-    const root = vscode.Uri.joinPath(d, "node_modules", name);
-    const pkg = await readText(vscode.Uri.joinPath(root, "package.json"));
-    if (pkg !== undefined) {
-      try {
-        const version = JSON.parse(pkg).version;
-        if (typeof version === "string") return { root, version };
-      } catch {
-        /* 깨진 package.json은 없는 걸로 */
-      }
-    }
-    const parent = vscode.Uri.joinPath(d, "..");
-    if (parent.path === d.path) return undefined;
-    d = parent;
-  }
-  return undefined;
-}
-
-/** 패키지 안 .d.ts 글자들 (프레임워크 래퍼 폴더는 빼요) */
-async function readDts(root: vscode.Uri): Promise<string[]> {
-  const out: string[] = [];
-  const walk = async (dir: vscode.Uri) => {
-    let entries: [string, vscode.FileType][];
+/** VS Code 파일 시스템(원격 · 가상 폴더 포함)으로 읽기 */
+const vsFs: ProjectFs<vscode.Uri> = {
+  async readText(uri) {
     try {
-      entries = await vscode.workspace.fs.readDirectory(dir);
+      return new TextDecoder().decode(await vscode.workspace.fs.readFile(uri));
     } catch {
-      return;
+      return undefined;
     }
-    for (const [name, type] of entries) {
-      if (out.length >= MAX_DTS) return;
-      const uri = vscode.Uri.joinPath(dir, name);
-      if (type & vscode.FileType.Directory) {
-        if (!SKIP_TYPE_DIRS.has(name)) await walk(uri);
-      } else if (name.endsWith(".d.ts")) {
-        const text = await readText(uri);
-        if (text !== undefined) out.push(text);
-      }
+  },
+  async readDir(uri) {
+    try {
+      return (await vscode.workspace.fs.readDirectory(uri)).map(([name, type]) => [name, (type & vscode.FileType.Directory) !== 0]);
+    } catch {
+      return undefined;
     }
-  };
-  await walk(root);
-  return out;
-}
+  },
+  join: (uri, ...parts) => vscode.Uri.joinPath(uri, ...parts),
+  parent(uri) {
+    const up = vscode.Uri.joinPath(uri, "..");
+    return up.path === uri.path ? undefined : up;
+  },
+};
 
-/** 폴더 기준 설치된 라이브러리 버전 (AI 규칙 파일 만들기에서도 사용) */
-export async function installedVersions(dir: vscode.Uri): Promise<Partial<Record<Library, string>>> {
-  const installed: Partial<Record<Library, string>> = {};
-  await Promise.all(
-    (Object.keys(NPM) as Library[]).map(async (lib) => {
-      const found = await findPackage(dir, NPM[lib]);
-      if (found) installed[lib] = found.version;
-    })
-  );
-  return installed;
-}
-
-async function loadProject(dir: vscode.Uri): Promise<Project> {
-  const installed: Partial<Record<Library, string>> = {};
-  const types: Partial<Record<TypedLib, TypeKeys>> = {};
-  await Promise.all(
-    (Object.keys(NPM) as Library[]).map(async (lib) => {
-      const found = await findPackage(dir, NPM[lib]);
-      if (!found) return;
-      installed[lib] = found.version;
-      if (lib in TYPED_ROOT) {
-        const known = (OPTION_SCOPES.get(lib) ?? []).map((e) => e.key);
-        const keys = typeKeys(lib as TypedLib, await readDts(found.root), known);
-        if (keys) types[lib as TypedLib] = keys;
-      }
-    })
-  );
-  return { installed, types };
-}
+/** 폴더 기준 설치된 라이브러리 버전 (AI 규칙 파일 만들기 · 사이드바에서도 사용) */
+export const installedVersions = (dir: vscode.Uri): Promise<Partial<Record<Library, string>>> => installedIn(vsFs, dir);
 
 /** 폴더별 캐시. package.json이 바뀌면 비워요 */
 const projects = new Map<string, Promise<Project>>();
@@ -117,7 +53,7 @@ function projectOf(doc: vscode.TextDocument): Promise<Project> {
   const key = dir.toString();
   let p = projects.get(key);
   if (!p) {
-    p = loadProject(dir).catch(() => ({}));
+    p = loadProject(vsFs, dir).catch(() => ({}));
     projects.set(key, p);
   }
   return p;
