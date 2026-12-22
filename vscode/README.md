@@ -1,115 +1,115 @@
-# keydocs for VS Code
+# keydocs
 
-> 한국어로 검색해서 프론트엔드 라이브러리 옵션과 스니펫을 바로 넣기
+한국어로 찾아서 바로 넣는 프론트엔드 옵션 · 스니펫
 
-`자동재생`, `간격`, `말줄임`처럼 한국어로 찾고 Enter 한 번으로 코드 입력. 옵션 이름을 외우거나 공식 문서를 뒤질 필요 없음
+English: see **English** at the bottom
 
-## 사용법
+## 검색해서 넣기
 
-1. 파일을 열고 편집 영역에 커서 두기
-2. **Ctrl+Alt+/** (Mac **⌘⌥/**) 또는 명령 팔레트(Ctrl+Shift+P)에서 `keydocs: 검색해서 넣기`
-3. 한국어·영어로 검색 → 방향키로 고르고 Enter
+**Ctrl+Alt+/** (Mac **⌘⌥/**) → 검색 → Enter
 
-띄어쓰기 무시(`자동 재생` = `자동재생`), 여러 단어는 모두 맞는 것만(`swiper 자동`)
+- `자동재생`, `간격`, `말줄임`처럼 한국어 검색
+- 옵션은 `loop: false,`처럼 기본값까지, 메서드는 괄호 안에 커서
+- 명령 팔레트 `keydocs: 검색해서 넣기`도 같음
 
-## Enter를 누르면
+## 사이드바
 
-| 고른 항목 | 동작 | 예 |
-|---|---|---|
-| 객체 옵션 | `이름: 기본값,` 입력, 기본값 선택 상태 | `loop: false,` |
-| 중첩 옵션 | 바깥 객체까지 입력 | `autoplay: { delay: 3000, },` |
-| 값이 정해진 옵션 | 선택 목록 (기본값이 맨 위) | `direction:` → `"horizontal"` / `"vertical"` |
-| 메서드 · Hook | 괄호 안에 커서 | `gsap.to(│)`, `useState(│)` |
-| 스니펫 | 코드 그대로 입력 (SCSS `$변수` 유지) | `@mixin ellipsis($lines: 1) { … }` |
-| Emmet | 펼친 결과 입력 | `!` → HTML 기본 구조 |
-| 문법 설명 · 묶음 항목 | 설명 알림 + 공식 문서 버튼 | `x · y · xPercent · yPercent` |
-| 단축키 | 내 OS 키 알림 | `⌘⇧P` / `Ctrl+Shift+P` |
+왼쪽 Activity Bar의 keydocs 아이콘
 
-- 기본값을 모르는 옵션은 값을 지어내지 않고 빈칸
-- 목록 아랫줄에 라이브러리 · 버전 · 값 형태 · 기본값 · 추가된 버전 표시
+- 지금 파일 · 커서 위치에 맞는 항목 먼저
+- 줄 클릭: 편집기에 넣기 / 오른쪽 화살표: 설명 / 별: 즐겨찾기
 
-## 뼈대 코드 (접두어)
-
-`sw` · `gs` · `ln`까지만 치면 뼈대 목록 → 고르면 커서가 옵션 객체 안으로 가고 **옵션 목록이 바로 뜸**
-
-| 접두어 | 넣는 코드 |
+| 커서 위치에 맞는 옵션 | 한국어 검색 |
 |---|---|
-| `sw-init` · `sw-nav` | `new Swiper(".swiper", { │ })` · 페이지네이션 · 화살표 포함 |
-| `sw-import` | Swiper npm import (모듈 · CSS) |
-| `sw-html` | Swiper HTML 구조 (`.html` 파일) |
-| `gs-to` · `gs-from` · `gs-fromto` | `gsap.to(".box", { │ })` … |
-| `gs-tl` | 타임라인 + `tl.to()` |
-| `gs-st` | `scrollTrigger: { trigger, │ }` 트윈 |
-| `gs-import` | GSAP · ScrollTrigger import + `registerPlugin` |
-| `ln-init` · `ln-gsap` · `ln-import` | `new Lenis({ autoRaf: true, │ })` · ScrollTrigger 연동 · import |
-| `mx-blind` · `mx-ellipsis` · `mx-hover` · `mx-focus` | SCSS 믹스인 (`.scss` 파일) |
+| ![커서가 Swiper autoplay 객체 안일 때 사이드바](media/screenshots/sidebar-cursor.png) | ![자동재생 검색 결과](media/screenshots/sidebar-search.png) |
+| **펼친 설명 · 팁** | **스니펫 코드** |
+| ![centerInsufficientSlides 설명 · 팁](media/screenshots/sidebar-detail.png) | ![말줄임 믹스인 코드](media/screenshots/sidebar-snippet.png) |
 
-- 선택자(`".box"`)가 먼저 선택된 상태 → 바꾸고 Tab → 옵션 목록
-- 코드는 각 라이브러리 공식 문서 예제 기준
+## 뼈대 코드
 
-## 옵션 객체 안 자동완성
+`sw` · `gs` · `ln` · `mx` 입력 → 뼈대 목록. 넣으면 옵션 객체 안에서 바로 옵션 목록
 
-옵션 객체 안에서 키를 치면 그 자리에 맞는 옵션만 한국어 설명과 같이 추천
+`sw-init` `sw-nav` `sw-import` `sw-html` · `gs-to` `gs-from` `gs-fromto` `gs-tl` `gs-st` `gs-import` · `ln-init` `ln-gsap` `ln-import` · `mx-blind` `mx-ellipsis` `mx-hover` `mx-focus`
+
+## 옵션 자동완성
+
+Swiper · GSAP · Lenis 옵션 객체 안에서 그 자리 옵션만 한국어 설명과 같이 추천. 이름에 마우스를 올리면 설명 · 기본값 · 공식 문서
 
 ```js
-new Swiper(".x", { au│ })            // autoHeight, autoplay …
-new Swiper(".x", { autoplay: { │ } })  // delay, pauseOnMouseEnter …
+new Swiper(".x", { autoplay: { │ } })     // delay, pauseOnMouseEnter …
 gsap.to(".box", { scrollTrigger: { │ } }) // start, end, scrub …
-new Lenis({ │ })                      // lerp, autoRaf …
 ```
 
-| 객체 | 추천 |
-|---|---|
-| `new Swiper(…, { })` (`breakpoints: { 768: { } }` 안 포함) | Swiper 옵션 |
-| `autoplay` · `pagination` · `navigation` · `scrollbar` · `grid` · `thumbs: { }` | 그 안 옵션 |
-| `gsap.to` · `from` · `fromTo` · `set`, `tl.to` … | 트윈 옵션 |
-| `scrollTrigger: { }` · `ScrollTrigger.create({ })` | ScrollTrigger 옵션 |
-| `new Lenis({ })` | Lenis 옵션 |
+## AI 코드 검사
 
-- 고르면 `이름: 기본값,` 입력 (Enter 검색과 같은 규칙), 이미 적은 옵션은 목록에서 빠짐
-- 옵션 이름에 마우스를 올리면 설명 · 기본값 · 공식 문서 링크
-- `.js` · `.ts` · `.jsx` · `.tsx`, `.html` · `.vue` · `.svelte`의 `<script>` 안
+옛 문법 · 설치 버전에 없는 옵션 · 오타에 밑줄. **Ctrl+.** 으로 바로 고치기
+
+```js
+TweenMax.to(el, 1, { ease: Power2.easeOut }) // → gsap.to, "power2.out"
+$(".a").bind("click", fn)                    // → .on()
+```
+
+끄기: 설정 `keydocs.lint.enable`
+
+## AI 규칙 파일
+
+명령 팔레트 `keydocs: AI 규칙 파일 만들기`
+
+- `AGENTS.md`: 프로젝트 라이브러리 버전 · 쓰면 안 되는 옛 문법
+- `CLAUDE.md`: 맨 위 `@AGENTS.md` 한 줄
+- 직접 쓴 내용은 그대로
 
 ## 담긴 내용
 
-| 구분 | 기준 버전 |
-|---|---|
-| Swiper | 14 |
-| GSAP · ScrollTrigger | 3 |
-| Lenis | 1 |
-| jQuery | 3.7 |
-| React | 19 |
-| SCSS (Dart Sass) | 1 |
-| Emmet | 에디터 내장 문법 |
-| 단축키 | VS Code · Cursor, Figma, Chrome DevTools, Excel, PowerPoint, Word, 한글 |
+Swiper 14 · GSAP 3 · Lenis 1 · jQuery 3.7 · React 19 · Sass · Emmet, 단축키(VS Code · Cursor · Figma · DevTools · Excel · PowerPoint · Word · 한글)
 
-## 지금 파일에 맞게 정렬
+<img src="media/screenshots/sidebar-keys.png" alt="에디터 단축키 (Mac 키)" width="500">
 
-| 파일 | 먼저 보이는 것 |
-|---|---|
-| `.scss` · `.sass` · `.css` | SCSS |
-| `.html` | Emmet |
-| `.js` · `.ts` | Swiper · GSAP · Lenis · jQuery · React |
-| `.jsx` · `.tsx` | React · GSAP · Swiper · Lenis |
+숨은 모드 하나 있음. 검색창에서 찾아보기
 
-- 이름이 정확히 맞는 결과는 라이브러리와 상관없이 맨 위
-- 에디터 밖 프로그램(Figma · Excel 등) 단축키는 뒤쪽 (결과에서 빠지지는 않음)
+---
 
-## Cursor
+<details>
+<summary><b>English</b></summary>
 
-- Cursor에서도 같은 단축키로 사용
-- 단축키 항목은 Cursor 기준 키로 표시, Cursor 전용 단축키 포함
+Search front-end library options and snippets, then insert them in one step.
 
-## 단축키 바꾸기
+#### Search and insert
 
-Ctrl+K Ctrl+S(바로 가기 키 설정) → `keydocs.search` 검색 → 원하는 키로 변경
+**Ctrl+Alt+/** (Mac **⌘⌥/**) → search → Enter
 
-기본 키 Ctrl+Alt+/는 Claude Code 확장의 Ctrl+Alt+K와 겹치지 않게 고른 키
+- Options come with default values (`loop: false,`); methods put the cursor inside the parentheses
+- Also in the Command Palette: `keydocs: 검색해서 넣기`
 
-## 알려진 한계
+#### Sidebar
 
-- 데이터 설명은 한국어만
-- 라이브러리마다 위 기준 버전 하나만 담음 (예전 버전에서 이름이 바뀐 옵션은 반영 안 됨)
-- 문법 설명형 항목(약 130개)은 입력 없이 설명만
-- 자동완성은 위 표의 모양으로 쓴 객체만 인식 (`const opts = { }`처럼 변수에 따로 담으면 안 나옴)
-- TypeScript 타입이 있는 라이브러리는 에디터 기본 추천(영어)과 같이 나옴
+keydocs icon in the Activity Bar
+
+- Items for the current file and cursor position first
+- Click a row to insert / arrow to expand / star to save
+
+#### Skeletons
+
+Type `sw` · `gs` · `ln` · `mx` for starter code. The option list opens right inside the options object.
+
+#### Option completion
+
+Suggestions inside Swiper · GSAP · Lenis option objects, with hover docs.
+
+#### AI code check
+
+Underlines old syntax, options newer than your installed version, and typos. Quick fix with **Ctrl+.** Turn off with `keydocs.lint.enable`.
+
+#### AI rules file
+
+Command Palette `keydocs: AI 규칙 파일 만들기` writes library versions and deprecated syntax to `AGENTS.md`, and adds `@AGENTS.md` to `CLAUDE.md`.
+
+#### Included
+
+Swiper 14 · GSAP 3 · Lenis 1 · jQuery 3.7 · React 19 · Sass · Emmet, plus shortcuts for VS Code · Cursor · Figma · DevTools · Office · Hangul.
+
+Item descriptions are in Korean.
+
+There is one hidden mode. Try finding it in the search box.
+
+</details>
