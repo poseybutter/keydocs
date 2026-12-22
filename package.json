@@ -16,6 +16,7 @@
     "package:vscode": "npm run package -w vscode",
     "build:cli": "npm run build:cli -w vscode",
     "check": "node vscode/dist-cli/keydocs.cjs check",
+    "build:plugin": "npm run build:cli && node scripts/build-plugin.mjs",
     "icons": "node scripts/icons.mjs",
     "check:links": "node scripts/check-links.mjs",
     "check:versions": "node scripts/check-versions.mjs",

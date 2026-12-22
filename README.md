@@ -26,6 +26,16 @@
 - 웹과 같은 데이터·검색 사용 (`vscode/`가 `src/`를 그대로 번들)
 - 사용법: [`vscode/README.md`](vscode/README.md)
 
+## Claude Code 플러그인 (AI 코드 검수)
+
+```
+/plugin install keydocs --marketplace poseybutter/keydocs
+```
+
+- 에이전트가 파일을 고칠 때마다 고친 줄만 검사 → 옛 문법 · 버전에 없는 옵션 · 오타 · 팀 기준보다 낮은 라이브러리를 에이전트에게 돌려줌
+- `/keydocs:review`: git에서 바뀐 파일 한 번에 점검
+- 사용법: [`claude-plugin/README.md`](claude-plugin/README.md)
+
 ## 기술 스택
 
 | 항목 | 내용 |
