@@ -69,9 +69,25 @@ export function versionFromBanner(head: string): Found | undefined {
 /** 버전을 읽어 볼 만한 .js 파일 이름 (라이브러리 이름이 들어간 것만 열어요) */
 export const isVendorCandidate = (name: string) => /\.js$/i.test(name) && /jquery|gsap|tween|swiper|lenis/i.test(name);
 
-/** HTML · JSP 같은 마크업에서 <script src> 주소들 */
-export function scriptSrcs(markup: string): string[] {
-  return [...markup.matchAll(/<script\b[^>]*?\bsrc\s*=\s*["']([^"']+)["']/gi)].map((m) => m[1]);
+/** HTML · JSP 같은 마크업에서 <script src> 주소 + 그 주소 글자 위치 (팀 기준보다 낮은 버전 밑줄용) */
+export function scriptSrcsAt(markup: string): { src: string; start: number; end: number }[] {
+  // 큰따옴표 안에 작은따옴표가 올 수 있어요: src="<c:out value='${contextPath}' />/resources/js/a.js" (JSP · JSTL)
+  return [...markup.matchAll(/<script\b[^>]*?\bsrc\s*=\s*(?:"([^"]+)"|'([^']+)')/dgi)].map((m) => {
+    const g = m[1] !== undefined ? 1 : 2;
+    const [start, end] = m.indices![g]!;
+    return { src: m[g]!, start, end };
+  });
+}
+
+export const scriptSrcs = (markup: string): string[] => scriptSrcsAt(markup).map((s) => s.src);
+
+/**
+ * 복사해 넣은 외부 라이브러리 · SDK인지 (맨 위 주석의 라이선스 문구). 팀 코드로 검사하지 않아요.
+ * "Copyright 회사명"만 있는 팀 파일은 안 걸리게 라이선스 이름 · SDK 표기만 봐요
+ */
+export function isExternalCode(text: string): boolean {
+  const comment = /^﻿?\s*\/\*[\s\S]*?\*\//.exec(text.slice(0, 3000))?.[0];
+  return !!comment && /@license|Licensed under|MIT License|Apache License|BSD License|SPDX-License-Identifier|\bSDK\b/i.test(comment);
 }
 
 /** 주소 끝 경로 → 실제 파일 찾기용: ${contextPath}/resources/js/a.js · ../../resources/js/a.js → "resources/js/a.js" */
@@ -79,7 +95,7 @@ export function srcTail(src: string): string {
   return src
     .split(/[?#]/)[0]
     .replace(/\\/g, "/")
-    .replace(/\$\{[^}]*\}|<%=[^%]*%>|\{\{[^}]*\}\}/g, "")
+    .replace(/<%[\s\S]*?%>|<[^>]*>|\$\{[^}]*\}|\{\{[^}]*\}\}/g, "")
     .replace(/^[a-z]+:\/\/[^/]+/i, "")
     .split("/")
     .filter((p) => p && p !== "." && p !== "..")
@@ -97,16 +113,50 @@ export type Evidence = Found & {
 export type Detected = Partial<Record<VendorLib, Evidence>>;
 
 /**
- * 근거들 → 라이브러리마다 버전 하나.
- * 마크업에서 실제로 불러오는 것(script)이 있으면 그것만, 없으면 폴더의 파일(file).
- * 여러 개면 가장 낮은 버전 (높은 버전 기준으로 보면 옛 프로젝트에 "삭제됨"이 잘못 뜸 → 덜 띄우는 쪽)
+ * 라이브러리에 딸려 온 예제 · 데모 페이지인지 (amcharts/examples/index.html · jquery-ui-1.13.2/index.html).
+ * 예제 · 데모 · 샘플 · 문서 폴더 안이거나, 같은 폴더에 라이브러리 파일(jquery-ui.js 등)이 있으면. 팀 코드 검사 · 버전 근거에서 빼요
+ */
+export function isLibraryPage(path: string, vendorDirs: Set<string>): boolean {
+  const p = path.replace(/\\/g, "/").toLowerCase();
+  if (/\/(?:examples?|demos?|samples?|docs?)\//.test(p)) return true;
+  return vendorDirs.has(p.slice(0, p.lastIndexOf("/")));
+}
+
+/** isLibraryPage용: 라이브러리 파일이 있는 폴더들 (소문자 · / 구분) */
+export const vendorDirsOf = (vendors: Iterable<string>) =>
+  new Set([...vendors].map((v) => v.replace(/\\/g, "/").toLowerCase()).map((v) => v.slice(0, v.lastIndexOf("/"))));
+
+export const VENDOR_LIBS: VendorLib[] = ["jquery", "gsap", "swiper", "lenis"];
+
+const lower = <T extends { version: string }>(a: T | undefined, b: T) => (!a || compareVersions(b.version, a.version) < 0 ? b : a);
+
+/** 같은 라이브러리 여러 개 → 가장 낮은 버전 (한 페이지 · 한 파일 안에서는 낮은 쪽 기준이 안전) */
+export function lowestPerLib<T extends Found>(found: T[]): Partial<Record<VendorLib, T>> {
+  const out: Partial<Record<VendorLib, T>> = {};
+  for (const f of found) out[f.lib] = lower(out[f.lib], f);
+  return out;
+}
+
+/**
+ * 프로젝트 전체 기본 버전 (자기 페이지에서 버전을 못 알아낸 파일용).
+ * 실제로 불러오는 것(script)이 있으면 가장 많이 불러오는 버전(같으면 낮은 쪽), 없으면 폴더의 파일 중 가장 낮은 버전.
+ * "가장 낮은 버전"으로 하면 외부 라이브러리 예제 페이지 하나(jQuery 1.4)가 프로젝트 전체 검사를 꺼 버려서 많이 쓰는 쪽
  */
 export function pickVersions(evidence: Evidence[]): Detected {
   const out: Detected = {};
-  for (const lib of ["jquery", "gsap", "swiper", "lenis"] as VendorLib[]) {
-    const mine = evidence.filter((e) => e.lib === lib);
-    const pool = mine.some((e) => e.via === "script") ? mine.filter((e) => e.via === "script") : mine;
-    const lowest = pool.reduce<Evidence | undefined>((a, e) => (!a || compareVersions(e.version, a.version) < 0 ? e : a), undefined);
+  for (const lib of VENDOR_LIBS) {
+    const scripts = evidence.filter((e) => e.lib === lib && e.via === "script");
+    if (scripts.length) {
+      const count = new Map<string, { n: number; e: Evidence }>();
+      for (const e of scripts) {
+        const c = count.get(e.version);
+        count.set(e.version, { n: (c?.n ?? 0) + 1, e: c?.e ?? e });
+      }
+      out[lib] = [...count.values()].reduce((a, c) => (c.n > a.n || (c.n === a.n && compareVersions(c.e.version, a.e.version) < 0) ? c : a)).e;
+      continue;
+    }
+    const files = evidence.filter((e) => e.lib === lib);
+    const lowest = files.reduce<Evidence | undefined>(lower, undefined);
     if (lowest) out[lib] = lowest;
   }
   return out;
@@ -114,3 +164,108 @@ export function pickVersions(evidence: Evidence[]): Detected {
 
 /** 화면용: "11.999.999" → "11.x" */
 export const shownVersion = (v: string) => v.replace(/\.999\.999$/, ".x");
+
+export type VersionInput = {
+  /** 검사하는 파일 경로 → 글자 (마크업 · 스크립트) */
+  texts: Map<string, string>;
+  isMarkup: (path: string) => boolean;
+  /** 라이브러리 파일 경로 → 이름 · 맨 위 주석으로 알아낸 버전 */
+  vendors: Map<string, Found | undefined>;
+  /** 검사 시작 폴더들. 가까운 라이브러리 찾기는 이 폴더 바로 아래까지만 올라가요 (프로젝트 전체가 섞이지 않게) */
+  roots?: string[];
+};
+
+export type ProjectVersions = {
+  /** 자기 페이지에서 못 알아낸 파일용 기본값 (pickVersions) */
+  fallback: Detected;
+  /** <script src> 주소 → 버전 (주소 · 가리키는 파일 주석) */
+  resolveSrc(src: string): Found | undefined;
+  /**
+   * 파일 하나의 기준 버전. 앞에서 찾으면 그걸로:
+   * 마크업은 자기 <script> / 스크립트는 그 파일을 불러오는 페이지들(가장 낮은 쪽) → 가장 가까운 상위 폴더의 라이브러리 파일 → 프로젝트 기본값
+   */
+  versionsOf(path: string): Partial<Record<VendorLib, string>>;
+};
+
+const keyOf = (path: string) => "/" + path.replace(/\\/g, "/").toLowerCase();
+
+/**
+ * 프로젝트의 페이지별 라이브러리 버전.
+ * 한 버전으로 프로젝트 전체를 보면 외부 예제 페이지 하나(jQuery 1.4)나 옛 페이지 때문에 새 페이지 검사가 꺼져서, 페이지마다 따로 봐요
+ */
+export function projectVersions(input: VersionInput): ProjectVersions {
+  const vendorKeys = [...input.vendors.keys()].map((path) => ({ path, key: keyOf(path) }));
+  const fileKeys = [...input.texts.keys()].filter((p) => !input.isMarkup(p)).map((path) => ({ path, key: keyOf(path) }));
+
+  /** 주소 끝 경로가 맞는 파일들 (앞의 컨텍스트 경로 /webzine 같은 건 한 칸씩 떼며 다시, 최소 2칸) */
+  const hitsByTail = (src: string, keys: { path: string; key: string }[]) => {
+    const parts = srcTail(src).split("/");
+    for (let i = 0; i <= parts.length - 2; i++) {
+      const tail = "/" + parts.slice(i).join("/");
+      const hits = keys.filter((k) => k.key.endsWith(tail));
+      if (hits.length) return hits.map((h) => h.path);
+    }
+    return [];
+  };
+
+  const resolved = new Map<string, Found | undefined>();
+  const resolveSrc = (src: string): Found | undefined => {
+    if (!resolved.has(src)) {
+      const found =
+        versionFromName(src) ??
+        Object.values(lowestPerLib(hitsByTail(src, vendorKeys).flatMap((p) => input.vendors.get(p) ?? [])))[0];
+      resolved.set(src, found);
+    }
+    return resolved.get(src);
+  };
+
+  const evidence: Evidence[] = [];
+  const pageOwn = new Map<string, Found[]>();
+  const consumers = new Map<string, string[]>();
+  for (const [path, text] of input.texts) {
+    if (!input.isMarkup(path)) continue;
+    const own: Found[] = [];
+    for (const src of scriptSrcs(text)) {
+      const found = resolveSrc(src);
+      if (found) {
+        own.push(found);
+        evidence.push({ ...found, via: "script", source: src });
+      }
+      for (const hit of hitsByTail(src, fileKeys)) consumers.set(hit, [...(consumers.get(hit) ?? []), path]);
+    }
+    pageOwn.set(path, own);
+  }
+  for (const [path, found] of input.vendors) if (found) evidence.push({ ...found, via: "file", source: path });
+
+  const fallback = pickVersions(evidence);
+  const base = Object.fromEntries(Object.values(fallback).map((e) => [e.lib, e.version])) as Partial<Record<VendorLib, string>>;
+  const asMap = (found: Found[]) => Object.fromEntries(Object.values(lowestPerLib(found)).map((f) => [f.lib, f.version]));
+
+  // 폴더 → 그 아래 라이브러리 파일 버전들 (검사 시작 폴더 자체 · 그 위는 빼요)
+  const roots = (input.roots ?? []).map((r) => keyOf(r).replace(/\/$/, ""));
+  const dirOf = (key: string) => key.slice(0, key.lastIndexOf("/"));
+  const isRootOrAbove = (dir: string) => dir === "" || roots.some((r) => r === dir || r.startsWith(dir + "/"));
+  const underDir = new Map<string, Found[]>();
+  for (const [path, found] of input.vendors) {
+    if (!found) continue;
+    for (let d = dirOf(keyOf(path)); !isRootOrAbove(d); d = dirOf(d)) underDir.set(d, [...(underDir.get(d) ?? []), found]);
+  }
+  /** 가장 가까운 상위 폴더에 있는 라이브러리 (crosseditor/js/a.js → crosseditor/lib/jquery-1.7.2) */
+  const nearest = (path: string): Found[] => {
+    for (let d = dirOf(keyOf(path)); !isRootOrAbove(d); d = dirOf(d)) {
+      const hit = underDir.get(d);
+      if (hit) return hit;
+    }
+    return [];
+  };
+
+  return {
+    fallback,
+    resolveSrc,
+    versionsOf(path) {
+      const own = input.isMarkup(path) ? (pageOwn.get(path) ?? []) : (consumers.get(path) ?? []).flatMap((p) => pageOwn.get(p) ?? []);
+      // 라이브러리마다 따로: 페이지에서 찾은 것 > 가까운 폴더 > 기본값
+      return { ...base, ...asMap(nearest(path)), ...asMap(own) };
+    },
+  };
+}

@@ -5,7 +5,7 @@ import { readFile, readdir, stat } from "node:fs/promises";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { checkText, formatJson, formatText, langOf, summarize, type CheckResult } from "./check";
 import { loadProject, type Project, type ProjectFs } from "./project";
-import { isVendorCandidate, pickVersions, scriptSrcs, srcTail, versionFromBanner, versionFromName, type Detected, type Evidence, type Found } from "./vendor";
+import { isExternalCode, isLibraryPage, isVendorCandidate, vendorDirsOf, projectVersions, versionFromBanner, versionFromName, type Found } from "./vendor";
 
 /** 안 들어가는 폴더: 설치물 · 빌드 결과. 점(.)으로 시작하는 폴더(.git · .metadata 같은 도구 폴더)도 */
 const SKIP_DIRS = new Set(["node_modules", "dist", "build", "out", "coverage", ".next", ".nuxt", ".svelte-kit", ".output", ".cache", "vendor", "target"]);
@@ -73,51 +73,6 @@ async function collect(paths: string[]): Promise<{ files: string[]; vendors: str
   return { files: out, vendors };
 }
 
-/**
- * npm 없는 프로젝트의 라이브러리 버전: 마크업 <script src>가 가리키는 파일 · 주소 → 없으면 폴더의 라이브러리 파일
- * (규칙은 vendor.ts pickVersions: 실제로 불러오는 것 우선, 여러 개면 가장 낮은 버전)
- */
-async function detectVendored(files: string[], vendors: string[], texts: Map<string, string>): Promise<Detected> {
-  const evidence: Evidence[] = [];
-  const cache = new Map<string, Found | undefined>();
-  const fromFile = async (path: string) => {
-    if (!cache.has(path)) {
-      const text = await nodeFs.readText(path);
-      cache.set(path, versionFromName(path) ?? (text === undefined ? undefined : versionFromBanner(text)));
-    }
-    return cache.get(path);
-  };
-  const keys = vendors.map((path) => ({ path, key: "/" + path.replace(/\\/g, "/").toLowerCase() }));
-
-  for (const file of files) {
-    if (!langOf(file)?.markup) continue;
-    for (const src of scriptSrcs(texts.get(file) ?? "")) {
-      const byName = versionFromName(src);
-      if (byName) {
-        evidence.push({ ...byName, via: "script", source: src });
-        continue;
-      }
-      // 주소 끝 경로가 맞는 파일 (앞의 컨텍스트 경로 /webzine 같은 건 한 칸씩 떼며 다시, 최소 2칸)
-      const parts = srcTail(src).split("/");
-      for (let i = 0; i <= parts.length - 2; i++) {
-        const tail = "/" + parts.slice(i).join("/");
-        const hits = keys.filter((k) => k.key.endsWith(tail));
-        if (hits.length === 0) continue;
-        for (const h of hits) {
-          const found = await fromFile(h.path);
-          if (found) evidence.push({ ...found, via: "script", source: src });
-        }
-        break;
-      }
-    }
-  }
-  for (const path of vendors) {
-    const found = await fromFile(path);
-    if (found) evidence.push({ ...found, via: "file", source: path });
-  }
-  return pickVersions(evidence);
-}
-
 type Args = { paths: string[]; json: boolean; failOn: "warning" | "info" | "none" };
 
 function parse(argv: string[]): Args | string {
@@ -153,8 +108,22 @@ async function main() {
     const text = await nodeFs.readText(file);
     if (text !== undefined) texts.set(file, text);
   }
-  const detected = await detectVendored(files, vendors, texts);
-  const vendored = Object.fromEntries(Object.values(detected).map((e) => [e.lib, e.version]));
+  // 라이브러리 파일 버전 (이름 → 맨 위 주석)
+  const vendorFound = new Map<string, Found | undefined>();
+  for (const path of vendors) {
+    const head = await nodeFs.readText(path);
+    vendorFound.set(path, versionFromName(path) ?? (head === undefined ? undefined : versionFromBanner(head)));
+  }
+  // 복사해 넣은 외부 라이브러리 · SDK(맨 위 라이선스 주석)와 라이브러리 예제 · 데모 페이지는 팀 코드 검사 · 버전 근거에서 빼요
+  const skipped: string[] = [];
+  const vendorDirs = vendorDirsOf(vendors);
+  for (const [file, text] of texts) {
+    if (isExternalCode(text) || (langOf(file)?.markup && isLibraryPage(file, vendorDirs))) {
+      skipped.push(relative(cwd, file).replace(/\\/g, "/"));
+      texts.delete(file);
+    }
+  }
+  const versions = projectVersions({ texts, isMarkup: (p) => !!langOf(p)?.markup, vendors: vendorFound, roots: args.paths.map((p) => resolve(p)) });
   // 폴더마다 설치 버전 · 타입 한 번만 읽기
   const projects = new Map<string, Promise<Project>>();
   const projectOf = (file: string) => {
@@ -171,11 +140,12 @@ async function main() {
   for (const [file, text] of texts) {
     const shown = relative(cwd, file).replace(/\\/g, "/") || file;
     const project = await projectOf(file);
-    // node_modules에서 찾은 버전이 파일에서 찾은 버전보다 우선
-    results.push(...checkText(shown, text, { ...project, installed: { ...vendored, ...project.installed } }));
+    // node_modules에서 찾은 버전이 파일 · 페이지에서 찾은 버전보다 우선
+    const installed = { ...versions.versionsOf(file), ...project.installed };
+    results.push(...checkText(shown, text, { ...project, installed }, { resolveSrc: versions.resolveSrc }));
   }
-  const sum = summarize(results, files.length);
-  process.stdout.write(args.json ? formatJson(results, sum, detected) : formatText(results, sum, detected));
+  const sum = summarize(results, texts.size, skipped);
+  process.stdout.write(args.json ? formatJson(results, sum, versions.fallback) : formatText(results, sum, versions.fallback));
   const failed = args.failOn === "warning" ? sum.warnings > 0 : args.failOn === "info" ? results.length > 0 : false;
   process.exitCode = failed ? 1 : 0;
 }
