@@ -145,7 +145,7 @@ export function OptionRow({ item, fav, onToggleFav, onCopy, q, version }: Omit<C
   const type = item.type && item.type !== "method" ? item.type : undefined;
   const avail = availability(item.since, version);
   // 버전을 골랐으면 그 버전 기준(없음 · 중간부터)만, 안 골랐으면 최근에 들어온 것만 배지
-  const showRecent = !version && item.since && isRecent(item.library.name, item.since);
+  const showRecent = !version && item.since && item.library && isRecent(item.library.name, item.since);
   return (
     <Row
       id={item.id}

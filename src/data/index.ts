@@ -11,6 +11,7 @@ import { swiper } from "./swiper";
 import { gsap } from "./gsap";
 import { lenis } from "./lenis";
 import { scss } from "./scss";
+import { javascript } from "./javascript";
 import { jquery } from "./jquery";
 import { react } from "./react";
 
@@ -28,6 +29,7 @@ export const allItems: Item[] = [
   ...gsap,
   ...lenis,
   ...scss,
+  ...javascript,
   ...jquery,
   ...react,
 ];

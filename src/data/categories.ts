@@ -11,6 +11,7 @@ export const categories: Category[] = [
   { id: "swiper", type: "option", label: "Swiper", desc: "v14 기준 자주 쓰는 옵션", en: { desc: "Common options for v14" } },
   { id: "gsap", type: "option", label: "GSAP", desc: "GSAP 3 · ScrollTrigger 옵션", en: { desc: "GSAP 3 · ScrollTrigger options" } },
   { id: "lenis", type: "option", label: "Lenis", desc: "v1 기준 스무스 스크롤 (GSAP과 별개 라이브러리)", en: { desc: "Smooth scroll for v1 (separate from GSAP)" } },
+  { id: "javascript", type: "option", label: "JavaScript", desc: "브라우저 DOM · 이벤트 · 배열 자주 쓰는 API", en: { desc: "Common DOM, event and array APIs" } },
   { id: "jquery", type: "option", label: "jQuery", desc: "v3.7 기준 자주 쓰는 메서드", en: { desc: "Common methods for v3.7" } },
   { id: "react", type: "option", label: "React", desc: "React 19 Hooks · JSX 문법", en: { desc: "React 19 hooks · JSX syntax" } },
   { id: "scss", type: "option", label: "SCSS", desc: "Dart Sass 문법 · 용어 + 자주 쓰는 믹스인", en: { desc: "Dart Sass syntax · terms + common mixins" } },

@@ -24,6 +24,7 @@ export type CategoryId =
   | "gsap"
   | "lenis"
   | "scss"
+  | "javascript"
   | "jquery"
   | "react";
 
@@ -104,7 +105,8 @@ export type OptionItem = Base & {
   since?: string;
   /** 카테고리 안에서 묶을 소제목. 예: "ScrollTrigger" */
   group?: string;
-  library: LibraryRef;
+  /** 라이브러리 기준 버전. javascript(브라우저 내장 API)만 없음 (테스트로 검사) */
+  library?: LibraryRef;
   docsUrl?: string;
 };
 
