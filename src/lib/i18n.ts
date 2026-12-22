@@ -57,6 +57,8 @@ const ko = {
   queryStatus: (q: string, where: string | null, n: number) => `‘${q}’ ${where ? `${where}에서 ` : ""}${n}개`,
   copied: "복사 완료",
   copyFailed: "복사 실패. 코드를 직접 선택해 복사",
+  inserted: "편집기에 넣기 완료",
+  noEditor: "넣을 편집기 없음. 파일을 먼저 열기",
 
   emptyCapture: "찾고 싶은 단축키를 그대로 누르기",
   emptyCaptureEx: "예: ⌘ + D, Shift + Alt + ↓",
@@ -101,6 +103,25 @@ const ko = {
   showAll: "전체 보기",
   then: "다음",
   noKey: "키 없음",
+
+  // VS Code · Cursor 사이드바 (src/sidebar)
+  sbSearch: "검색 (예: 자동재생, 간격, 말줄임)",
+  sbView: "보기",
+  sbOs: "단축키 OS",
+  sbAuto: "지금 파일에 맞춰",
+  sbScope: (lib: string, sub?: string) => `커서 위치 · ${lib}${sub ? ` › ${sub}` : ""} 옵션`,
+  sbEditorKeys: "에디터 단축키",
+  sbAtCursor: "커서 위치",
+  sbNoEditor: "파일을 열면 맞는 항목을 먼저 표시",
+  sbNoFile: "이 파일에 맞는 라이브러리 없음. 검색하거나 보기에서 고르기",
+  sbKmDefault: "기본",
+  sbKeymapOther: (name: string) => `지금 키맵(${name}) 데이터 없음. IntelliJ 기본 키맵 기준`,
+  sbInsertOf: (name: string) => `${name} 편집기에 넣기`,
+  sbInstalled: (v: string) => `설치 v${v} 기준`,
+  sbMore: (n: number) => `${n}개 더 보기`,
+  sbRetroOn: "C:\\> 레트로 모드 켬 (386 한 번 더 입력하면 끔)",
+  sbRetroOff: "레트로 모드 끔",
+  sbRetroHint: "386",
 };
 
 type Strings = typeof ko;
@@ -139,6 +160,8 @@ const en: Strings = {
   queryStatus: (q, where, n) => `${n} for ‘${q}’${where ? ` in ${where}` : ""}`,
   copied: "Copied",
   copyFailed: "Copy failed. Select the code and copy it manually",
+  inserted: "Inserted into the editor",
+  noEditor: "No editor to insert into. Open a file first",
 
   emptyCapture: "Press the shortcut you're looking for",
   emptyCaptureEx: "e.g. ⌘ + D, Shift + Alt + ↓",
@@ -183,6 +206,24 @@ const en: Strings = {
   showAll: "Show all",
   then: "then",
   noKey: "No key",
+
+  sbSearch: "Search (e.g. autoplay, gap, ellipsis)",
+  sbView: "View",
+  sbOs: "Shortcut OS",
+  sbAuto: "Match current file",
+  sbScope: (lib, sub) => `At cursor · ${lib}${sub ? ` › ${sub}` : ""} options`,
+  sbEditorKeys: "Editor shortcuts",
+  sbAtCursor: "At cursor",
+  sbNoEditor: "Open a file to see matching items first",
+  sbNoFile: "No matching library in this file. Search or pick a view",
+  sbKmDefault: "Default",
+  sbKeymapOther: (name: string) => `No data for keymap ${name}. Showing IntelliJ default keymap`,
+  sbInsertOf: (name) => `Insert ${name} into editor`,
+  sbInstalled: (v) => `Installed v${v}`,
+  sbMore: (n) => `Show ${n} more`,
+  sbRetroOn: "C:\\> Retro mode on (type 386 again to turn off)",
+  sbRetroOff: "Retro mode off",
+  sbRetroHint: "386",
 };
 
 const STRINGS: Record<Lang, Strings> = { ko, en };

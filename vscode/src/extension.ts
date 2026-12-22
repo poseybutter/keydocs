@@ -1,13 +1,25 @@
 // 한국어로 검색해서 넣기 (Ctrl+Alt+/ / ⌘⌥/, Ctrl+Alt+K는 Claude Code가 써서 피함). 검색·표시는 pick.ts(웹 앱 search.ts 그대로), 여기선 VS Code 화면만
-// + 옵션 객체 안 자동완성 · Hover (new Swiper(".x", { au| })), 접두어 뼈대 스니펫(sw-init). 판단은 context.ts · complete.ts
+// + 옵션 객체 안 자동완성 · Hover (new Swiper(".x", { au| })), 접두어 뼈대 스니펫(sw-init). 판단은 context.ts · options.ts, 보이는 글은 complete.ts
+// + AI 코드 검사(옛 문법 · 버전 · 타입에 없는 옵션 · 오타 밑줄): diagnostics.ts · lint.ts
+// + AI 규칙 파일 만들기(AGENTS.md + CLAUDE.md의 @AGENTS.md): agents.ts · rules.ts
+// + 왼쪽 사이드바 패널(웹 화면 그대로, 복사 버튼 = 편집기에 넣기): sidebar.ts · webview.ts
 import * as vscode from "vscode";
-import type { Os, SnippetItem } from "../../src/types/item";
+import { makeAgentRules } from "./agents";
+import type { Library, Os, SnippetItem } from "../../src/types/item";
+import { allItems } from "../../src/data";
 import { categories } from "../../src/data/categories";
+import { resolveForTool } from "../../src/lib/resolve";
 import { plainCode } from "../../src/lib/snippet";
 import { versionLabel } from "../../src/lib/version";
-import { entryDetail, entryDocs, entrySnippet, objectStops, optionAt, optionCompletions, prefixSnippets } from "./complete";
+import { entryDetail, entryDocs, entrySnippet, objectStops, prefixSnippets } from "./complete";
+import { optionAt, optionCompletions } from "./options";
 import { openBrackets } from "./context";
-import { findPicks, snippetCode, type EditorTool, type Pick } from "./pick";
+import { installedVersions, registerLint } from "./diagnostics";
+import { cursorOptions, fileCategories } from "./editorContext";
+import { itemAtCursor } from "./cursorItem";
+import type { EditorContext } from "../../src/lib/host";
+import { findPicks, snippetCode, toPick, type EditorTool, type Pick } from "./pick";
+import { registerSidebar } from "./sidebar";
 
 // @types/node 없이 OS만 알면 돼서 필요한 것만 선언 (확장은 Node에서 돌아요)
 declare const process: { platform: string };
@@ -125,11 +137,94 @@ const hoverProvider: vscode.HoverProvider = {
   },
 };
 
+/** 사이드바를 누르면 포커스가 사이드바로 가서 activeTextEditor가 비는 경우를 대비해 마지막 편집기를 기억해요 */
+let lastEditor: vscode.TextEditor | undefined;
+
+/** 사이드바 "넣기": QuickPick에서 고른 것과 같은 규칙(pick.ts)으로 넣어요. 규칙이 없으면(info) 이름 글자 그대로 */
+async function insertFromSidebar(id: string, text: string): Promise<boolean> {
+  const target = targetEditor();
+  if (!target) return false;
+  // 넣은 뒤 바로 이어서 칠 수 있게 편집기로 포커스
+  const editor = await vscode.window.showTextDocument(target.document, target.viewColumn);
+  const item = allItems.find((i) => i.id === id);
+  const resolved = item && resolveForTool(item, TOOL);
+  const pick = resolved ? toPick(resolved, OS) : undefined;
+  if (pick && pick.action.type !== "info") await run(editor, pick);
+  else await editor.insertSnippet(new vscode.SnippetString().appendText(text));
+  return true;
+}
+
+/** 넣을 대상 편집기: 지금 편집기, 사이드바에 포커스가 있으면 마지막 편집기 */
+const targetEditor = () =>
+  vscode.window.activeTextEditor ?? (lastEditor && vscode.window.visibleTextEditors.includes(lastEditor) ? lastEditor : undefined);
+
+/** 폴더별 설치 버전 캐시 (사이드바는 커서가 움직일 때마다 물어서) */
+const versionCache = new Map<string, Promise<Partial<Record<Library, string>>>>();
+function versionsOf(doc: vscode.TextDocument) {
+  if (doc.isUntitled || doc.uri.scheme !== "file") return Promise.resolve({});
+  const dir = vscode.Uri.joinPath(doc.uri, "..");
+  let p = versionCache.get(dir.toString());
+  if (!p) {
+    p = installedVersions(dir).catch(() => ({}));
+    versionCache.set(dir.toString(), p);
+  }
+  return p;
+}
+
+async function sidebarContext(): Promise<EditorContext> {
+  const editor = targetEditor();
+  const base = { os: OS, tool: TOOL, scopeIds: [] as string[], cats: [] as string[], versions: {} };
+  if (!editor) return { ...base, hasEditor: false };
+  const doc = editor.document;
+  const pos = editor.selection.active;
+  const opts = cursorOptions(textBefore(doc, pos));
+  const cats = fileCategories(doc.languageId, doc.getText());
+  // 선택 영역이 있으면(복사 · 이동 중) 따라가지 않아요
+  const focusId = editor.selection.isEmpty
+    ? itemAtCursor({
+        line: doc.lineAt(pos.line).text,
+        col: pos.character,
+        textBefore: (start) => textBefore(doc, new vscode.Position(pos.line, start)),
+        cats,
+        languageId: doc.languageId,
+      })
+    : undefined;
+  return {
+    ...base,
+    hasEditor: true,
+    scope: opts.scope,
+    scopeIds: opts.ids,
+    focusId,
+    cats,
+    versions: await versionsOf(doc),
+  };
+}
+
 export function activate(context: vscode.ExtensionContext) {
+  registerLint(context);
+  const pkgWatcher = vscode.workspace.createFileSystemWatcher("**/package.json");
+  lastEditor = vscode.window.activeTextEditor;
+  registerSidebar(context, {
+    // 에디터 기준 탭은 처음에 지금 에디터(VS Code / Cursor)로
+    defaults: { "keydocs:tool": TOOL },
+    insert: insertFromSidebar,
+    editorContext: sidebarContext,
+    focusEditor: () => {
+      const e = targetEditor();
+      if (e) vscode.window.showTextDocument(e.document, e.viewColumn);
+    },
+  });
   context.subscriptions.push(
     vscode.languages.registerCompletionItemProvider(LANGUAGES, completionProvider),
     vscode.languages.registerHoverProvider(LANGUAGES, hoverProvider),
     vscode.commands.registerCommand(SUGGEST_OPTIONS, suggestOptions),
+    // package.json이 바뀌면 설치 버전 다시 읽기
+    pkgWatcher,
+    pkgWatcher.onDidChange(() => versionCache.clear()),
+    vscode.commands.registerCommand("keydocs.agentRules", makeAgentRules),
+    vscode.window.onDidChangeActiveTextEditor((e) => {
+      if (e) lastEditor = e;
+    }),
     vscode.window.onDidChangeTextEditorSelection((e) => {
       if (pending > 0 && suggestHere(e.textEditor)) pending--;
     }),
