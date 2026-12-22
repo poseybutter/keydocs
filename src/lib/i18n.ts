@@ -33,7 +33,7 @@ const ko = {
   close: "닫기",
 
   heroTitle: "단축키 · 코드 검색",
-  heroSub: "새로 온 팀원이 업무 툴 단축키와 자주 쓰는 코드를 빨리 익히도록 모아 둔 온보딩용 치트시트. 이름이 기억 안 나면 하고 싶은 동작 그대로 검색",
+  heroSub: "업무 프로그램 단축키부터 코딩 옵션까지 한곳에. 이름이 기억 안 나면 하고 싶은 동작 그대로 검색",
   favSub: "별을 누른 항목만 모아 보기",
   skip: "결과로 바로가기",
   home: "keydocs 처음으로",
@@ -136,7 +136,7 @@ const en: Strings = {
   close: "Close",
 
   heroTitle: "Shortcut & Code Search",
-  heroSub: "An onboarding cheat sheet of work-tool shortcuts and everyday code. Can't remember the name? Search for what you want to do.",
+  heroSub: "Shortcuts for work apps and options for coding, all in one place. Can't remember the name? Search for what you want to do.",
   favSub: "Only the items you starred",
   skip: "Skip to results",
   home: "keydocs home",
