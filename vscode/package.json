@@ -12,6 +12,11 @@
   "categories": ["Snippets", "Other"],
   "keywords": ["한국어", "korean", "cheatsheet", "swiper", "gsap", "lenis", "jquery", "react", "scss", "emmet"],
   "main": "./dist/extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
   "activationEvents": [
     "onLanguage:javascript",
     "onLanguage:typescript",
