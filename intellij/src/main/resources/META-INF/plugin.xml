@@ -1,0 +1,30 @@
+<idea-plugin>
+  <id>dev.keydocs.intellij</id>
+  <name>keydocs</name>
+  <vendor>poseybutter</vendor>
+  <description><![CDATA[
+    Search shortcuts, library options and snippets for front-end work, and insert them at the caret.
+    (시험판) VS Code 확장 사이드바와 같은 화면을 툴 창에 띄워요.
+  ]]></description>
+
+  <depends>com.intellij.modules.platform</depends>
+  <depends>com.intellij.modules.jcef</depends>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <toolWindow id="keydocs" anchor="right" icon="/icons/keydocs.svg"
+                factoryClass="dev.keydocs.intellij.KeydocsToolWindowFactory"/>
+    <notificationGroup id="keydocs.keyTips" displayType="BALLOON" toolWindowId="keydocs"/>
+  </extensions>
+
+  <!-- 마우스 · Find Action으로 실행한 기능에 단축키가 있으면 알려 주기 -->
+  <applicationListeners>
+    <listener class="dev.keydocs.intellij.KeyTipListener" topic="com.intellij.openapi.actionSystem.ex.AnActionListener"/>
+  </applicationListeners>
+
+  <actions>
+    <action id="keydocs.ToggleKeyTips" class="dev.keydocs.intellij.ToggleKeyTipsAction"
+            text="keydocs: 단축키 알림" description="마우스로 실행한 기능의 단축키 알려 주기 켜기 · 끄기">
+      <add-to-group group-id="ToolsMenu" anchor="last"/>
+    </action>
+  </actions>
+</idea-plugin>
