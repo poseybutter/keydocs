@@ -2,7 +2,13 @@
 declare module "node:fs/promises" {
   export function readFile(path: string, encoding: "utf8"): Promise<string>;
   export function readdir(path: string, options: { withFileTypes: true }): Promise<{ name: string; isDirectory(): boolean; isFile(): boolean }[]>;
-  export function stat(path: string): Promise<{ isDirectory(): boolean; isFile(): boolean; size: number }>;
+  export function stat(path: string): Promise<{ isDirectory(): boolean; isFile(): boolean; size: number; mtimeMs: number }>;
+  export function writeFile(path: string, data: string): Promise<void>;
+  export function mkdir(path: string, options: { recursive: true }): Promise<unknown>;
+}
+
+declare module "node:os" {
+  export function tmpdir(): string;
 }
 
 declare module "node:path" {
@@ -15,8 +21,10 @@ declare module "node:path" {
 
 declare const process: {
   argv: string[];
+  env: Record<string, string | undefined>;
   cwd(): string;
   exitCode: number | undefined;
+  stdin: { setEncoding(enc: "utf8"): void; on(event: "data", fn: (chunk: string) => void): void; on(event: "end", fn: () => void): void };
   stdout: { write(text: string): boolean };
   stderr: { write(text: string): boolean };
 };
