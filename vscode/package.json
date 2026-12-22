@@ -56,6 +56,7 @@
   },
   "scripts": {
     "build": "tsc && vite build && npm run build:webview",
+    "build:cli": "vite build -c vite.cli.config.ts",
     "build:webview": "vite build .. --mode vscode --outDir vscode/webview --emptyOutDir",
     "package": "npm run build && vsce package --no-dependencies --skip-license --baseImagesUrl https://github.com/poseybutter/keydocs/raw/HEAD/vscode --baseContentUrl https://github.com/poseybutter/keydocs/blob/HEAD/vscode"
   },

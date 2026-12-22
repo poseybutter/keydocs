@@ -10,6 +10,7 @@ release
 generated
 *.vsix
 vscode/webview
+vscode/dist-cli
 
 # 개발용 문서 (AI 작업 지침 · 배포 방법 · 설계 문서). 사용자용 문서(README 등)만 올림
 CLAUDE.md

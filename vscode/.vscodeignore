@@ -2,6 +2,8 @@ src/**
 node_modules/**
 tsconfig.json
 vite.config.ts
+vite.cli.config.ts
+dist-cli/**
 **/*.map
 **/*.test.ts
 media/screenshots/**
