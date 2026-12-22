@@ -215,7 +215,6 @@ code, pre, kbd {
   width: 420px;
   min-height: 560px;
 }
-
 // 아이콘 버튼 툴팁: data-tip 글자를 오른쪽에 띄워요 (목록 상자가 overflow: hidden이라 위아래 말고 옆으로).
 // 오른쪽 끝에 있는 버튼은 data-tip-pos="left". 스크린리더는 aria-label을 읽어요
 [data-tip] {

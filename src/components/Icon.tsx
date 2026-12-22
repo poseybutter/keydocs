@@ -1,4 +1,4 @@
-type Name = "search" | "keyboard" | "star" | "copy" | "check" | "info" | "close" | "arrow" | "menu";
+type Name = "search" | "keyboard" | "star" | "copy" | "check" | "info" | "close" | "arrow" | "menu" | "insert";
 
 const PATHS: Record<Name, string> = {
   search: "M10.5 3a7.5 7.5 0 0 1 5.92 12.11l4.24 4.23-1.42 1.42-4.23-4.24A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z",
@@ -10,6 +10,8 @@ const PATHS: Record<Name, string> = {
   close: "m12 10.59 5.3-5.3 1.41 1.42-5.3 5.29 5.3 5.3-1.41 1.41-5.3-5.3-5.29 5.3-1.42-1.41 5.3-5.3-5.3-5.29 1.42-1.42 5.29 5.3Z",
   arrow: "M13.17 12 8.22 7.05l1.41-1.41L16 12l-6.37 6.36-1.41-1.41L13.17 12Z",
   menu: "M3 5h18v2H3V5Zm0 6h18v2H3v-2Zm0 6h18v2H3v-2Z",
+  // VS Code 사이드바의 "편집기에 넣기" (아래로 화살표 + 바닥 줄)
+  insert: "M11 3h2v9.17l3.59-3.58L18 10l-6 6-6-6 1.41-1.41L11 12.17V3ZM4 18h16v2H4v-2Z",
 };
 
 export function Icon({ name, size = 20 }: { name: Name; size?: number }) {

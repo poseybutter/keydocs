@@ -1,0 +1,575 @@
+@use "tokens" as *;
+@use "mixins" as *;
+
+// VS Code · Cursor 사이드바 (src/sidebar). 웹 토큰 규칙의 예외:
+// 글자 크기 · 색 · 글꼴은 VS Code 테마 변수(--vscode-*)를 그대로 써서 탐색기 같은 기본 패널처럼 보이게 해요.
+// 색 대비는 사용자가 고른 VS Code 테마가 책임져요. 간격 · 반경만 우리 토큰
+:root[data-ctx="vscode"] {
+  // 웹 화면용 semantic 변수도 VS Code 색으로 (Kbd · RichText처럼 같이 쓰는 컴포넌트용)
+  --bg-normal: var(--vscode-sideBar-background, var(--vscode-editor-background));
+  --bg-alternative: var(--vscode-textCodeBlock-background, var(--vscode-editorWidget-background));
+  --label-strong: var(--vscode-foreground);
+  --label-normal: var(--vscode-foreground);
+  --label-neutral: var(--vscode-foreground);
+  --label-alternative: var(--vscode-descriptionForeground);
+  --line-normal: var(--vscode-widget-border, var(--vscode-contrastBorder, transparent));
+  --line-alternative: var(--vscode-sideBarSectionHeader-border, transparent);
+  --primary-normal: var(--vscode-textLink-foreground);
+  --primary-strong: var(--vscode-textLink-activeForeground);
+
+  body {
+    // VS Code가 webview body에 넣는 좌우 여백 제거
+    padding: 0;
+    background-color: var(--bg-normal);
+    color: var(--vscode-foreground);
+    font-family: var(--vscode-font-family);
+    font-size: var(--vscode-font-size);
+    line-height: 1.4;
+  }
+  code {
+    color: inherit;
+  }
+  // 레트로 포인트(에디터 전용, 웹은 그대로): 모서리 덜 둥글고 아래가 두꺼운 물리 키 모양.
+  // 색은 VS Code 단축키 라벨 변수, IntelliJ처럼 없으면 우리 semantic 변수로
+  .kbd {
+    border: 0;
+    border-radius: $radius-2xs;
+    background-color: var(--vscode-keybindingLabel-background, var(--bg-alternative));
+    box-shadow:
+      inset 0 0 0 1px var(--vscode-keybindingLabel-border, var(--line-normal)),
+      inset 0 -2px 0 var(--vscode-keybindingLabel-bottomBorder, var(--vscode-descriptionForeground));
+    color: var(--vscode-keybindingLabel-foreground, var(--vscode-foreground));
+  }
+}
+
+// 레트로 색: 검정 바탕 초록 터미널. 웹 토큰 예외 (에디터 사이드바 전용 재미 요소)
+$retro-fg: lime; // #00FF00, 검정 대비 15.3:1
+$retro-muted: #00c000; // 설명 글자, 검정 대비 약 8.6:1
+$retro-bg: #000;
+
+// 깜빡이는 커서 (레트로 포인트)
+@keyframes sb-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.sb {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+// 검색 + 보기: 맨 위 고정
+.sb__top {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: sp(1);
+  padding: sp(2) sp(3);
+  background-color: var(--bg-normal);
+}
+
+.sb__search {
+  display: flex;
+  align-items: center;
+  gap: sp(1);
+  height: h(xs) + sp(1);
+  padding: 0 sp(1) 0 sp(2);
+  border: 1px solid var(--vscode-input-border, transparent);
+  border-radius: $radius-2xs;
+  background-color: var(--vscode-input-background);
+  color: var(--vscode-input-placeholderForeground);
+
+  &:focus-within {
+    border-color: var(--vscode-focusBorder);
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--vscode-input-foreground);
+    font: inherit;
+    outline: none; // 테두리(:focus-within)가 포커스 표시
+
+    &::placeholder {
+      color: var(--vscode-input-placeholderForeground);
+    }
+    &::-webkit-search-cancel-button {
+      cursor: pointer;
+    }
+  }
+}
+
+.sb__bar {
+  display: flex;
+  gap: sp(1);
+}
+
+.sb__view {
+  flex: 1;
+  min-width: 0;
+}
+
+// Mac | Win: VS Code 토글 버튼처럼 작게
+.sb-os {
+  display: flex;
+  flex: none;
+  border: 1px solid var(--vscode-dropdown-border, var(--line-normal));
+  border-radius: $radius-2xs;
+  overflow: hidden;
+}
+
+.sb-os__btn {
+  height: h(xs) - 2px;
+  padding: 0 sp(2);
+  border: 0;
+  background-color: var(--vscode-dropdown-background);
+  color: var(--vscode-descriptionForeground);
+  font: inherit;
+  cursor: pointer;
+  outline-offset: -1px;
+
+  &[aria-pressed="true"] {
+    background-color: var(--vscode-button-background);
+    color: var(--vscode-button-foreground);
+  }
+  &:focus-visible {
+    outline: 1px solid var(--vscode-focusBorder);
+  }
+}
+
+.sb__view select {
+  width: 100%;
+  height: h(xs);
+  padding: 0 sp(1);
+  border: 1px solid var(--vscode-dropdown-border, transparent);
+  border-radius: $radius-2xs;
+  background-color: var(--vscode-dropdown-background);
+  color: var(--vscode-dropdown-foreground);
+  font: inherit;
+  @include focus-ring(var(--vscode-focusBorder));
+}
+
+.sb__list {
+  flex: 1;
+  padding-bottom: sp(6);
+}
+
+// 안내 · 결과 없음: 터미널 프롬프트처럼 "> 문구_" (기호는 스크린리더에 안 읽히게 대체 글자 "")
+// 색은 터미널 초록 lime. 밝은 테마에선 흰 바탕 대비 1.4:1이라 Git "추가됨" 초록으로 (없으면 설명 글자색)
+.sb__hint {
+  margin: sp(2) sp(3);
+  color: $retro-fg;
+  font-family: var(--vscode-editor-font-family);
+
+  .vscode-light &,
+  .vscode-high-contrast-light & {
+    color: var(--vscode-gitDecoration-addedResourceForeground, var(--vscode-descriptionForeground));
+  }
+
+  &::before {
+    content: "> " / "";
+  }
+  &::after {
+    content: "_" / "";
+    animation: sb-blink 1s steps(1) infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      animation: none;
+    }
+  }
+}
+
+.sb__status {
+  position: sticky;
+  bottom: 0;
+  padding: 0 sp(3);
+  background-color: var(--vscode-statusBar-background, var(--bg-normal));
+  color: var(--vscode-statusBar-foreground, var(--vscode-foreground));
+  font-family: var(--vscode-editor-font-family); // DOS 상태줄 느낌
+
+  &:empty {
+    display: none;
+  }
+  &:not(:empty) {
+    padding-block: sp(1);
+  }
+}
+
+// 섹션: 탐색기의 접는 머리처럼
+.sb-sec__title {
+  margin: 0;
+  font: inherit;
+}
+
+.sb-sec__head {
+  display: flex;
+  align-items: center;
+  gap: sp(1);
+  width: 100%;
+  height: h(xs);
+  padding: 0 sp(2) 0 sp(1);
+  border: 0;
+  border-top: 1px solid var(--line-alternative);
+  background-color: var(--vscode-sideBarSectionHeader-background, transparent);
+  color: var(--vscode-sideBarSectionHeader-foreground, var(--vscode-foreground));
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  outline-offset: -1px;
+
+  &:focus-visible {
+    outline: 1px solid var(--vscode-focusBorder);
+  }
+}
+
+.sb-sec__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sb-sec__meta {
+  margin-left: auto;
+  color: var(--vscode-descriptionForeground);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.sb-sec__body {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sb-chev {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  transition: transform 0.1s ease;
+
+  &.is-open {
+    transform: rotate(90deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// 한 줄: 별 · 이름 + 설명 (누르면 넣기) · 펼치기
+.sb-row__line {
+  display: flex;
+  align-items: center;
+  min-height: h(xs);
+
+  &:hover {
+    background-color: var(--vscode-list-hoverBackground);
+  }
+}
+
+.sb-row.is-open > .sb-row__line {
+  background-color: var(--vscode-list-inactiveSelectionBackground);
+}
+
+.sb-fav {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: h(xs);
+  height: h(xs);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--vscode-descriptionForeground);
+  cursor: pointer;
+  opacity: 0;
+  outline-offset: -1px;
+
+  .sb-row__line:hover &,
+  &:focus-visible,
+  &.is-on {
+    opacity: 1;
+  }
+  &.is-on {
+    color: var(--vscode-editorWarning-foreground, var(--vscode-foreground));
+  }
+  &:focus-visible {
+    outline: 1px solid var(--vscode-focusBorder);
+  }
+  // 마우스 없는 화면(터치)에선 항상 보이게
+  @media (hover: none) {
+    opacity: 1;
+  }
+}
+
+.sb-row__main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: sp(2);
+  min-width: 0;
+  min-height: h(xs);
+  padding: 0 sp(2) 0 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  outline-offset: -1px;
+
+  &.is-static {
+    cursor: default;
+  }
+  &:focus-visible {
+    outline: 1px solid var(--vscode-focusBorder);
+    background-color: var(--vscode-list-focusBackground, transparent);
+  }
+}
+
+.sb-row__name {
+  flex: none;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &.is-code {
+    font-family: var(--vscode-editor-font-family);
+  }
+}
+
+.sb-row__desc {
+  flex: 1;
+  overflow: hidden;
+  color: var(--vscode-descriptionForeground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sb-row__cat {
+  flex: none;
+  margin-left: auto;
+  color: var(--vscode-descriptionForeground);
+  white-space: nowrap;
+}
+
+.sb-row__keys {
+  flex: none;
+  margin-left: auto;
+  color: var(--vscode-descriptionForeground);
+}
+
+// 넣기 아이콘: 올리거나 포커스했을 때만
+.sb-row__ins {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  margin-left: auto;
+  color: var(--vscode-descriptionForeground);
+  opacity: 0;
+
+  .sb-row__line:hover &,
+  .sb-row__main:focus-visible & {
+    opacity: 1;
+  }
+}
+
+.sb-row__desc + .sb-row__ins,
+.sb-badge + .sb-row__ins {
+  margin-left: 0;
+}
+
+.sb-row__more {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: h(xs);
+  height: h(xs);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--vscode-descriptionForeground);
+  cursor: pointer;
+  outline-offset: -1px;
+
+  &:focus-visible {
+    outline: 1px solid var(--vscode-focusBorder);
+  }
+}
+
+// 설치 버전에 없는 옵션: 옅게(투명도 대신 설명 글자색) + 배지
+.sb-row.is-missing .sb-row__name {
+  color: var(--vscode-descriptionForeground);
+}
+
+.sb-badge {
+  flex: none;
+  padding: 0 sp(1);
+  border-radius: $radius-2xs;
+  background-color: var(--vscode-badge-background);
+  color: var(--vscode-badge-foreground);
+  white-space: nowrap;
+}
+
+.sb-more {
+  width: 100%;
+  height: h(xs);
+  padding: 0 sp(3) 0 h(xs);
+  border: 0;
+  background: transparent;
+  color: var(--vscode-textLink-foreground);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  outline-offset: -1px;
+
+  &:focus-visible {
+    outline: 1px solid var(--vscode-focusBorder);
+  }
+}
+
+// 펼친 설명
+.sb-detail {
+  display: flex;
+  flex-direction: column;
+  gap: sp(2);
+  padding: sp(2) sp(3) sp(3) h(xs);
+  border-bottom: 1px solid var(--line-alternative);
+}
+
+.sb-spec {
+  display: flex;
+  flex-wrap: wrap;
+  gap: sp(1) sp(3);
+  margin: 0;
+
+  div {
+    display: flex;
+    gap: sp(1);
+  }
+  dt {
+    color: var(--vscode-descriptionForeground);
+  }
+  dd {
+    margin: 0;
+  }
+  code {
+    font-family: var(--vscode-editor-font-family);
+  }
+}
+
+.sb-code {
+  margin: 0;
+  padding: sp(2);
+  overflow-x: auto;
+  border-radius: $radius-2xs;
+  background-color: var(--vscode-textCodeBlock-background, var(--bg-alternative));
+  font-family: var(--vscode-editor-font-family);
+  font-size: var(--vscode-editor-font-size);
+  line-height: 1.5;
+  white-space: pre;
+}
+
+.sb-note {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.sb-note--tip {
+  padding: sp(1) sp(2);
+  border-left: 2px solid var(--vscode-textLink-foreground);
+  background-color: var(--vscode-textBlockQuote-background, transparent);
+}
+
+.sb-note__label {
+  font-weight: 700;
+}
+
+.sb-docs {
+  align-self: flex-start;
+  color: var(--vscode-textLink-foreground);
+  @include focus-ring(var(--vscode-focusBorder));
+
+  &:hover {
+    color: var(--vscode-textLink-activeForeground);
+  }
+}
+
+// 이스터에그: 검색창에 386 → 레트로 모드 (SidebarApp RETRO_CODE, html[data-retro]).
+// 사이드바가 쓰는 --vscode-* 변수를 body에서 덮어써서 화면 전체를 초록 터미널로.
+// (VS Code는 변수를 html 인라인 스타일로 넣어서 :root에선 못 이김 → body에서 선언)
+:root[data-ctx="vscode"][data-retro] body {
+  --vscode-font-family: var(--vscode-editor-font-family);
+  --vscode-foreground: #{$retro-fg};
+  --vscode-descriptionForeground: #{$retro-muted};
+  --vscode-sideBar-background: #{$retro-bg};
+  --vscode-input-background: #{$retro-bg};
+  --vscode-input-foreground: #{$retro-fg};
+  --vscode-input-border: #{$retro-fg};
+  --vscode-input-placeholderForeground: #{$retro-muted};
+  --vscode-focusBorder: #{$retro-fg};
+  --vscode-dropdown-background: #{$retro-bg};
+  --vscode-dropdown-foreground: #{$retro-fg};
+  --vscode-dropdown-border: #{$retro-fg};
+  --vscode-button-background: #{$retro-fg};
+  --vscode-button-foreground: #{$retro-bg};
+  --vscode-badge-background: #{$retro-fg};
+  --vscode-badge-foreground: #{$retro-bg};
+  --vscode-statusBar-background: #{$retro-fg};
+  --vscode-statusBar-foreground: #{$retro-bg};
+  --vscode-sideBarSectionHeader-background: #{$retro-bg};
+  --vscode-sideBarSectionHeader-foreground: #{$retro-fg};
+  --vscode-sideBarSectionHeader-border: #{$retro-fg};
+  --vscode-list-hoverBackground: rgb(0 255 0 / 0.12);
+  --vscode-list-focusBackground: rgb(0 255 0 / 0.12);
+  --vscode-list-inactiveSelectionBackground: rgb(0 255 0 / 0.2);
+  --vscode-editorWarning-foreground: #{$retro-fg};
+  --vscode-textLink-foreground: #{$retro-fg};
+  --vscode-textLink-activeForeground: #{$retro-fg};
+  --vscode-textCodeBlock-background: rgb(0 255 0 / 0.08);
+  --vscode-textBlockQuote-background: rgb(0 255 0 / 0.08);
+  --vscode-widget-border: #{$retro-fg};
+  --vscode-keybindingLabel-background: #{$retro-bg};
+  --vscode-keybindingLabel-foreground: #{$retro-fg};
+  --vscode-keybindingLabel-border: #{$retro-fg};
+  --vscode-keybindingLabel-bottomBorder: #{$retro-fg};
+  --vscode-gitDecoration-addedResourceForeground: #{$retro-fg};
+  // semantic 변수는 :root에서 이미 계산돼서 여기서 다시
+  --bg-normal: #{$retro-bg};
+  --bg-alternative: rgb(0 255 0 / 0.08);
+  --label-strong: #{$retro-fg};
+  --label-normal: #{$retro-fg};
+  --label-neutral: #{$retro-fg};
+  --label-alternative: #{$retro-muted};
+  --line-normal: #{$retro-fg};
+  --line-alternative: #{$retro-fg};
+  --primary-normal: #{$retro-fg};
+  --primary-strong: #{$retro-fg};
+
+  ::selection {
+    background-color: $retro-fg;
+    color: $retro-bg;
+  }
+  // DOS 이중선
+  .sb__top {
+    border-bottom: 3px double $retro-fg;
+  }
+  .sb-sec__head {
+    border-top: 3px double $retro-fg;
+  }
+  .sb-row__name.is-code,
+  .sb-code,
+  .sb-spec code {
+    font-family: inherit;
+  }
+}

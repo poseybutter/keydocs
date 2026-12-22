@@ -23,14 +23,34 @@
     "onLanguage:scss"
   ],
   "contributes": {
-    "commands": [{ "command": "keydocs.search", "title": "keydocs: 검색해서 넣기" }],
+    "commands": [
+      { "command": "keydocs.search", "title": "keydocs: 검색해서 넣기" },
+      { "command": "keydocs.agentRules", "title": "keydocs: AI 규칙 파일 만들기 (AGENTS.md · CLAUDE.md)" }
+    ],
+    "viewsContainers": {
+      "activitybar": [{ "id": "keydocs", "title": "keydocs", "icon": "media/activity.svg" }]
+    },
+    "views": {
+      "keydocs": [{ "type": "webview", "id": "keydocs.sidebar", "name": "검색" }]
+    },
     "keybindings": [
       { "command": "keydocs.search", "key": "ctrl+alt+/", "mac": "cmd+alt+/", "when": "editorTextFocus" }
-    ]
+    ],
+    "configuration": {
+      "title": "keydocs",
+      "properties": {
+        "keydocs.lint.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "AI 코드 검사: 옛 문법 · 설치된 버전에 없는 옵션 · 오타 의심에 밑줄"
+        }
+      }
+    }
   },
   "scripts": {
-    "build": "tsc && vite build",
-    "package": "tsc && vite build && vsce package --no-dependencies --skip-license"
+    "build": "tsc && vite build && npm run build:webview",
+    "build:webview": "vite build .. --mode vscode --outDir vscode/webview --emptyOutDir",
+    "package": "npm run build && vsce package --no-dependencies --skip-license --baseImagesUrl https://github.com/poseybutter/keydocs/raw/HEAD/vscode --baseContentUrl https://github.com/poseybutter/keydocs/blob/HEAD/vscode"
   },
   "devDependencies": {
     "@types/vscode": "~1.74.0",
