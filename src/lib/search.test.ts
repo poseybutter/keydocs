@@ -33,6 +33,27 @@ describe("searchItems", () => {
     }
     expect(searchItems(items(), "⌘ + B", "mac")[0].id).toBe("editor-sidebar");
   });
+  it("초성으로 찾아요 (ㅈㄷㅈㅅ → 자동재생)", () => {
+    const r = searchItems(items(), "ㅈㄷㅈㅅ", "mac");
+    expect(r[0].id).toBe("swiper-autoplay");
+    expect(r.map((i) => i.id)).toContain("swiper-autoplay-delay");
+  });
+  it("초성 · 글자가 섞여도 (입력 중인 자동ㅈ) · 띄어 써도", () => {
+    // 자동재생 · 자동 줄바꿈 둘 다 "자동ㅈ"으로 시작
+    const ids = searchItems(items(), "자동ㅈ", "mac").map((i) => i.id);
+    expect(ids).toEqual(expect.arrayContaining(["swiper-autoplay", "editor-word-wrap"]));
+    expect(ids).not.toContain("swiper-loop");
+    expect(searchItems(items(), "ㅈㄷ ㅈㅅ", "mac")[0].id).toBe("swiper-autoplay");
+  });
+  it("초성은 영어 · 키 검색을 안 바꿔요", () => {
+    expect(searchItems(items(), "slidesperview", "mac")[0].id).toBe("swiper-per-view");
+    expect(searchItems(items(), "⌘⇧P", "mac")[0].id).toBe("editor-palette");
+  });
+  it("초성 자동완성", () => {
+    const s = suggest(items(), "ㅈㄷㅈㅅ");
+    expect(s.length).toBeGreaterThan(0);
+    expect(s[0].replace(/\s+/g, "").startsWith("자동재생")).toBe(true);
+  });
   it("키 이름으로도 찾아요", () => {
     const r = searchItems(items(), "cmd shift p", "mac");
     expect(r.some((i) => i.id === "editor-palette")).toBe(true);

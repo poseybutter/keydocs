@@ -2,28 +2,41 @@ import type { Os } from "../types/item";
 import { categoryLabel } from "../data/categories";
 import { comboText, matchesCombo, parseComboQuery } from "./keys";
 import type { Resolved } from "./resolve";
+import { chosungIndex, chosungQuery } from "./hangul";
 
 /** 공백 무시: "자동 재생" == "자동재생" */
 const norm = (s: string) => s.toLowerCase().replace(/\s+/g, "");
 
+/**
+ * 검색어 하나를 글자에서 찾는 방법. 자음(ㄱ~ㅎ)이 섞여 있으면 초성 비교("ㅈㄷㅈㅅ" → 자동재생)
+ * at: 처음 맞는 위치(-1이면 없음), full: 글자 전체가 맞는지
+ */
+type Matcher = { at(text: string): number; full(text: string): boolean };
+function matcher(q: string): Matcher {
+  const cq = chosungQuery(q);
+  if (!cq) return { at: (t) => t.indexOf(q), full: (t) => t === q };
+  const len = [...cq].length;
+  return { at: (t) => chosungIndex(t, cq), full: (t) => [...t].length === len && chosungIndex(t, cq) === 0 };
+}
+
+/** 같으면 eq, 앞에서부터 맞으면 start, 가운데 있으면 inside 점수 */
+function rank(m: Matcher, text: string, eq: number, start: number, inside: number): number {
+  const at = m.at(text);
+  if (at < 0) return 0;
+  return m.full(text) ? eq : at === 0 ? start : inside;
+}
+
 function scoreTerm(item: Resolved, term: string, os: Os): number {
   const q = norm(term);
   if (!q) return 0;
+  const m = matcher(q);
   // 옵션은 코드에 쓰는 이름이 제일 중요해요
-  if (item.kind === "option") {
-    const name = norm(item.name);
-    if (name === q) return 100;
-    if (name.startsWith(q)) return 85;
-    if (name.includes(q)) return 65;
-  }
-  const title = norm(item.title);
-  if (title === q) return 100;
-  if (title.startsWith(q)) return 80;
-  if (title.includes(q)) return 60;
-
-  const kws = item.keywords.map(norm);
-  if (kws.some((k) => k === q)) return 55;
-  if (kws.some((k) => k.includes(q))) return 40;
+  const name = item.kind === "option" ? rank(m, norm(item.name), 100, 85, 65) : 0;
+  if (name) return name;
+  const title = rank(m, norm(item.title), 100, 80, 60);
+  if (title) return title;
+  const kw = Math.max(0, ...item.keywords.map((k) => rank(m, norm(k), 55, 40, 40)));
+  if (kw) return kw;
 
   const meta = [
     categoryLabel(item.category),
@@ -33,7 +46,7 @@ function scoreTerm(item: Resolved, term: string, os: Os): number {
     item.kind === "shortcut" ? (item.resolvedNote ?? "") : (item.note ?? ""),
     item.tip ?? "",
   ].join(" ");
-  if (norm(meta).includes(q)) return 25;
+  if (m.at(norm(meta)) >= 0) return 25;
 
   if (item.kind === "shortcut") {
     const k = item.resolvedKeys ?? item.keys;
@@ -98,6 +111,7 @@ export function searchItems(items: Resolved[], query: string, os: Os, bonus?: (i
 export function suggest(items: Resolved[], query: string, limit = 8): string[] {
   const q = norm(query);
   if (!q) return [];
+  const m = matcher(q);
   const seen = new Set<string>();
   const head: string[] = [];
   const mid: string[] = [];
@@ -105,9 +119,10 @@ export function suggest(items: Resolved[], query: string, limit = 8): string[] {
     const words = [i.title, ...(i.kind === "option" ? [i.name] : []), ...i.keywords];
     for (const w of words) {
       const n = norm(w);
-      if (n === q || seen.has(n) || !n.includes(q)) continue;
+      const at = m.at(n);
+      if (at < 0 || n === q || seen.has(n)) continue;
       seen.add(n);
-      (n.startsWith(q) ? head : mid).push(w);
+      (at === 0 ? head : mid).push(w);
     }
   }
   return [...head, ...mid].slice(0, limit);
