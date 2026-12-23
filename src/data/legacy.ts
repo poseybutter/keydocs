@@ -17,7 +17,12 @@ export type LegacyFind =
    * 코드 글자. 주석은 항상 빼고, 문자열 내용도 빼요(따옴표는 남음). strings: true면 문자열 내용까지 봐요 (import 경로 · ease 이름)
    * 이름 붙은 그룹 hit이 있으면 그 부분만 밑줄 · 바꾸기, 없으면 전체
    */
-  | { code: RegExp; strings?: boolean };
+  | {
+      code: RegExp;
+      strings?: boolean;
+      /** HTML · JSP 마크업(<script> 밖)도 봐요 (class 속성 같은 것) */
+      markup?: boolean;
+    };
 
 export type LegacyRule = {
   id: string;
@@ -255,6 +260,20 @@ export const legacyRules: LegacyRule[] = [
     find: { scope: "swiper", key: "loopedSlides" },
     message: "loopedSlides 삭제. 루프가 깨지면 loopAdditionalSlides",
     docsUrl: "https://swiperjs.com/migration-guide-v11",
+  },
+  {
+    // 7.0.0 CHANGELOG "core `swiper-container` class to `swiper`". swiper-wrapper · swiper-slide는 그대로.
+    // <swiper-container> 태그(Swiper Element, v9~)는 이름만 같은 다른 것이라 class 속성 안만 봐요
+    id: "swiper-container-class",
+    old: 'class="swiper-container"',
+    library: "swiper",
+    status: "removed",
+    since: "7.0",
+    find: { code: /\bclass(?:Name)?\s*=\s*\{?\s*["'`](?<cls>[^"'`]*)["'`]/, strings: true, markup: true },
+    test: (m) => /(?:^|\s)swiper-container(?:\s|$)/.test(m.groups!.cls) && !/(?:^|\s)swiper(?:\s|$)/.test(m.groups!.cls),
+    fix: (m) => m[0].replace(/(["'`\s])swiper-container(?=[\s"'`])/, "$1swiper"),
+    message: "바깥 클래스 swiper-container → swiper (swiper-wrapper · swiper-slide는 그대로). swiper.css가 .swiper에만 스타일을 줘서 레이아웃이 깨짐",
+    docsUrl: `${SWIPER_CHANGELOG}#700-2021-08-25`,
   },
   {
     id: "swiper-scss-import",

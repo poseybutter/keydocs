@@ -46,7 +46,7 @@ gsap.to(".box", { scrollTrigger: { │ } }) // start, end, scrub …
 
 ## AI 코드 검사
 
-옛 문법 · 설치 버전에 없는 옵션 · 오타에 밑줄. **Ctrl+.** 으로 바로 고치기
+옛 문법 · 설치 버전에 없는 옵션 · 오타 · 정지 버튼 없는 자동재생(접근성)에 밑줄. **Ctrl+.** 으로 바로 고치기
 
 ```js
 TweenMax.to(el, 1, { ease: Power2.easeOut }) // → gsap.to, "power2.out"

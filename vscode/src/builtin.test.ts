@@ -55,7 +55,7 @@ describe("내장 공식 타입 (Swiper 6~14)", () => {
     expect(wrong).toEqual([]);
   });
 
-  const code = 'new Swiper(".s", { slidesPerView: 2, lazy: true, sslidesPerView: 3, loopAddBlankSlides: true, autoplay: { delayy: 1 } });\n';
+  const code = 'new Swiper(".s", { slidesPerView: 2, lazy: true, sslidesPerView: 3, loopAddBlankSlides: true, autoplay: { delayy: 1 } }); btn.addEventListener("click", () => s.autoplay.stop());\n';
 
   it("node_modules 없는 프로젝트: 찾은 버전 메이저의 공식 타입으로", () => {
     const r = checkText("a.js", code, { installed: { swiper: "8.4.7" } });

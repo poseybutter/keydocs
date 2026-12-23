@@ -96,6 +96,27 @@ function codeFindings(text: string, env: LintEnv): Finding[] {
   return out;
 }
 
+/**
+ * 마크업 규칙(find.markup): HTML · JSP의 <script> · <style> · <!-- --> 밖 글자에서 (class 속성 같은 것).
+ * JS 주석 처리(mask)는 https:// 같은 글자를 주석으로 잘못 볼 수 있어서 안 써요
+ */
+export function markupFindings(text: string, env: LintEnv): Finding[] {
+  const blank = (s: string) => s.replace(/[^\n]/g, " ");
+  const src = text.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>|<!--[\s\S]*?-->/gi, blank);
+  const out: Finding[] = [];
+  for (const rule of legacyRules) {
+    if (!("code" in rule.find) || !rule.find.markup || !applies(rule, env, src)) continue;
+    const re = new RegExp(rule.find.code.source, rule.find.code.flags.replace(/[gd]/g, "") + "gd");
+    for (const m of src.matchAll(re)) {
+      if (rule.test && !rule.test(m, text)) continue;
+      const [start, end] = m.indices?.groups?.hit ?? [m.index, m.index + m[0].length];
+      const fix = typeof rule.fix === "function" ? rule.fix(m, text) : rule.fix;
+      out.push(ruleFinding(rule, start, end, fix));
+    }
+  }
+  return out;
+}
+
 /** 두 글자 거리 (편집 거리 + 이웃 글자 순서 바뀜도 1: dealy → delay) */
 export function distance(a: string, b: string): number {
   const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)));

@@ -169,7 +169,7 @@ export interface AutoplayOptions { delay?: number; disableOnInteraction?: boolea
   it("타입에 없는 옵션은 경고 + 비슷한 이름 수정", () => {
     const types = { swiper: typeKeys("swiper", [DTS])! };
     const env: LintEnv = { lang: "js", installed: { swiper: "14.5.0" }, types };
-    const src = 'new Swiper(".s", { slidePerView: 2, madeUp: 1, autoplay: { dealy: 100 }, loop: true })';
+    const src = 'new Swiper(".s", { slidePerView: 2, madeUp: 1, autoplay: { dealy: 100 }, loop: true });';
     expect(hits(src, env)).toEqual(["unknown-option:slidePerView", "unknown-option:madeUp", "unknown-option:dealy"]);
     expect(fixOf(src, env)).toEqual(["slidesPerView", undefined, "delay"]);
   });

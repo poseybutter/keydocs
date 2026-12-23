@@ -18,7 +18,8 @@ for (const item of allItems) {
 
 // id="x" · id='x' · id=x · name="x" 다 찾아요 (HTML 엔티티로 바뀐 경우도)
 const hasAnchor = (html, hash) => {
-  const variants = new Set([hash, decodeURIComponent(hash)]);
+  // GitHub README 제목은 id="user-content-x"로 나오고, 브라우저에서 #x로 이동해요
+  const variants = new Set([hash, decodeURIComponent(hash), `user-content-${hash}`]);
   for (const v of variants) {
     const esc = v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/&/g, "&(?:amp;)?");
     if (new RegExp(`(?:id|name)\\s*=\\s*["']?${esc}["'\\s>]`).test(html)) return true;

@@ -1,6 +1,7 @@
 // 프로젝트 설정 keydocs.json: 기준 버전(baseline) · 규칙 끄기 · 세기(rules).
 // Prettier처럼 파일 폴더에서 위로 올라가며 가장 가까운 파일 하나. 에디터 설정(VS Code keydocs.baseline · keydocs.rules)은 개인 기본값, 파일이 우선
 import { legacyRules } from "../../src/data/legacy";
+import { A11Y_RULE_IDS } from "./a11y";
 import type { Library } from "../../src/types/item";
 import { LIB_LABEL, type Severity } from "./lint";
 import type { ProjectFs } from "./project";
@@ -26,7 +27,7 @@ export type LoadedConfig<D> = KeydocsConfig & {
 const LEVELS: RuleLevel[] = ["off", "info", "warning"];
 const LIBS = Object.keys(LIB_LABEL) as Library[];
 /** lint · check가 내는 규칙 id 전부 (설정 오타를 잡으려고) */
-export const RULE_IDS = [...legacyRules.map((r) => r.id), "unknown-option", "typo", "version", "version-behind"];
+export const RULE_IDS = [...legacyRules.map((r) => r.id), "unknown-option", "typo", "version", "version-behind", ...A11Y_RULE_IDS];
 const VERSION = /^\d+(?:\.\d+){0,2}$/;
 /** 위로 올라가는 최대 단계 */
 const MAX_UP = 30;
