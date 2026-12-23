@@ -8,7 +8,7 @@ import { createServer } from "vite";
 const NPM = { swiper: "swiper", gsap: "gsap", lenis: "lenis", jquery: "jquery", sass: "sass", react: "react" };
 
 // 회사에서 일부러 예전 버전을 쓰는 라이브러리: 새 버전이 나와도 알림 안 보냄 (결과에만 표시)
-const PINNED = { jquery: "회사 기준 3.7.1 유지. 4에서 달라지는 점은 note에 메모" };
+const PINNED = { jquery: "데이터는 3.7.1 기준 유지. jQuery 4에서 삭제 · 변경된 것은 legacy.ts 검사 규칙(removedIn · 4.0 규칙)으로 대응" };
 
 const server = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
 const { allItems } = await server.ssrLoadModule("/src/data/index.ts");

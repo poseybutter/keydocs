@@ -4,7 +4,7 @@
 // 사람이 쓴 내용은 안 건드리고 <!-- keydocs:start --> ~ <!-- keydocs:end --> 구간만 바꿔요
 import type { Library } from "../../src/types/item";
 import { allItems } from "../../src/data";
-import { legacyRules, type LegacyRule } from "../../src/data/legacy";
+import { effectiveRule, legacyRules, type LegacyRule } from "../../src/data/legacy";
 import { compareVersions, versionLabel } from "../../src/lib/version";
 import { LIB_LABEL, STATUS_TEXT } from "./lint";
 import { shownVersion } from "./vendor";
@@ -59,9 +59,10 @@ export function rulesFor(lib: Library, version?: string): LegacyRule[] {
 }
 
 /** 옛 문법 한 줄: `lazy` → Lazy 모듈 삭제 … (9.0에서 삭제). 같은 문구는 한 번만 */
-export function ruleLine(r: LegacyRule): string {
+export function ruleLine(r: LegacyRule, version?: string): string {
+  const { status, since } = effectiveRule(r, version);
   const old = "key" in r.find ? r.find.key : r.old;
-  return `- ${old ? `\`${old}\` → ` : ""}${r.message} (${r.since}${STATUS_TEXT[r.status]})`;
+  return `- ${old ? `\`${old}\` → ` : ""}${r.message} (${since}${STATUS_TEXT[status]})`;
 }
 
 /** 표시용 라이브러리 이름 */
@@ -96,7 +97,7 @@ export function rulesBlock({ libs, conventions }: RulesInput): string {
     out.push("쓰지 말 것:", "");
     const seen = new Set<string>();
     for (const r of rules) {
-      const line = ruleLine(r);
+      const line = ruleLine(r, l.version);
       if (!seen.has(line)) out.push(line);
       seen.add(line);
     }

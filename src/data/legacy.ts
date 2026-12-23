@@ -2,6 +2,7 @@
 // 공식 마이그레이션 가이드 · API 문서 · 릴리스 노트에 문장으로 있는 것만 (2026-12-14 확인). 추측으로 넣지 않기
 // 웹 화면 Item이 아니라 따로 관리 (정규식이 있어서 JSON 데이터와 섞지 않아요)
 import type { Library } from "../types/item";
+import { compareVersions } from "../lib/version";
 
 /**
  * - removed: 그 버전에서 삭제 (동작 안 함)
@@ -30,6 +31,8 @@ export type LegacyRule = {
   status: LegacyStatus;
   /** 삭제 · deprecated된 버전. 설치된 버전이 이보다 낮으면 안 띄워요 */
   since: string;
+  /** deprecated였다가 이 버전에서 삭제 (jQuery 4.0 업그레이드 가이드 등). 설치 버전이 이 이상이면 "삭제"로 보여요 */
+  removedIn?: string;
   find: LegacyFind;
   /**
    * AI 규칙 파일(AGENTS.md)에 "쓰지 말 것"으로 적는 옛 이름. message에 옛 이름이 없을 때만 (키 규칙은 키 이름을 써요)
@@ -54,6 +57,13 @@ const GSAP3 = "https://gsap.com/resources/3-migration/";
 const SWIPER_CHANGELOG = "https://github.com/nolimits4web/swiper/blob/master/CHANGELOG.md";
 const R19 = "https://react.dev/blog/2024/04/25/react-19-upgrade-guide";
 const jq = (name: string) => `https://api.jquery.com/${name}/`;
+const JQ4_REMOVED = "https://jquery.com/upgrade-guide/4.0/#breaking-change-deprecated-apis-removed";
+
+/** 설치 버전 기준 상태: removedIn 이상이면 그 버전에 "삭제" (jQuery 3.2 deprecated → 4.0 삭제) */
+export function effectiveRule(rule: LegacyRule, version?: string): { status: LegacyStatus; since: string } {
+  if (rule.removedIn && version && compareVersions(version, rule.removedIn) >= 0) return { status: "removed", since: rule.removedIn };
+  return { status: rule.status, since: rule.since };
+}
 
 /** ease 이름 바꾸기: Power3.easeInOut → "power3.inOut". 문자열 안이면 따옴표 없이 */
 function easeFix(m: RegExpMatchArray, text: string): string {
@@ -442,6 +452,7 @@ export const legacyRules: LegacyRule[] = [
     library: "jquery",
     status: "deprecated",
     since: "3.2",
+    removedIn: "4.0",
     find: { code: /(?<hit>(?:\$|\bjQuery)\.isArray)\s*\(/ },
     message: "Array.isArray() 사용",
     fix: "Array.isArray",
@@ -453,6 +464,7 @@ export const legacyRules: LegacyRule[] = [
     library: "jquery",
     status: "deprecated",
     since: "3.0",
+    removedIn: "4.0",
     find: { code: /(?<hit>(?:\$|\bjQuery)\.parseJSON)\s*\(/ },
     message: "JSON.parse() 사용",
     fix: "JSON.parse",
@@ -464,6 +476,7 @@ export const legacyRules: LegacyRule[] = [
     library: "jquery",
     status: "deprecated",
     since: "3.3",
+    removedIn: "4.0",
     find: { code: /(?<hit>(?:\$|\bjQuery)\.now)\s*\(/ },
     message: "Date.now() 사용",
     fix: "Date.now",
@@ -475,6 +488,7 @@ export const legacyRules: LegacyRule[] = [
     library: "jquery",
     status: "deprecated",
     since: "3.5",
+    removedIn: "4.0",
     find: { code: /(?<hit>(?:\$|\bjQuery)\.trim)\s*\(/ },
     message: "문자열.trim() 사용",
     docsUrl: jq("jQuery.trim"),
@@ -485,6 +499,7 @@ export const legacyRules: LegacyRule[] = [
     library: "jquery",
     status: "deprecated",
     since: "3.3",
+    removedIn: "4.0",
     find: { code: /(?<hit>(?:\$|\bjQuery)\.isFunction)\s*\(/ },
     message: 'typeof x === "function" 사용',
     docsUrl: jq("jQuery.isFunction"),
@@ -505,10 +520,93 @@ export const legacyRules: LegacyRule[] = [
     library: "jquery",
     status: "deprecated",
     since: "3.0",
+    removedIn: "4.0",
     find: { code: /(?:\$|\bjQuery)\.(?<hit>unique)\s*\(/ },
     message: "jQuery.uniqueSort() 사용",
     fix: "uniqueSort",
     docsUrl: jq("jQuery.unique"),
+  },
+  // jQuery 4.0 업그레이드 가이드 "Deprecated APIs removed" (2026-12-23 확인). 3.x에는 있어서 설치 버전 4.0 이상만
+  {
+    id: "jquery-is-numeric",
+    old: "$.isNumeric()",
+    library: "jquery",
+    status: "removed",
+    since: "4.0",
+    find: { code: /(?<hit>(?:\$|\bjQuery)\.isNumeric)\s*\(/ },
+    message: "Number.isFinite() 또는 직접 구현",
+    docsUrl: JQ4_REMOVED,
+  },
+  {
+    id: "jquery-is-window",
+    old: "$.isWindow()",
+    library: "jquery",
+    status: "removed",
+    since: "4.0",
+    find: { code: /(?<hit>(?:\$|\bjQuery)\.isWindow)\s*\(/ },
+    message: "obj != null && obj === obj.window",
+    docsUrl: JQ4_REMOVED,
+  },
+  {
+    id: "jquery-type",
+    old: "$.type()",
+    library: "jquery",
+    status: "removed",
+    since: "4.0",
+    find: { code: /(?<hit>(?:\$|\bjQuery)\.type)\s*\(/ },
+    message: "원시 값은 typeof, 배열은 Array.isArray(), 객체는 instanceof",
+    docsUrl: JQ4_REMOVED,
+  },
+  {
+    id: "jquery-node-name",
+    old: "$.nodeName()",
+    library: "jquery",
+    status: "removed",
+    since: "4.0",
+    find: { code: /(?<hit>(?:\$|\bjQuery)\.nodeName)\s*\(/ },
+    message: "element.nodeName.toLowerCase() 사용",
+    docsUrl: JQ4_REMOVED,
+  },
+  {
+    id: "jquery-camel-case",
+    old: "$.camelCase()",
+    library: "jquery",
+    status: "removed",
+    since: "4.0",
+    find: { code: /(?<hit>(?:\$|\bjQuery)\.camelCase)\s*\(/ },
+    message: "대체 없음 (문서에 없던 내부용)",
+    docsUrl: JQ4_REMOVED,
+  },
+  {
+    id: "jquery-css-props",
+    old: "$.cssProps",
+    library: "jquery",
+    status: "removed",
+    since: "4.0",
+    find: { code: /(?<hit>(?:\$|\bjQuery)\.cssProps)\b/ },
+    message: "대체 없음 (지원 브라우저에서 접두사 불필요)",
+    docsUrl: JQ4_REMOVED,
+  },
+  {
+    id: "jquery-fx-interval",
+    old: "$.fx.interval",
+    library: "jquery",
+    status: "removed",
+    since: "4.0",
+    find: { code: /(?<hit>(?:\$|\bjQuery)\.fx\.interval)\b/ },
+    message: "대체 없음 (더 이상 필요 없음)",
+    docsUrl: JQ4_REMOVED,
+  },
+  {
+    id: "jquery-toggle-class-boolean",
+    old: ".toggleClass(true) · .toggleClass()",
+    library: "jquery",
+    status: "removed",
+    since: "4.0",
+    // 클래스 이름 없이 boolean만 · 인자 없이. 변수로 넘기는 건 글자만으로 몰라서 안 잡아요
+    find: { code: /\.(?<hit>toggleClass)\s*\(\s*(?:true|false)?\s*\)/ },
+    message: "boolean만 · 인자 없이 쓰는 형태 삭제. 토글할 클래스 이름을 직접 지정",
+    docsUrl: "https://jquery.com/upgrade-guide/4.0/#breaking-change-toggleclass-boolean-undefined-signature-removed",
   },
   {
     id: "jquery-position-selector",

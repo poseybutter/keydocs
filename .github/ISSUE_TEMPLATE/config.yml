@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 웹에서 바로 찾기
+    url: https://keydocs.netlify.app
+    about: 단축키 · 옵션 · 문법 검색

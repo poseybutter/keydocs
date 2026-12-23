@@ -1,4 +1,4 @@
-# 매달 1번: 라이브러리 새 메이저 버전 + 공식 문서 링크 점검.
+# 매달 1번: 라이브러리 새 메이저 버전 + 공식 타입 옵션 비교(Swiper) + 공식 문서 링크 점검.
 # 문제가 있으면 "docs-check" 라벨 이슈로 알림 (이미 열린 이슈가 있으면 댓글로). GitHub 알림·메일로 받아요
 name: 문서·버전 점검
 
@@ -27,9 +27,10 @@ jobs:
         run: |
           set +e
           npm run --silent check:versions > versions.txt 2>&1; v=$?
+          npm run --silent check:types > types.txt 2>&1; t=$?
           npm run --silent check:links > links.txt 2>&1; l=$?
-          cat versions.txt links.txt
-          if [ $v -ne 0 ] || [ $l -ne 0 ]; then echo "fail=1" >> "$GITHUB_OUTPUT"; fi
+          cat versions.txt types.txt links.txt
+          if [ $v -ne 0 ] || [ $t -ne 0 ] || [ $l -ne 0 ]; then echo "fail=1" >> "$GITHUB_OUTPUT"; fi
 
       - name: 이슈로 알림
         if: steps.check.outputs.fail == '1'
@@ -41,10 +42,14 @@ jobs:
             echo
             echo "## 라이브러리 버전"
             echo '```'; cat versions.txt; echo '```'
+            echo "## 공식 타입 옵션 비교 (사라진 옵션 · 새 옵션)"
+            echo '```'; cat types.txt; echo '```'
             echo "## 공식 문서 링크"
             echo '```'; cat links.txt; echo '```'
             echo
             echo '공식 마이그레이션 가이드·CHANGELOG에서 삭제·이름 변경·기본값 변경 확인 후 데이터 수정, 다 고치면 이 이슈 닫기'
+            echo
+            echo 'Claude Code에서 "이 이슈 처리해줘" → CLAUDE.md "라이브러리 버전 올리기" 절차대로 진행. 공식 문서 확인 · 병합은 사람이'
           } > body.md
           gh label create docs-check --color FBCA04 --description "자동 점검 알림" 2>/dev/null || true
           num=$(gh issue list --label docs-check --state open --json number --jq '.[0].number')

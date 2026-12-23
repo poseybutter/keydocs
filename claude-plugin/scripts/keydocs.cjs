@@ -5565,6 +5565,18 @@ var GSAP3 = "https://gsap.com/resources/3-migration/";
 var SWIPER_CHANGELOG = "https://github.com/nolimits4web/swiper/blob/master/CHANGELOG.md";
 var R19 = "https://react.dev/blog/2024/04/25/react-19-upgrade-guide";
 var jq = (name) => `https://api.jquery.com/${name}/`;
+var JQ4_REMOVED = "https://jquery.com/upgrade-guide/4.0/#breaking-change-deprecated-apis-removed";
+/** 설치 버전 기준 상태: removedIn 이상이면 그 버전에 "삭제" (jQuery 3.2 deprecated → 4.0 삭제) */
+function effectiveRule(rule, version) {
+	if (rule.removedIn && version && compareVersions(version, rule.removedIn) >= 0) return {
+		status: "removed",
+		since: rule.removedIn
+	};
+	return {
+		status: rule.status,
+		since: rule.since
+	};
+}
 /** ease 이름 바꾸기: Power3.easeInOut → "power3.inOut". 문자열 안이면 따옴표 없이 */
 function easeFix(m, text) {
 	const { name, type } = m.groups;
@@ -5983,6 +5995,7 @@ var legacyRules = [
 		library: "jquery",
 		status: "deprecated",
 		since: "3.2",
+		removedIn: "4.0",
 		find: { code: /(?<hit>(?:\$|\bjQuery)\.isArray)\s*\(/ },
 		message: "Array.isArray() 사용",
 		fix: "Array.isArray",
@@ -5994,6 +6007,7 @@ var legacyRules = [
 		library: "jquery",
 		status: "deprecated",
 		since: "3.0",
+		removedIn: "4.0",
 		find: { code: /(?<hit>(?:\$|\bjQuery)\.parseJSON)\s*\(/ },
 		message: "JSON.parse() 사용",
 		fix: "JSON.parse",
@@ -6005,6 +6019,7 @@ var legacyRules = [
 		library: "jquery",
 		status: "deprecated",
 		since: "3.3",
+		removedIn: "4.0",
 		find: { code: /(?<hit>(?:\$|\bjQuery)\.now)\s*\(/ },
 		message: "Date.now() 사용",
 		fix: "Date.now",
@@ -6016,6 +6031,7 @@ var legacyRules = [
 		library: "jquery",
 		status: "deprecated",
 		since: "3.5",
+		removedIn: "4.0",
 		find: { code: /(?<hit>(?:\$|\bjQuery)\.trim)\s*\(/ },
 		message: "문자열.trim() 사용",
 		docsUrl: jq("jQuery.trim")
@@ -6026,6 +6042,7 @@ var legacyRules = [
 		library: "jquery",
 		status: "deprecated",
 		since: "3.3",
+		removedIn: "4.0",
 		find: { code: /(?<hit>(?:\$|\bjQuery)\.isFunction)\s*\(/ },
 		message: "typeof x === \"function\" 사용",
 		docsUrl: jq("jQuery.isFunction")
@@ -6046,10 +6063,91 @@ var legacyRules = [
 		library: "jquery",
 		status: "deprecated",
 		since: "3.0",
+		removedIn: "4.0",
 		find: { code: /(?:\$|\bjQuery)\.(?<hit>unique)\s*\(/ },
 		message: "jQuery.uniqueSort() 사용",
 		fix: "uniqueSort",
 		docsUrl: jq("jQuery.unique")
+	},
+	{
+		id: "jquery-is-numeric",
+		old: "$.isNumeric()",
+		library: "jquery",
+		status: "removed",
+		since: "4.0",
+		find: { code: /(?<hit>(?:\$|\bjQuery)\.isNumeric)\s*\(/ },
+		message: "Number.isFinite() 또는 직접 구현",
+		docsUrl: JQ4_REMOVED
+	},
+	{
+		id: "jquery-is-window",
+		old: "$.isWindow()",
+		library: "jquery",
+		status: "removed",
+		since: "4.0",
+		find: { code: /(?<hit>(?:\$|\bjQuery)\.isWindow)\s*\(/ },
+		message: "obj != null && obj === obj.window",
+		docsUrl: JQ4_REMOVED
+	},
+	{
+		id: "jquery-type",
+		old: "$.type()",
+		library: "jquery",
+		status: "removed",
+		since: "4.0",
+		find: { code: /(?<hit>(?:\$|\bjQuery)\.type)\s*\(/ },
+		message: "원시 값은 typeof, 배열은 Array.isArray(), 객체는 instanceof",
+		docsUrl: JQ4_REMOVED
+	},
+	{
+		id: "jquery-node-name",
+		old: "$.nodeName()",
+		library: "jquery",
+		status: "removed",
+		since: "4.0",
+		find: { code: /(?<hit>(?:\$|\bjQuery)\.nodeName)\s*\(/ },
+		message: "element.nodeName.toLowerCase() 사용",
+		docsUrl: JQ4_REMOVED
+	},
+	{
+		id: "jquery-camel-case",
+		old: "$.camelCase()",
+		library: "jquery",
+		status: "removed",
+		since: "4.0",
+		find: { code: /(?<hit>(?:\$|\bjQuery)\.camelCase)\s*\(/ },
+		message: "대체 없음 (문서에 없던 내부용)",
+		docsUrl: JQ4_REMOVED
+	},
+	{
+		id: "jquery-css-props",
+		old: "$.cssProps",
+		library: "jquery",
+		status: "removed",
+		since: "4.0",
+		find: { code: /(?<hit>(?:\$|\bjQuery)\.cssProps)\b/ },
+		message: "대체 없음 (지원 브라우저에서 접두사 불필요)",
+		docsUrl: JQ4_REMOVED
+	},
+	{
+		id: "jquery-fx-interval",
+		old: "$.fx.interval",
+		library: "jquery",
+		status: "removed",
+		since: "4.0",
+		find: { code: /(?<hit>(?:\$|\bjQuery)\.fx\.interval)\b/ },
+		message: "대체 없음 (더 이상 필요 없음)",
+		docsUrl: JQ4_REMOVED
+	},
+	{
+		id: "jquery-toggle-class-boolean",
+		old: ".toggleClass(true) · .toggleClass()",
+		library: "jquery",
+		status: "removed",
+		since: "4.0",
+		find: { code: /\.(?<hit>toggleClass)\s*\(\s*(?:true|false)?\s*\)/ },
+		message: "boolean만 · 인자 없이 쓰는 형태 삭제. 토글할 클래스 이름을 직접 지정",
+		docsUrl: "https://jquery.com/upgrade-guide/4.0/#breaking-change-toggleclass-boolean-undefined-signature-removed"
 	},
 	{
 		id: "jquery-position-selector",
@@ -6258,14 +6356,15 @@ function applies(rule, env, text) {
 	const v = env.installed?.[rule.library];
 	return v === void 0 || compareVersions(v, rule.since) >= 0;
 }
-function ruleFinding(rule, start, end, fixText) {
+function ruleFinding(rule, start, end, fixText, env) {
+	const { status, since } = effectiveRule(rule, env?.installed?.[rule.library]);
 	return {
 		start,
 		end,
-		severity: rule.status === "legacy" ? "info" : "warning",
+		severity: status === "legacy" ? "info" : "warning",
 		code: rule.id,
-		message: `${LIB_LABEL[rule.library]} ${rule.since}${STATUS_TEXT[rule.status]}: ${rule.message}`,
-		deprecated: rule.status !== "removed",
+		message: `${LIB_LABEL[rule.library]} ${since}${STATUS_TEXT[status]}: ${rule.message}`,
+		deprecated: status !== "removed",
 		docsUrl: rule.docsUrl,
 		fix: fixText === void 0 ? void 0 : {
 			title: `${fixText}(으)로 바꾸기`,
@@ -6286,7 +6385,7 @@ function codeFindings(text, env) {
 			if (rule.test && !rule.test(m, text)) continue;
 			const [start, end] = m.indices?.groups?.hit ?? [m.index, m.index + m[0].length];
 			const fix = typeof rule.fix === "function" ? rule.fix(m, text) : rule.fix;
-			out.push(ruleFinding(rule, start, end, fix));
+			out.push(ruleFinding(rule, start, end, fix, env));
 		}
 	}
 	return out;
@@ -6306,7 +6405,7 @@ function markupFindings(text, env) {
 			if (rule.test && !rule.test(m, text)) continue;
 			const [start, end] = m.indices?.groups?.hit ?? [m.index, m.index + m[0].length];
 			const fix = typeof rule.fix === "function" ? rule.fix(m, text) : rule.fix;
-			out.push(ruleFinding(rule, start, end, fix));
+			out.push(ruleFinding(rule, start, end, fix, env));
 		}
 	}
 	return out;
@@ -6357,7 +6456,7 @@ function keyFindings(text, env) {
 		for (const key of obj.keys) {
 			const rule = keyRules.find((r) => r.find.scope === obj.scope && r.find.key === key.name);
 			if (rule) {
-				out.push(ruleFinding(rule, key.start, key.end, typeof rule.fix === "string" ? rule.fix : void 0));
+				out.push(ruleFinding(rule, key.start, key.end, typeof rule.fix === "string" ? rule.fix : void 0, env));
 				continue;
 			}
 			const entry = entries.find((e) => e.key === key.name);
@@ -7334,9 +7433,10 @@ function rulesFor(lib, version) {
 	return legacyRules.filter((r) => r.library === lib && (!version || compareVersions(version, r.since) >= 0));
 }
 /** 옛 문법 한 줄: `lazy` → Lazy 모듈 삭제 … (9.0에서 삭제). 같은 문구는 한 번만 */
-function ruleLine(r) {
+function ruleLine(r, version) {
+	const { status, since } = effectiveRule(r, version);
 	const old = "key" in r.find ? r.find.key : r.old;
-	return `- ${old ? `\`${old}\` → ` : ""}${r.message} (${r.since}${STATUS_TEXT[r.status]})`;
+	return `- ${old ? `\`${old}\` → ` : ""}${r.message} (${since}${STATUS_TEXT[status]})`;
 }
 /** 표시용 라이브러리 이름 */
 function libTitle({ lib, version }) {
@@ -7369,7 +7469,7 @@ function rulesBlock({ libs, conventions }) {
 		out.push("쓰지 말 것:", "");
 		const seen = /* @__PURE__ */ new Set();
 		for (const r of rules) {
-			const line = ruleLine(r);
+			const line = ruleLine(r, l.version);
 			if (!seen.has(line)) out.push(line);
 			seen.add(line);
 		}
@@ -7469,7 +7569,7 @@ function sessionContext(libs, config) {
 	const ruleLines = [];
 	for (const l of libs) {
 		const seen = /* @__PURE__ */ new Set();
-		const rules = rulesFor(l.lib, l.version).map(ruleLine).filter((r) => !seen.has(r) && seen.add(r));
+		const rules = rulesFor(l.lib, l.version).map((r) => ruleLine(r, l.version)).filter((r) => !seen.has(r) && seen.add(r));
 		if (rules.length) ruleLines.push("", `${LIB_LABEL[l.lib]} ${shownVersion(l.version)}에서 쓰지 말 것`, ...rules);
 	}
 	let text = lines.join("\n");

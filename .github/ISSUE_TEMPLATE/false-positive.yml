@@ -1,0 +1,38 @@
+name: 잘못 잡음 (오탐) · 못 잡음
+description: 검사 결과가 틀렸거나, 잡아야 할 문제를 놓쳤을 때
+labels: ["false-positive"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 종류
+      options:
+        - 잘못 잡음 (문제가 아닌데 알림)
+        - 못 잡음 (문제인데 알림 없음)
+    validations:
+      required: true
+  - type: input
+    id: rule
+    attributes:
+      label: 규칙 이름
+      description: 결과 끝 [규칙] (예 jquery-bind · a11y-motion-stop). 못 잡음이면 비워도 됨
+  - type: textarea
+    id: code
+    attributes:
+      label: 코드
+      description: 문제가 되는 최소 코드 (회사 코드는 이름 · 주소를 바꿔서)
+      render: html
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 라이브러리 버전
+      description: 예 Swiper 11.2.10 · jQuery 3.7.1 (<script src> 주소도 좋음)
+    validations:
+      required: true
+  - type: input
+    id: docs
+    attributes:
+      label: 근거 공식 문서 링크
+      description: keydocs는 공식 문서 · 마이그레이션 가이드에 있는 것만 다룸. 근거 링크가 있으면 빨리 고칠 수 있음
