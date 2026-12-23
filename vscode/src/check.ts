@@ -2,6 +2,7 @@
 // 파일 읽기 · 폴더 돌기는 cli.ts (Node), 여기는 vitest로 테스트하는 순수 함수만
 import { allItems } from "../../src/data";
 import { compareVersions, parseRange } from "../../src/lib/version";
+import { applyRules, baselineVersions, type KeydocsConfig } from "./config";
 import { LIB_LABEL, lint, scriptOnly, type Finding, type LintLang } from "./lint";
 import type { Project } from "./project";
 import { scriptSrcsAt, shownVersion, VENDOR_LIBS, type Detected, type Found, type VendorLib } from "./vendor";
@@ -66,10 +67,10 @@ function positioner(text: string) {
 }
 
 /**
- * 팀 기준 버전: keydocs 데이터의 library.versionRange 최솟값 (Swiper ">=14 <15" → 14, jQuery ">=3.7 <4" → 3.7).
- * 데이터를 그 버전 기준으로 관리하니까, 이보다 낮은 걸 새로 불러오면 문법 · 옵션이 데이터와 달라져요
+ * keydocs 데이터 기준 버전: library.versionRange 최솟값 (Swiper ">=14 <15" → 14, jQuery ">=3.7 <4" → 3.7).
+ * keydocs.json baseline이 없을 때 낮은 버전 경고 기준
  */
-export const TEAM_BASELINE: Partial<Record<VendorLib, string>> = (() => {
+export const DATA_BASELINE: Partial<Record<VendorLib, string>> = (() => {
   const out: Partial<Record<VendorLib, string>> = {};
   for (const i of allItems) {
     if (!("library" in i) || !i.library || !(VENDOR_LIBS as string[]).includes(i.library.name)) continue;
@@ -81,23 +82,30 @@ export const TEAM_BASELINE: Partial<Record<VendorLib, string>> = (() => {
 })();
 
 export type CheckOptions = {
-  /** 마크업의 <script src> → 라이브러리 버전 (CLI가 파일 이름 · 주석으로 알아냄). 있으면 팀 기준보다 낮은 버전도 검사 */
+  /** 마크업의 <script src> → 라이브러리 버전 (CLI가 파일 이름 · 주석으로 알아냄). 있으면 기준보다 낮은 버전도 검사 */
   resolveSrc?: (src: string) => Found | undefined;
+  /** keydocs.json (+ 에디터 설정): 기준 버전 · 규칙 */
+  config?: KeydocsConfig;
 };
 
-/** <script src>로 팀 기준보다 낮은 버전을 불러오는 곳 (AI가 학습 시점 버전을 CDN으로 끌어오는 경우) */
-function behindFindings(text: string, resolveSrc: (src: string) => Found | undefined): Finding[] {
+/** <script src>로 기준보다 낮은 버전을 불러오는 곳 (AI가 학습 시점 버전을 CDN으로 끌어오는 경우) */
+function behindFindings(text: string, resolveSrc: (src: string) => Found | undefined, config: KeydocsConfig | undefined): Finding[] {
   const out: Finding[] = [];
   for (const { src, start, end } of scriptSrcsAt(text)) {
     const found = resolveSrc(src);
-    const base = found && TEAM_BASELINE[found.lib];
-    if (!found || !base || compareVersions(found.version, base) >= 0) continue;
+    if (!found) continue;
+    const own = config?.baseline[found.lib];
+    const base = own ?? DATA_BASELINE[found.lib];
+    if (!base || compareVersions(found.version, base) >= 0) continue;
+    const loaded = `${LIB_LABEL[found.lib]} ${shownVersion(found.version)} 불러옴`;
     out.push({
       start,
       end,
       severity: "info",
       code: "version-behind",
-      message: `${LIB_LABEL[found.lib]} ${shownVersion(found.version)} 불러옴: 팀 기준 v${base}보다 낮음 (keydocs 데이터 · 같은 프로젝트의 다른 페이지와 문법 · 옵션이 다를 수 있음)`,
+      message: own
+        ? `${loaded}: keydocs.json 기준 v${base}보다 낮음`
+        : `${loaded}: keydocs 기준 v${base}보다 낮음 (프로젝트 기준이 다르면 keydocs.json baseline에)`,
     });
   }
   return out;
@@ -109,10 +117,12 @@ export function checkText(file: string, raw: string, project: Project = {}, opts
   if (!kind) return [];
   // BOM은 위치 계산에서 빼요 (첫 줄 칸이 하나씩 밀려서)
   const text = raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw;
-  const findings = lint(kind.markup ? scriptOnly(text) : text, { lang: kind.lang, ...project });
-  if (kind.markup && opts.resolveSrc) findings.push(...behindFindings(text, opts.resolveSrc));
+  // 기준 버전은 맨 아래: 페이지 · node_modules에서 실제로 찾은 버전이 우선
+  const installed = { ...baselineVersions(opts.config?.baseline ?? {}), ...project.installed };
+  const findings = lint(kind.markup ? scriptOnly(text) : text, { lang: kind.lang, ...project, installed });
+  if (kind.markup && opts.resolveSrc) findings.push(...behindFindings(text, opts.resolveSrc, opts.config));
   const at = positioner(text);
-  return findings
+  return applyRules(findings, opts.config?.rules ?? {})
     .map((f) => {
       const s = at(f.start);
       const e = at(f.end);
@@ -149,18 +159,34 @@ export function summarize(results: CheckResult[], files: number, skipped: string
   };
 }
 
-/** 프로젝트 파일에서 찾은 기준 버전 한 줄 (결과가 왜 이렇게 나왔는지 설명용). 없으면 빈 글자 */
+/** 프로젝트 파일에서 찾은 버전 한 줄 (결과가 왜 이렇게 나왔는지 설명용). 없으면 빈 글자 */
 export function versionLine(detected: Detected = {}): string {
   const parts = Object.values(detected).map((e) => `${LIB_LABEL[e.lib]} ${shownVersion(e.version)}`);
   return parts.length
-    ? `기준 버전: ${parts.join(" · ")} (페이지에서 불러오는 버전을 못 찾은 파일용 기본값. 페이지별 <script> · node_modules가 우선)`
+    ? `찾은 버전: ${parts.join(" · ")} (페이지에서 불러오는 버전을 못 찾은 파일용 기본값. 페이지별 <script> · node_modules가 우선)`
     : "";
 }
 
+/** 검사에 쓴 keydocs.json (출력 맨 위에 어떤 설정이 적용됐는지 보여 주려고) */
+export type UsedConfig = { file: string } & KeydocsConfig;
+
+/** keydocs.json 한 줄: "keydocs.json: 기준 Swiper 11 · jQuery 1.12 · 규칙 끔 version-behind" */
+export function configLine(c: UsedConfig): string {
+  const base = Object.entries(c.baseline).map(([lib, v]) => `${LIB_LABEL[lib as keyof typeof LIB_LABEL]} ${v}`);
+  const off = Object.entries(c.rules).filter(([, v]) => v === "off").map(([id]) => id);
+  const changed = Object.entries(c.rules).filter(([, v]) => v !== "off").map(([id, v]) => `${id}=${v}`);
+  const parts = [
+    base.length ? `기준 ${base.join(" · ")}` : "",
+    off.length ? `규칙 끔 ${off.join(" · ")}` : "",
+    changed.length ? `규칙 세기 ${changed.join(" · ")}` : "",
+  ].filter(Boolean);
+  return `${c.file}: ${parts.join(" / ") || "설정 없음"}`;
+}
+
 /** 사람용 출력: 파일:줄:칸  경고  메시지  [규칙] (터미널 · 에디터가 파일 위치로 바로 이동) */
-export function formatText(results: CheckResult[], sum: Summary, detected: Detected = {}): string {
+export function formatText(results: CheckResult[], sum: Summary, detected: Detected = {}, configs: UsedConfig[] = []): string {
   const head = versionLine(detected);
-  const lines = head ? [head] : [];
+  const lines = [...configs.map(configLine), ...(head ? [head] : [])];
   for (const r of results) {
     const fix = r.fix !== undefined ? ` → ${r.fix}` : "";
     lines.push(`${r.file}:${r.line}:${r.column}  ${r.severity === "warning" ? "경고" : "정보"}  ${r.message}${fix}  [${r.code}]`);
@@ -178,5 +204,5 @@ export function formatText(results: CheckResult[], sum: Summary, detected: Detec
 }
 
 /** 에이전트 · CI용 JSON */
-export const formatJson = (results: CheckResult[], sum: Summary, detected: Detected = {}) =>
-  JSON.stringify({ summary: sum, versions: detected, results }, null, 2) + "\n";
+export const formatJson = (results: CheckResult[], sum: Summary, detected: Detected = {}, configs: UsedConfig[] = []) =>
+  JSON.stringify({ summary: sum, ...(configs.length ? { configs } : {}), versions: detected, results }, null, 2) + "\n";

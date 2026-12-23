@@ -1,6 +1,7 @@
-// AI 코드 검사를 VS Code 화면에: 밑줄(진단) · 빠른 수정. 판단은 lint.ts, 설치 버전 · .d.ts 읽기는 project.ts
+// AI 코드 검사를 VS Code 화면에: 밑줄(진단) · 빠른 수정. 판단은 lint.ts, 설치 버전 · .d.ts 읽기는 project.ts, 설정은 config.ts
 import * as vscode from "vscode";
 import type { Library } from "../../src/types/item";
+import { applyRules, baselineVersions, findConfig, mergeConfig, parseConfig, type KeydocsConfig, type LoadedConfig } from "./config";
 import { lint, scriptOnly, type Finding, type LintLang } from "./lint";
 import { installedVersions as installedIn, loadProject, type Project, type ProjectFs } from "./project";
 
@@ -59,6 +60,42 @@ function projectOf(doc: vscode.TextDocument): Promise<Project> {
   return p;
 }
 
+/** 폴더별 가장 가까운 keydocs.json. 파일이 바뀌면 비워요 */
+const configs = new Map<string, Promise<LoadedConfig<vscode.Uri>>>();
+
+function fileConfigOf(doc: vscode.TextDocument): Promise<LoadedConfig<vscode.Uri> | undefined> {
+  if (doc.isUntitled) return Promise.resolve(undefined);
+  const dir = vscode.Uri.joinPath(doc.uri, "..");
+  const key = dir.toString();
+  let p = configs.get(key);
+  if (!p) {
+    p = findConfig(vsFs, dir);
+    configs.set(key, p);
+  }
+  return p;
+}
+
+/** 에디터 설정(keydocs.baseline · keydocs.rules) = 개인 기본값. 잘못 쓴 값은 VS Code 설정 화면이 이미 표시해서 조용히 빼요 */
+function editorConfig(): KeydocsConfig {
+  const c = vscode.workspace.getConfiguration("keydocs");
+  return parseConfig({ baseline: c.get("baseline") ?? {}, rules: c.get("rules") ?? {} }).config;
+}
+
+/** keydocs.json 오류는 파일 · 내용마다 한 번만 알림 */
+const warned = new Set<string>();
+function warnConfig(cfg: LoadedConfig<vscode.Uri>) {
+  if (!cfg.at || !cfg.errors.length) return;
+  const key = cfg.at.toString() + "\n" + cfg.errors.join("\n");
+  if (warned.has(key)) return;
+  warned.add(key);
+  const open = "열기";
+  void vscode.window
+    .showWarningMessage(`keydocs.json: ${cfg.errors.join(" / ")} (이 부분은 빼고 적용)`, open)
+    .then((pick) => {
+      if (pick === open) void vscode.window.showTextDocument(cfg.at!);
+    });
+}
+
 const enabled = () => vscode.workspace.getConfiguration("keydocs").get<boolean>("lint.enable", true);
 
 type Stored = { range: vscode.Range; code: string; finding: Finding };
@@ -78,12 +115,16 @@ export function registerLint(context: vscode.ExtensionContext) {
       return;
     }
     const version = doc.version;
-    const project = await projectOf(doc);
+    const [project, fileConfig] = await Promise.all([projectOf(doc), fileConfigOf(doc)]);
     // 읽는 사이 글자가 바뀌었으면 다음 차례에 맡겨요
     if (doc.version !== version || doc.isClosed) return;
+    if (fileConfig) warnConfig(fileConfig);
+    const config = fileConfig ? mergeConfig(editorConfig(), fileConfig) : editorConfig();
     const raw = doc.getText();
     const text = MARKUP.has(doc.languageId) ? scriptOnly(raw) : raw;
-    const findings = lint(text, { lang, ...project });
+    // 기준 버전은 맨 아래: node_modules에서 찾은 버전이 우선
+    const installed = { ...baselineVersions(config.baseline), ...project.installed };
+    const findings = applyRules(lint(text, { lang, ...project, installed }), config.rules);
     const list: Stored[] = [];
     const diags = findings.map((f) => {
       const range = new vscode.Range(doc.positionAt(f.start), doc.positionAt(f.end));
@@ -143,6 +184,11 @@ export function registerLint(context: vscode.ExtensionContext) {
     projects.clear();
     rerunAll();
   };
+  const configWatcher = vscode.workspace.createFileSystemWatcher("**/keydocs.json");
+  const clearConfigs = () => {
+    configs.clear();
+    rerunAll();
+  };
 
   context.subscriptions.push(
     collection,
@@ -150,6 +196,10 @@ export function registerLint(context: vscode.ExtensionContext) {
     watcher.onDidChange(clearProjects),
     watcher.onDidCreate(clearProjects),
     watcher.onDidDelete(clearProjects),
+    configWatcher,
+    configWatcher.onDidChange(clearConfigs),
+    configWatcher.onDidCreate(clearConfigs),
+    configWatcher.onDidDelete(clearConfigs),
     vscode.languages.registerCodeActionsProvider(
       Object.keys(LANG).map((language) => ({ language })),
       actions,
@@ -163,7 +213,7 @@ export function registerLint(context: vscode.ExtensionContext) {
       stored.delete(d.uri.toString());
     }),
     vscode.workspace.onDidChangeConfiguration((e) => {
-      if (e.affectsConfiguration("keydocs.lint.enable")) rerunAll();
+      if (["keydocs.lint.enable", "keydocs.baseline", "keydocs.rules"].some((k) => e.affectsConfiguration(k))) rerunAll();
     }),
     { dispose: () => timers.forEach((t) => clearTimeout(t)) }
   );

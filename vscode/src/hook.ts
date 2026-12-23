@@ -60,7 +60,7 @@ export function hookMessage(file: string, results: CheckResult[]): string {
     return `- ${r.line}:${r.column} ${r.message}${fix} [${r.code}]${docs}`;
   });
   return [
-    `keydocs 검수: ${file}에서 방금 고친 부분에 ${results.length}개. 근거는 공식 마이그레이션 문서 · 프로젝트에서 쓰는 라이브러리 버전 · 팀 기준 버전`,
+    `keydocs 검수: ${file}에서 방금 고친 부분에 ${results.length}개. 근거는 공식 마이그레이션 문서 · 프로젝트에서 쓰는 라이브러리 버전 · 기준 버전(keydocs.json)`,
     ...lines,
     "해당 줄만 고치기 (다른 줄의 옛 코드는 건드리지 않기). 의도한 것이면 그대로 둬도 됨",
   ].join("\n");

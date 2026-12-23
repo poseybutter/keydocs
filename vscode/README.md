@@ -55,6 +55,21 @@ $(".a").bind("click", fn)                    // → .on()
 
 끄기: 설정 `keydocs.lint.enable`
 
+### 설정 (`keydocs.json`)
+
+프로젝트 기준 버전 · 규칙 끄기를 프로젝트 폴더의 `keydocs.json`에 (편집기에서 자동완성). CLI · Claude Code 플러그인도 같은 파일을 읽음
+
+```json
+{
+  "baseline": { "swiper": "11", "jquery": "1.12" },
+  "rules": { "typo": "off" }
+}
+```
+
+- `baseline`: 버전을 못 찾은 파일은 이 버전으로 검사 (`node_modules`에서 찾은 버전이 우선)
+- `rules`: `off` · `info` · `warning`. 규칙 이름은 밑줄 설명 끝 `[규칙]`
+- 개인 기본값은 설정 `keydocs.baseline` · `keydocs.rules`. `keydocs.json`이 있으면 그쪽이 우선
+
 ![TweenMax 옛 문법 밑줄 · 설명](media/screenshots/editor-lint.png)
 
 ## AI 규칙 파일
@@ -105,6 +120,12 @@ Suggestions inside Swiper · GSAP · Lenis option objects, with hover docs.
 #### AI code check
 
 Underlines old syntax, options newer than your installed version, and typos. Quick fix with **Ctrl+.** Turn off with `keydocs.lint.enable`.
+
+Set a project baseline version or turn rules off with `keydocs.json` in the project folder (autocompletes in the editor), or `keydocs.baseline` · `keydocs.rules` in settings. `keydocs.json` wins.
+
+```json
+{ "baseline": { "swiper": "11" }, "rules": { "typo": "off" } }
+```
 
 #### AI rules file
 
