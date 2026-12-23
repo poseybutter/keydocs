@@ -27,8 +27,8 @@ import {
   type ProjectIndex,
 } from "./vendor";
 
-/** 안 들어가는 폴더: 설치물 · 빌드 결과. 점(.)으로 시작하는 폴더(.git · .metadata 같은 도구 폴더)도 */
-const SKIP_DIRS = new Set(["node_modules", "dist", "build", "out", "coverage", "vendor", "target"]);
+/** 안 들어가는 폴더: 설치물 · 빌드 결과 · 테스트 샘플(fixtures, 실제 페이지가 아님). 점(.)으로 시작하는 폴더(.git · .metadata 같은 도구 폴더)도. 검사 경로로 직접 주면 검사 */
+const SKIP_DIRS = new Set(["node_modules", "dist", "build", "out", "coverage", "vendor", "target", "fixtures", "__fixtures__"]);
 const skipDir = (name: string) => SKIP_DIRS.has(name) || name.startsWith(".");
 /** 이보다 큰 파일은 번들 · 생성물로 보고 건너뜀 */
 const MAX_BYTES = 1_000_000;
@@ -318,7 +318,9 @@ async function runHook() {
 const tooBroad = (root: string) => resolve(root) === resolve(homedir()) || dirname(resolve(root)) === resolve(root);
 
 async function projectInfo(root: string) {
-  const [index, installed, config] = await Promise.all([cachedIndex(root), installedVersions(nodeFs, root), findConfig(nodeFs, root)]);
+  // node_modules는 프로젝트 폴더에 package.json이 있을 때만 (없으면 위로 올라가다 바깥 폴더 · 홈의 node_modules를 잘못 읽음)
+  const npm = (await nodeFs.readText(join(root, "package.json"))) !== undefined;
+  const [index, installed, config] = await Promise.all([cachedIndex(root), npm ? installedVersions(nodeFs, root) : {}, findConfig(nodeFs, root)]);
   return { libs: projectLibs(index, installed), config };
 }
 
