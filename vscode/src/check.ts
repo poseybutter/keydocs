@@ -189,26 +189,50 @@ export function configLine(c: UsedConfig): string {
   return `${c.file}: ${parts.join(" / ") || "설정 없음"}`;
 }
 
-/** 사람용 출력: 파일:줄:칸  경고  메시지  [규칙] (터미널 · 에디터가 파일 위치로 바로 이동) */
-export function formatText(results: CheckResult[], sum: Summary, detected: Detected = {}, configs: UsedConfig[] = []): string {
+/** 맨 위 줄: 적용된 keydocs.json · 찾은 버전 */
+function headLines(detected: Detected, configs: UsedConfig[]): string[] {
   const head = versionLine(detected);
-  const lines = [...configs.map(configLine), ...(head ? [head] : [])];
-  for (const r of results) {
-    const fix = r.fix !== undefined ? ` → ${r.fix}` : "";
-    lines.push(`${r.file}:${r.line}:${r.column}  ${r.severity === "warning" ? "경고" : "정보"}  ${r.message}${fix}  [${r.code}]`);
-  }
-  lines.push(
-    results.length === 0
-      ? `✓ 파일 ${sum.files}개 검사, 문제 없음`
-      : `파일 ${sum.files}개 검사: 경고 ${sum.warnings}개 · 정보 ${sum.infos}개`
-  );
+  return [...configs.map(configLine), ...(head ? [head] : [])];
+}
+
+/** 맨 아래 줄: 개수 요약 · 건너뛴 외부 코드 (sum 기준) */
+function tailLines(sum: Summary): string[] {
+  const out = [sum.warnings + sum.infos === 0 ? `✓ 파일 ${sum.files}개 검사, 문제 없음` : `파일 ${sum.files}개 검사: 경고 ${sum.warnings}개 · 정보 ${sum.infos}개`];
   if (sum.skipped?.length) {
     const shown = sum.skipped.slice(0, 5).join(", ");
-    lines.push(`외부 라이브러리로 보고 건너뜀 ${sum.skipped.length}개 (라이선스 주석 · 라이브러리 예제 페이지): ${shown}${sum.skipped.length > 5 ? " …" : ""}`);
+    out.push(`외부 라이브러리로 보고 건너뜀 ${sum.skipped.length}개 (라이선스 주석 · 라이브러리 예제 페이지): ${shown}${sum.skipped.length > 5 ? " …" : ""}`);
   }
-  return lines.join("\n") + "\n";
+  return out;
+}
+
+/** 사람용 출력: 파일:줄:칸  경고  메시지  [규칙] (터미널 · 에디터가 파일 위치로 바로 이동) */
+export function formatText(results: CheckResult[], sum: Summary, detected: Detected = {}, configs: UsedConfig[] = []): string {
+  const lines = results.map((r) => {
+    const fix = r.fix !== undefined ? ` → ${r.fix}` : "";
+    return `${r.file}:${r.line}:${r.column}  ${r.severity === "warning" ? "경고" : "정보"}  ${r.message}${fix}  [${r.code}]`;
+  });
+  return [...headLines(detected, configs), ...lines, ...tailLines(sum)].join("\n") + "\n";
 }
 
 /** 에이전트 · CI용 JSON */
 export const formatJson = (results: CheckResult[], sum: Summary, detected: Detected = {}, configs: UsedConfig[] = []) =>
   JSON.stringify({ summary: sum, ...(configs.length ? { configs } : {}), versions: detected, results }, null, 2) + "\n";
+
+/** GitHub Actions 메시지 글자: % · 줄바꿈 이스케이프 (속성 값은 : · ,도) */
+const ghText = (s: string) => s.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
+const ghProp = (s: string) => ghText(s).replace(/:/g, "%3A").replace(/,/g, "%2C");
+
+/**
+ * GitHub Actions 출력: ::warning / ::notice → PR 화면 해당 줄에 표시.
+ * 파일 경로는 저장소 맨 위 기준이어야 해서 저장소 맨 위에서 실행 (Actions 기본 작업 폴더)
+ */
+export function formatGithub(results: CheckResult[], sum: Summary, detected: Detected = {}, configs: UsedConfig[] = []): string {
+  const lines = results.map((r) => {
+    const props = [`file=${ghProp(r.file)}`, `line=${r.line}`, `col=${r.column}`, `endLine=${r.endLine}`, `endColumn=${r.endColumn}`, `title=${ghProp(`keydocs ${r.code}`)}`];
+    const fix = r.fix !== undefined ? ` → ${r.fix}` : "";
+    const docs = r.docsUrl ? ` (${r.docsUrl})` : "";
+    return `::${r.severity === "warning" ? "warning" : "notice"} ${props.join(",")}::${ghText(r.message + fix + docs)}`;
+  });
+  // 요약 · 적용된 설정은 사람이 읽는 줄로 (Actions 로그에 그대로)
+  return [...headLines(detected, configs), ...lines, ...tailLines(sum)].join("\n") + "\n";
+}

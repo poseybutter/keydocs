@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkText, formatJson, formatText, langOf, summarize } from "./check";
+import { checkText, formatGithub, formatJson, formatText, langOf, summarize } from "./check";
 import { installedVersions, loadProject, type ProjectFs } from "./project";
 
 describe("langOf: 확장자 → 검사 언어", () => {
@@ -93,5 +93,22 @@ describe("project: node_modules 찾기 (가짜 파일 시스템)", () => {
     const latest = checkText("a.js", code).filter((r) => r.code.includes("lazy"));
     expect(withV8).toEqual([]);
     expect(latest.length).toBeGreaterThan(0);
+  });
+});
+
+describe("--format github (GitHub Actions)", () => {
+  it("경고는 ::warning, 정보는 ::notice + 파일 · 줄 · 칸 · 제목", () => {
+    const html = '<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>\n<script>$(".a").bind("click", f);</script>';
+    const results = checkText("src/a,b.html", html, {}, { resolveSrc: (src) => (src.includes("swiper@11") ? { lib: "swiper", version: "11.999.999" } : undefined) });
+    const out = formatGithub(results, summarize(results, 1)).split("\n");
+    expect(out[0]).toMatch(/^::notice file=src\/a%2Cb\.html,line=1,col=14,endLine=1,endColumn=\d+,title=keydocs version-behind::Swiper 11\.x 불러옴/);
+    expect(out[1]).toMatch(/^::warning file=src\/a%2Cb\.html,line=2,col=\d+,.*title=keydocs jquery-bind::jQuery 3\.0부터 deprecated: .* → on \(https:\/\/api\.jquery\.com\/bind\/\)$/);
+    expect(out.at(-2)).toContain("경고 1개 · 정보 1개");
+  });
+
+  it("메시지 속 % · 줄바꿈 이스케이프, 결과 없으면 요약만", () => {
+    const r = [{ file: "a.js", line: 1, column: 1, endLine: 1, endColumn: 2, severity: "info" as const, code: "x", message: "100%\n둘째 줄" }];
+    expect(formatGithub(r, summarize(r, 1)).split("\n")[0]).toBe("::notice file=a.js,line=1,col=1,endLine=1,endColumn=2,title=keydocs x::100%25%0A둘째 줄");
+    expect(formatGithub([], summarize([], 2))).toBe("✓ 파일 2개 검사, 문제 없음\n");
   });
 });

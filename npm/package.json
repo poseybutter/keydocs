@@ -1,0 +1,14 @@
+{
+  "name": "keydocs",
+  "version": "0.1.0",
+  "description": "AI가 짠 프론트엔드 코드 검수: 옛 문법 · 버전에 없는 옵션 · 낮은 버전 라이브러리 · 자동재생 정지 버튼 (jQuery · Swiper · GSAP · Lenis · React · Sass, npm 없는 JSP · CDN 프로젝트 포함)",
+  "bin": { "keydocs": "keydocs.cjs" },
+  "files": ["keydocs.cjs", "README.md"],
+  "engines": { "node": ">=18" },
+  "homepage": "https://keydocs.netlify.app",
+  "repository": { "type": "git", "url": "git+https://github.com/poseybutter/keydocs.git" },
+  "bugs": "https://github.com/poseybutter/keydocs/issues",
+  "author": "poseybutter",
+  "license": "UNLICENSED",
+  "keywords": ["lint", "ai", "code-review", "jquery", "swiper", "gsap", "lenis", "jsp", "kwcag", "accessibility", "claude-code"]
+}
