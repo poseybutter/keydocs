@@ -1,7 +1,7 @@
 // AI 코드 검사: 옛 문법 · 버전 안 맞음 · 설치된 타입에 없는 옵션 · 오타 의심. vscode 모듈 없이 글자만 보고 판단해요 (vitest로 테스트)
 // 근거는 keydocs 데이터(since) · src/data/legacy.ts(공식 문서 확인) · 프로젝트에 설치된 .d.ts 세 가지뿐. 근거 없으면 안 띄워요
 import type { Library } from "../../src/types/item";
-import { legacyRules, type LegacyRule, type LegacyStatus } from "../../src/data/legacy";
+import { effectiveRule, legacyRules, type LegacyRule, type LegacyStatus } from "../../src/data/legacy";
 import { compareVersions } from "../../src/lib/version";
 import { OPTION_SCOPES, type OptionEntry } from "./options";
 import { mask, scanObjects, type KeyAt, type Scope } from "./context";
@@ -63,14 +63,16 @@ function applies(rule: LegacyRule, env: LintEnv, text: string): boolean {
   return v === undefined || compareVersions(v, rule.since) >= 0;
 }
 
-function ruleFinding(rule: LegacyRule, start: number, end: number, fixText: string | undefined): Finding {
+function ruleFinding(rule: LegacyRule, start: number, end: number, fixText: string | undefined, env?: LintEnv): Finding {
+  // 설치 버전이 removedIn 이상이면 "삭제"로 (jQuery 3.2 deprecated → 4.0 삭제)
+  const { status, since } = effectiveRule(rule, env?.installed?.[rule.library]);
   return {
     start,
     end,
-    severity: rule.status === "legacy" ? "info" : "warning",
+    severity: status === "legacy" ? "info" : "warning",
     code: rule.id,
-    message: `${LIB_LABEL[rule.library]} ${rule.since}${STATUS_TEXT[rule.status]}: ${rule.message}`,
-    deprecated: rule.status !== "removed",
+    message: `${LIB_LABEL[rule.library]} ${since}${STATUS_TEXT[status]}: ${rule.message}`,
+    deprecated: status !== "removed",
     docsUrl: rule.docsUrl,
     fix: fixText === undefined ? undefined : { title: `${fixText}(으)로 바꾸기`, text: fixText },
   };
@@ -90,7 +92,7 @@ function codeFindings(text: string, env: LintEnv): Finding[] {
       if (rule.test && !rule.test(m, text)) continue;
       const [start, end] = m.indices?.groups?.hit ?? [m.index, m.index + m[0].length];
       const fix = typeof rule.fix === "function" ? rule.fix(m, text) : rule.fix;
-      out.push(ruleFinding(rule, start, end, fix));
+      out.push(ruleFinding(rule, start, end, fix, env));
     }
   }
   return out;
@@ -111,7 +113,7 @@ export function markupFindings(text: string, env: LintEnv): Finding[] {
       if (rule.test && !rule.test(m, text)) continue;
       const [start, end] = m.indices?.groups?.hit ?? [m.index, m.index + m[0].length];
       const fix = typeof rule.fix === "function" ? rule.fix(m, text) : rule.fix;
-      out.push(ruleFinding(rule, start, end, fix));
+      out.push(ruleFinding(rule, start, end, fix, env));
     }
   }
   return out;
@@ -170,7 +172,7 @@ function keyFindings(text: string, env: LintEnv): Finding[] {
     for (const key of obj.keys) {
       const rule = keyRules.find((r) => r.find.scope === obj.scope && r.find.key === key.name);
       if (rule) {
-        out.push(ruleFinding(rule, key.start, key.end, typeof rule.fix === "string" ? rule.fix : undefined));
+        out.push(ruleFinding(rule, key.start, key.end, typeof rule.fix === "string" ? rule.fix : undefined, env));
         continue;
       }
       const entry = entries.find((e) => e.key === key.name);

@@ -1,0 +1,24 @@
+name: 설명 · 단축키 · 링크 오류
+description: 웹 · 확장 프로그램의 설명, 기본값, 단축키, 공식 문서 링크가 틀렸을 때
+labels: ["data"]
+body:
+  - type: input
+    id: item
+    attributes:
+      label: 항목
+      description: 화면에 보이는 이름 (예 Swiper autoplay.delay · VS Code 줄 복사)
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: 틀린 내용 → 맞는 내용
+    validations:
+      required: true
+  - type: input
+    id: docs
+    attributes:
+      label: 공식 문서 링크 (필수)
+      description: 맞는 내용이 적힌 공식 문서 (단축키는 공식 지원 페이지)
+    validations:
+      required: true

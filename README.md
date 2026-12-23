@@ -145,3 +145,16 @@ s("table", "표 만들기", win("ctrl+N, T"), ["table"]);                    // 
 - **웹**: GitHub `main` push → Netlify 자동 배포 (`netlify.toml`)
 - **확장 프로그램**: `npm run build:ext` → `release/*.zip`을 Chrome 웹스토어에 업로드
 - **VS Code · Cursor 확장**: `npm run package:vscode` → `.vsix`를 VS Code Marketplace · Open VSX에 업로드
+- **CLI**: `npm run build:npm` → `npm/`에서 `npm publish` (npx keydocs)
+
+## 지원 범위
+
+- 데이터(설명 · 옵션 · 기본값)는 각 라이브러리 최신 메이저 기준. jQuery만 3.7.1 기준, jQuery 4에서 삭제 · 변경된 것은 검사 규칙으로
+- 검사는 옛 버전도 대응 (Swiper 6~14 공식 타입 내장 · 공식 마이그레이션 가이드 규칙)
+- 매달 1일 자동 점검: 새 메이저 버전 · 공식 타입 옵션 비교 · 문서 링크 → 문제가 있으면 이슈
+- 개인이 유지하는 프로젝트라 대응은 여유 될 때 (best-effort)
+
+## 기여 · 라이선스
+
+- 이슈 · PR 환영, 공식 문서 근거 필수: [`CONTRIBUTING.md`](CONTRIBUTING.md)
+- [MIT](LICENSE)

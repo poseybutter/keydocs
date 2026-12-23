@@ -205,3 +205,34 @@ it("scriptOnly: <script> 안만 남겨요", () => {
   expect(out.length).toBe(html.length);
   expect(hits(out)).toEqual(["jquery-size:size()"]);
 });
+
+describe("jQuery 4.0 (업그레이드 가이드 Deprecated APIs removed)", () => {
+  const v = (version: string): LintEnv => ({ lang: "js", installed: { jquery: version } });
+  const code = 'if ($.isNumeric(n) && jQuery.type(x) === "array") $(".a").toggleClass(true);\nvar w = $.isWindow(o); $.nodeName(el, "div"); $.camelCase("a-b"); $.cssProps.x = 1; $.fx.interval = 13;';
+
+  it("4.0 이상에서만 새 삭제 규칙", () => {
+    expect(hits(code, v("4.1.0"))).toEqual([
+      "jquery-is-numeric:$.isNumeric",
+      "jquery-type:jQuery.type",
+      "jquery-toggle-class-boolean:toggleClass",
+      "jquery-is-window:$.isWindow",
+      "jquery-node-name:$.nodeName",
+      "jquery-camel-case:$.camelCase",
+      "jquery-css-props:$.cssProps",
+      "jquery-fx-interval:$.fx.interval",
+    ]);
+    expect(hits(code, v("3.7.1"))).toEqual([]);
+  });
+
+  it("3.x에서 deprecated였던 건 4.0부터 '삭제'로", () => {
+    const msg = (version: string) => lint("if ($.isArray(a)) $.trim(s);", v(version)).map((f) => f.message.split(":")[0]);
+    expect(msg("3.7.1")).toEqual(["jQuery 3.2부터 deprecated", "jQuery 3.5부터 deprecated"]);
+    expect(msg("4.0.0")).toEqual(["jQuery 4.0에서 삭제", "jQuery 4.0에서 삭제"]);
+    // $.proxy는 4.0 삭제 목록에 없어서 그대로 deprecated
+    expect(lint("$.proxy(fn, this);", v("4.1.0"))[0].message).toContain("3.3부터 deprecated");
+  });
+
+  it("잡으면 안 되는 것: 클래스 이름 있는 toggleClass · DOM nodeName 속성 · 변수 boolean", () => {
+    expect(hits('$(".a").toggleClass("on"); $(".a").toggleClass("on", true); if (el.nodeName === "DIV") {} $(".a").toggleClass(flag);', v("4.1.0"))).toEqual([]);
+  });
+});

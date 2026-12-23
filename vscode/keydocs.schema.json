@@ -400,6 +400,62 @@
             "warning"
           ]
         },
+        "jquery-is-numeric": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "jquery-is-window": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "jquery-type": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "jquery-node-name": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "jquery-camel-case": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "jquery-css-props": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "jquery-fx-interval": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "jquery-toggle-class-boolean": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
         "jquery-position-selector": {
           "enum": [
             "off",

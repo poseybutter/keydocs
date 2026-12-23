@@ -56,11 +56,11 @@ export type Change = { id: string; old: string; message: string; since: string; 
 /** 빈 자리는 그 안의 마지막: "8" → 8.999.999 */
 const upper = (v: string) => [...v.split("."), "999", "999"].slice(0, 3).join(".");
 
-/** 고른 버전 다음에 바뀐 것 (공식 마이그레이션 문서 규칙). 오래된 것부터 */
-export function changesAfter(lib: Library, choice: VersionChoice): Change[] {
+/** 고른 버전 다음 ~ 데이터 기준 버전(latest)까지 바뀐 것 (공식 마이그레이션 문서 규칙). 오래된 것부터. latest 뒤 규칙(jQuery 4.0 등)은 빼요 */
+export function changesAfter(lib: Library, choice: VersionChoice, latest?: string): Change[] {
   const after = (since: string) => (choice.below ? compareVersions(since, choice.min) >= 0 : compareVersions(since, upper(choice.max ?? choice.min)) > 0);
   return legacyRules
-    .filter((r) => r.library === lib && after(r.since))
+    .filter((r) => r.library === lib && after(r.since) && (!latest || compareVersions(r.since, upper(latest)) <= 0))
     .sort((a, b) => compareVersions(a.since, b.since))
     .map((r: LegacyRule) => ({
       id: r.id,

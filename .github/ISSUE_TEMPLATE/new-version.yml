@@ -1,0 +1,25 @@
+name: 새 버전 · 삭제된 문법
+description: 라이브러리 새 버전에서 삭제 · 이름 변경 · 기본값 변경된 것을 알려 줄 때
+labels: ["new-version"]
+body:
+  - type: input
+    id: library
+    attributes:
+      label: 라이브러리 · 버전
+      description: 예 Swiper 15.0.0
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: 바뀐 것
+      description: 옛 이름 → 새 이름, 삭제, 기본값 변경 등
+    validations:
+      required: true
+  - type: input
+    id: docs
+    attributes:
+      label: 공식 문서 링크 (필수)
+      description: 마이그레이션 가이드 · CHANGELOG · 릴리스 노트에서 그 내용이 적힌 곳 (#앵커까지 있으면 좋음)
+    validations:
+      required: true

@@ -86,7 +86,7 @@ export function sessionContext(libs: LibInfo[], config?: KeydocsConfig): string 
   for (const l of libs) {
     const seen = new Set<string>();
     const rules = rulesFor(l.lib, l.version)
-      .map(ruleLine)
+      .map((r) => ruleLine(r, l.version))
       .filter((r) => !seen.has(r) && seen.add(r));
     if (rules.length) ruleLines.push("", `${LIB_LABEL[l.lib]} ${shownVersion(l.version)}에서 쓰지 말 것`, ...rules);
   }

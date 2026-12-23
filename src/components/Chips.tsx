@@ -84,7 +84,7 @@ export function VersionBar({
   newCount: number;
 }) {
   const choice = choices.find((c) => c.value === value);
-  const changes = choice ? changesAfter(lib, choice) : [];
+  const changes = choice ? changesAfter(lib, choice, latest) : [];
   const from = choice ? t().versionChoice(choice) : "";
   return (
     <div className="tool-bar tool-bar--version">
