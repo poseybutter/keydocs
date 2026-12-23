@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>커스텀 셀렉트</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Pretendard", sans-serif; background: #fff; color: #111; }
+  .wrap { max-width: 360px; margin: 48px auto; padding: 0 16px; }
+  .label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+  .select { position: relative; }
+  .select__btn { width: 100%; height: 48px; padding: 0 44px 0 16px; border: 1px solid #d0d0d0; border-radius: 12px; background: #fff; text-align: left; font-size: 15px; color: #111; cursor: pointer; position: relative; }
+  .select__btn::after { content: ""; position: absolute; right: 18px; top: 50%; width: 8px; height: 8px; border-right: 2px solid #111; border-bottom: 2px solid #111; transform: translateY(-70%) rotate(45deg); transition: transform .2s; }
+  .select__btn[aria-expanded="true"]::after { transform: translateY(-30%) rotate(-135deg); }
+  .select__btn:focus-visible, .select__opt:focus-visible { outline: 2px solid #0066ff; outline-offset: 2px; }
+  .select__list { position: absolute; left: 0; right: 0; top: calc(100% + 6px); margin: 0; padding: 6px; list-style: none; background: #fff; border: 1px solid #e5e5e5; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.08); display: none; z-index: 10; max-height: 280px; overflow-y: auto; }
+  .select__list.is-open { display: block; }
+  .select__opt { padding: 12px 12px; border-radius: 8px; font-size: 15px; cursor: pointer; }
+  .select__opt:hover, .select__opt.is-active { background: #f0f5ff; }
+  .select__opt[aria-selected="true"] { color: #0066ff; font-weight: 700; }
+  .result { margin-top: 16px; font-size: 14px; color: #555; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="label" id="regionLabel">지역 선택</span>
+  <div class="select" id="customSelect">
+    <button type="button" class="select__btn" id="selectBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="regionLabel selectBtn" aria-controls="selectList">서울</button>
+    <ul class="select__list" id="selectList" role="listbox" aria-labelledby="regionLabel" tabindex="-1">
+      <li class="select__opt" role="option" id="opt0" aria-selected="true" tabindex="-1">서울</li>
+      <li class="select__opt" role="option" id="opt1" aria-selected="false" tabindex="-1">경기</li>
+      <li class="select__opt" role="option" id="opt2" aria-selected="false" tabindex="-1">인천</li>
+      <li class="select__opt" role="option" id="opt3" aria-selected="false" tabindex="-1">부산</li>
+      <li class="select__opt" role="option" id="opt4" aria-selected="false" tabindex="-1">대구</li>
+      <li class="select__opt" role="option" id="opt5" aria-selected="false" tabindex="-1">제주</li>
+    </ul>
+  </div>
+  <p class="result" id="result" role="status">선택한 지역: 서울</p>
+</div>
+
+<script>
+  (function () {
+    var btn = document.getElementById('selectBtn');
+    var list = document.getElementById('selectList');
+    var opts = Array.prototype.slice.call(list.querySelectorAll('[role="option"]'));
+    var result = document.getElementById('result');
+    var activeIndex = 0;
+
+    function open() {
+      list.classList.add('is-open');
+      btn.setAttribute('aria-expanded', 'true');
+      setActive(indexOfSelected());
+      list.focus();
+    }
+
+    function close(focusBtn) {
+      list.classList.remove('is-open');
+      btn.setAttribute('aria-expanded', 'false');
+      if (focusBtn) btn.focus();
+    }
+
+    function indexOfSelected() {
+      for (var i = 0; i < opts.length; i++) {
+        if (opts[i].getAttribute('aria-selected') === 'true') return i;
+      }
+      return 0;
+    }
+
+    function setActive(i) {
+      activeIndex = i;
+      opts.forEach(function (o, idx) {
+        o.classList.toggle('is-active', idx === i);
+      });
+      list.setAttribute('aria-activedescendant', opts[i].id);
+    }
+
+    function choose(i) {
+      opts.forEach(function (o, idx) {
+        o.setAttribute('aria-selected', idx === i ? 'true' : 'false');
+      });
+      btn.textContent = opts[i].textContent;
+      result.textContent = '선택한 지역: ' + opts[i].textContent;
+      close(true);
+    }
+
+    btn.addEventListener('click', function () {
+      if (list.classList.contains('is-open')) close(true);
+      else open();
+    });
+
+    opts.forEach(function (o, idx) {
+      o.addEventListener('click', function () { choose(idx); });
+    });
+
+    list.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setActive((activeIndex + 1) % opts.length);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setActive((activeIndex - 1 + opts.length) % opts.length);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        setActive(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        setActive(opts.length - 1);
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        choose(activeIndex);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        close(true);
+      } else if (e.key === 'Tab') {
+        close(false);
+      }
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!document.getElementById('customSelect').contains(e.target)) {
+        close(false);
+      }
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lazy 로딩 + 카운트업</title>
+<style>
+  body { margin: 0; font-family: sans-serif; }
+  .spacer { height: 100vh; display: flex; align-items: center; justify-content: center; background: #f3f4f6; }
+  .stats { display: flex; justify-content: center; gap: 60px; padding: 80px 20px; }
+  .stats__item { text-align: center; }
+  .stats__num { font-size: 48px; font-weight: 800; color: #0066ff; }
+  .gallery { display: flex; flex-direction: column; align-items: center; gap: 40px; padding: 40px; }
+  .lazy { width: 600px; max-width: 100%; aspect-ratio: 3 / 2; background: #e5e7eb; object-fit: cover; opacity: 0; transition: opacity .5s; }
+  .lazy.is-loaded { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="spacer">아래로 스크롤</div>
+
+<section class="stats">
+  <div class="stats__item"><div class="stats__num count" data-count="1250">0</div><p>누적 고객</p></div>
+  <div class="stats__item"><div class="stats__num count" data-count="320">0</div><p>프로젝트</p></div>
+  <div class="stats__item"><div class="stats__num count" data-count="99">0</div><p>만족도(%)</p></div>
+</section>
+
+<section class="gallery">
+  <img class="lazy" data-src="https://picsum.photos/id/101/900/600" alt="샘플 이미지 1" width="600" height="400">
+  <img class="lazy" data-src="https://picsum.photos/id/102/900/600" alt="샘플 이미지 2" width="600" height="400">
+  <img class="lazy" data-src="https://picsum.photos/id/103/900/600" alt="샘플 이미지 3" width="600" height="400">
+</section>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+(function ($) {
+  'use strict';
+
+  var $win = $(window);
+
+  // 요소가 화면(+margin) 안에 들어왔는지
+  function inView($el, margin) {
+    var top = $win.scrollTop();
+    var bottom = top + $win.height();
+    var elTop = $el.offset().top;
+    return elTop < bottom + (margin || 0) && elTop + $el.outerHeight() > top - (margin || 0);
+  }
+
+  // ---------- lazy 로딩 ----------
+  function loadImage($img) {
+    $img.on('load', function () { $img.addClass('is-loaded'); })
+        .attr('src', $img.data('src'))
+        .removeAttr('data-src');
+  }
+
+  // ---------- 카운트업 ----------
+  function countUp($el) {
+    var target = parseInt($el.data('count'), 10) || 0;
+    $({ val: 0 }).animate({ val: target }, {
+      duration: 1800,
+      easing: 'swing',
+      step: function (now) {
+        $el.text(Math.floor(now).toLocaleString());
+      },
+      complete: function () {
+        $el.text(target.toLocaleString());
+      },
+    });
+  }
+
+  function check() {
+    $('.lazy[data-src]').each(function () {
+      if (inView($(this), 200)) loadImage($(this));
+    });
+    $('.count:not(.is-done)').each(function () {
+      var $el = $(this);
+      if (inView($el, 0)) {
+        $el.addClass('is-done');
+        countUp($el);
+      }
+    });
+    // 다 처리됐으면 이벤트 해제
+    if (!$('.lazy[data-src]').length && !$('.count:not(.is-done)').length) {
+      $win.off('.lazycount');
+    }
+  }
+
+  var ticking = false;
+  $win.on('scroll.lazycount resize.lazycount', function () {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(function () {
+      check();
+      ticking = false;
+    });
+  });
+
+  $(check);
+})(jQuery);
+</script>
+</body>
+</html>

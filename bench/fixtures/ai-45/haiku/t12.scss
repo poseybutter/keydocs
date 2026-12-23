@@ -1,0 +1,69 @@
+@use "sass:map";
+@use "sass:color";
+
+// ----- 변수 맵 -----
+$btn-sizes: (
+  sm: (height: 32px, padding: 0 12px, font-size: 14px, radius: 6px),
+  md: (height: 40px, padding: 0 16px, font-size: 16px, radius: 8px),
+  lg: (height: 48px, padding: 0 24px, font-size: 18px, radius: 12px),
+);
+
+$btn-colors: (
+  primary: (bg: #0066ff, text: #ffffff),
+  secondary: (bg: #f3f4f6, text: #111827),
+  danger: (bg: #dc2626, text: #ffffff),
+);
+
+// ----- 기본 버튼 -----
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+
+  &:focus-visible {
+    outline: 2px solid #0066ff;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+// ----- 크기 변형 -----
+@each $name, $size in $btn-sizes {
+  .btn--#{$name} {
+    height: map.get($size, height);
+    padding: map.get($size, padding);
+    font-size: map.get($size, font-size);
+    border-radius: map.get($size, radius);
+  }
+}
+
+// ----- 색상 변형 -----
+@each $name, $tone in $btn-colors {
+  $bg: map.get($tone, bg);
+  $text: map.get($tone, text);
+
+  .btn--#{$name} {
+    background-color: $bg;
+    color: $text;
+
+    &:hover:not(:disabled) {
+      background-color: color.scale($bg, $lightness: -10%);
+    }
+
+    &:active:not(:disabled) {
+      background-color: color.scale($bg, $lightness: -20%);
+    }
+  }
+}
+
+// ----- 사용 예 -----
+// <button class="btn btn--md btn--primary">저장</button>
+// <button class="btn btn--lg btn--danger">삭제</button>

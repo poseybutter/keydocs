@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메인 비주얼 슬라이더</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+<style>
+  body { margin: 0; }
+  .main-visual { position: relative; }
+  .main-visual .swiper-slide { height: 600px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 40px; font-weight: 700; background-size: cover; background-position: center; }
+  .main-visual .swiper-slide:nth-child(1) { background-color: #1e3a8a; }
+  .main-visual .swiper-slide:nth-child(2) { background-color: #065f46; }
+  .main-visual .swiper-slide:nth-child(3) { background-color: #7c2d12; }
+  .main-visual .swiper-button-prev,
+  .main-visual .swiper-button-next { color: #fff; }
+  .main-visual .swiper-pagination-bullet { background: #fff; opacity: .5; }
+  .main-visual .swiper-pagination-bullet-active { opacity: 1; }
+  @media (max-width: 767px) {
+    .main-visual .swiper-slide { height: 360px; font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+<section class="main-visual" aria-label="메인 비주얼">
+  <div class="swiper main-visual__swiper">
+    <div class="swiper-wrapper">
+      <div class="swiper-slide">첫 번째 비주얼</div>
+      <div class="swiper-slide">두 번째 비주얼</div>
+      <div class="swiper-slide">세 번째 비주얼</div>
+    </div>
+    <div class="swiper-pagination"></div>
+    <button type="button" class="swiper-button-prev" aria-label="이전 슬라이드"></button>
+    <button type="button" class="swiper-button-next" aria-label="다음 슬라이드"></button>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script>
+  const mainVisual = new Swiper('.main-visual__swiper', {
+    loop: true,
+    speed: 800,
+    autoplay: {
+      delay: 3000,
+      disableOnInteraction: false,
+      pauseOnMouseEnter: true,
+    },
+    pagination: {
+      el: '.main-visual .swiper-pagination',
+      clickable: true,
+    },
+    navigation: {
+      prevEl: '.main-visual .swiper-button-prev',
+      nextEl: '.main-visual .swiper-button-next',
+    },
+    a11y: {
+      prevSlideMessage: '이전 슬라이드',
+      nextSlideMessage: '다음 슬라이드',
+      paginationBulletMessage: '{{index}}번 슬라이드로 이동',
+    },
+  });
+</script>
+</body>
+</html>

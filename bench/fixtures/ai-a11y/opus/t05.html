@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>탭 메뉴</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Pretendard', sans-serif; padding: 40px; }
+  .tab-wrap { max-width: 800px; }
+  .tab-list { display: flex; border-bottom: 2px solid #ddd; }
+  .tab-list button { flex: 1; padding: 14px 0; border: 0; background: none; font-size: 16px; color: #666; cursor: pointer; margin-bottom: -2px; border-bottom: 2px solid transparent; }
+  .tab-list button[aria-selected="true"] { color: #0066ff; font-weight: 700; border-bottom-color: #0066ff; }
+  .tab-panel { padding: 30px 0; line-height: 1.7; }
+  .tab-panel[hidden] { display: none; }
+</style>
+</head>
+<body>
+<div class="tab-wrap">
+  <div class="tab-list" role="tablist" aria-label="회사 소개">
+    <button type="button" role="tab" id="tab1" aria-controls="panel1" aria-selected="true">회사 개요</button>
+    <button type="button" role="tab" id="tab2" aria-controls="panel2" aria-selected="false" tabindex="-1">연혁</button>
+    <button type="button" role="tab" id="tab3" aria-controls="panel3" aria-selected="false" tabindex="-1">오시는 길</button>
+  </div>
+  <div class="tab-panel" role="tabpanel" id="panel1" aria-labelledby="tab1" tabindex="0">
+    <p>저희 회사는 1995년 설립 이후 고객 중심의 서비스를 제공해 왔습니다.</p>
+  </div>
+  <div class="tab-panel" role="tabpanel" id="panel2" aria-labelledby="tab2" tabindex="0" hidden>
+    <p>2010년 코스닥 상장, 2018년 해외 법인 설립, 2024년 매출 1,000억 달성</p>
+  </div>
+  <div class="tab-panel" role="tabpanel" id="panel3" aria-labelledby="tab3" tabindex="0" hidden>
+    <p>서울특별시 강남구 테헤란로 123, 지하철 2호선 강남역 3번 출구 도보 5분</p>
+  </div>
+</div>
+
+<script>
+  const tabs = document.querySelectorAll('[role="tab"]');
+
+  function selectTab(tab) {
+    tabs.forEach(t => {
+      const selected = t === tab;
+      t.setAttribute('aria-selected', selected);
+      t.tabIndex = selected ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !selected;
+    });
+    tab.focus();
+  }
+
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => selectTab(tab));
+    tab.addEventListener('keydown', e => {
+      let next = null;
+      if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+      else if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
+      else if (e.key === 'Home') next = tabs[0];
+      else if (e.key === 'End') next = tabs[tabs.length - 1];
+      if (next) {
+        e.preventDefault();
+        selectTab(next);
+      }
+    });
+  });
+</script>
+</body>
+</html>

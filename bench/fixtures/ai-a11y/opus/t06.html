@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>자주 묻는 질문</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Pretendard', sans-serif; padding: 40px; }
+  .faq { max-width: 800px; border-top: 2px solid #222; }
+  .faq h2 { margin-bottom: 20px; }
+  .faq-item { border-bottom: 1px solid #ddd; }
+  .faq-item h3 { font-size: 17px; font-weight: 500; }
+  .faq-q { position: relative; display: block; width: 100%; padding: 20px 50px 20px 20px; border: 0; background: none; text-align: left; font: inherit; cursor: pointer; }
+  .faq-q::before { content: 'Q'; margin-right: 12px; color: #0066ff; font-weight: 700; }
+  .faq-q::after { content: ''; position: absolute; right: 20px; top: 50%; width: 10px; height: 10px; border-right: 2px solid #666; border-bottom: 2px solid #666; transform: translateY(-70%) rotate(45deg); transition: transform .3s; }
+  .faq-q[aria-expanded="true"]::after { transform: translateY(-30%) rotate(-135deg); }
+  .faq-a { padding: 20px 20px 20px 46px; background: #f7f8fa; line-height: 1.7; color: #444; }
+  .faq-a[hidden] { display: none; }
+</style>
+</head>
+<body>
+<h2>자주 묻는 질문</h2>
+<div class="faq">
+  <div class="faq-item">
+    <h3><button type="button" class="faq-q" aria-expanded="false" aria-controls="faq1">회원가입은 어떻게 하나요?</button></h3>
+    <div class="faq-a" id="faq1" hidden>상단의 회원가입 버튼을 누른 뒤 약관 동의 후 정보를 입력하시면 됩니다.</div>
+  </div>
+  <div class="faq-item">
+    <h3><button type="button" class="faq-q" aria-expanded="false" aria-controls="faq2">비밀번호를 잊어버렸어요.</button></h3>
+    <div class="faq-a" id="faq2" hidden>로그인 화면의 '비밀번호 찾기'에서 가입한 이메일로 재설정 링크를 받으실 수 있습니다.</div>
+  </div>
+  <div class="faq-item">
+    <h3><button type="button" class="faq-q" aria-expanded="false" aria-controls="faq3">배송은 얼마나 걸리나요?</button></h3>
+    <div class="faq-a" id="faq3" hidden>결제 완료 후 영업일 기준 2~3일 이내 출고됩니다.</div>
+  </div>
+  <div class="faq-item">
+    <h3><button type="button" class="faq-q" aria-expanded="false" aria-controls="faq4">교환·반품은 가능한가요?</button></h3>
+    <div class="faq-a" id="faq4" hidden>상품 수령 후 7일 이내 마이페이지에서 신청하실 수 있습니다.</div>
+  </div>
+  <div class="faq-item">
+    <h3><button type="button" class="faq-q" aria-expanded="false" aria-controls="faq5">고객센터 운영 시간이 궁금해요.</button></h3>
+    <div class="faq-a" id="faq5" hidden>평일 09:00~18:00 (점심 12:00~13:00), 주말·공휴일 휴무입니다.</div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.faq-q').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const expanded = btn.getAttribute('aria-expanded') === 'true';
+      // 하나만 열리게
+      document.querySelectorAll('.faq-q').forEach(other => {
+        other.setAttribute('aria-expanded', 'false');
+        document.getElementById(other.getAttribute('aria-controls')).hidden = true;
+      });
+      if (!expanded) {
+        btn.setAttribute('aria-expanded', 'true');
+        document.getElementById(btn.getAttribute('aria-controls')).hidden = false;
+      }
+    });
+  });
+</script>
+</body>
+</html>

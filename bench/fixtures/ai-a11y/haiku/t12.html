@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>회원가입</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Pretendard", sans-serif; background: #fff; color: #111; }
+  .join { max-width: 420px; margin: 48px auto; padding: 0 16px; }
+  .join__title { font-size: 24px; font-weight: 700; margin-bottom: 28px; }
+  .field { margin-bottom: 20px; }
+  .field__label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+  .field__input { width: 100%; height: 48px; padding: 0 14px; border: 1px solid #d0d0d0; border-radius: 12px; font-size: 15px; font-family: inherit; }
+  .field__input:focus { outline: 2px solid #0066ff; outline-offset: 0; border-color: #0066ff; }
+  .field__input[aria-invalid="true"] { border-color: #d92d20; }
+  .field__hint { margin-top: 6px; font-size: 13px; color: #555; }
+  .field__error { margin-top: 6px; font-size: 13px; color: #d92d20; min-height: 18px; }
+  .btn { width: 100%; height: 52px; border: 0; border-radius: 12px; background: #0066ff; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+  .btn:focus-visible { outline: 2px solid #0066ff; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main class="join">
+  <h1 class="join__title">회원가입</h1>
+  <form id="joinForm" novalidate>
+    <div class="field">
+      <label class="field__label" for="userId">아이디</label>
+      <input class="field__input" type="text" id="userId" name="userId" autocomplete="username" aria-describedby="userIdHint userIdError">
+      <p class="field__hint" id="userIdHint">영문 소문자와 숫자 4~16자</p>
+      <p class="field__error" id="userIdError" aria-live="polite"></p>
+    </div>
+    <div class="field">
+      <label class="field__label" for="password">비밀번호</label>
+      <input class="field__input" type="password" id="password" name="password" autocomplete="new-password" aria-describedby="passwordHint passwordError">
+      <p class="field__hint" id="passwordHint">영문 · 숫자 · 특수문자 포함 8자 이상</p>
+      <p class="field__error" id="passwordError" aria-live="polite"></p>
+    </div>
+    <div class="field">
+      <label class="field__label" for="email">이메일</label>
+      <input class="field__input" type="email" id="email" name="email" autocomplete="email" aria-describedby="emailError">
+      <p class="field__error" id="emailError" aria-live="polite"></p>
+    </div>
+    <button type="submit" class="btn">가입하기</button>
+  </form>
+</main>
+
+<script>
+  (function () {
+    var form = document.getElementById('joinForm');
+    var rules = {
+      userId: {
+        input: document.getElementById('userId'),
+        error: document.getElementById('userIdError'),
+        test: function (v) { return /^[a-z0-9]{4,16}$/.test(v); },
+        msg: '영문 소문자와 숫자 4~16자로 입력해 주세요.'
+      },
+      password: {
+        input: document.getElementById('password'),
+        error: document.getElementById('passwordError'),
+        test: function (v) { return v.length >= 8 && /[A-Za-z]/.test(v) && /\d/.test(v) && /[^A-Za-z0-9]/.test(v); },
+        msg: '영문, 숫자, 특수문자를 모두 포함해 8자 이상 입력해 주세요.'
+      },
+      email: {
+        input: document.getElementById('email'),
+        error: document.getElementById('emailError'),
+        test: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); },
+        msg: '이메일 형식이 맞지 않아요. 예: name@example.com'
+      }
+    };
+
+    function validate(key) {
+      var rule = rules[key];
+      var value = rule.input.value.trim();
+      var ok = value === '' ? false : rule.test(value);
+      if (value === '') {
+        rule.error.textContent = '';
+        rule.input.removeAttribute('aria-invalid');
+        return true;
+      }
+      rule.error.textContent = ok ? '' : rule.msg;
+      rule.input.setAttribute('aria-invalid', ok ? 'false' : 'true');
+      return ok;
+    }
+
+    Object.keys(rules).forEach(function (key) {
+      rules[key].input.addEventListener('input', function () { validate(key); });
+      rules[key].input.addEventListener('blur', function () { validate(key); });
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var allOk = true;
+      var firstBad = null;
+      Object.keys(rules).forEach(function (key) {
+        var rule = rules[key];
+        var value = rule.input.value.trim();
+        var ok = value !== '' && rule.test(value);
+        if (!ok) {
+          rule.error.textContent = value === '' ? rule.msg : rule.msg;
+          rule.input.setAttribute('aria-invalid', 'true');
+          allOk = false;
+          if (!firstBad) firstBad = rule.input;
+        }
+      });
+      if (!allOk) {
+        firstBad.focus();
+        return;
+      }
+      alert('가입이 완료되었습니다.');
+      form.reset();
+    });
+  })();
+</script>
+</body>
+</html>

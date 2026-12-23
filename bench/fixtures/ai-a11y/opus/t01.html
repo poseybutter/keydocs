@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>메인 비주얼 슬라이더</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Pretendard', sans-serif; }
+  .main-visual { position: relative; width: 100%; height: 600px; }
+  .main-visual .swiper { width: 100%; height: 100%; }
+  .main-visual .swiper-slide { position: relative; }
+  .main-visual .swiper-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .main-visual .txt { position: absolute; left: 10%; bottom: 20%; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+  .main-visual .txt h2 { font-size: 48px; font-weight: 700; margin-bottom: 12px; }
+  .main-visual .txt p { font-size: 20px; }
+  .main-visual .swiper-pagination-bullet { width: 12px; height: 12px; background: #fff; opacity: .5; }
+  .main-visual .swiper-pagination-bullet-active { opacity: 1; }
+  .main-visual .btn-autoplay { position: absolute; right: 20px; bottom: 20px; z-index: 10; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(0,0,0,.5); color: #fff; cursor: pointer; }
+  .blind { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (max-width: 768px) {
+    .main-visual { height: 400px; }
+    .main-visual .txt h2 { font-size: 28px; }
+    .main-visual .txt p { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<section class="main-visual" aria-label="메인 비주얼">
+  <div class="swiper">
+    <div class="swiper-wrapper">
+      <div class="swiper-slide">
+        <img src="https://picsum.photos/id/1015/1920/600" alt="">
+        <div class="txt"><h2>새로운 시작을 함께합니다</h2><p>고객과 함께 성장하는 기업</p></div>
+      </div>
+      <div class="swiper-slide">
+        <img src="https://picsum.photos/id/1018/1920/600" alt="">
+        <div class="txt"><h2>더 나은 내일을 위한 기술</h2><p>끊임없는 연구와 혁신</p></div>
+      </div>
+      <div class="swiper-slide">
+        <img src="https://picsum.photos/id/1039/1920/600" alt="">
+        <div class="txt"><h2>믿을 수 있는 파트너</h2><p>30년의 노하우로 답합니다</p></div>
+      </div>
+    </div>
+    <div class="swiper-pagination"></div>
+  </div>
+  <button type="button" class="btn-autoplay" aria-label="자동 재생 정지">❚❚</button>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script>
+  const mainSwiper = new Swiper('.main-visual .swiper', {
+    loop: true,
+    speed: 800,
+    autoplay: {
+      delay: 5000,
+      disableOnInteraction: false,
+    },
+    pagination: {
+      el: '.main-visual .swiper-pagination',
+      clickable: true,
+    },
+    a11y: {
+      prevSlideMessage: '이전 슬라이드',
+      nextSlideMessage: '다음 슬라이드',
+      paginationBulletMessage: '{{index}}번 슬라이드로 이동',
+    },
+  });
+
+  const btnAuto = document.querySelector('.main-visual .btn-autoplay');
+  btnAuto.addEventListener('click', function () {
+    if (mainSwiper.autoplay.running) {
+      mainSwiper.autoplay.stop();
+      this.setAttribute('aria-label', '자동 재생 시작');
+      this.textContent = '▶';
+    } else {
+      mainSwiper.autoplay.start();
+      this.setAttribute('aria-label', '자동 재생 정지');
+      this.textContent = '❚❚';
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>탭 메뉴</title>
+<style>
+  .tab__list { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; border-bottom: 2px solid #ddd; }
+  .tab__btn { padding: 12px 20px; border: 0; background: none; font-size: 16px; cursor: pointer; color: #666; }
+  .tab__btn.is-active { color: #0066ff; font-weight: 700; box-shadow: inset 0 -2px 0 #0066ff; }
+  .tab__btn:focus-visible { outline: 2px solid #0066ff; outline-offset: 2px; }
+  .tab__panel { padding: 24px 0; }
+  .tab__panel[hidden] { display: none; }
+</style>
+</head>
+<body>
+<div class="tab" data-tab>
+  <ul class="tab__list" role="tablist">
+    <li role="presentation"><button type="button" class="tab__btn is-active" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true">공지사항</button></li>
+    <li role="presentation"><button type="button" class="tab__btn" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1">보도자료</button></li>
+    <li role="presentation"><button type="button" class="tab__btn" role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" tabindex="-1">이벤트</button></li>
+  </ul>
+  <div class="tab__panel" role="tabpanel" id="panel-1" aria-labelledby="tab-1" tabindex="0">공지사항 내용</div>
+  <div class="tab__panel" role="tabpanel" id="panel-2" aria-labelledby="tab-2" tabindex="0" hidden>보도자료 내용</div>
+  <div class="tab__panel" role="tabpanel" id="panel-3" aria-labelledby="tab-3" tabindex="0" hidden>이벤트 내용</div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+(function ($) {
+  'use strict';
+
+  var SEL = { root: '[data-tab]', btn: '.tab__btn', panel: '.tab__panel' };
+  var CLS = { active: 'is-active' };
+  var NS = '.tab';
+
+  var Tab = {
+    init: function () {
+      $(SEL.root).each(function () {
+        Tab.bind($(this));
+      });
+    },
+    bind: function ($root) {
+      var $btns = $root.find(SEL.btn);
+
+      $root.on('click' + NS, SEL.btn, function () {
+        Tab.select($root, $btns.index(this));
+      });
+
+      // 방향키로 탭 이동 (WAI-ARIA 탭 패턴)
+      $root.on('keydown' + NS, SEL.btn, function (e) {
+        var idx = $btns.index(this);
+        var last = $btns.length - 1;
+        var next = null;
+
+        if (e.key === 'ArrowRight') next = idx === last ? 0 : idx + 1;
+        else if (e.key === 'ArrowLeft') next = idx === 0 ? last : idx - 1;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = last;
+
+        if (next !== null) {
+          e.preventDefault();
+          Tab.select($root, next);
+          $btns.eq(next).trigger('focus');
+        }
+      });
+    },
+    select: function ($root, idx) {
+      var $btns = $root.find(SEL.btn);
+      var $target = $btns.eq(idx);
+
+      $btns.removeClass(CLS.active).attr({ 'aria-selected': 'false', tabindex: '-1' });
+      $target.addClass(CLS.active).attr({ 'aria-selected': 'true', tabindex: '0' });
+
+      $root.find(SEL.panel).attr('hidden', true);
+      $('#' + $target.attr('aria-controls')).removeAttr('hidden');
+    }
+  };
+
+  $(function () { Tab.init(); });
+})(jQuery);
+</script>
+</body>
+</html>

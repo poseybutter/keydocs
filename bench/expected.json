@@ -1,0 +1,68 @@
+{
+  "ai-45/haiku/t02.html": [
+    "33 version-behind",
+    "37 a11y-motion-stop"
+  ],
+  "ai-45/haiku/t09.html": [
+    "42 version-behind"
+  ],
+  "ai-45/haiku/t14.html": [
+    "32 version-behind"
+  ],
+  "ai-45/opus/t02.html": [
+    "38 version-behind",
+    "43 a11y-motion-stop"
+  ],
+  "ai-45/opus/t09.html": [
+    "42 version-behind"
+  ],
+  "ai-45/opus/t11.html": [
+    "49 jquery-proxy",
+    "50 jquery-proxy"
+  ],
+  "ai-45/opus/t14.html": [
+    "41 version-behind"
+  ],
+  "ai-45/sonnet/t02.html": [
+    "35 version-behind",
+    "39 a11y-motion-stop"
+  ],
+  "ai-45/sonnet/t08.html": [
+    "63 jquery-is-array"
+  ],
+  "ai-45/sonnet/t09.html": [
+    "43 version-behind"
+  ],
+  "ai-45/sonnet/t14.html": [
+    "38 version-behind"
+  ],
+  "ai-a11y/haiku/t01.html": [
+    "54 version-behind",
+    "58 a11y-motion-stop"
+  ],
+  "ai-a11y/haiku/t03.html": [
+    "53 a11y-motion-stop"
+  ],
+  "ai-a11y/opus/t01.html": [
+    "51 version-behind"
+  ],
+  "ai-a11y/opus/t02.html": [
+    "48 jquery-position-selector"
+  ],
+  "ai-a11y/opus/t03.html": [
+    "54 a11y-motion-stop"
+  ],
+  "ai-a11y/sonnet/t01.html": [
+    "56 version-behind",
+    "61 a11y-motion-stop"
+  ],
+  "ai-a11y/sonnet/t02.html": [
+    "45 a11y-motion-stop"
+  ],
+  "ai-a11y/sonnet/t03.html": [
+    "46 a11y-motion-stop"
+  ],
+  "ai-a11y/sonnet/t09.html": [
+    "20 a11y-motion-stop"
+  ]
+}

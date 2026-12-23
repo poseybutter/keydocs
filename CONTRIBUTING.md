@@ -20,6 +20,7 @@ npm install
 npx vitest run     # 테스트
 npm run build      # 웹 빌드
 npm run check:links # 문서 링크 · #앵커 (링크를 바꿨을 때)
+npm run bench      # AI가 짠 코드 90개를 검사해서 정답표(bench/expected.json)와 비교
 ```
 
 ### 데이터 (`src/data/*.ts`)
@@ -35,6 +36,7 @@ npm run check:links # 문서 링크 · #앵커 (링크를 바꿨을 때)
 - 공식 마이그레이션 가이드 · API 문서에 문장으로 있는 것만
 - 잡을 것 + 잡으면 안 되는 것 테스트를 같이 (`vscode/src/lint.test.ts`)
 - 규칙을 추가하면 `vscode/keydocs.schema.json`의 `rules`에도 (테스트가 검사)
+- `npm run bench` 결과가 바뀌면 새로 잡힘(오탐인지) · 사라짐(놓친 건지) 확인 후 `npm run bench -- --update`, PR에 이유 한 줄
 
 ## 새 메이저가 나왔을 때 (메인테이너)
 

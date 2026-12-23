@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>고정 헤더</title>
+<style>
+  body { margin: 0; }
+  .top-banner { height: 60px; background: #0066ff; color: #fff; display: flex; align-items: center; justify-content: center; }
+  .header { height: 80px; background: #fff; border-bottom: 1px solid #e5e8eb; display: flex; align-items: center; padding: 0 24px; }
+  .header.is-fixed { position: fixed; top: 0; left: 0; right: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .header-spacer { display: none; }
+  .header.is-fixed + .header-spacer { display: block; }
+  .content { height: 300vh; padding: 24px; }
+  @media (max-width: 767px) { .header { height: 56px; } }
+</style>
+</head>
+<body>
+<div class="top-banner">상단 띠배너</div>
+<header class="header" id="header">로고 · 메뉴</header>
+<div class="header-spacer" aria-hidden="true"></div>
+<main class="content">스크롤 내려보기</main>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+(function ($) {
+  'use strict';
+
+  var SEL = { header: '#header', spacer: '.header-spacer' };
+  var CLS = { fixed: 'is-fixed' };
+  var NS = '.stickyHeader';
+
+  var StickyHeader = {
+    $win: $(window),
+    $header: null,
+    $spacer: null,
+    offsetTop: 0,
+    ticking: false,
+
+    init: function () {
+      this.$header = $(SEL.header);
+      if (!this.$header.length) return;
+      this.$spacer = $(SEL.spacer);
+
+      this.measure();
+      this.update();
+
+      this.$win
+        .on('scroll' + NS, $.proxy(this.onScroll, this))
+        .on('resize' + NS + ' orientationchange' + NS, $.proxy(this.onResize, this));
+    },
+
+    // 헤더 원래 위치·높이 다시 계산 (fixed 상태면 잠깐 풀고 측정)
+    measure: function () {
+      var wasFixed = this.$header.hasClass(CLS.fixed);
+      this.$header.removeClass(CLS.fixed);
+      this.offsetTop = this.$header.offset().top;
+      this.$spacer.height(this.$header.outerHeight());
+      if (wasFixed) this.$header.addClass(CLS.fixed);
+    },
+
+    update: function () {
+      this.$header.toggleClass(CLS.fixed, this.$win.scrollTop() > this.offsetTop);
+    },
+
+    onScroll: function () {
+      var self = this;
+      if (self.ticking) return;
+      self.ticking = true;
+      window.requestAnimationFrame(function () {
+        self.update();
+        self.ticking = false;
+      });
+    },
+
+    onResize: function () {
+      var self = this;
+      clearTimeout(self.resizeTimer);
+      self.resizeTimer = setTimeout(function () {
+        self.measure();
+        self.update();
+      }, 150);
+    }
+  };
+
+  $(function () { StickyHeader.init(); });
+})(jQuery);
+</script>
+</body>
+</html>

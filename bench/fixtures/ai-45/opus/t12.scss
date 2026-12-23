@@ -1,0 +1,105 @@
+@use "sass:map";
+@use "sass:color";
+
+// 크기별 변형
+$btn-sizes: (
+  sm: (height: 32px, padding-x: 12px, font-size: 13px, radius: 6px),
+  md: (height: 40px, padding-x: 16px, font-size: 15px, radius: 8px),
+  lg: (height: 48px, padding-x: 20px, font-size: 16px, radius: 10px),
+  xl: (height: 56px, padding-x: 24px, font-size: 18px, radius: 12px),
+);
+
+// 색상별 변형 (bg / 글자색)
+$btn-colors: (
+  primary: (bg: #0066ff, color: #fff),
+  secondary: (bg: #191f28, color: #fff),
+  success: (bg: #008a5e, color: #fff),
+  danger: (bg: #d92d20, color: #fff),
+  light: (bg: #f2f4f6, color: #191f28),
+);
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+
+  &:focus-visible {
+    outline: 2px solid #0066ff;
+    outline-offset: 2px;
+  }
+
+  &:disabled,
+  &.is-disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  // 기본 크기 md
+  @each $prop, $val in map.get($btn-sizes, md) {
+    @if $prop == padding-x {
+      padding: 0 $val;
+    } @else if $prop == radius {
+      border-radius: $val;
+    } @else {
+      #{$prop}: $val;
+    }
+  }
+}
+
+// 크기 변형: .btn--sm, .btn--md ...
+@each $name, $size in $btn-sizes {
+  .btn--#{$name} {
+    height: map.get($size, height);
+    padding: 0 map.get($size, padding-x);
+    font-size: map.get($size, font-size);
+    border-radius: map.get($size, radius);
+  }
+}
+
+// 색상 변형: .btn--primary (채움), .btn--outline-primary (테두리)
+@each $name, $c in $btn-colors {
+  $bg: map.get($c, bg);
+  $fg: map.get($c, color);
+
+  .btn--#{$name} {
+    background-color: $bg;
+    color: $fg;
+
+    &:hover {
+      background-color: color.adjust($bg, $lightness: -8%);
+    }
+
+    &:active {
+      background-color: color.adjust($bg, $lightness: -14%);
+    }
+  }
+
+  .btn--outline-#{$name} {
+    border-color: $bg;
+    background-color: transparent;
+    color: if($name == light, #191f28, $bg);
+
+    &:hover {
+      background-color: color.change($bg, $alpha: 0.08);
+    }
+  }
+}
+
+// 가로 꽉 차게
+.btn--block {
+  display: flex;
+  width: 100%;
+}
+
+// 사용 예
+// <button type="button" class="btn btn--lg btn--primary">확인</button>
+// <a href="#" class="btn btn--sm btn--outline-secondary">더보기</a>

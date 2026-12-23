@@ -1,0 +1,25 @@
+# push · PR마다: 테스트 + 빌드 + AI 코드 벤치마크(정답표와 같은지)
+name: 테스트
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run
+      - run: npm run build
+      # CLI를 빌드해서 bench/fixtures(AI가 짠 코드 90개)를 검사하고 bench/expected.json과 비교
+      - run: npm run bench

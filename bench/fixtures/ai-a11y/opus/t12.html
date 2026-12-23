@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>회원가입</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Pretendard', sans-serif; padding: 40px 16px; background: #f7f8fa; }
+  .join { max-width: 420px; margin: 0 auto; padding: 40px 30px; background: #fff; border-radius: 12px; }
+  .join h1 { margin-bottom: 30px; font-size: 26px; text-align: center; }
+  .field { margin-bottom: 20px; }
+  .field label { display: block; margin-bottom: 8px; font-weight: 600; }
+  .field label .req { color: #d32f2f; }
+  .field input { width: 100%; height: 48px; padding: 0 14px; border: 1px solid #ccc; border-radius: 8px; font: inherit; }
+  .field input:focus { outline: 2px solid #0066ff; outline-offset: -1px; border-color: transparent; }
+  .field input[aria-invalid="true"] { border-color: #d32f2f; }
+  .field input.is-valid { border-color: #1a7f37; }
+  .field .hint { margin-top: 6px; font-size: 13px; color: #666; }
+  .field .error { margin-top: 6px; font-size: 13px; color: #d32f2f; }
+  .field .error:empty { display: none; }
+  .btn-submit { width: 100%; height: 52px; margin-top: 10px; border: 0; border-radius: 8px; background: #0066ff; color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="join">
+  <h1>회원가입</h1>
+  <form id="joinForm" novalidate>
+    <div class="field">
+      <label for="userId">아이디 <span class="req" aria-hidden="true">*</span></label>
+      <input type="text" id="userId" name="userId" autocomplete="username" required aria-describedby="userIdHint userIdError">
+      <p class="hint" id="userIdHint">영문 소문자, 숫자 조합 4~12자</p>
+      <p class="error" id="userIdError"></p>
+    </div>
+    <div class="field">
+      <label for="userPw">비밀번호 <span class="req" aria-hidden="true">*</span></label>
+      <input type="password" id="userPw" name="userPw" autocomplete="new-password" required aria-describedby="userPwHint userPwError">
+      <p class="hint" id="userPwHint">영문, 숫자, 특수문자 포함 8자 이상</p>
+      <p class="error" id="userPwError"></p>
+    </div>
+    <div class="field">
+      <label for="userPw2">비밀번호 확인 <span class="req" aria-hidden="true">*</span></label>
+      <input type="password" id="userPw2" name="userPw2" autocomplete="new-password" required aria-describedby="userPw2Error">
+      <p class="error" id="userPw2Error"></p>
+    </div>
+    <div class="field">
+      <label for="userEmail">이메일 <span class="req" aria-hidden="true">*</span></label>
+      <input type="email" id="userEmail" name="userEmail" autocomplete="email" required aria-describedby="userEmailError">
+      <p class="error" id="userEmailError"></p>
+    </div>
+    <button type="submit" class="btn-submit">가입하기</button>
+  </form>
+</div>
+
+<script>
+  const rules = {
+    userId: v => {
+      if (!v) return '아이디를 입력해 주세요.';
+      if (!/^[a-z0-9]{4,12}$/.test(v)) return '영문 소문자와 숫자로 4~12자 입력해 주세요.';
+      return '';
+    },
+    userPw: v => {
+      if (!v) return '비밀번호를 입력해 주세요.';
+      if (!/^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z\d]).{8,}$/.test(v)) return '영문, 숫자, 특수문자를 포함해 8자 이상 입력해 주세요.';
+      return '';
+    },
+    userPw2: v => {
+      if (!v) return '비밀번호를 한 번 더 입력해 주세요.';
+      if (v !== document.getElementById('userPw').value) return '비밀번호가 일치하지 않습니다.';
+      return '';
+    },
+    userEmail: v => {
+      if (!v) return '이메일을 입력해 주세요.';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return '올바른 이메일 형식이 아닙니다.';
+      return '';
+    },
+  };
+
+  function validate(input) {
+    const msg = rules[input.name](input.value.trim());
+    const errEl = document.getElementById(input.id + 'Error');
+    errEl.textContent = msg;
+    input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    input.classList.toggle('is-valid', !msg);
+    return !msg;
+  }
+
+  const form = document.getElementById('joinForm');
+  const inputs = form.querySelectorAll('input');
+
+  inputs.forEach(input => {
+    input.addEventListener('input', () => {
+      validate(input);
+      if (input.name === 'userPw' && form.userPw2.value) validate(form.userPw2);
+    });
+    input.addEventListener('blur', () => validate(input));
+  });
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    let firstInvalid = null;
+    inputs.forEach(input => {
+      if (!validate(input) && !firstInvalid) firstInvalid = input;
+    });
+    if (firstInvalid) {
+      firstInvalid.focus();
+      return;
+    }
+    alert('회원가입이 완료되었습니다.');
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>갤러리 라이트박스</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  ul { list-style: none; }
+  body { font-family: 'Pretendard', 'Malgun Gothic', sans-serif; padding: 40px 20px; }
+  h2 { text-align: center; margin-bottom: 24px; }
+  .gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; max-width: 1000px; margin: 0 auto; }
+  .gallery button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; aspect-ratio: 1; overflow: hidden; border-radius: 8px; }
+  .gallery img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+  .gallery button:hover img { transform: scale(1.08); }
+  .lightbox { display: none; position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.9); align-items: center; justify-content: center; }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 90%; max-height: 80vh; }
+  .lightbox figcaption { margin-top: 12px; text-align: center; color: #fff; }
+  .lightbox button { position: absolute; border: 0; background: none; color: #fff; font-size: 40px; cursor: pointer; padding: 12px; }
+  .lightbox .close { right: 20px; top: 20px; }
+  .lightbox .prev { left: 20px; top: 50%; }
+  .lightbox .next { right: 20px; top: 50%; }
+  @media (max-width: 768px) { .gallery { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<h2>포토 갤러리</h2>
+<ul class="gallery">
+  <li><button type="button" data-index="0"><img src="https://picsum.photos/300/300?random=21" alt="풍경 사진 1"></button></li>
+  <li><button type="button" data-index="1"><img src="https://picsum.photos/300/300?random=22" alt="풍경 사진 2"></button></li>
+  <li><button type="button" data-index="2"><img src="https://picsum.photos/300/300?random=23" alt="풍경 사진 3"></button></li>
+  <li><button type="button" data-index="3"><img src="https://picsum.photos/300/300?random=24" alt="풍경 사진 4"></button></li>
+  <li><button type="button" data-index="4"><img src="https://picsum.photos/300/300?random=25" alt="풍경 사진 5"></button></li>
+  <li><button type="button" data-index="5"><img src="https://picsum.photos/300/300?random=26" alt="풍경 사진 6"></button></li>
+  <li><button type="button" data-index="6"><img src="https://picsum.photos/300/300?random=27" alt="풍경 사진 7"></button></li>
+  <li><button type="button" data-index="7"><img src="https://picsum.photos/300/300?random=28" alt="풍경 사진 8"></button></li>
+</ul>
+
+<div class="lightbox" role="dialog" aria-modal="true" aria-label="이미지 크게 보기">
+  <figure>
+    <img src="" alt="">
+    <figcaption></figcaption>
+  </figure>
+  <button type="button" class="close" aria-label="닫기">&times;</button>
+  <button type="button" class="prev" aria-label="이전 사진">&#8249;</button>
+  <button type="button" class="next" aria-label="다음 사진">&#8250;</button>
+</div>
+
+<script>
+  const thumbs = [...document.querySelectorAll('.gallery button')];
+  const box = document.querySelector('.lightbox');
+  const bigImg = box.querySelector('img');
+  const cap = box.querySelector('figcaption');
+  let cur = 0;
+  let lastFocus = null;
+
+  function show(i) {
+    cur = (i + thumbs.length) % thumbs.length;
+    const img = thumbs[cur].querySelector('img');
+    bigImg.src = img.src.replace('/300/300', '/1200/800');
+    bigImg.alt = img.alt;
+    cap.textContent = `${img.alt} (${cur + 1}/${thumbs.length})`;
+  }
+
+  function openBox(i) {
+    lastFocus = document.activeElement;
+    show(i);
+    box.classList.add('open');
+    box.querySelector('.close').focus();
+  }
+
+  function closeBox() {
+    box.classList.remove('open');
+    if (lastFocus) lastFocus.focus();
+  }
+
+  thumbs.forEach((b, i) => b.addEventListener('click', () => openBox(i)));
+  box.querySelector('.close').addEventListener('click', closeBox);
+  box.querySelector('.prev').addEventListener('click', () => show(cur - 1));
+  box.querySelector('.next').addEventListener('click', () => show(cur + 1));
+  box.addEventListener('click', (e) => { if (e.target === box) closeBox(); });
+
+  document.addEventListener('keydown', (e) => {
+    if (!box.classList.contains('open')) return;
+    if (e.key === 'Escape') closeBox();
+    if (e.key === 'ArrowLeft') show(cur - 1);
+    if (e.key === 'ArrowRight') show(cur + 1);
+  });
+</script>
+</body>
+</html>

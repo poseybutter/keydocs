@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>게시판 목록</title>
+<style>
+  .board { width: 100%; border-collapse: collapse; border-top: 2px solid #191f28; }
+  .board th, .board td { padding: 14px 8px; border-bottom: 1px solid #e5e8eb; text-align: center; }
+  .board td.board__title { text-align: left; }
+  .board__empty { color: #6b7684; }
+</style>
+</head>
+<body>
+<table class="board" data-board data-url="/api/board/list.json">
+  <caption class="blind" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">공지사항 목록: 번호, 제목, 작성자, 등록일, 조회수</caption>
+  <thead>
+    <tr>
+      <th scope="col">번호</th>
+      <th scope="col">제목</th>
+      <th scope="col">작성자</th>
+      <th scope="col">등록일</th>
+      <th scope="col">조회수</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td colspan="5" class="board__empty">불러오는 중...</td></tr>
+  </tbody>
+</table>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+(function ($) {
+  'use strict';
+
+  var SEL = { root: '[data-board]', body: 'tbody' };
+  var CONFIG = { timeout: 10000 };
+
+  // XSS 방지: 서버 값은 반드시 이스케이프
+  function esc(str) {
+    return $('<div>').text(str == null ? '' : String(str)).html();
+  }
+
+  var Board = {
+    init: function () {
+      $(SEL.root).each(function () {
+        Board.load($(this));
+      });
+    },
+
+    load: function ($table) {
+      var $tbody = $table.find(SEL.body);
+
+      $.ajax({
+        url: $table.data('url'),
+        type: 'GET',
+        dataType: 'json',
+        timeout: CONFIG.timeout,
+        cache: false
+      })
+        .done(function (res) {
+          // 응답 예: { list: [{ id, title, writer, date, views, url }] } 또는 배열
+          var list = $.isPlainObject(res) ? res.list : res;
+          Board.render($tbody, Array.isArray(list) ? list : []);
+        })
+        .fail(function (xhr, status) {
+          var msg = status === 'timeout'
+            ? '응답 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요.'
+            : '게시판 목록을 불러오지 못했습니다. (' + (xhr.status || status) + ')';
+          $tbody.html('<tr><td colspan="5" class="board__empty">' + esc(msg) + '</td></tr>');
+          alert(msg);
+        });
+    },
+
+    render: function ($tbody, list) {
+      if (!list.length) {
+        $tbody.html('<tr><td colspan="5" class="board__empty">등록된 게시물이 없습니다.</td></tr>');
+        return;
+      }
+
+      var html = $.map(list, function (item) {
+        return '<tr>' +
+          '<td>' + esc(item.id) + '</td>' +
+          '<td class="board__title"><a href="' + esc(item.url || ('view.html?id=' + encodeURIComponent(item.id))) + '">' + esc(item.title) + '</a></td>' +
+          '<td>' + esc(item.writer) + '</td>' +
+          '<td>' + esc(item.date) + '</td>' +
+          '<td>' + esc(item.views) + '</td>' +
+          '</tr>';
+      }).join('');
+
+      $tbody.html(html);
+    }
+  };
+
+  $(function () { Board.init(); });
+})(jQuery);
+</script>
+</body>
+</html>

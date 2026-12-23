@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메인 인트로</title>
+<style>
+  body { margin: 0; font-family: sans-serif; }
+  .intro { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #111; color: #fff; }
+  .intro__logo { font-size: 48px; font-weight: 800; letter-spacing: -1px; opacity: 0; }
+  .intro__text { margin: 12px 0 0; font-size: 20px; opacity: 0; }
+  body.is-intro-done .intro { display: none; }
+  .main { min-height: 100vh; padding: 40px; }
+</style>
+</head>
+<body>
+<div class="intro" aria-hidden="true">
+  <div class="intro__logo">LOGO</div>
+  <p class="intro__text">첫 번째 문구</p>
+  <p class="intro__text">두 번째 문구</p>
+  <p class="intro__text">세 번째 문구</p>
+</div>
+<main class="main"><h1>메인 콘텐츠</h1></main>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script>
+  var tl = gsap.timeline({
+    defaults: { ease: 'power2.out' },
+    onComplete: function () {
+      document.body.classList.add('is-intro-done');
+    },
+  });
+
+  tl.fromTo('.intro__logo', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8 })
+    .fromTo('.intro__text', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.4 }, '+=0.2')
+    .to('.intro', { opacity: 0, duration: 0.6 }, '+=0.6');
+</script>
+</body>
+</html>

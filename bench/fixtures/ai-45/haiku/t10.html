@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메인 인트로 애니메이션</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; flex-direction: column; background: #fff; font-family: sans-serif; overflow: hidden; }
+  .intro__logo { width: 120px; height: 120px; border-radius: 24px; background: #0066ff; opacity: 0; transform: scale(0.6); }
+  .intro__text { margin-top: 24px; font-size: 28px; font-weight: 700; opacity: 0; transform: translateY(20px); }
+  .intro__sub { margin-top: 8px; font-size: 16px; color: #6b7280; opacity: 0; transform: translateY(20px); }
+  /* intro 끝나면 body.intro-done 클래스가 붙음 */
+  body.intro-done .intro__sub { color: #111827; }
+</style>
+</head>
+<body>
+<div class="intro__logo" data-intro="logo" aria-hidden="true"></div>
+<p class="intro__text" data-intro="text">keydocs 에 오신 것을 환영합니다</p>
+<p class="intro__sub" data-intro="sub">단축키와 문법을 한 번에 찾아보세요</p>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+  var tl = gsap.timeline({
+    defaults: { ease: 'power3.out' },
+    onComplete: function () {
+      document.body.classList.add('intro-done');   // 끝나면 body에 클래스 추가
+    }
+  });
+
+  tl.to('[data-intro="logo"]', { opacity: 1, scale: 1, duration: 0.8 })   // 1. 로고 등장
+    .to('[data-intro="text"]', { opacity: 1, y: 0, duration: 0.6 }, '+=0.1')   // 2. 텍스트
+    .to('[data-intro="sub"]', { opacity: 1, y: 0, duration: 0.6 }, '-=0.3');   // 3. 부제
+</script>
+</body>
+</html>

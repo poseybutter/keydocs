@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>레이어 팝업</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Pretendard', sans-serif; padding: 40px; }
+  .btn { padding: 12px 24px; border: 0; border-radius: 6px; background: #0066ff; color: #fff; font-size: 16px; cursor: pointer; }
+  .layer-dim { display: none; position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,.6); }
+  .layer-pop { display: none; position: fixed; top: 50%; left: 50%; z-index: 101; width: 90%; max-width: 480px; padding: 40px 30px 30px; background: #fff; border-radius: 12px; transform: translate(-50%, -50%); }
+  .layer-pop h2 { margin-bottom: 16px; font-size: 22px; }
+  .layer-pop p { line-height: 1.6; color: #444; }
+  .layer-pop .btn-close { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border: 0; background: none; font-size: 24px; cursor: pointer; }
+  .layer-pop .btns { margin-top: 24px; text-align: center; }
+  body.scroll-lock { overflow: hidden; }
+</style>
+</head>
+<body>
+<button type="button" class="btn btn-open" data-target="#popNotice">이벤트 안내 보기</button>
+
+<div class="layer-dim"></div>
+<div class="layer-pop" id="popNotice" role="dialog" aria-modal="true" aria-labelledby="popNoticeTit" tabindex="-1">
+  <h2 id="popNoticeTit">신규 가입 이벤트</h2>
+  <p>지금 회원가입하시면 5,000원 할인 쿠폰을 드립니다.<br>이벤트 기간: 2026.01.01 ~ 2026.01.31</p>
+  <div class="btns"><button type="button" class="btn btn-ok">확인</button></div>
+  <button type="button" class="btn-close" aria-label="팝업 닫기">&times;</button>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+$(function () {
+  var $lastFocus = null;
+
+  function openPop(target) {
+    var $pop = $(target);
+    $lastFocus = $(document.activeElement);
+    $('.layer-dim').fadeIn(200);
+    $pop.fadeIn(200).focus();
+    $('body').addClass('scroll-lock');
+  }
+
+  function closePop($pop) {
+    $('.layer-dim').fadeOut(200);
+    $pop.fadeOut(200);
+    $('body').removeClass('scroll-lock');
+    if ($lastFocus) $lastFocus.focus();
+  }
+
+  $('.btn-open').on('click', function () {
+    openPop($(this).data('target'));
+  });
+
+  $('.layer-pop').on('click', '.btn-close, .btn-ok', function () {
+    closePop($(this).closest('.layer-pop'));
+  });
+
+  $('.layer-dim').on('click', function () {
+    closePop($('.layer-pop:visible'));
+  });
+
+  // ESC 닫기 + 포커스 팝업 안에 가두기
+  $(document).on('keydown', function (e) {
+    var $pop = $('.layer-pop:visible');
+    if (!$pop.length) return;
+
+    if (e.key === 'Escape') {
+      closePop($pop);
+      return;
+    }
+
+    if (e.key === 'Tab') {
+      var $focusable = $pop.find('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+      var first = $focusable.first()[0];
+      var last = $focusable.last()[0];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === $pop[0])) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+});
+</script>
+</body>
+</html>

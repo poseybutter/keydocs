@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAQ 아코디언</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  ul { list-style: none; }
+  body { font-family: 'Pretendard', 'Malgun Gothic', sans-serif; padding: 40px; }
+  h2 { margin-bottom: 20px; }
+  .faq { max-width: 700px; border-top: 2px solid #222; }
+  .faq li { border-bottom: 1px solid #ddd; }
+  .faq .q { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 20px 12px; border: 0; background: none; text-align: left; font-size: 17px; font-weight: 600; cursor: pointer; }
+  .faq .q::after { content: '+'; font-size: 24px; color: #888; }
+  .faq .q[aria-expanded="true"]::after { content: '−'; }
+  .faq .a { display: none; padding: 0 12px 20px; line-height: 1.7; color: #555; background: #fafafa; }
+  .faq .a.open { display: block; padding-top: 16px; }
+</style>
+</head>
+<body>
+<h2>자주 묻는 질문</h2>
+<ul class="faq">
+  <li>
+    <h3><button type="button" class="q" id="q1" aria-expanded="false" aria-controls="a1">배송은 얼마나 걸리나요?</button></h3>
+    <div class="a" id="a1" role="region" aria-labelledby="q1">주문 후 평균 2~3일 이내에 도착합니다. 도서산간 지역은 1~2일 더 소요될 수 있습니다.</div>
+  </li>
+  <li>
+    <h3><button type="button" class="q" id="q2" aria-expanded="false" aria-controls="a2">교환·환불은 어떻게 하나요?</button></h3>
+    <div class="a" id="a2" role="region" aria-labelledby="q2">상품 수령 후 7일 이내 마이페이지에서 신청할 수 있습니다.</div>
+  </li>
+  <li>
+    <h3><button type="button" class="q" id="q3" aria-expanded="false" aria-controls="a3">비밀번호를 잊어버렸어요.</button></h3>
+    <div class="a" id="a3" role="region" aria-labelledby="q3">로그인 화면의 '비밀번호 찾기'에서 가입한 이메일로 재설정 링크를 받을 수 있습니다.</div>
+  </li>
+  <li>
+    <h3><button type="button" class="q" id="q4" aria-expanded="false" aria-controls="a4">회원 탈퇴는 어디서 하나요?</button></h3>
+    <div class="a" id="a4" role="region" aria-labelledby="q4">마이페이지 &gt; 회원정보 &gt; 회원 탈퇴 메뉴에서 진행할 수 있습니다.</div>
+  </li>
+  <li>
+    <h3><button type="button" class="q" id="q5" aria-expanded="false" aria-controls="a5">고객센터 운영 시간은 언제인가요?</button></h3>
+    <div class="a" id="a5" role="region" aria-labelledby="q5">평일 09:00 ~ 18:00 (점심시간 12:00 ~ 13:00), 주말·공휴일은 휴무입니다.</div>
+  </li>
+</ul>
+
+<script>
+  document.querySelectorAll('.faq .q').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const expanded = btn.getAttribute('aria-expanded') === 'true';
+      const answer = document.getElementById(btn.getAttribute('aria-controls'));
+      btn.setAttribute('aria-expanded', !expanded);
+      answer.classList.toggle('open', !expanded);
+    });
+  });
+</script>
+</body>
+</html>

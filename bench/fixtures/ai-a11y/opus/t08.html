@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>모바일 전체 메뉴</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Pretendard', sans-serif; }
+  ul { list-style: none; }
+  a { color: inherit; text-decoration: none; }
+  .m-header { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 16px; background: #fff; border-bottom: 1px solid #eee; z-index: 50; }
+  .m-header .logo { font-size: 20px; font-weight: 800; }
+  .btn-menu { position: relative; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; }
+  .btn-menu span { position: absolute; left: 11px; width: 22px; height: 2px; background: #222; transition: .3s; }
+  .btn-menu span:nth-child(1) { top: 15px; }
+  .btn-menu span:nth-child(2) { top: 21px; }
+  .btn-menu span:nth-child(3) { top: 27px; }
+  .btn-menu[aria-expanded="true"] span:nth-child(1) { top: 21px; transform: rotate(45deg); }
+  .btn-menu[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+  .btn-menu[aria-expanded="true"] span:nth-child(3) { top: 21px; transform: rotate(-45deg); }
+  .all-menu { position: fixed; top: 56px; right: 0; bottom: 0; width: 100%; padding: 20px; background: #fff; overflow-y: auto; transform: translateX(100%); visibility: hidden; transition: transform .3s, visibility .3s; z-index: 49; }
+  .all-menu.is-open { transform: translateX(0); visibility: visible; }
+  .all-menu > ul > li { border-bottom: 1px solid #eee; }
+  .all-menu > ul > li > a { display: block; padding: 16px 0; font-size: 18px; font-weight: 700; }
+  .all-menu .sub { padding-bottom: 12px; }
+  .all-menu .sub a { display: block; padding: 8px 12px; color: #555; }
+  body.menu-open { overflow: hidden; }
+  .content { padding: 20px; height: 1500px; }
+</style>
+</head>
+<body>
+<header class="m-header">
+  <h1 class="logo"><a href="#">LOGO</a></h1>
+  <button type="button" class="btn-menu" aria-expanded="false" aria-controls="allMenu" aria-label="전체 메뉴 열기">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<nav class="all-menu" id="allMenu" aria-label="전체 메뉴">
+  <ul>
+    <li><a href="#">회사소개</a>
+      <ul class="sub"><li><a href="#">인사말</a></li><li><a href="#">연혁</a></li><li><a href="#">오시는 길</a></li></ul>
+    </li>
+    <li><a href="#">사업분야</a>
+      <ul class="sub"><li><a href="#">IT 솔루션</a></li><li><a href="#">컨설팅</a></li></ul>
+    </li>
+    <li><a href="#">고객지원</a>
+      <ul class="sub"><li><a href="#">공지사항</a></li><li><a href="#">FAQ</a></li><li><a href="#">1:1 문의</a></li></ul>
+    </li>
+    <li><a href="#">채용정보</a></li>
+  </ul>
+</nav>
+
+<main class="content">
+  <p>본문 영역</p>
+</main>
+
+<script>
+  const btnMenu = document.querySelector('.btn-menu');
+  const allMenu = document.getElementById('allMenu');
+
+  function toggleMenu(open) {
+    btnMenu.setAttribute('aria-expanded', open);
+    btnMenu.setAttribute('aria-label', open ? '전체 메뉴 닫기' : '전체 메뉴 열기');
+    allMenu.classList.toggle('is-open', open);
+    document.body.classList.toggle('menu-open', open);
+    if (open) allMenu.querySelector('a').focus();
+  }
+
+  btnMenu.addEventListener('click', () => {
+    toggleMenu(btnMenu.getAttribute('aria-expanded') !== 'true');
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && allMenu.classList.contains('is-open')) {
+      toggleMenu(false);
+      btnMenu.focus();
+    }
+  });
+</script>
+</body>
+</html>

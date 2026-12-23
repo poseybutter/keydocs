@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>게시판 목록</title>
+<style>
+  body { font-family: sans-serif; padding: 40px; }
+  table { width: 100%; max-width: 800px; border-collapse: collapse; }
+  th, td { padding: 12px 8px; border-bottom: 1px solid #ddd; text-align: center; }
+  td.title { text-align: left; }
+  thead th { background: #f3f4f6; }
+</style>
+</head>
+<body>
+<table>
+  <caption class="blind" style="position:absolute;left:-9999px">게시판 목록</caption>
+  <thead>
+    <tr><th scope="col">번호</th><th scope="col">제목</th><th scope="col">작성자</th><th scope="col">작성일</th></tr>
+  </thead>
+  <tbody id="boardList">
+    <tr><td colspan="4">불러오는 중...</td></tr>
+  </tbody>
+</table>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+(function ($) {
+  'use strict';
+
+  var CONFIG = { url: '/api/board/list.json' }; // 실제 API 주소로 교체
+  var $list = $('#boardList');
+
+  // XSS 방지용 이스케이프
+  function esc(str) {
+    return $('<div>').text(str == null ? '' : str).html();
+  }
+
+  function render(items) {
+    if (!items || !items.length) {
+      $list.html('<tr><td colspan="4">등록된 게시글이 없습니다.</td></tr>');
+      return;
+    }
+    var html = $.map(items, function (it) {
+      return '<tr>' +
+        '<td>' + esc(it.id) + '</td>' +
+        '<td class="title"><a href="/board/view?id=' + encodeURIComponent(it.id) + '">' + esc(it.title) + '</a></td>' +
+        '<td>' + esc(it.writer) + '</td>' +
+        '<td>' + esc(it.date) + '</td>' +
+        '</tr>';
+    }).join('');
+    $list.html(html);
+  }
+
+  $.ajax({
+    url: CONFIG.url,
+    method: 'GET',
+    dataType: 'json',
+    timeout: 10000,
+  })
+    .done(function (res) {
+      // 응답이 배열이거나 { list: [] } 형태 모두 대응
+      render($.isArray(res) ? res : res.list);
+    })
+    .fail(function (xhr, status) {
+      $list.html('<tr><td colspan="4">목록을 불러오지 못했습니다.</td></tr>');
+      alert(status === 'timeout'
+        ? '응답 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요.'
+        : '게시판 목록을 불러오지 못했습니다. (' + xhr.status + ')');
+    });
+})(jQuery);
+</script>
+</body>
+</html>

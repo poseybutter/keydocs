@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실적 카운트업</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  ul { list-style: none; }
+  body { font-family: 'Pretendard', 'Malgun Gothic', sans-serif; }
+  .intro { height: 100vh; display: flex; align-items: center; justify-content: center; background: #f0f5ff; font-size: 28px; }
+  .stats { padding: 120px 20px; text-align: center; }
+  .stats h2 { font-size: 36px; margin-bottom: 12px; }
+  .stats .desc { color: #666; margin-bottom: 60px; }
+  .stats ul { display: flex; justify-content: center; gap: 60px; flex-wrap: wrap; }
+  .stats li { min-width: 180px; }
+  .stats .num { font-size: 56px; font-weight: 800; color: #0066ff; }
+  .stats .unit { font-size: 24px; margin-left: 4px; color: #0066ff; }
+  .stats .label { margin-top: 8px; font-size: 18px; }
+  .after { height: 80vh; background: #222; }
+</style>
+</head>
+<body>
+<div class="intro">아래로 스크롤하세요</div>
+
+<section class="stats">
+  <h2 class="reveal">숫자로 보는 우리의 성과</h2>
+  <p class="desc reveal">고객과 함께 만들어온 결과입니다</p>
+  <ul>
+    <li class="reveal"><span class="num" data-target="1250">0</span><span class="unit">+</span><p class="label">누적 프로젝트</p></li>
+    <li class="reveal"><span class="num" data-target="98">0</span><span class="unit">%</span><p class="label">고객 만족도</p></li>
+    <li class="reveal"><span class="num" data-target="320">0</span><span class="unit">개사</span><p class="label">파트너사</p></li>
+    <li class="reveal"><span class="num" data-target="15">0</span><span class="unit">년</span><p class="label">업력</p></li>
+  </ul>
+</section>
+<div class="after"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+
+  // 섹션 등장 효과
+  gsap.from('.stats .reveal', {
+    y: 50,
+    opacity: 0,
+    duration: 0.8,
+    stagger: 0.15,
+    ease: 'power2.out',
+    scrollTrigger: {
+      trigger: '.stats',
+      start: 'top 75%',
+      once: true
+    }
+  });
+
+  // 숫자 카운트업
+  document.querySelectorAll('.stats .num').forEach((el) => {
+    const obj = { val: 0 };
+    gsap.to(obj, {
+      val: Number(el.dataset.target),
+      duration: 2,
+      ease: 'power1.out',
+      onUpdate: () => { el.textContent = Math.round(obj.val).toLocaleString(); },
+      scrollTrigger: {
+        trigger: '.stats ul',
+        start: 'top 80%',
+        once: true
+      }
+    });
+  });
+</script>
+</body>
+</html>

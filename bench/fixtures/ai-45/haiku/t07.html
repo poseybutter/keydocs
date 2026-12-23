@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모달 팝업</title>
+<style>
+  body { margin: 0; font-family: sans-serif; }
+  body.is-locked { overflow: hidden; }
+  .page { height: 2000px; padding: 40px; }
+  .btn-open { padding: 12px 20px; border: 0; background: #0066ff; color: #fff; border-radius: 8px; cursor: pointer; }
+
+  .modal { position: fixed; inset: 0; z-index: 1000; display: none; align-items: center; justify-content: center; }
+  .modal.is-open { display: flex; }
+  .modal__dim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.5); }
+  .modal__box { position: relative; width: min(480px, calc(100% - 32px)); max-height: 80vh; overflow: auto; padding: 24px; background: #fff; border-radius: 16px; }
+  .modal__close { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border: 0; background: none; font-size: 24px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="page">
+  <button type="button" class="btn-open" data-modal-open="#modal-1">모달 열기</button>
+</div>
+
+<div class="modal" id="modal-1" role="dialog" aria-modal="true" aria-labelledby="modal-1-title" aria-hidden="true">
+  <div class="modal__dim" data-modal-close></div>
+  <div class="modal__box">
+    <button type="button" class="modal__close" data-modal-close aria-label="닫기">&times;</button>
+    <h2 id="modal-1-title">알림</h2>
+    <p>모달 내용입니다. 배경을 누르거나 ESC 키로 닫을 수 있습니다.</p>
+  </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+  $(function () {
+    var $lastFocus = null;
+    var $openModal = null;
+
+    function openModal($modal) {
+      $lastFocus = $(document.activeElement);
+      $openModal = $modal;
+
+      // 스크롤 막기 (스크롤바 사라지며 흔들리지 않게 여백 보정)
+      var scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+      $('body').addClass('is-locked').css('padding-right', scrollbarWidth + 'px');
+
+      $modal.addClass('is-open').attr('aria-hidden', 'false');
+      $modal.find('.modal__close').trigger('focus');
+    }
+
+    function closeModal() {
+      if (!$openModal) return;
+
+      $openModal.removeClass('is-open').attr('aria-hidden', 'true');
+      $openModal = null;
+
+      $('body').removeClass('is-locked').css('padding-right', '');
+
+      // 닫으면 열었던 버튼으로 포커스 복귀
+      if ($lastFocus) $lastFocus.trigger('focus');
+    }
+
+    $('[data-modal-open]').on('click', function () {
+      openModal($($(this).data('modal-open')));
+    });
+
+    // 닫기 버튼 · 배경 클릭
+    $(document).on('click', '[data-modal-close]', closeModal);
+
+    // ESC 키
+    $(document).on('keydown.modal', function (e) {
+      if (e.key === 'Escape' && $openModal) closeModal();
+    });
+  });
+</script>
+</body>
+</html>

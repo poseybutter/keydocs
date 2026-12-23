@@ -1,0 +1,120 @@
+// =====================================================
+// 파일 구성 (한 파일에 이어 붙여 둠. 실제로는 나눠서 저장)
+//   styles/abstracts/_variables.scss
+//   styles/abstracts/_mixins.scss
+//   styles/abstracts/_index.scss
+//   styles/components/_card.scss  (불러다 쓰는 예시)
+// =====================================================
+
+
+// ----- styles/abstracts/_variables.scss -----
+@use "sass:map";
+
+// 색상
+$color-primary: #0066ff;
+$color-secondary: #00b386;
+$color-danger: #e5484d;
+$color-text: #191f28;
+$color-text-sub: #6b7684;
+$color-line: #e5e8eb;
+$color-bg: #ffffff;
+$color-bg-gray: #f4f6fa;
+
+// 폰트
+$font-family-base: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+$font-family-mono: "SFMono-Regular", Consolas, monospace;
+
+$font-size: (
+  xs: 12px,
+  sm: 14px,
+  md: 16px,
+  lg: 18px,
+  xl: 24px,
+  xxl: 32px,
+);
+
+$font-weight-regular: 400;
+$font-weight-medium: 500;
+$font-weight-bold: 700;
+
+// 브레이크포인트 (max-width 기준)
+$breakpoints: (
+  pc: 1280px,
+  tablet: 1024px,
+  mobile: 767px,
+  small: 375px,
+);
+
+
+// ----- styles/abstracts/_mixins.scss -----
+// @use "sass:map";
+// @use "variables" as *;
+
+// 미디어쿼리: 데스크톱 퍼스트 (max-width)
+@mixin mq($key) {
+  @if not map.has-key($breakpoints, $key) {
+    @error "없는 브레이크포인트: #{$key}. 사용 가능: #{map.keys($breakpoints)}";
+  }
+  @media (max-width: map.get($breakpoints, $key)) {
+    @content;
+  }
+}
+
+// 모바일 퍼스트가 필요할 때 (min-width)
+@mixin mq-up($key) {
+  @if not map.has-key($breakpoints, $key) {
+    @error "없는 브레이크포인트: #{$key}";
+  }
+  @media (min-width: map.get($breakpoints, $key) + 1px) {
+    @content;
+  }
+}
+
+@function fs($key) {
+  @return map.get($font-size, $key);
+}
+
+
+// ----- styles/abstracts/_index.scss -----
+// @forward "variables";
+// @forward "mixins";
+
+
+// ----- styles/components/_card.scss (사용 예시) -----
+// @use "../abstracts" as *;
+
+.card {
+  padding: 32px;
+  border: 1px solid $color-line;
+  border-radius: 16px;
+  background: $color-bg;
+  font-family: $font-family-base;
+  color: $color-text;
+
+  &__title {
+    font-size: fs(xl);
+    font-weight: $font-weight-bold;
+  }
+
+  &__desc {
+    margin-top: 8px;
+    font-size: fs(md);
+    color: $color-text-sub;
+  }
+
+  @include mq(tablet) {
+    padding: 24px;
+  }
+
+  @include mq(mobile) {
+    padding: 16px;
+
+    &__title {
+      font-size: fs(lg);
+    }
+
+    &__desc {
+      font-size: fs(sm);
+    }
+  }
+}

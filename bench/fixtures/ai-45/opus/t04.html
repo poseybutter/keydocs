@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lenis + ScrollTrigger</title>
+<link rel="stylesheet" href="https://unpkg.com/lenis@1.1.13/dist/lenis.css">
+<style>
+  body { margin: 0; font-family: sans-serif; }
+  .section { min-height: 100vh; display: flex; align-items: center; justify-content: center; font-size: 32px; }
+  .section:nth-child(even) { background: #f4f6fa; }
+  .box { width: 120px; height: 120px; background: #0066ff; border-radius: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <section class="section">스크롤 내려보기</section>
+  <section class="section"><div class="box js-box"></div></section>
+  <section class="section">끝</section>
+</main>
+
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+
+  const lenis = new Lenis({
+    duration: 1.2,
+    smoothWheel: true,
+  });
+
+  // Lenis 스크롤 때마다 ScrollTrigger 위치 갱신
+  lenis.on('scroll', ScrollTrigger.update);
+
+  // GSAP ticker 하나로 Lenis 구동 (rAF 따로 안 돌림)
+  gsap.ticker.add((time) => {
+    lenis.raf(time * 1000);
+  });
+  gsap.ticker.lagSmoothing(0);
+
+  // 예시 애니메이션
+  gsap.to('.js-box', {
+    rotation: 360,
+    x: 200,
+    scrollTrigger: {
+      trigger: '.js-box',
+      start: 'top 80%',
+      end: 'top 20%',
+      scrub: true,
+    },
+  });
+
+  // 앵커 링크도 Lenis로 이동
+  document.querySelectorAll('a[href^="#"]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (!target) return;
+      e.preventDefault();
+      lenis.scrollTo(target);
+    });
+  });
+</script>
+</body>
+</html>
