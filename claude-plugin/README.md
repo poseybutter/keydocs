@@ -20,7 +20,7 @@ Node 18 이상 필요
 | 종류 | 예 |
 |---|---|
 | 옛 문법 · 삭제된 API | `$.isArray()` · `$.proxy()` · GSAP `className` · Swiper `loopedSlides` · Sass `@import` |
-| 프로젝트 버전에 없는 옵션 | Swiper 8 프로젝트에 v9 이후 옵션 |
+| 프로젝트 버전에 없는 옵션 | Swiper 8 프로젝트에 `loopAddBlankSlides` (Swiper 11부터). Swiper 6~14 공식 타입 내장이라 `node_modules` 없어도 |
 | 옵션 오타 | `sslidesPerView` |
 | 기준보다 낮은 라이브러리 | CDN으로 Swiper 11을 새로 불러옴 (기준 v14 · `keydocs.json`으로 변경) |
 

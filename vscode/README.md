@@ -68,7 +68,8 @@ $(".a").bind("click", fn)                    // → .on()
 
 - `baseline`: 버전을 못 찾은 파일은 이 버전으로 검사 (`node_modules`에서 찾은 버전이 우선)
 - `rules`: `off` · `info` · `warning`. 규칙 이름은 밑줄 설명 끝 `[규칙]`
-- 개인 기본값은 설정 `keydocs.baseline` · `keydocs.rules`. `keydocs.json`이 있으면 그쪽이 우선
+- 개인 기본값은 설정 `keydocs.baseline` (라이브러리마다, Swiper는 드롭다운) · `keydocs.rules`. `keydocs.json`이 있으면 그쪽이 우선
+- Swiper 6~14 공식 타입 내장: `node_modules`가 없어도 그 버전에 없는 옵션에 밑줄
 
 ![TweenMax 옛 문법 밑줄 · 설명](media/screenshots/editor-lint.png)
 
@@ -121,7 +122,7 @@ Suggestions inside Swiper · GSAP · Lenis option objects, with hover docs.
 
 Underlines old syntax, options newer than your installed version, and typos. Quick fix with **Ctrl+.** Turn off with `keydocs.lint.enable`.
 
-Set a project baseline version or turn rules off with `keydocs.json` in the project folder (autocompletes in the editor), or `keydocs.baseline` · `keydocs.rules` in settings. `keydocs.json` wins.
+Set a project baseline version or turn rules off with `keydocs.json` in the project folder (autocompletes in the editor), or `keydocs.baseline` · `keydocs.rules` in settings. Official Swiper 6–14 option types are built in, so unknown options are caught without `node_modules`. `keydocs.json` wins.
 
 ```json
 { "baseline": { "swiper": "11" }, "rules": { "typo": "off" } }
