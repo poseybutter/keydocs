@@ -7445,7 +7445,7 @@ function sessionContext(libs, config) {
 	return text;
 }
 // src/cli.ts
-/** 안 들어가는 폴더: 설치물 · 빌드 결과. 점(.)으로 시작하는 폴더(.git · .metadata 같은 도구 폴더)도 */
+/** 안 들어가는 폴더: 설치물 · 빌드 결과 · 테스트 샘플(fixtures, 실제 페이지가 아님). 점(.)으로 시작하는 폴더(.git · .metadata 같은 도구 폴더)도. 검사 경로로 직접 주면 검사 */
 var SKIP_DIRS = /* @__PURE__ */ new Set([
 	"node_modules",
 	"dist",
@@ -7453,7 +7453,9 @@ var SKIP_DIRS = /* @__PURE__ */ new Set([
 	"out",
 	"coverage",
 	"vendor",
-	"target"
+	"target",
+	"fixtures",
+	"__fixtures__"
 ]);
 var skipDir = (name) => SKIP_DIRS.has(name) || name.startsWith(".");
 /** 이보다 큰 파일은 번들 · 생성물로 보고 건너뜀 */
@@ -7754,9 +7756,10 @@ async function runHook() {
 /** 프로젝트로 보기 어려운 곳(홈 · 드라이브 맨 위)은 안 훑어요: 세션 시작이 느려지지 않게 */
 var tooBroad = (root) => (0, node_path.resolve)(root) === (0, node_path.resolve)((0, node_os.homedir)()) || (0, node_path.dirname)((0, node_path.resolve)(root)) === (0, node_path.resolve)(root);
 async function projectInfo(root) {
+	const npm = await nodeFs.readText((0, node_path.join)(root, "package.json")) !== void 0;
 	const [index, installed, config] = await Promise.all([
 		cachedIndex(root),
-		installedVersions(nodeFs, root),
+		npm ? installedVersions(nodeFs, root) : {},
 		findConfig(nodeFs, root)
 	]);
 	return {
