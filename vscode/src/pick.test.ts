@@ -23,9 +23,7 @@ describe("findPicks", () => {
     expect(methods).toEqual([]);
   });
   it("SCSS 변수($lines)는 스니펫 변수로 안 바뀌게 이스케이프해요", () => {
-    const p = findPicks("", "mac").find((i) => i.id === "scss-ellipsis");
-    expect(p?.action.type === "snippet" && p.action.code.includes("\\$lines")).toBe(true);
-    expect(p?.detail).toBe("@mixin ellipsis($lines: 1) {");
+    expect(snippetCode("@mixin ellipsis($lines: 1) {")).toBe("@mixin ellipsis(\\$lines: 1) {");
   });
   it("자리 표시자는 그대로 두고 나머지 $만 이스케이프해요", () => {
     expect(snippetCode("delay: ${1:3000}, $0 $color")).toBe("delay: ${1:3000}, $0 \\$color");

@@ -22,7 +22,7 @@ const isHttps = (s: string) => {
 };
 
 /** 접두어 → 라이브러리 (스니펫 prefix는 라이브러리와 맞아야 함) */
-const PREFIX: Record<string, Library> = { sw: "swiper", gs: "gsap", ln: "lenis", mx: "sass", jq: "jquery" };
+const PREFIX: Record<string, Library> = { sw: "swiper", gs: "gsap", ln: "lenis", jq: "jquery" };
 
 describe("데이터 스키마", () => {
   it("JSON으로 바꿔도 그대로예요 (함수·순환 참조 없음)", () => {
@@ -108,7 +108,7 @@ describe("스니펫 접두어", () => {
     expect(prefixes.filter((p, i) => prefixes.indexOf(p) !== i)).toEqual([]);
   });
 
-  it("접두어는 sw- gs- ln- mx- jq- 중 하나이고 라이브러리와 맞아요", () => {
+  it("접두어는 sw- gs- ln- jq- 중 하나이고 라이브러리와 맞아요", () => {
     const wrong = snippets.filter((s) => {
       if (!s.prefix) return false;
       const m = /^([a-z]+)-[a-z0-9-]+$/.exec(s.prefix);

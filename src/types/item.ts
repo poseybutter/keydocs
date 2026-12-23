@@ -79,9 +79,9 @@ export type SnippetItem = Base & {
   preview?: string;
   library?: LibraryRef;
   docsUrl?: string;
-  /** 카테고리 안 소제목. 예: "자주 쓰는 믹스인" */
+  /** 카테고리 안 소제목. 예: "뼈대 코드" */
   group?: string;
-  /** 에디터 자동완성 접두어. sw- gs- ln- mx- jq- (Emmet은 에디터에 내장이라 없음) */
+  /** 에디터 자동완성 접두어. sw- gs- ln- jq- (Emmet은 에디터에 내장이라 없음) */
   prefix?: string;
   /** "convention"(팀 컨벤션), "a11y" 등 */
   tags?: string[];

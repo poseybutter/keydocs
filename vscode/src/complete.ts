@@ -52,7 +52,7 @@ export function entryDocs(e: OptionEntry, os: Os): string {
     .join("\n\n");
 }
 
-/** 접두어로 넣는 스니펫 (sw-init · gs-to · mx-ellipsis …) */
+/** 접두어로 넣는 스니펫 (sw-init · gs-to · ln-init …) */
 const PREFIX_SNIPPETS = allItems.filter((i): i is SnippetItem => i.kind === "snippet" && i.prefix !== undefined);
 
 /** 이 자리에 맞는 접두어 스니펫. js 자리엔 ts 스니펫도 */

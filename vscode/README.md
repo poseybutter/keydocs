@@ -29,9 +29,9 @@
 
 ## 뼈대 코드
 
-`sw` · `gs` · `ln` · `mx` 입력 → 뼈대 목록. 넣으면 옵션 객체 안에서 바로 옵션 목록
+`sw` · `gs` · `ln` 입력 → 뼈대 목록. 넣으면 옵션 객체 안에서 바로 옵션 목록
 
-`sw-init` `sw-nav` `sw-import` `sw-html` · `gs-to` `gs-from` `gs-fromto` `gs-tl` `gs-st` `gs-import` · `ln-init` `ln-gsap` `ln-import` · `mx-blind` `mx-ellipsis` `mx-hover` `mx-focus`
+`sw-init` `sw-nav` `sw-import` `sw-html` · `gs-to` `gs-from` `gs-fromto` `gs-tl` `gs-st` `gs-import` · `ln-init` `ln-gsap` `ln-import`
 
 ## 옵션 자동완성
 
