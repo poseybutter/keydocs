@@ -2,9 +2,10 @@
 // 파일 읽기 · 폴더 돌기는 cli.ts (Node), 여기는 vitest로 테스트하는 순수 함수만
 import { allItems } from "../../src/data";
 import { compareVersions, parseRange } from "../../src/lib/version";
+import { a11yFindings } from "./a11y";
 import { withBuiltinTypes } from "./builtin";
 import { applyRules, baselineVersions, type KeydocsConfig } from "./config";
-import { LIB_LABEL, lint, scriptOnly, type Finding, type LintLang } from "./lint";
+import { LIB_LABEL, lint, markupFindings, scriptOnly, type Finding, type LintLang } from "./lint";
 import type { Project } from "./project";
 import { scriptSrcsAt, shownVersion, VENDOR_LIBS, type Detected, type Found, type VendorLib } from "./vendor";
 
@@ -121,7 +122,10 @@ export function checkText(file: string, raw: string, project: Project = {}, opts
   // 기준 버전은 맨 아래: 페이지 · node_modules에서 실제로 찾은 버전이 우선
   const installed = { ...baselineVersions(opts.config?.baseline ?? {}), ...project.installed };
   // 설치된 .d.ts가 없으면 내장 공식 타입 (그 버전 메이저, 버전 모르면 전부 합친 것)
-  const findings = lint(kind.markup ? scriptOnly(text) : text, withBuiltinTypes({ lang: kind.lang, ...project, installed }));
+  const script = kind.markup ? scriptOnly(text) : text;
+  const findings = lint(script, withBuiltinTypes({ lang: kind.lang, ...project, installed }));
+  if (kind.markup) findings.push(...markupFindings(text, { lang: kind.lang, installed }));
+  if (kind.lang !== "scss") findings.push(...a11yFindings(text, script));
   if (kind.markup && opts.resolveSrc) findings.push(...behindFindings(text, opts.resolveSrc, opts.config));
   const at = positioner(text);
   return applyRules(findings, opts.config?.rules ?? {})

@@ -1704,7 +1704,7 @@ var DOCS$4 = "https://swiperjs.com/swiper-api";
 *   slidesPerView → #param-slidesPerView, autoplay.delay → #param-autoplay-delay
 * 메서드·속성·이벤트, 이름을 여러 개 묶은 건 규칙이 달라서 여기 따로 적어요 (swiperjs.com/swiper-api에서 확인)
 */
-var ANCHOR = {
+var ANCHOR$1 = {
 	enabled: "param-enabled",
 	observer: "param-observer",
 	"play-stop": "method-swiper-autoplay-start",
@@ -1726,7 +1726,7 @@ var ANCHOR = {
 var PAGE = { element: "https://swiperjs.com/element" };
 function docsUrl(id, name) {
 	if (PAGE[id]) return PAGE[id];
-	const anchor = ANCHOR[id] ?? (/^[A-Za-z0-9.]+$/.test(name) ? `param-${name.replace(/\./g, "-")}` : void 0);
+	const anchor = ANCHOR$1[id] ?? (/^[A-Za-z0-9.]+$/.test(name) ? `param-${name.replace(/\./g, "-")}` : void 0);
 	return anchor ? `${DOCS$4}#${anchor}` : DOCS$4;
 }
 /**
@@ -1735,6 +1735,7 @@ function docsUrl(id, name) {
 * 여러 개 묶은 건 전부 쓸 수 있는 버전
 */
 var SINCE$5 = {
+	"container-class": "7.0.0",
 	"auto-height": "3.2.5",
 	parallax: "3.0.3",
 	a11y: "3.0.5",
@@ -1784,6 +1785,23 @@ var auto = make$6("자동재생 · autoplay");
 var page = make$6("페이지네이션 · 내비게이션");
 var etc = make$6("기능 · 이벤트");
 var options$2 = [
+	{
+		...base("container-class", ".swiper", "바깥 컨테이너 클래스 (v7 전에는 .swiper-container)", {
+			type: "CSS 클래스",
+			note: "v7.0.0부터 swiper-container → swiper. swiper-wrapper · swiper-slide는 그대로. 옛 클래스만 쓰면 swiper.css가 안 먹어서 레이아웃이 깨짐. <swiper-container> 태그(Swiper Element)는 이름만 같은 다른 것",
+			kw: [
+				"swiper-container",
+				"컨테이너",
+				"클래스",
+				"마크업",
+				"구조",
+				"wrapper",
+				"v7",
+				"업그레이드"
+			]
+		}),
+		docsUrl: "https://swiperjs.com/get-started#add-swiper-html-layout"
+	},
 	base("per-view", "slidesPerView", "한 화면에 보이는 슬라이드 수", {
 		type: "number | \"auto\"",
 		def: "1",
@@ -2257,7 +2275,7 @@ var options$2 = [
 	}),
 	etc("element", "<swiper-container>", "Swiper Element (웹 컴포넌트)", {
 		type: "HTML",
-		note: "register()를 한 번 부르고 옵션은 slides-per-view=\"3\"처럼 속성으로 지정. 스타일은 Shadow DOM이라 injectStyles나 ::part()로 바꾸기",
+		note: "register()를 한 번 부르고 옵션은 slides-per-view=\"3\"처럼 속성으로 지정. 스타일은 Shadow DOM이라 injectStyles나 ::part()로 바꾸기. v6 이하의 .swiper-container 클래스와는 이름만 같은 다른 것",
 		kw: [
 			"web component",
 			"웹 컴포넌트",
@@ -2401,7 +2419,7 @@ import "swiper/css/pagination";`, [
 		"slide"
 	], {
 		lang: "html",
-		note: "swiper · swiper-wrapper · swiper-slide 클래스는 필수",
+		note: "swiper · swiper-wrapper · swiper-slide 클래스는 필수. v7 전에는 바깥 클래스가 swiper-container (wrapper · slide는 그대로)",
 		anchor: "add-swiper-html-layout"
 	})
 ], ...options$2];
@@ -3042,7 +3060,7 @@ gsap.registerPlugin(ScrollTrigger);`, [
 		"npm",
 		"registerPlugin",
 		"플러그인 등록"
-	], { docsUrl: "https://github.com/greensock/GSAP#readme" })
+	], { docsUrl: "https://github.com/greensock/GSAP#npm" })
 ], ...options$1];
 // ../src/data/lenis.ts
 /**
@@ -3061,6 +3079,19 @@ var SINCE$3 = {
 	css: "1.1.9",
 	"auto-raf": "1.1.15",
 	anchors: "1.1.19"
+};
+var GH = "https://github.com/darkroomengineering/lenis";
+/** README 제목 앵커 (2026-12-23 README 확인). 없으면 옵션 표 #settings */
+var ANCHOR = {
+	setup: "gsap-scrolltrigger",
+	anchor: "methods",
+	stop: "methods",
+	prevent: "using-html-attributes",
+	"prevent-wheel-touch": "using-html-attributes",
+	"stopped-class": "recommended-css",
+	package: "installation",
+	css: "recommended-css",
+	react: "packages"
 };
 var make$4 = (group) => (id, name, title, o = {}) => ({
 	kind: "option",
@@ -3084,7 +3115,7 @@ var make$4 = (group) => (id, name, title, o = {}) => ({
 		name: "lenis",
 		versionRange: ">=1 <2"
 	},
-	docsUrl: "https://github.com/darkroomengineering/lenis"
+	docsUrl: `${GH}#${ANCHOR[id] ?? "settings"}`
 });
 var op = make$4("옵션");
 var fn = make$4("메서드 · 연동");
@@ -3308,7 +3339,77 @@ import "lenis/dist/lenis.css";`, [
 	], { docsUrl: "https://github.com/darkroomengineering/lenis#installation" })
 ], ...options];
 // ../src/data/scss.ts
-var DOCS$2 = "https://sass-lang.com/documentation/";
+var S = "https://sass-lang.com/documentation/";
+var MDN$1 = "https://developer.mozilla.org/en-US/docs/Web/CSS/";
+/** 항목 id → 공식 문서 위치(#앵커까지). sass-lang.com 페이지에서 앵커 확인 (2026-12-23, npm run check:links). CSS 기능은 MDN */
+var DOCS$2 = {
+	use: `${S}at-rules/use/`,
+	"use-as-star": `${S}at-rules/use/#choosing-a-namespace`,
+	"use-as": `${S}at-rules/use/#choosing-a-namespace`,
+	"use-with": `${S}at-rules/use/#configuration`,
+	default: `${S}variables/#default-values`,
+	forward: `${S}at-rules/forward/`,
+	"forward-show": `${S}at-rules/forward/#controlling-visibility`,
+	"forward-prefix": `${S}at-rules/forward/#adding-a-prefix`,
+	partial: `${S}at-rules/use/#partials`,
+	index: `${S}at-rules/use/#index-files`,
+	private: `${S}at-rules/use/#private-members`,
+	import: `${S}at-rules/import/`,
+	amp: `${S}style-rules/parent-selector/`,
+	bem: `${S}style-rules/parent-selector/#adding-suffixes`,
+	sibling: `${S}style-rules/parent-selector/`,
+	context: `${S}style-rules/parent-selector/`,
+	"at-root": `${S}at-rules/at-root/`,
+	placeholder: `${S}style-rules/placeholder-selectors/`,
+	extend: `${S}at-rules/extend/`,
+	mixin: `${S}at-rules/mixin/`,
+	content: `${S}at-rules/mixin/#content-blocks`,
+	"content-using": `${S}at-rules/mixin/#passing-arguments-to-content-blocks`,
+	apply: `${S}modules/meta/#apply`,
+	call: `${S}modules/meta/#call`,
+	"arg-default": `${S}at-rules/mixin/#optional-arguments`,
+	"keyword-arg": `${S}at-rules/mixin/#keyword-arguments`,
+	"rest-arg": `${S}at-rules/mixin/#taking-arbitrary-arguments`,
+	function: `${S}at-rules/function/`,
+	debug: `${S}at-rules/debug/`,
+	if: `${S}at-rules/control/if/`,
+	each: `${S}at-rules/control/each/`,
+	for: `${S}at-rules/control/for/`,
+	while: `${S}at-rules/control/while/`,
+	var: `${S}variables/#scope`,
+	interp: `${S}interpolation/`,
+	"math-div": `${S}modules/math/#div`,
+	"map-get": `${S}modules/map/#get`,
+	"map-merge": `${S}modules/map/#merge`,
+	"map-deep": `${S}modules/map/#get`,
+	"map-set": `${S}modules/map/#set`,
+	"map-deep-merge": `${S}modules/map/#deep-merge`,
+	"map-keys": `${S}modules/map/#keys`,
+	"map-has": `${S}modules/map/#has-key`,
+	"list-append": `${S}modules/list/#append`,
+	"list-length": `${S}modules/list/#length`,
+	nth: `${S}modules/list/#nth`,
+	"math-etc": `${S}modules/math/#round`,
+	string: `${S}modules/string/#index`,
+	"load-css": `${S}modules/meta/#load-css`,
+	"color-adjust": `${S}modules/color/#adjust`,
+	"color-scale": `${S}modules/color/#scale`,
+	"color-change": `${S}modules/color/#change`,
+	"color-channel": `${S}modules/color/#channel`,
+	"color-space": `${S}modules/color/#to-space`,
+	oklch: `${S}values/colors/`,
+	"color-mix": `${S}modules/color/#mix`,
+	"mixed-decls": `${S}breaking-changes/mixed-decls/`,
+	calc: `${S}values/calculations/`,
+	container: `${MDN$1}@container`,
+	layer: `${MDN$1}@layer`,
+	has: `${MDN$1}:has`,
+	property: `${MDN$1}@property`,
+	migrator: `${S}cli/migrator/#module`,
+	"additional-data": "https://vite.dev/config/shared-options.html#css-preprocessoroptions",
+	embedded: "https://github.com/sass/embedded-host-node#usage",
+	comment: `${S}syntax/comments/`
+};
 /**
 * 처음 들어온 Dart Sass 버전. sass-lang.com 문서의 Compatibility 표 + dart-sass CHANGELOG 기준 (2026-12-07 확인).
 * sass:map 같은 내장 모듈 함수는 모듈 시스템이 들어온 1.23.0부터. 여러 개 묶은 건 전부 쓸 수 있는 버전.
@@ -3364,7 +3465,7 @@ var make$3 = (group) => (id, name, title, o = {}) => ({
 		name: "sass",
 		versionRange: ">=1 <2"
 	},
-	docsUrl: DOCS$2
+	docsUrl: DOCS$2[id]
 });
 var mod = make$3("모듈");
 var sel = make$3("선택자");
@@ -5277,6 +5378,273 @@ function compareVersions(a, b) {
 	}
 	return 0;
 }
+// src/context.ts
+/** 괄호 앞 글자 끝이 이 모양이면 그 괄호 안 객체가 옵션 객체 */
+var CALLS = [
+	[/\bnew\s+Swiper\s*$/, "swiper"],
+	[/\bnew\s+Lenis\s*$/, "lenis"],
+	[/\bScrollTrigger\s*\.\s*create\s*$/, "gsap.scrollTrigger"],
+	[/[\w$)]\s*\.\s*(?:to|from|fromTo)\s*$/, "gsap"],
+	[/\bgsap\s*\.\s*set\s*$/, "gsap"]
+];
+/** 객체 안 키 이름 → 그 값 객체의 scope. 데이터로 못 정하는 것만 (나머지는 "부모.키") */
+var NESTED = { "gsap.scrollTrigger": "gsap.scrollTrigger" };
+/** 이 `{` 앞이 `키:`면 그 키 이름 (따옴표 키 · 숫자 키 포함) */
+var keyBefore = (before) => /(?:^|[{,\s])(?:["']([^"']+)["']|([\w$]+))\s*:\s*$/.exec(before)?.slice(1).find(Boolean);
+var WINDOW = 200;
+/** `{` 하나(stack[idx])가 어떤 옵션 객체인지. 키 값이면 부모를 거슬러 올라가요 */
+function scopeOf$1(text, stack, idx, known) {
+	const open = stack[idx];
+	if (open.ch !== "{") return void 0;
+	const key = keyBefore(text.slice(Math.max(0, open.at - WINDOW), open.at));
+	if (key !== void 0) {
+		if (idx === 0 || stack[idx - 1].ch !== "{") return void 0;
+		const parent = scopeOf$1(text, stack, idx - 1, known);
+		if (!parent) return void 0;
+		if (parent === "swiper.breakpoints") return "swiper";
+		const nested = NESTED[`${parent}.${key}`] ?? `${parent}.${key}`;
+		return known(nested) || nested === "swiper.breakpoints" ? nested : void 0;
+	}
+	if (idx === 0 || stack[idx - 1].ch !== "(") return void 0;
+	const callee = text.slice(Math.max(0, stack[idx - 1].at - WINDOW), stack[idx - 1].at);
+	return CALLS.find(([re]) => re.test(callee))?.[1];
+}
+/**
+* 주석은 공백으로, 문자열은 따옴표만 남기고 내용을 공백으로 (글자 위치 · 줄바꿈은 그대로).
+* keepStrings면 문자열 내용은 남겨요 (import 경로 · ease 이름 검사용)
+*/
+function mask(text, keepStrings = false) {
+	const out = text.split("");
+	const blank = (from, to) => {
+		for (let k = from; k < to; k++) if (out[k] !== "\n") out[k] = " ";
+	};
+	for (let i = 0; i < text.length; i++) {
+		const c = text[i];
+		if (c === "/" && text[i + 1] === "/") {
+			const end = text.indexOf("\n", i);
+			const to = end < 0 ? text.length : end;
+			blank(i, to);
+			i = to;
+		} else if (c === "/" && text[i + 1] === "*") {
+			const end = text.indexOf("*/", i + 2);
+			const to = end < 0 ? text.length : end + 2;
+			blank(i, to);
+			i = to - 1;
+		} else if (c === "\"" || c === "'" || c === "`") {
+			let j = i + 1;
+			while (j < text.length && text[j] !== c) {
+				if (text[j] === "\\") j++;
+				else if (text[j] === "\n" && c !== "`") break;
+				j++;
+			}
+			if (!keepStrings) blank(i + 1, Math.min(j, text.length));
+			i = j;
+		}
+	}
+	return out.join("");
+}
+/**
+* 파일 전체의 옵션 객체와 그 안에 바로 적은 키 위치.
+* masked는 mask()를 거친 글자 (문자열 · 주석 안 괄호에 안 걸리게)
+*/
+function scanObjects(masked, known) {
+	const stack = [];
+	const objs = [];
+	const result = [];
+	for (let i = 0; i < masked.length; i++) {
+		const c = masked[i];
+		if (c === "{" || c === "(" || c === "[") {
+			stack.push({
+				ch: c,
+				at: i
+			});
+			const scope = c === "{" ? scopeOf$1(masked, stack, stack.length - 1, known) : void 0;
+			const obj = scope && scope !== "swiper.breakpoints" ? {
+				scope,
+				keys: []
+			} : void 0;
+			objs.push(obj);
+			if (obj) result.push(obj);
+		} else if (c === "}" || c === ")" || c === "]") {
+			stack.pop();
+			objs.pop();
+		} else if (/[A-Za-z_$]/.test(c) && !/[\w$.]/.test(masked[i - 1] ?? "")) {
+			const name = /^[A-Za-z_$][\w$]*/.exec(masked.slice(i, i + 80))[0];
+			const obj = objs[objs.length - 1];
+			if (obj && /^\s*:/.test(masked.slice(i + name.length, i + name.length + 40)) && /[{,]\s*$/.test(masked.slice(Math.max(0, i - 40), i))) obj.keys.push({
+				name,
+				start: i,
+				end: i + name.length
+			});
+			i += name.length - 1;
+		}
+	}
+	return result;
+}
+// src/options.ts
+/** 옵션이 아닌 type (insert.ts의 NOT_OPTION과 같은 뜻) */
+var NOT_OPTION = /* @__PURE__ */ new Set([
+	"method",
+	"hook",
+	"event",
+	"plugin",
+	"info",
+	"component"
+]);
+/** 옵션이 아니라 인스턴스 속성: swiper.realIndex */
+var INSTANCE = /* @__PURE__ */ new Set([
+	"swiper",
+	"lenis",
+	"tl",
+	"gsap"
+]);
+/** "autoplay.delay" · "init: false" · "prevent: (node) => boolean" → 키 이름만 */
+var PIECE = /^([A-Za-z_$][\w$]*)(?:\.([A-Za-z_$][\w$]*))?(?:\s*:.*)?$/;
+function scopeOf(item, parent) {
+	if (item.category === "swiper") return parent ? `swiper.${parent}` : "swiper";
+	if (item.category === "gsap" && !parent) return item.group === "ScrollTrigger" ? "gsap.scrollTrigger" : "gsap";
+	if (item.category === "lenis" && !parent) return "lenis";
+}
+/** 데이터 한 줄 → 키 목록. 메서드 · 이벤트 · HTML 속성처럼 객체 키가 아닌 건 빈 배열 */
+function entriesOf(item) {
+	if (item.type !== void 0 && NOT_OPTION.has(item.type)) return [];
+	const pieces = item.name.split(" · ");
+	const types = item.type?.split(" · ");
+	const typeAt = (i) => types && types.length === pieces.length ? types[i] : item.type;
+	let prefix;
+	const out = [];
+	pieces.forEach((piece, i) => {
+		const m = PIECE.exec(piece.trim());
+		if (!m) return;
+		const [parent, key] = m[2] ? [m[1], m[2]] : [i > 0 ? prefix : void 0, m[1]];
+		if (i === 0) prefix = m[2] ? m[1] : void 0;
+		if (parent && INSTANCE.has(parent)) return;
+		const scope = scopeOf(item, parent);
+		if (!scope) return;
+		out.push({
+			scope,
+			key,
+			item,
+			type: typeAt(i),
+			def: pieces.length === 1 ? item.default : void 0
+		});
+	});
+	return out;
+}
+/** scope → 키 목록 (데이터 순서, 같은 키는 처음 것만: stagger와 "stagger: { each … }") */
+var OPTION_SCOPES = /* @__PURE__ */ new Map();
+for (const item of allItems) {
+	if (item.kind !== "option") continue;
+	for (const e of entriesOf(item)) {
+		const list = OPTION_SCOPES.get(e.scope) ?? [];
+		if (!list.some((x) => x.key === e.key)) list.push(e);
+		OPTION_SCOPES.set(e.scope, list);
+	}
+}
+// src/a11y.ts
+var A11Y_RULE_IDS = ["a11y-motion-stop"];
+/** WCAG 2.2.2 Pause, Stop, Hide (KWCAG "정지 기능 제공"과 같은 내용) */
+var PAUSE_STOP_HIDE = "https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html";
+/** 객체 키 뒤 값의 첫 단어 (autoplay: false → "false", autoplay: { … } → "{", repeat: -1 → "-1") */
+function valueAfter(masked, end) {
+	return /^\s*:\s*(-?[\w$.]+|\{)/.exec(masked.slice(end))?.[1] ?? "";
+}
+/** 정지 · 재생 버튼 글자 (버튼 안 글자 · aria-label · title) */
+var PAUSE_WORD = /정지|일시\s*정지|멈춤|재생|pause|stop|play/i;
+/** 멈추는 호출 */
+var STOP_CALL = /\.\s*(?:autoplay\s*\.\s*(?:stop|pause)|pause|stop)\s*\(|\bclearInterval\s*\(/g;
+/**
+* 사용자가 직접 멈출 수단이 있는지.
+* - 정지 · 재생 버튼(<button> 글자 · aria-label · title)
+* - click 처리 안에서 멈추는 호출
+* mouseenter · focusin · prefers-reduced-motion 안에서만 멈추는 건 아님 (마우스 · OS 설정 사용자만)
+*/
+function hasPauseControl(text, masked, withStrings) {
+	for (const m of text.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/gi)) {
+		const label = /aria-label\s*=\s*["']([^"']*)/i.exec(m[1])?.[1] ?? /title\s*=\s*["']([^"']*)/i.exec(m[1])?.[1] ?? m[2].replace(/<[^>]+>/g, "");
+		if (PAUSE_WORD.test(label)) return true;
+	}
+	if (/aria-label=\{[^}]*(?:정지|일시정지|재생|pause|play)/i.test(text)) return true;
+	const stops = [...masked.matchAll(STOP_CALL)];
+	if (!stops.length) return false;
+	for (const m of stops) {
+		const last = [...withStrings.slice(Math.max(0, m.index - 400), m.index).matchAll(/\b(click|onclick|onClick|mouseenter|mouseover|mouseleave|focusin|focus|hover|matches|change)\b/g)].at(-1)?.[1];
+		if (last === "click" || last === "onclick" || last === "onClick") return true;
+	}
+	return /(?:['"][^'"]*(?:play|stop|pause|toggle)[^'"]*['"]\s*\)|\b\w*(?:play|stop|pause|toggle)\w*)\s*\.\s*(?:on\(\s*['"]click|click\(|addEventListener\(\s*['"]click|onclick\s*=)/i.test(withStrings);
+}
+/**
+* Swiper 인스턴스를 다른 함수에 넘기는지 (on: { init() { swiperOption(".sel", this) } }).
+* 다른 파일의 공통 함수가 정지 버튼을 붙이는 구조라 이 파일만 보고는 판단 못 함 → 안 띄움
+*/
+var HANDS_OFF_SWIPER = /\binit\s*(?::\s*function\s*)?\([^)]*\)\s*\{[^}]*\b\w+\s*\([^)]*\bthis\b/;
+/** 자동으로 움직이는 것들의 위치 (Swiper autoplay · GSAP repeat: -1 · 롤링 setInterval · <video autoplay>) */
+function motions(text, masked) {
+	const out = [];
+	if (/swiper/i.test(text) || /gsap|TweenMax|TimelineMax/.test(text)) {
+		const known = (scope) => OPTION_SCOPES.has(scope) || scope === "swiper" || scope === "swiper.autoplay";
+		const objs = scanObjects(masked, known);
+		for (const obj of objs) {
+			if (obj.scope === "swiper" && !HANDS_OFF_SWIPER.test(masked)) {
+				const key = obj.keys.find((k) => k.name === "autoplay");
+				if (!key || valueAfter(masked, key.end) === "false") continue;
+				const noInteract = objs.find((o) => o.scope === "swiper.autoplay" && o.keys.some((k) => k.start > key.end && k.start < key.end + 400))?.keys.some((k) => k.name === "disableOnInteraction" && valueAfter(masked, k.end) === "false");
+				out.push({
+					start: key.start,
+					end: key.end,
+					what: "자동재생 슬라이드",
+					extra: noInteract ? "disableOnInteraction: false라 사용자가 조작해도 계속 넘어감" : void 0
+				});
+			}
+			if (obj.scope.startsWith("gsap")) {
+				const key = obj.keys.find((k) => k.name === "repeat");
+				if (key && valueAfter(masked, key.end) === "-1") out.push({
+					start: key.start,
+					end: key.end,
+					what: "끝없이 반복하는 애니메이션(repeat: -1)"
+				});
+			}
+		}
+	}
+	for (const m of masked.matchAll(/\bsetInterval\s*\(/g)) {
+		const around = masked.slice(Math.max(0, m.index - 300), m.index + 200);
+		if (/(?<!sc)roll|slide|ticker|carousel|banner|rotat|marquee/i.test(around)) out.push({
+			start: m.index,
+			end: m.index + 11,
+			what: "자동으로 넘어가는 롤링(setInterval)"
+		});
+	}
+	for (const m of text.matchAll(/<video\b[^>]*\bautoplay\b[^>]*>/gi)) {
+		if (/\bcontrols\b/i.test(m[0])) continue;
+		const at = m.index + m[0].search(/autoplay/i);
+		out.push({
+			start: at,
+			end: at + 8,
+			what: "자동재생 동영상(controls 없음)"
+		});
+	}
+	return out;
+}
+/** 자동으로 움직이는데 사용자가 멈출 수단 없음 (AI 60파일 중 15건 · 10건 해당). 버튼이 다른 파일에 있을 수 있어서 info */
+function motionStop(text, masked, withStrings) {
+	const list = motions(text, masked);
+	if (!list.length || hasPauseControl(text, masked, withStrings)) return [];
+	return list.map((m) => ({
+		start: m.start,
+		end: m.end,
+		severity: "info",
+		code: "a11y-motion-stop",
+		message: `${m.what}에 정지 · 재생 버튼 없음${m.extra ? `. ${m.extra}` : ""}. 마우스 올림 · OS 설정(reduced-motion)만으로는 부족, 키보드 · 스크린리더 사용자도 멈출 수 있어야 함 (KWCAG 정지 기능 제공 · WCAG 2.2.2)`,
+		docsUrl: PAUSE_STOP_HIDE
+	}));
+}
+/**
+* 파일 전체 접근성 검사. text는 원래 글자(마크업의 <button> · <video>용), script는 코드 부분
+* (마크업이면 scriptOnly 결과, 위치는 같음). 코드 판단은 script를 mask한 글자로
+*/
+function a11yFindings(text, script = text) {
+	return motionStop(text, mask(script), mask(script, true));
+}
 var builtin_types_default = { swiper: /* @__PURE__ */ JSON.parse("{\"6\":{\"version\":\"6.8.4\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"freeModeMinimumVelocity\",\"freeModeMomentum\",\"freeModeMomentumBounce\",\"freeModeMomentumBounceRatio\",\"freeModeMomentumRatio\",\"freeModeMomentumVelocityRatio\",\"freeModeSticky\",\"grabCursor\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"keyboard\",\"lazy\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopAdditionalSlides\",\"loopFillGroupWithBlank\",\"loopPreventsSlide\",\"loopedSlides\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"pagination\",\"parallax\",\"passiveListeners\",\"preloadImages\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideBlankClass\",\"slideClass\",\"slideDuplicateActiveClass\",\"slideDuplicateClass\",\"slideDuplicateNextClass\",\"slideDuplicatePrevClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerColumn\",\"slidesPerColumnFill\",\"slidesPerGroup\",\"slidesPerGroupSkip\",\"slidesPerView\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnImagesReady\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"watchSlidesVisibility\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"slideLabelMessage\",\"slideRole\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"slideShadows\",\"stretch\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\"],\"swiper.hashNavigation\":[\"replaceState\",\"watchState\"],\"swiper.history\":[\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\"],\"swiper.lazy\":[\"checkInView\",\"elementClass\",\"loadOnTransitionStart\",\"loadPrevNext\",\"loadPrevNextAmount\",\"loadedClass\",\"loadingClass\",\"preloaderClass\",\"scrollingElement\"],\"swiper.mousewheel\":[\"eventsTarget\",\"forceToAxis\",\"invert\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"disabledClass\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"modifierClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"hide\",\"lockClass\",\"snapOnRelease\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\"],\"swiper.zoom\":[\"containerClass\",\"maxRatio\",\"minRatio\",\"toggle\",\"zoomedSlideClass\"]}},\"7\":{\"version\":\"7.4.1\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"keyboard\",\"lazy\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopAdditionalSlides\",\"loopFillGroupWithBlank\",\"loopPreventsSlide\",\"loopedSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"pagination\",\"parallax\",\"passiveListeners\",\"preloadImages\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideBlankClass\",\"slideClass\",\"slideDuplicateActiveClass\",\"slideDuplicateClass\",\"slideDuplicateNextClass\",\"slideDuplicatePrevClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnImagesReady\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"slideLabelMessage\",\"slideRole\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\",\"transformEl\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\",\"transformEl\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\",\"transformEl\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\",\"transformEl\"],\"swiper.cardsEffect\":[\"slideShadows\",\"transformEl\"],\"swiper.hashNavigation\":[\"replaceState\",\"watchState\"],\"swiper.history\":[\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\"],\"swiper.lazy\":[\"checkInView\",\"elementClass\",\"loadOnTransitionStart\",\"loadPrevNext\",\"loadPrevNextAmount\",\"loadedClass\",\"loadingClass\",\"preloaderClass\",\"scrollingElement\"],\"swiper.mousewheel\":[\"eventsTarget\",\"forceToAxis\",\"invert\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"disabledClass\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"hide\",\"lockClass\",\"snapOnRelease\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\"],\"swiper.zoom\":[\"containerClass\",\"maxRatio\",\"minRatio\",\"toggle\",\"zoomedSlideClass\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"]}},\"8\":{\"version\":\"8.4.7\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"keyboard\",\"lazy\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopAdditionalSlides\",\"loopFillGroupWithBlank\",\"loopPreventsSlide\",\"loopedSlides\",\"loopedSlidesLimit\",\"maxBackfaceHiddenSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"pagination\",\"parallax\",\"passiveListeners\",\"preloadImages\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideBlankClass\",\"slideClass\",\"slideDuplicateActiveClass\",\"slideDuplicateClass\",\"slideDuplicateNextClass\",\"slideDuplicatePrevClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnImagesReady\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"id\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"slideLabelMessage\",\"slideRole\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\",\"transformEl\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\",\"transformEl\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\",\"transformEl\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\",\"transformEl\"],\"swiper.cardsEffect\":[\"perSlideOffset\",\"perSlideRotate\",\"rotate\",\"slideShadows\",\"transformEl\"],\"swiper.hashNavigation\":[\"replaceState\",\"watchState\"],\"swiper.history\":[\"enabled\",\"keepQuery\",\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\"],\"swiper.lazy\":[\"checkInView\",\"elementClass\",\"enabled\",\"loadOnTransitionStart\",\"loadPrevNext\",\"loadPrevNextAmount\",\"loadedClass\",\"loadingClass\",\"preloaderClass\",\"scrollingElement\"],\"swiper.mousewheel\":[\"eventsTarget\",\"forceToAxis\",\"invert\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"disabledClass\",\"enabled\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"navigationDisabledClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"enabled\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"paginationDisabledClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"enabled\",\"hide\",\"horizontalClass\",\"lockClass\",\"scrollbarDisabledClass\",\"snapOnRelease\",\"verticalClass\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\"],\"swiper.zoom\":[\"containerClass\",\"maxRatio\",\"minRatio\",\"toggle\",\"zoomedSlideClass\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"]}},\"9\":{\"version\":\"9.4.1\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"injectStyles\",\"injectStylesUrls\",\"keyboard\",\"lazyPreloadPrevNext\",\"lazyPreloaderClass\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopPreventsSliding\",\"loopedSlides\",\"maxBackfaceHiddenSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"oneWayMovement\",\"pagination\",\"parallax\",\"passiveListeners\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"id\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"slideLabelMessage\",\"slideRole\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\"],\"swiper.cardsEffect\":[\"perSlideOffset\",\"perSlideRotate\",\"rotate\",\"slideShadows\"],\"swiper.hashNavigation\":[\"getSlideIndex\",\"replaceState\",\"watchState\"],\"swiper.history\":[\"enabled\",\"keepQuery\",\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\"],\"swiper.mousewheel\":[\"eventsTarget\",\"forceToAxis\",\"invert\",\"noMousewheelClass\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"disabledClass\",\"enabled\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"navigationDisabledClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"enabled\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"paginationDisabledClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"enabled\",\"hide\",\"horizontalClass\",\"lockClass\",\"scrollbarDisabledClass\",\"snapOnRelease\",\"verticalClass\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\"],\"swiper.zoom\":[\"containerClass\",\"maxRatio\",\"minRatio\",\"toggle\",\"zoomedSlideClass\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"]}},\"10\":{\"version\":\"10.3.1\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"injectStyles\",\"injectStylesUrls\",\"keyboard\",\"lazyPreloadPrevNext\",\"lazyPreloaderClass\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopPreventsSliding\",\"loopedSlides\",\"maxBackfaceHiddenSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"oneWayMovement\",\"pagination\",\"parallax\",\"passiveListeners\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"id\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"slideLabelMessage\",\"slideRole\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\"],\"swiper.cardsEffect\":[\"perSlideOffset\",\"perSlideRotate\",\"rotate\",\"slideShadows\"],\"swiper.hashNavigation\":[\"getSlideIndex\",\"replaceState\",\"watchState\"],\"swiper.history\":[\"enabled\",\"keepQuery\",\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\"],\"swiper.mousewheel\":[\"eventsTarget\",\"forceToAxis\",\"invert\",\"noMousewheelClass\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"disabledClass\",\"enabled\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"navigationDisabledClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"enabled\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"paginationDisabledClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"enabled\",\"hide\",\"horizontalClass\",\"lockClass\",\"scrollbarDisabledClass\",\"snapOnRelease\",\"verticalClass\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\"],\"swiper.zoom\":[\"containerClass\",\"maxRatio\",\"minRatio\",\"toggle\",\"zoomedSlideClass\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"]}},\"11\":{\"version\":\"11.2.10\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"eventsPrefix\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"injectStyles\",\"injectStylesUrls\",\"keyboard\",\"lazyPreloadPrevNext\",\"lazyPreloaderClass\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopAddBlankSlides\",\"loopAdditionalSlides\",\"loopPreventsSliding\",\"maxBackfaceHiddenSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"oneWayMovement\",\"pagination\",\"parallax\",\"passiveListeners\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideBlankClass\",\"slideClass\",\"slideFullyVisibleClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"swiperElementNodeName\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRole\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"id\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"scrollOnFocus\",\"slideLabelMessage\",\"slideRole\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\"],\"swiper.cardsEffect\":[\"perSlideOffset\",\"perSlideRotate\",\"rotate\",\"slideShadows\"],\"swiper.hashNavigation\":[\"getSlideIndex\",\"replaceState\",\"watchState\"],\"swiper.history\":[\"enabled\",\"keepQuery\",\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\"],\"swiper.mousewheel\":[\"enabled\",\"eventsTarget\",\"forceToAxis\",\"invert\",\"noMousewheelClass\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"disabledClass\",\"enabled\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"navigationDisabledClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"enabled\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"paginationDisabledClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"enabled\",\"hide\",\"horizontalClass\",\"lockClass\",\"scrollbarDisabledClass\",\"snapOnRelease\",\"verticalClass\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\"],\"swiper.zoom\":[\"containerClass\",\"limitToOriginalSize\",\"maxRatio\",\"minRatio\",\"panOnMouseMove\",\"toggle\",\"zoomedSlideClass\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"]}},\"12\":{\"version\":\"12.2.0\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"eventsPrefix\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"injectStyles\",\"injectStylesUrls\",\"keyboard\",\"lazyPreloadPrevNext\",\"lazyPreloaderClass\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopAddBlankSlides\",\"loopAdditionalSlides\",\"loopPreventsSliding\",\"maxBackfaceHiddenSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"oneWayMovement\",\"pagination\",\"parallax\",\"passiveListeners\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideBlankClass\",\"slideClass\",\"slideFullyVisibleClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"snapToSlideEdge\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"swiperElementNodeName\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRole\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"id\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"scrollOnFocus\",\"slideLabelMessage\",\"slideRole\",\"wrapperLiveRegion\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\"],\"swiper.cardsEffect\":[\"perSlideOffset\",\"perSlideRotate\",\"rotate\",\"slideShadows\"],\"swiper.hashNavigation\":[\"getSlideIndex\",\"replaceState\",\"watchState\"],\"swiper.history\":[\"enabled\",\"keepQuery\",\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\",\"speed\"],\"swiper.mousewheel\":[\"enabled\",\"eventsTarget\",\"forceToAxis\",\"invert\",\"noMousewheelClass\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"addIcons\",\"disabledClass\",\"enabled\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"navigationDisabledClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"enabled\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"paginationDisabledClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"enabled\",\"hide\",\"horizontalClass\",\"lockClass\",\"scrollbarDisabledClass\",\"snapOnRelease\",\"verticalClass\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\",\"slidesPerViewAutoSlideSize\"],\"swiper.zoom\":[\"containerClass\",\"limitToOriginalSize\",\"maxRatio\",\"minRatio\",\"panOnMouseMove\",\"toggle\",\"zoomedSlideClass\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"]}},\"14\":{\"version\":\"14.5.0\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"_loopSwapReset\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"eventsPrefix\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"injectStyles\",\"injectStylesUrls\",\"keyboard\",\"lazyPreload\",\"lazyPreloadPrevNext\",\"lazyPreloaderClass\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopAddBlankSlides\",\"loopAdditionalSlides\",\"loopPreventsSliding\",\"maxBackfaceHiddenSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"oneWayMovement\",\"pagination\",\"parallax\",\"passiveListeners\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideBlankClass\",\"slideClass\",\"slideFullyVisibleClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"snapToSlideEdge\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"swiperElementNodeName\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRole\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"id\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"scrollOnFocus\",\"slideLabelMessage\",\"slideRole\",\"wrapperLiveRegion\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"enabled\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.cardsEffect\":[\"perSlideOffset\",\"perSlideRotate\",\"rotate\",\"slideShadows\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\",\"mode\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"],\"swiper.hashNavigation\":[\"enabled\",\"getSlideIndex\",\"replaceState\",\"watchState\"],\"swiper.history\":[\"enabled\",\"keepQuery\",\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\",\"speed\"],\"swiper.mousewheel\":[\"enabled\",\"eventsTarget\",\"forceToAxis\",\"invert\",\"noMousewheelClass\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"addIcons\",\"disabledClass\",\"enabled\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"navigationDisabledClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"enabled\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"paginationDisabledClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"enabled\",\"hide\",\"horizontalClass\",\"lockClass\",\"scrollbarDisabledClass\",\"snapOnRelease\",\"verticalClass\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\",\"slidesPerViewAutoSlideSize\"],\"swiper.zoom\":[\"containerClass\",\"enabled\",\"limitToOriginalSize\",\"maxRatio\",\"minRatio\",\"panOnMouseMove\",\"toggle\",\"zoomedSlideClass\"]}}}") };
 // ../src/data/legacy.ts
 /** 핸들러 함수가 바로 오는 인자: function · async · (a) => · a => · 함수 이름 하나 */
@@ -5515,6 +5883,22 @@ var legacyRules = [
 		},
 		message: "loopedSlides 삭제. 루프가 깨지면 loopAdditionalSlides",
 		docsUrl: "https://swiperjs.com/migration-guide-v11"
+	},
+	{
+		id: "swiper-container-class",
+		old: "class=\"swiper-container\"",
+		library: "swiper",
+		status: "removed",
+		since: "7.0",
+		find: {
+			code: /\bclass(?:Name)?\s*=\s*\{?\s*["'`](?<cls>[^"'`]*)["'`]/,
+			strings: true,
+			markup: true
+		},
+		test: (m) => /(?:^|\s)swiper-container(?:\s|$)/.test(m.groups.cls) && !/(?:^|\s)swiper(?:\s|$)/.test(m.groups.cls),
+		fix: (m) => m[0].replace(/(["'`\s])swiper-container(?=[\s"'`])/, "$1swiper"),
+		message: "바깥 클래스 swiper-container → swiper (swiper-wrapper · swiper-slide는 그대로). swiper.css가 .swiper에만 스타일을 줘서 레이아웃이 깨짐",
+		docsUrl: `${SWIPER_CHANGELOG}#700-2021-08-25`
 	},
 	{
 		id: "swiper-scss-import",
@@ -5930,169 +6314,6 @@ var legacyRules = [
 		docsUrl: "https://sass-lang.com/documentation/breaking-changes/color-functions/#single-channel-adjustment-functions"
 	}
 ];
-// src/context.ts
-/** 괄호 앞 글자 끝이 이 모양이면 그 괄호 안 객체가 옵션 객체 */
-var CALLS = [
-	[/\bnew\s+Swiper\s*$/, "swiper"],
-	[/\bnew\s+Lenis\s*$/, "lenis"],
-	[/\bScrollTrigger\s*\.\s*create\s*$/, "gsap.scrollTrigger"],
-	[/[\w$)]\s*\.\s*(?:to|from|fromTo)\s*$/, "gsap"],
-	[/\bgsap\s*\.\s*set\s*$/, "gsap"]
-];
-/** 객체 안 키 이름 → 그 값 객체의 scope. 데이터로 못 정하는 것만 (나머지는 "부모.키") */
-var NESTED = { "gsap.scrollTrigger": "gsap.scrollTrigger" };
-/** 이 `{` 앞이 `키:`면 그 키 이름 (따옴표 키 · 숫자 키 포함) */
-var keyBefore = (before) => /(?:^|[{,\s])(?:["']([^"']+)["']|([\w$]+))\s*:\s*$/.exec(before)?.slice(1).find(Boolean);
-var WINDOW = 200;
-/** `{` 하나(stack[idx])가 어떤 옵션 객체인지. 키 값이면 부모를 거슬러 올라가요 */
-function scopeOf$1(text, stack, idx, known) {
-	const open = stack[idx];
-	if (open.ch !== "{") return void 0;
-	const key = keyBefore(text.slice(Math.max(0, open.at - WINDOW), open.at));
-	if (key !== void 0) {
-		if (idx === 0 || stack[idx - 1].ch !== "{") return void 0;
-		const parent = scopeOf$1(text, stack, idx - 1, known);
-		if (!parent) return void 0;
-		if (parent === "swiper.breakpoints") return "swiper";
-		const nested = NESTED[`${parent}.${key}`] ?? `${parent}.${key}`;
-		return known(nested) || nested === "swiper.breakpoints" ? nested : void 0;
-	}
-	if (idx === 0 || stack[idx - 1].ch !== "(") return void 0;
-	const callee = text.slice(Math.max(0, stack[idx - 1].at - WINDOW), stack[idx - 1].at);
-	return CALLS.find(([re]) => re.test(callee))?.[1];
-}
-/**
-* 주석은 공백으로, 문자열은 따옴표만 남기고 내용을 공백으로 (글자 위치 · 줄바꿈은 그대로).
-* keepStrings면 문자열 내용은 남겨요 (import 경로 · ease 이름 검사용)
-*/
-function mask(text, keepStrings = false) {
-	const out = text.split("");
-	const blank = (from, to) => {
-		for (let k = from; k < to; k++) if (out[k] !== "\n") out[k] = " ";
-	};
-	for (let i = 0; i < text.length; i++) {
-		const c = text[i];
-		if (c === "/" && text[i + 1] === "/") {
-			const end = text.indexOf("\n", i);
-			const to = end < 0 ? text.length : end;
-			blank(i, to);
-			i = to;
-		} else if (c === "/" && text[i + 1] === "*") {
-			const end = text.indexOf("*/", i + 2);
-			const to = end < 0 ? text.length : end + 2;
-			blank(i, to);
-			i = to - 1;
-		} else if (c === "\"" || c === "'" || c === "`") {
-			let j = i + 1;
-			while (j < text.length && text[j] !== c) {
-				if (text[j] === "\\") j++;
-				else if (text[j] === "\n" && c !== "`") break;
-				j++;
-			}
-			if (!keepStrings) blank(i + 1, Math.min(j, text.length));
-			i = j;
-		}
-	}
-	return out.join("");
-}
-/**
-* 파일 전체의 옵션 객체와 그 안에 바로 적은 키 위치.
-* masked는 mask()를 거친 글자 (문자열 · 주석 안 괄호에 안 걸리게)
-*/
-function scanObjects(masked, known) {
-	const stack = [];
-	const objs = [];
-	const result = [];
-	for (let i = 0; i < masked.length; i++) {
-		const c = masked[i];
-		if (c === "{" || c === "(" || c === "[") {
-			stack.push({
-				ch: c,
-				at: i
-			});
-			const scope = c === "{" ? scopeOf$1(masked, stack, stack.length - 1, known) : void 0;
-			const obj = scope && scope !== "swiper.breakpoints" ? {
-				scope,
-				keys: []
-			} : void 0;
-			objs.push(obj);
-			if (obj) result.push(obj);
-		} else if (c === "}" || c === ")" || c === "]") {
-			stack.pop();
-			objs.pop();
-		} else if (/[A-Za-z_$]/.test(c) && !/[\w$.]/.test(masked[i - 1] ?? "")) {
-			const name = /^[A-Za-z_$][\w$]*/.exec(masked.slice(i, i + 80))[0];
-			const obj = objs[objs.length - 1];
-			if (obj && /^\s*:/.test(masked.slice(i + name.length, i + name.length + 40)) && /[{,]\s*$/.test(masked.slice(Math.max(0, i - 40), i))) obj.keys.push({
-				name,
-				start: i,
-				end: i + name.length
-			});
-			i += name.length - 1;
-		}
-	}
-	return result;
-}
-// src/options.ts
-/** 옵션이 아닌 type (insert.ts의 NOT_OPTION과 같은 뜻) */
-var NOT_OPTION = /* @__PURE__ */ new Set([
-	"method",
-	"hook",
-	"event",
-	"plugin",
-	"info",
-	"component"
-]);
-/** 옵션이 아니라 인스턴스 속성: swiper.realIndex */
-var INSTANCE = /* @__PURE__ */ new Set([
-	"swiper",
-	"lenis",
-	"tl",
-	"gsap"
-]);
-/** "autoplay.delay" · "init: false" · "prevent: (node) => boolean" → 키 이름만 */
-var PIECE = /^([A-Za-z_$][\w$]*)(?:\.([A-Za-z_$][\w$]*))?(?:\s*:.*)?$/;
-function scopeOf(item, parent) {
-	if (item.category === "swiper") return parent ? `swiper.${parent}` : "swiper";
-	if (item.category === "gsap" && !parent) return item.group === "ScrollTrigger" ? "gsap.scrollTrigger" : "gsap";
-	if (item.category === "lenis" && !parent) return "lenis";
-}
-/** 데이터 한 줄 → 키 목록. 메서드 · 이벤트 · HTML 속성처럼 객체 키가 아닌 건 빈 배열 */
-function entriesOf(item) {
-	if (item.type !== void 0 && NOT_OPTION.has(item.type)) return [];
-	const pieces = item.name.split(" · ");
-	const types = item.type?.split(" · ");
-	const typeAt = (i) => types && types.length === pieces.length ? types[i] : item.type;
-	let prefix;
-	const out = [];
-	pieces.forEach((piece, i) => {
-		const m = PIECE.exec(piece.trim());
-		if (!m) return;
-		const [parent, key] = m[2] ? [m[1], m[2]] : [i > 0 ? prefix : void 0, m[1]];
-		if (i === 0) prefix = m[2] ? m[1] : void 0;
-		if (parent && INSTANCE.has(parent)) return;
-		const scope = scopeOf(item, parent);
-		if (!scope) return;
-		out.push({
-			scope,
-			key,
-			item,
-			type: typeAt(i),
-			def: pieces.length === 1 ? item.default : void 0
-		});
-	});
-	return out;
-}
-/** scope → 키 목록 (데이터 순서, 같은 키는 처음 것만: stagger와 "stagger: { each … }") */
-var OPTION_SCOPES = /* @__PURE__ */ new Map();
-for (const item of allItems) {
-	if (item.kind !== "option") continue;
-	for (const e of entriesOf(item)) {
-		const list = OPTION_SCOPES.get(e.scope) ?? [];
-		if (!list.some((x) => x.key === e.key)) list.push(e);
-		OPTION_SCOPES.set(e.scope, list);
-	}
-}
 // src/lint.ts
 var LIB_LABEL = {
 	swiper: "Swiper",
@@ -6148,6 +6369,26 @@ function codeFindings(text, env) {
 	for (const rule of legacyRules) {
 		if (!("code" in rule.find) || !applies(rule, env, withStrings)) continue;
 		const src = rule.find.strings ? withStrings : masked;
+		const re = new RegExp(rule.find.code.source, rule.find.code.flags.replace(/[gd]/g, "") + "gd");
+		for (const m of src.matchAll(re)) {
+			if (rule.test && !rule.test(m, text)) continue;
+			const [start, end] = m.indices?.groups?.hit ?? [m.index, m.index + m[0].length];
+			const fix = typeof rule.fix === "function" ? rule.fix(m, text) : rule.fix;
+			out.push(ruleFinding(rule, start, end, fix));
+		}
+	}
+	return out;
+}
+/**
+* 마크업 규칙(find.markup): HTML · JSP의 <script> · <style> · <!-- --> 밖 글자에서 (class 속성 같은 것).
+* JS 주석 처리(mask)는 https:// 같은 글자를 주석으로 잘못 볼 수 있어서 안 써요
+*/
+function markupFindings(text, env) {
+	const blank = (s) => s.replace(/[^\n]/g, " ");
+	const src = text.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>|<!--[\s\S]*?-->/gi, blank);
+	const out = [];
+	for (const rule of legacyRules) {
+		if (!("code" in rule.find) || !rule.find.markup || !applies(rule, env, src)) continue;
 		const re = new RegExp(rule.find.code.source, rule.find.code.flags.replace(/[gd]/g, "") + "gd");
 		for (const m of src.matchAll(re)) {
 			if (rule.test && !rule.test(m, text)) continue;
@@ -6363,7 +6604,8 @@ var RULE_IDS = [
 	"unknown-option",
 	"typo",
 	"version",
-	"version-behind"
+	"version-behind",
+	...A11Y_RULE_IDS
 ];
 var VERSION = /^\d+(?:\.\d+){0,2}$/;
 /** 위로 올라가는 최대 단계 */
@@ -6542,9 +6784,15 @@ function srcTail(src) {
 */
 function isLibraryPage(path, vendorDirs) {
 	const p = path.replace(/\\/g, "/").toLowerCase();
-	if (/\/(?:examples?|demos?|samples?|docs?)\//.test(p)) return true;
-	return vendorDirs.has(p.slice(0, p.lastIndexOf("/")));
+	const dir = p.slice(0, p.lastIndexOf("/"));
+	if (vendorDirs.has(dir)) return true;
+	const m = /\/(?:examples?|demos?|samples?|docs?)\//.exec(p);
+	if (!m) return false;
+	const above = p.slice(0, m.index);
+	return LIB_DIR.test(above + "/") || [...vendorDirs].some((v) => above.startsWith(v));
 }
+/** 라이브러리를 넣어 두는 폴더 이름 (resources/js/amcharts · plugins · component …) */
+var LIB_DIR = /\/(?:js|scripts?|libs?|vendors?|plugins?|components?|third[-_]?party|external|assets\/js)\//;
 /** isLibraryPage용: 라이브러리 파일이 있는 폴더들 (소문자 · / 구분) */
 var vendorDirsOf = (vendors) => new Set([...vendors].map((v) => v.replace(/\\/g, "/").toLowerCase()).map((v) => v.slice(0, v.lastIndexOf("/"))));
 var VENDOR_LIBS = [
@@ -6792,11 +7040,17 @@ function checkText(file, raw, project = {}, opts = {}) {
 		...baselineVersions(opts.config?.baseline ?? {}),
 		...project.installed
 	};
-	const findings = lint(kind.markup ? scriptOnly(text) : text, withBuiltinTypes({
+	const script = kind.markup ? scriptOnly(text) : text;
+	const findings = lint(script, withBuiltinTypes({
 		lang: kind.lang,
 		...project,
 		installed
 	}));
+	if (kind.markup) findings.push(...markupFindings(text, {
+		lang: kind.lang,
+		installed
+	}));
+	if (kind.lang !== "scss") findings.push(...a11yFindings(text, script));
 	if (kind.markup && opts.resolveSrc) findings.push(...behindFindings(text, opts.resolveSrc, opts.config));
 	const at = positioner(text);
 	return applyRules(findings, opts.config?.rules ?? {}).map((f) => {

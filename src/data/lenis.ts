@@ -19,6 +19,20 @@ export const SINCE: Record<string, string> = {
   anchors: "1.1.19",
 };
 
+const GH = "https://github.com/darkroomengineering/lenis";
+/** README 제목 앵커 (2026-12-23 README 확인). 없으면 옵션 표 #settings */
+const ANCHOR: Record<string, string> = {
+  setup: "gsap-scrolltrigger",
+  anchor: "methods",
+  stop: "methods",
+  prevent: "using-html-attributes",
+  "prevent-wheel-touch": "using-html-attributes",
+  "stopped-class": "recommended-css",
+  package: "installation",
+  css: "recommended-css",
+  react: "packages",
+};
+
 const make = (group: string) => (id: string, name: string, title: string, o: Opt = {}): OptionItem => ({
   kind: "option",
   verified: true,
@@ -34,7 +48,7 @@ const make = (group: string) => (id: string, name: string, title: string, o: Opt
   keywords: ["smooth scroll", "부드러운 스크롤", ...(o.kw ?? [])],
   group,
   library: { name: "lenis", versionRange: ">=1 <2" },
-  docsUrl: "https://github.com/darkroomengineering/lenis",
+  docsUrl: `${GH}#${ANCHOR[id] ?? "settings"}`,
 });
 
 const op = make("옵션");

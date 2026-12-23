@@ -1,7 +1,77 @@
 import type { OptionItem, SnippetItem } from "../types/item";
 
 type Opt = { note?: string; tip?: string; kw?: string[] };
-const DOCS = "https://sass-lang.com/documentation/";
+const S = "https://sass-lang.com/documentation/";
+const MDN = "https://developer.mozilla.org/en-US/docs/Web/CSS/";
+/** 항목 id → 공식 문서 위치(#앵커까지). sass-lang.com 페이지에서 앵커 확인 (2026-12-23, npm run check:links). CSS 기능은 MDN */
+const DOCS: Record<string, string> = {
+  use: `${S}at-rules/use/`,
+  "use-as-star": `${S}at-rules/use/#choosing-a-namespace`,
+  "use-as": `${S}at-rules/use/#choosing-a-namespace`,
+  "use-with": `${S}at-rules/use/#configuration`,
+  default: `${S}variables/#default-values`,
+  forward: `${S}at-rules/forward/`,
+  "forward-show": `${S}at-rules/forward/#controlling-visibility`,
+  "forward-prefix": `${S}at-rules/forward/#adding-a-prefix`,
+  partial: `${S}at-rules/use/#partials`,
+  index: `${S}at-rules/use/#index-files`,
+  private: `${S}at-rules/use/#private-members`,
+  import: `${S}at-rules/import/`,
+  amp: `${S}style-rules/parent-selector/`,
+  bem: `${S}style-rules/parent-selector/#adding-suffixes`,
+  sibling: `${S}style-rules/parent-selector/`,
+  context: `${S}style-rules/parent-selector/`,
+  "at-root": `${S}at-rules/at-root/`,
+  placeholder: `${S}style-rules/placeholder-selectors/`,
+  extend: `${S}at-rules/extend/`,
+  mixin: `${S}at-rules/mixin/`,
+  content: `${S}at-rules/mixin/#content-blocks`,
+  "content-using": `${S}at-rules/mixin/#passing-arguments-to-content-blocks`,
+  apply: `${S}modules/meta/#apply`,
+  call: `${S}modules/meta/#call`,
+  "arg-default": `${S}at-rules/mixin/#optional-arguments`,
+  "keyword-arg": `${S}at-rules/mixin/#keyword-arguments`,
+  "rest-arg": `${S}at-rules/mixin/#taking-arbitrary-arguments`,
+  function: `${S}at-rules/function/`,
+  debug: `${S}at-rules/debug/`,
+  if: `${S}at-rules/control/if/`,
+  each: `${S}at-rules/control/each/`,
+  for: `${S}at-rules/control/for/`,
+  while: `${S}at-rules/control/while/`,
+  var: `${S}variables/#scope`,
+  interp: `${S}interpolation/`,
+  "math-div": `${S}modules/math/#div`,
+  "map-get": `${S}modules/map/#get`,
+  "map-merge": `${S}modules/map/#merge`,
+  "map-deep": `${S}modules/map/#get`,
+  "map-set": `${S}modules/map/#set`,
+  "map-deep-merge": `${S}modules/map/#deep-merge`,
+  "map-keys": `${S}modules/map/#keys`,
+  "map-has": `${S}modules/map/#has-key`,
+  "list-append": `${S}modules/list/#append`,
+  "list-length": `${S}modules/list/#length`,
+  nth: `${S}modules/list/#nth`,
+  "math-etc": `${S}modules/math/#round`,
+  string: `${S}modules/string/#index`,
+  "load-css": `${S}modules/meta/#load-css`,
+  "color-adjust": `${S}modules/color/#adjust`,
+  "color-scale": `${S}modules/color/#scale`,
+  "color-change": `${S}modules/color/#change`,
+  "color-channel": `${S}modules/color/#channel`,
+  "color-space": `${S}modules/color/#to-space`,
+  oklch: `${S}values/colors/`,
+  "color-mix": `${S}modules/color/#mix`,
+  "mixed-decls": `${S}breaking-changes/mixed-decls/`,
+  calc: `${S}values/calculations/`,
+  container: `${MDN}@container`,
+  layer: `${MDN}@layer`,
+  has: `${MDN}:has`,
+  property: `${MDN}@property`,
+  migrator: `${S}cli/migrator/#module`,
+  "additional-data": "https://vite.dev/config/shared-options.html#css-preprocessoroptions",
+  embedded: "https://github.com/sass/embedded-host-node#usage",
+  comment: `${S}syntax/comments/`,
+};
 /**
  * 처음 들어온 Dart Sass 버전. sass-lang.com 문서의 Compatibility 표 + dart-sass CHANGELOG 기준 (2026-12-07 확인).
  * sass:map 같은 내장 모듈 함수는 모듈 시스템이 들어온 1.23.0부터. 여러 개 묶은 건 전부 쓸 수 있는 버전.
@@ -41,7 +111,7 @@ const make = (group: string) => (id: string, name: string, title: string, o: Opt
   keywords: o.kw ?? [],
   group,
   library: { name: "sass", versionRange: ">=1 <2" },
-  docsUrl: DOCS,
+  docsUrl: DOCS[id],
 });
 
 const mod = make("모듈");

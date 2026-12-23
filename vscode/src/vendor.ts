@@ -118,9 +118,17 @@ export type Detected = Partial<Record<VendorLib, Evidence>>;
  */
 export function isLibraryPage(path: string, vendorDirs: Set<string>): boolean {
   const p = path.replace(/\\/g, "/").toLowerCase();
-  if (/\/(?:examples?|demos?|samples?|docs?)\//.test(p)) return true;
-  return vendorDirs.has(p.slice(0, p.lastIndexOf("/")));
+  const dir = p.slice(0, p.lastIndexOf("/"));
+  if (vendorDirs.has(dir)) return true;
+  // 예제 · 문서 폴더는 라이브러리 폴더 아래일 때만 (프로젝트 자체 docs/ · GitHub Pages 사이트는 검사)
+  const m = /\/(?:examples?|demos?|samples?|docs?)\//.exec(p);
+  if (!m) return false;
+  const above = p.slice(0, m.index);
+  return LIB_DIR.test(above + "/") || [...vendorDirs].some((v) => above.startsWith(v));
 }
+
+/** 라이브러리를 넣어 두는 폴더 이름 (resources/js/amcharts · plugins · component …) */
+const LIB_DIR = /\/(?:js|scripts?|libs?|vendors?|plugins?|components?|third[-_]?party|external|assets\/js)\//;
 
 /** isLibraryPage용: 라이브러리 파일이 있는 폴더들 (소문자 · / 구분) */
 export const vendorDirsOf = (vendors: Iterable<string>) =>

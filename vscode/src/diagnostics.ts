@@ -2,8 +2,9 @@
 import * as vscode from "vscode";
 import type { Library } from "../../src/types/item";
 import { applyRules, baselineVersions, findConfig, mergeConfig, parseConfig, type KeydocsConfig, type LoadedConfig } from "./config";
+import { a11yFindings } from "./a11y";
 import { withBuiltinTypes } from "./builtin";
-import { lint, scriptOnly, type Finding, type LintLang } from "./lint";
+import { lint, markupFindings, scriptOnly, type Finding, type LintLang } from "./lint";
 import { installedVersions as installedIn, loadProject, type Project, type ProjectFs } from "./project";
 
 const DEBOUNCE_MS = 500;
@@ -126,7 +127,10 @@ export function registerLint(context: vscode.ExtensionContext) {
     const text = MARKUP.has(doc.languageId) ? scriptOnly(raw) : raw;
     // 기준 버전은 맨 아래: node_modules에서 찾은 버전이 우선
     const installed = { ...baselineVersions(config.baseline), ...project.installed };
-    const findings = applyRules(lint(text, withBuiltinTypes({ lang, ...project, installed })), config.rules);
+    const found = lint(text, withBuiltinTypes({ lang, ...project, installed }));
+    if (MARKUP.has(doc.languageId)) found.push(...markupFindings(raw, { lang, installed }));
+    if (lang !== "scss") found.push(...a11yFindings(raw, text));
+    const findings = applyRules(found, config.rules);
     const list: Stored[] = [];
     const diags = findings.map((f) => {
       const range = new vscode.Range(doc.positionAt(f.start), doc.positionAt(f.end));

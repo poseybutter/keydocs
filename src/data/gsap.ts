@@ -217,7 +217,7 @@ tl.to("\${1:.box}", {
   sk("import", "GSAP · ScrollTrigger import + 등록", `import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
 
-gsap.registerPlugin(ScrollTrigger);`, ["import", "설치", "npm", "registerPlugin", "플러그인 등록"], { docsUrl: "https://github.com/greensock/GSAP#readme" }),
+gsap.registerPlugin(ScrollTrigger);`, ["import", "설치", "npm", "registerPlugin", "플러그인 등록"], { docsUrl: "https://github.com/greensock/GSAP#npm" }),
 ];
 
 export const gsap: Array<OptionItem | SnippetItem> = [...skeletons, ...options];

@@ -43,6 +43,7 @@ function docsUrl(id: string, name: string): string {
  * 여러 개 묶은 건 전부 쓸 수 있는 버전
  */
 export const SINCE: Record<string, string> = {
+  "container-class": "7.0.0", // CHANGELOG 7.0.0 "swiper-container class to swiper"
   "auto-height": "3.2.5",
   parallax: "3.0.3",
   a11y: "3.0.5",
@@ -92,6 +93,14 @@ const page = make("페이지네이션 · 내비게이션");
 const etc = make("기능 · 이벤트");
 
 const options: OptionItem[] = [
+  {
+    ...base("container-class", ".swiper", "바깥 컨테이너 클래스 (v7 전에는 .swiper-container)", {
+      type: "CSS 클래스",
+      note: "v7.0.0부터 swiper-container → swiper. swiper-wrapper · swiper-slide는 그대로. 옛 클래스만 쓰면 swiper.css가 안 먹어서 레이아웃이 깨짐. <swiper-container> 태그(Swiper Element)는 이름만 같은 다른 것",
+      kw: ["swiper-container", "컨테이너", "클래스", "마크업", "구조", "wrapper", "v7", "업그레이드"],
+    }),
+    docsUrl: "https://swiperjs.com/get-started#add-swiper-html-layout",
+  },
   base("per-view", "slidesPerView", "한 화면에 보이는 슬라이드 수", { type: 'number | "auto"', def: "1", note: '"auto"면 .swiper-slide 너비를 CSS로 지정', kw: ["개수", "몇 개", "너비", "가변"] }),
   base("space", "spaceBetween", "슬라이드 사이 간격(px)", { type: "number", def: "0", kw: ["간격", "gap", "여백", "마진"] }),
   base("per-group", "slidesPerGroup", "한 번에 넘어가는 슬라이드 수", { type: "number", def: "1", kw: ["그룹", "여러 개씩"] }),
@@ -148,7 +157,7 @@ const options: OptionItem[] = [
   etc("lazy", 'loading="lazy"', "이미지 지연 로딩 (v9부터 Lazy 모듈 대신)", { type: "HTML 속성", note: 'img에 loading="lazy"를 주고, 로딩 표시는 <div class="swiper-lazy-preloader">', kw: ["lazy", "지연 로딩", "이미지", "성능"] }),
   etc("hash", "hashNavigation · history", "슬라이드마다 주소(#, URL) 바꾸기", { type: "boolean | object", def: "false", kw: ["url", "해시", "공유", "주소"] }),
   etc("parallax", "parallax", "슬라이드 안 요소를 다른 속도로 움직이기", { type: "boolean", def: "false", note: 'data-swiper-parallax="-300" 속성을 준 요소가 움직임', kw: ["패럴랙스", "메인 비주얼"] }),
-  etc("element", "<swiper-container>", "Swiper Element (웹 컴포넌트)", { type: "HTML", note: 'register()를 한 번 부르고 옵션은 slides-per-view="3"처럼 속성으로 지정. 스타일은 Shadow DOM이라 injectStyles나 ::part()로 바꾸기', kw: ["web component", "웹 컴포넌트", "element", "swiper element"] }),
+  etc("element", "<swiper-container>", "Swiper Element (웹 컴포넌트)", { type: "HTML", note: 'register()를 한 번 부르고 옵션은 slides-per-view="3"처럼 속성으로 지정. 스타일은 Shadow DOM이라 injectStyles나 ::part()로 바꾸기. v6 이하의 .swiper-container 클래스와는 이름만 같은 다른 것', kw: ["web component", "웹 컴포넌트", "element", "swiper element"] }),
   etc("init-false", "init: false · swiper.init()", "만들어 두고 나중에 시작", { type: "boolean", def: "true", note: "이벤트를 먼저 다 붙이고 시작하고 싶을 때 사용", kw: ["초기화", "나중에", "init"] }),
   etc("slide-to", "swiper.slideTo() · slideToLoop()", "원하는 슬라이드로 이동 (메서드)", { type: "method", note: "loop일 때는 slideToLoop(실제 순서) 사용", kw: ["이동", "몇 번째", "메서드"] }),
   etc("update", "swiper.update()", "크기·슬라이드 수 다시 계산 (메서드)", { type: "method", note: "슬라이드를 동적으로 넣고 뺀 뒤, 숨겨 뒀다 보여준 뒤 호출", kw: ["다시 계산", "깨짐", "ajax 후"] }),
@@ -206,7 +215,7 @@ import "swiper/css/pagination";`, ["import", "설치", "npm", "모듈", "css"], 
   <div class="swiper-pagination"></div>
   <div class="swiper-button-prev"></div>
   <div class="swiper-button-next"></div>
-</div>`, ["html", "마크업", "구조", "wrapper", "slide"], { lang: "html", note: "swiper · swiper-wrapper · swiper-slide 클래스는 필수", anchor: "add-swiper-html-layout" }),
+</div>`, ["html", "마크업", "구조", "wrapper", "slide"], { lang: "html", note: "swiper · swiper-wrapper · swiper-slide 클래스는 필수. v7 전에는 바깥 클래스가 swiper-container (wrapper · slide는 그대로)", anchor: "add-swiper-html-layout" }),
 ];
 
 export const swiper: Array<OptionItem | SnippetItem> = [...skeletons, ...options];

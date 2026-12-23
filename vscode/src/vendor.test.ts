@@ -216,6 +216,10 @@ describe("JSP · 라이브러리 예제 페이지", () => {
     expect(isLibraryPage(String.raw`D:\p\js\amcharts\plugins\responsive\examples\index.html`, dirs)).toBe(true);
     expect(isLibraryPage(String.raw`D:\p\js\lib\jquery\jquery-ui-1.13.2\index.html`, dirs)).toBe(true);
     expect(isLibraryPage(String.raw`D:\p\pub\mps\main.html`, dirs)).toBe(false);
+    // 프로젝트 자체 docs/ (GitHub Pages) · 문서 폴더 안 샘플은 검사
+    expect(isLibraryPage(String.raw`D:\p\docs\index.html`, dirs)).toBe(false);
+    expect(isLibraryPage("C:/w/keydocs/docs/dev/fixtures/ai/t01.html", dirs)).toBe(false);
+    expect(isLibraryPage("D:/p/resources/component/crosseditor/docs/sample.html", dirs)).toBe(true);
   });
 });
 

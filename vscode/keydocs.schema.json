@@ -239,6 +239,13 @@
             "warning"
           ]
         },
+        "swiper-container-class": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
         "swiper-scss-import": {
           "enum": [
             "off",
@@ -541,6 +548,13 @@
           ]
         },
         "version-behind": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "a11y-motion-stop": {
           "enum": [
             "off",
             "info",
