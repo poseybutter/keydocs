@@ -6277,6 +6277,110 @@ function scriptOnly(text) {
 	return out + blankOut(text.slice(at));
 }
 var blankOut = (s) => s.replace(/[^\n]/g, " ");
+// src/config.ts
+var CONFIG_FILE = "keydocs.json";
+var LEVELS = [
+	"off",
+	"info",
+	"warning"
+];
+var LIBS = Object.keys(LIB_LABEL);
+/** lint · check가 내는 규칙 id 전부 (설정 오타를 잡으려고) */
+var RULE_IDS = [
+	...legacyRules.map((r) => r.id),
+	"unknown-option",
+	"typo",
+	"version",
+	"version-behind"
+];
+var VERSION = /^\d+(?:\.\d+){0,2}$/;
+/** 위로 올라가는 최대 단계 */
+var MAX_UP$1 = 30;
+var emptyConfig = () => ({
+	baseline: {},
+	rules: {}
+});
+var isObject = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+/** 설정 값(keydocs.json 내용 · VS Code 설정) → 검사한 설정 + 잘못된 부분 */
+function parseConfig(raw) {
+	const config = emptyConfig();
+	const errors = [];
+	if (!isObject(raw)) return {
+		config,
+		errors: ["맨 바깥은 { } 객체여야 함"]
+	};
+	for (const key of Object.keys(raw)) if (key !== "baseline" && key !== "rules" && key !== "$schema") errors.push(`모르는 항목 "${key}" (baseline · rules만)`);
+	if (raw.baseline !== void 0) {
+		if (!isObject(raw.baseline)) errors.push("baseline은 { \"swiper\": \"14\" } 꼴 객체");
+		else for (const [lib, v] of Object.entries(raw.baseline)) if (!LIBS.includes(lib)) errors.push(`baseline: 모르는 라이브러리 "${lib}" (${LIBS.join(" · ")})`);
+		else if (typeof v !== "string" || !VERSION.test(v)) errors.push(`baseline.${lib}: "14" · "3.7" · "3.7.1" 꼴 버전 글자`);
+		else config.baseline[lib] = v;
+	}
+	if (raw.rules !== void 0) {
+		if (!isObject(raw.rules)) errors.push("rules는 { \"version-behind\": \"off\" } 꼴 객체");
+		else for (const [id, v] of Object.entries(raw.rules)) if (!RULE_IDS.includes(id)) errors.push(`rules: 모르는 규칙 "${id}"`);
+		else if (!LEVELS.includes(v)) errors.push(`rules.${id}: off · info · warning 중 하나`);
+		else config.rules[id] = v;
+	}
+	return {
+		config,
+		errors
+	};
+}
+/** keydocs.json 글자 → 설정 */
+function parseConfigText(text) {
+	try {
+		return parseConfig(JSON.parse(text.charCodeAt(0) === 65279 ? text.slice(1) : text));
+	} catch (e) {
+		return {
+			config: emptyConfig(),
+			errors: [`JSON 형식 오류: ${e instanceof Error ? e.message : String(e)}`]
+		};
+	}
+}
+/** 폴더에서 위로 올라가며 가장 가까운 keydocs.json */
+async function findConfig(fs, dir) {
+	let d = dir;
+	for (let i = 0; d !== void 0 && i < MAX_UP$1; i++, d = fs.parent(d)) {
+		const at = fs.join(d, CONFIG_FILE);
+		const text = await fs.readText(at);
+		if (text === void 0) continue;
+		const { config, errors } = parseConfigText(text);
+		return {
+			...config,
+			errors,
+			at
+		};
+	}
+	return {
+		...emptyConfig(),
+		errors: []
+	};
+}
+/**
+* 기준 버전 → 검사에 쓰는 버전. 적지 않은 자리는 그 안의 마지막으로 봐요 ("11" → 11.999.999, "3.7" → 3.7.999).
+* "11"이라고만 했는데 11.1에 들어온 옵션을 "없음"으로 잘못 띄우지 않게
+*/
+function asVersion(v) {
+	const parts = v.split(".");
+	while (parts.length < 3) parts.push("999");
+	return parts.join(".");
+}
+/** 기준 버전 전부 → 검사용 버전 (installed 맨 아래에 깔아요: 실제로 찾은 버전이 늘 우선) */
+var baselineVersions = (baseline) => Object.fromEntries(Object.entries(baseline).map(([lib, v]) => [lib, asVersion(v)]));
+/** 규칙 설정 적용: off는 빼고, 세기는 바꿔요 */
+function applyRules(list, rules) {
+	const out = [];
+	for (const f of list) {
+		const level = rules[f.code];
+		if (level === "off") continue;
+		out.push(level ? {
+			...f,
+			severity: level
+		} : f);
+	}
+	return out;
+}
 // src/vendor.ts
 /** 메이저만 적힌 주소(swiper@11)는 그 메이저의 마지막으로 봐요 → 11.x 중간에 들어온 옵션을 "없음"으로 잘못 띄우지 않게 */
 var MAJOR_ONLY = (major) => `${major}.999.999`;
@@ -6335,7 +6439,7 @@ function versionFromBanner(head) {
 }
 /** 버전을 읽어 볼 만한 .js 파일 이름 (라이브러리 이름이 들어간 것만 열어요) */
 var isVendorCandidate = (name) => /\.js$/i.test(name) && /jquery|gsap|tween|swiper|lenis/i.test(name);
-/** HTML · JSP 같은 마크업에서 <script src> 주소 + 그 주소 글자 위치 (팀 기준보다 낮은 버전 밑줄용) */
+/** HTML · JSP 같은 마크업에서 <script src> 주소 + 그 주소 글자 위치 (기준보다 낮은 버전 밑줄용) */
 function scriptSrcsAt(markup) {
 	return [...markup.matchAll(/<script\b[^>]*?\bsrc\s*=\s*(?:"([^"]+)"|'([^']+)')/dgi)].map((m) => {
 		const g = m[1] !== void 0 ? 1 : 2;
@@ -6574,10 +6678,10 @@ function positioner(text) {
 	};
 }
 /**
-* 팀 기준 버전: keydocs 데이터의 library.versionRange 최솟값 (Swiper ">=14 <15" → 14, jQuery ">=3.7 <4" → 3.7).
-* 데이터를 그 버전 기준으로 관리하니까, 이보다 낮은 걸 새로 불러오면 문법 · 옵션이 데이터와 달라져요
+* keydocs 데이터 기준 버전: library.versionRange 최솟값 (Swiper ">=14 <15" → 14, jQuery ">=3.7 <4" → 3.7).
+* keydocs.json baseline이 없을 때 낮은 버전 경고 기준
 */
-var TEAM_BASELINE = (() => {
+var DATA_BASELINE = (() => {
 	const out = {};
 	for (const i of allItems) {
 		if (!("library" in i) || !i.library || !VENDOR_LIBS.includes(i.library.name)) continue;
@@ -6587,19 +6691,22 @@ var TEAM_BASELINE = (() => {
 	}
 	return out;
 })();
-/** <script src>로 팀 기준보다 낮은 버전을 불러오는 곳 (AI가 학습 시점 버전을 CDN으로 끌어오는 경우) */
-function behindFindings(text, resolveSrc) {
+/** <script src>로 기준보다 낮은 버전을 불러오는 곳 (AI가 학습 시점 버전을 CDN으로 끌어오는 경우) */
+function behindFindings(text, resolveSrc, config) {
 	const out = [];
 	for (const { src, start, end } of scriptSrcsAt(text)) {
 		const found = resolveSrc(src);
-		const base = found && TEAM_BASELINE[found.lib];
-		if (!found || !base || compareVersions(found.version, base) >= 0) continue;
+		if (!found) continue;
+		const own = config?.baseline[found.lib];
+		const base = own ?? DATA_BASELINE[found.lib];
+		if (!base || compareVersions(found.version, base) >= 0) continue;
+		const loaded = `${LIB_LABEL[found.lib]} ${shownVersion(found.version)} 불러옴`;
 		out.push({
 			start,
 			end,
 			severity: "info",
 			code: "version-behind",
-			message: `${LIB_LABEL[found.lib]} ${shownVersion(found.version)} 불러옴: 팀 기준 v${base}보다 낮음 (keydocs 데이터 · 같은 프로젝트의 다른 페이지와 문법 · 옵션이 다를 수 있음)`
+			message: own ? `${loaded}: keydocs.json 기준 v${base}보다 낮음` : `${loaded}: keydocs 기준 v${base}보다 낮음 (프로젝트 기준이 다르면 keydocs.json baseline에)`
 		});
 	}
 	return out;
@@ -6609,13 +6716,18 @@ function checkText(file, raw, project = {}, opts = {}) {
 	const kind = langOf(file);
 	if (!kind) return [];
 	const text = raw.charCodeAt(0) === 65279 ? raw.slice(1) : raw;
+	const installed = {
+		...baselineVersions(opts.config?.baseline ?? {}),
+		...project.installed
+	};
 	const findings = lint(kind.markup ? scriptOnly(text) : text, {
 		lang: kind.lang,
-		...project
+		...project,
+		installed
 	});
-	if (kind.markup && opts.resolveSrc) findings.push(...behindFindings(text, opts.resolveSrc));
+	if (kind.markup && opts.resolveSrc) findings.push(...behindFindings(text, opts.resolveSrc, opts.config));
 	const at = positioner(text);
-	return findings.map((f) => {
+	return applyRules(findings, opts.config?.rules ?? {}).map((f) => {
 		const s = at(f.start);
 		const e = at(f.end);
 		return {
@@ -6640,15 +6752,27 @@ function summarize(results, files, skipped = []) {
 		...skipped.length ? { skipped } : {}
 	};
 }
-/** 프로젝트 파일에서 찾은 기준 버전 한 줄 (결과가 왜 이렇게 나왔는지 설명용). 없으면 빈 글자 */
+/** 프로젝트 파일에서 찾은 버전 한 줄 (결과가 왜 이렇게 나왔는지 설명용). 없으면 빈 글자 */
 function versionLine(detected = {}) {
 	const parts = Object.values(detected).map((e) => `${LIB_LABEL[e.lib]} ${shownVersion(e.version)}`);
-	return parts.length ? `기준 버전: ${parts.join(" · ")} (페이지에서 불러오는 버전을 못 찾은 파일용 기본값. 페이지별 <script> · node_modules가 우선)` : "";
+	return parts.length ? `찾은 버전: ${parts.join(" · ")} (페이지에서 불러오는 버전을 못 찾은 파일용 기본값. 페이지별 <script> · node_modules가 우선)` : "";
+}
+/** keydocs.json 한 줄: "keydocs.json: 기준 Swiper 11 · jQuery 1.12 · 규칙 끔 version-behind" */
+function configLine(c) {
+	const base = Object.entries(c.baseline).map(([lib, v]) => `${LIB_LABEL[lib]} ${v}`);
+	const off = Object.entries(c.rules).filter(([, v]) => v === "off").map(([id]) => id);
+	const changed = Object.entries(c.rules).filter(([, v]) => v !== "off").map(([id, v]) => `${id}=${v}`);
+	const parts = [
+		base.length ? `기준 ${base.join(" · ")}` : "",
+		off.length ? `규칙 끔 ${off.join(" · ")}` : "",
+		changed.length ? `규칙 세기 ${changed.join(" · ")}` : ""
+	].filter(Boolean);
+	return `${c.file}: ${parts.join(" / ") || "설정 없음"}`;
 }
 /** 사람용 출력: 파일:줄:칸  경고  메시지  [규칙] (터미널 · 에디터가 파일 위치로 바로 이동) */
-function formatText(results, sum, detected = {}) {
+function formatText(results, sum, detected = {}, configs = []) {
 	const head = versionLine(detected);
-	const lines = head ? [head] : [];
+	const lines = [...configs.map(configLine), ...head ? [head] : []];
 	for (const r of results) {
 		const fix = r.fix !== void 0 ? ` → ${r.fix}` : "";
 		lines.push(`${r.file}:${r.line}:${r.column}  ${r.severity === "warning" ? "경고" : "정보"}  ${r.message}${fix}  [${r.code}]`);
@@ -6661,8 +6785,9 @@ function formatText(results, sum, detected = {}) {
 	return lines.join("\n") + "\n";
 }
 /** 에이전트 · CI용 JSON */
-var formatJson = (results, sum, detected = {}) => JSON.stringify({
+var formatJson = (results, sum, detected = {}, configs = []) => JSON.stringify({
 	summary: sum,
+	...configs.length ? { configs } : {},
 	versions: detected,
 	results
 }, null, 2) + "\n";
@@ -6707,7 +6832,7 @@ function hookMessage(file, results) {
 		return `- ${r.line}:${r.column} ${r.message}${fix} [${r.code}]${docs}`;
 	});
 	return [
-		`keydocs 검수: ${file}에서 방금 고친 부분에 ${results.length}개. 근거는 공식 마이그레이션 문서 · 프로젝트에서 쓰는 라이브러리 버전 · 팀 기준 버전`,
+		`keydocs 검수: ${file}에서 방금 고친 부분에 ${results.length}개. 근거는 공식 마이그레이션 문서 · 프로젝트에서 쓰는 라이브러리 버전 · 기준 버전(keydocs.json)`,
 		...lines,
 		"해당 줄만 고치기 (다른 줄의 옛 코드는 건드리지 않기). 의도한 것이면 그대로 둬도 됨"
 	].join("\n");
@@ -6896,7 +7021,7 @@ var skipDir = (name) => SKIP_DIRS.has(name) || name.startsWith(".");
 var MAX_BYTES = 1e6;
 /** 훅 색인 캐시 유효 시간: 라이브러리 파일 · 페이지 <script>가 바뀌어도 이 안에는 옛 색인 (고친 페이지 자신은 늘 새로 읽음) */
 var INDEX_TTL_MS = 6e5;
-var HELP = `keydocs: AI가 쓴 프론트엔드 코드 검수 (옛 문법 · 버전 안 맞는 옵션 · 팀 기준보다 낮은 라이브러리)
+var HELP = `keydocs: AI가 쓴 프론트엔드 코드 검수 (옛 문법 · 버전 안 맞는 옵션 · 기준보다 낮은 라이브러리)
 
 사용법
   keydocs check [경로...]          파일 · 폴더 검사 (기본: 지금 폴더)
@@ -6905,7 +7030,13 @@ var HELP = `keydocs: AI가 쓴 프론트엔드 코드 검수 (옛 문법 · 버�
   keydocs check --changed          git에서 바뀐 파일만 보고 (버전은 프로젝트 전체에서 찾음)
   keydocs hook                     Claude Code 훅: stdin JSON의 파일에서 방금 고친 부분만 검사
 
-종료 코드: check 0 문제 없음 · 1 실패 기준에 걸림 · 2 사용법 오류
+설정: 프로젝트 폴더의 ${CONFIG_FILE} (검사하는 파일 폴더에서 위로 올라가며 가장 가까운 것)
+  {
+    "baseline": { "swiper": "11", "jquery": "1.12" },   기준 버전 (낮은 버전 경고 · 버전 못 찾은 파일)
+    "rules": { "version-behind": "off", "typo": "warning" }   규칙 끄기(off) · 세기(info · warning)
+  }
+
+종료 코드: check 0 문제 없음 · 1 실패 기준에 걸림 · 2 사용법 · 설정 오류
            hook  0 문제 없음 · 2 문제 있음(stderr가 에이전트에게 전달)
 `;
 var nodeFs = {
@@ -7003,6 +7134,19 @@ function projectReader() {
 		return p;
 	};
 }
+/** 폴더마다 가장 가까운 keydocs.json 한 번만 읽기 */
+function configReader() {
+	const cache = /* @__PURE__ */ new Map();
+	return (file) => {
+		const dir = (0, node_path.dirname)(file);
+		let p = cache.get(dir);
+		if (!p) {
+			p = findConfig(nodeFs, dir);
+			cache.set(dir, p);
+		}
+		return p;
+	};
+}
 function parseCheck(rest) {
 	const args = {
 		paths: [],
@@ -7036,6 +7180,10 @@ async function runCheck(rest) {
 	const { texts, skipped, index } = await scan(args.paths.map((p) => (0, node_path.resolve)(p)));
 	const versions = versionsFromIndex(index);
 	const projectOf = projectReader();
+	const configOf = configReader();
+	/** 쓴 keydocs.json (경로 → 설정), 잘못 쓴 부분 */
+	const used = /* @__PURE__ */ new Map();
+	const configErrors = /* @__PURE__ */ new Map();
 	const results = [];
 	const changed = args.changed ? changedFiles(cwd) : void 0;
 	if (changed === null) {
@@ -7046,6 +7194,16 @@ async function runCheck(rest) {
 	for (const [file, text] of texts) {
 		if (changed && !changed.has((0, node_path.resolve)(file).toLowerCase())) continue;
 		const project = await projectOf(file);
+		const config = await configOf(file);
+		if (config.at) {
+			const shown = shownPath(cwd, config.at);
+			used.set(shown, {
+				file: shown,
+				baseline: config.baseline,
+				rules: config.rules
+			});
+			if (config.errors.length) configErrors.set(shown, config.errors);
+		}
 		const installed = {
 			...versions.versionsOf(file),
 			...project.installed
@@ -7053,12 +7211,20 @@ async function runCheck(rest) {
 		results.push(...checkText(shownPath(cwd, file), text, {
 			...project,
 			installed
-		}, { resolveSrc: versions.resolveSrc }));
+		}, {
+			resolveSrc: versions.resolveSrc,
+			config
+		}));
 	}
 	const sum = summarize(results, changed ? [...texts.keys()].filter((f) => changed.has((0, node_path.resolve)(f).toLowerCase())).length : texts.size, skipped.map((f) => shownPath(cwd, f)));
-	process.stdout.write(args.json ? formatJson(results, sum, versions.fallback) : formatText(results, sum, versions.fallback));
+	const configs = [...used.values()];
+	process.stdout.write(args.json ? formatJson(results, sum, versions.fallback, configs) : formatText(results, sum, versions.fallback, configs));
 	const failed = args.failOn === "warning" ? sum.warnings > 0 : args.failOn === "info" ? results.length > 0 : false;
 	process.exitCode = failed ? 1 : 0;
+	for (const [file, errors] of configErrors) {
+		process.stderr.write(errors.map((e) => `${file}: ${e}`).join("\n") + "\n");
+		process.exitCode = 2;
+	}
 }
 /** git에서 바뀐 파일 (커밋 안 한 수정 · 스테이징 · 새 파일). 절대 경로 소문자. git이 아니면 null */
 function changedFiles(cwd) {
@@ -7132,10 +7298,14 @@ async function runHook() {
 	};
 	const rel = shownPath(root, file);
 	const shown = rel.startsWith("..") ? file.replace(/\\/g, "/") : rel;
+	const config = await findConfig(nodeFs, (0, node_path.dirname)(file));
 	const results = onlyEdited(checkText(shown, text, {
 		...project,
 		installed
-	}, { resolveSrc: versions.resolveSrc }), text, editedRanges(input, text));
+	}, {
+		resolveSrc: versions.resolveSrc,
+		config
+	}), text, editedRanges(input, text));
 	if (results.length === 0) return;
 	process.stderr.write(hookMessage(shown, results) + "\n");
 	process.exitCode = 2;

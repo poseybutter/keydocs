@@ -69,7 +69,7 @@ export function versionFromBanner(head: string): Found | undefined {
 /** 버전을 읽어 볼 만한 .js 파일 이름 (라이브러리 이름이 들어간 것만 열어요) */
 export const isVendorCandidate = (name: string) => /\.js$/i.test(name) && /jquery|gsap|tween|swiper|lenis/i.test(name);
 
-/** HTML · JSP 같은 마크업에서 <script src> 주소 + 그 주소 글자 위치 (팀 기준보다 낮은 버전 밑줄용) */
+/** HTML · JSP 같은 마크업에서 <script src> 주소 + 그 주소 글자 위치 (기준보다 낮은 버전 밑줄용) */
 export function scriptSrcsAt(markup: string): { src: string; start: number; end: number }[] {
   // 큰따옴표 안에 작은따옴표가 올 수 있어요: src="<c:out value='${contextPath}' />/resources/js/a.js" (JSP · JSTL)
   return [...markup.matchAll(/<script\b[^>]*?\bsrc\s*=\s*(?:"([^"]+)"|'([^']+)')/dgi)].map((m) => {

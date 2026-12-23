@@ -1,0 +1,548 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "keydocs.json",
+  "description": "keydocs 검사 설정: 기준 버전 · 규칙 끄기 · 세기",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "baseline": {
+      "description": "프로젝트 기준 버전. 이보다 낮은 버전을 <script src>로 불러오면 알림, 버전을 못 찾은 파일은 이 버전으로 검사",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "swiper": {
+          "type": "string",
+          "pattern": "^d+(.d+){0,2}$",
+          "examples": [
+            "14",
+            "3.7",
+            "3.7.1"
+          ],
+          "description": "Swiper 기준 버전"
+        },
+        "gsap": {
+          "type": "string",
+          "pattern": "^d+(.d+){0,2}$",
+          "examples": [
+            "14",
+            "3.7",
+            "3.7.1"
+          ],
+          "description": "GSAP 기준 버전"
+        },
+        "lenis": {
+          "type": "string",
+          "pattern": "^d+(.d+){0,2}$",
+          "examples": [
+            "14",
+            "3.7",
+            "3.7.1"
+          ],
+          "description": "Lenis 기준 버전"
+        },
+        "jquery": {
+          "type": "string",
+          "pattern": "^d+(.d+){0,2}$",
+          "examples": [
+            "14",
+            "3.7",
+            "3.7.1"
+          ],
+          "description": "jQuery 기준 버전"
+        },
+        "react": {
+          "type": "string",
+          "pattern": "^d+(.d+){0,2}$",
+          "examples": [
+            "14",
+            "3.7",
+            "3.7.1"
+          ],
+          "description": "React 기준 버전"
+        },
+        "sass": {
+          "type": "string",
+          "pattern": "^d+(.d+){0,2}$",
+          "examples": [
+            "14",
+            "3.7",
+            "3.7.1"
+          ],
+          "description": "Sass 기준 버전"
+        }
+      }
+    },
+    "rules": {
+      "description": "규칙 끄기(off) · 세기(info · warning)",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "gsap-tweenmax-call": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "gsap-timeline-new": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "gsap-old-class": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "gsap-ease": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "gsap-ease-linear": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "gsap-stagger-methods": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "gsap-cycle": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "gsap-classname": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "gsap-onStartScope": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "gsap-onUpdateScope": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "gsap-onCompleteScope": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "gsap-onReverseCompleteScope": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "gsap-throwprops": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "gsap-bezier-plugin": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "gsap-bezier-key": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "gsap-add-callback": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "gsap-gstransform": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "swiper-watch-visibility": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "swiper-slides-per-column": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "swiper-lazy": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "swiper-modules-import": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "swiper-looped-slides": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "swiper-scss-import": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "lenis-package": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "lenis-react-package": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "lenis-wheel-events-target": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "lenis-naive-dimensions": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "jquery-bind": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "jquery-unbind": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "jquery-delegate": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "jquery-undelegate": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "jquery-live": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "jquery-and-self": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "jquery-size": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "jquery-load-shorthand": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "jquery-event-shorthand": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "jquery-hover": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "jquery-is-array": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "jquery-parse-json": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "jquery-now": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "jquery-trim": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "jquery-is-function": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "jquery-proxy": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "jquery-unique": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "jquery-position-selector": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "react-dom-render": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "react-dom-render-import": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "react-dom-hydrate": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "react-unmount": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "react-find-dom-node": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "react-prop-types": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "react-default-props": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "react-legacy-context": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "react-string-ref": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "react-create-factory": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "react-test-utils": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "react-forward-ref": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "sass-import": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "sass-map-get": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "sass-map-merge": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "sass-map-has-key": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "sass-color-functions": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "unknown-option": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "typo": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "version": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "version-behind": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        }
+      }
+    }
+  }
+}

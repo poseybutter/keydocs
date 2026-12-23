@@ -32,8 +32,9 @@
 /plugin install keydocs --marketplace poseybutter/keydocs
 ```
 
-- 에이전트가 파일을 고칠 때마다 고친 줄만 검사 → 옛 문법 · 버전에 없는 옵션 · 오타 · 팀 기준보다 낮은 라이브러리를 에이전트에게 돌려줌
+- 에이전트가 파일을 고칠 때마다 고친 줄만 검사 → 옛 문법 · 버전에 없는 옵션 · 오타 · 기준보다 낮은 라이브러리를 에이전트에게 돌려줌
 - `/keydocs:review`: git에서 바뀐 파일 한 번에 점검
+- 프로젝트 기준 버전 · 규칙은 `keydocs.json`으로 변경
 - 사용법: [`claude-plugin/README.md`](claude-plugin/README.md)
 
 ## 기술 스택

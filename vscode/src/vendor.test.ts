@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isExternalCode, pickVersions, projectVersions, scriptSrcs, scriptSrcsAt, shownVersion, srcTail, versionFromBanner, versionFromName, type Evidence, type Found } from "./vendor";
-import { checkText, TEAM_BASELINE } from "./check";
+import { checkText, DATA_BASELINE } from "./check";
 
 describe("versionFromName: 파일 이름 · CDN 주소", () => {
   it.each([
@@ -172,11 +172,11 @@ describe("projectVersions: 페이지마다 따로", () => {
   });
 });
 
-describe("팀 기준보다 낮은 버전 불러옴 (version-behind)", () => {
+describe("기준보다 낮은 버전 불러옴 (version-behind)", () => {
   const resolveSrc = (src: string) => versionFromName(src);
 
-  it("팀 기준은 데이터의 versionRange 최솟값", () => {
-    expect(TEAM_BASELINE).toMatchObject({ jquery: "3.7", swiper: "14", gsap: "3", lenis: "1" });
+  it("keydocs 기준은 데이터의 versionRange 최솟값", () => {
+    expect(DATA_BASELINE).toMatchObject({ jquery: "3.7", swiper: "14", gsap: "3", lenis: "1" });
   });
 
   it("CDN으로 낮은 버전을 불러오면 그 주소에 정보 하나", () => {

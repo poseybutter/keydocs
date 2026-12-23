@@ -25,7 +25,7 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/keydocs.cjs" check <경로...> --json
 
 ## 2. 결과 읽기
 
-JSON: `summary`(파일 수 · 경고 · 정보 · 건너뛴 외부 코드) · `versions`(기본 기준 버전과 근거) · `results[]`(file · line · column · severity · code · message · fix · docsUrl)
+JSON: `summary`(파일 수 · 경고 · 정보 · 건너뛴 외부 코드) · `configs`(적용된 keydocs.json, 있을 때만) · `versions`(찾은 기본 버전과 근거) · `results[]`(file · line · column · severity · code · message · fix · docsUrl)
 
 | code | 뜻 | 처리 |
 |---|---|---|
@@ -33,11 +33,11 @@ JSON: `summary`(파일 수 · 경고 · 정보 · 건너뛴 외부 코드) · `v
 | `version` | 프로젝트에서 쓰는 버전보다 나중에 들어온 옵션 | 라이브러리를 올릴지, 옵션을 뺄지 사용자에게 묻기 |
 | `unknown-option` | 설치된 타입 정의에 없는 옵션 | 오타 · 지어낸 옵션일 가능성. 공식 문서(docsUrl)로 확인 |
 | `typo` | 데이터 기준 오타 의심 (정보) | `fix` 이름이 맞는지 확인 후 고치기 |
-| `version-behind` | `<script src>`로 팀 기준보다 낮은 버전을 불러옴 (정보) | **버전을 마음대로 올리지 않기**. 같은 프로젝트의 다른 페이지가 쓰는 버전을 알려 주고 사용자에게 묻기 |
+| `version-behind` | `<script src>`로 기준보다 낮은 버전을 불러옴 (정보). 기준은 keydocs.json `baseline`, 없으면 keydocs 기준 | **버전을 마음대로 올리지 않기**. 같은 프로젝트의 다른 페이지가 쓰는 버전을 알려 주고 사용자에게 묻기. 프로젝트가 일부러 낮은 버전을 쓰면 keydocs.json `baseline`을 안내 |
 
 ## 3. 보고 · 고치기
 
-1. 먼저 요약: 파일 수, 규칙별 개수, 기준 버전(`versions`)과 근거
+1. 먼저 요약: 파일 수, 규칙별 개수, 적용된 설정(`configs`) · 찾은 버전(`versions`)과 근거
 2. 고칠 목록을 파일별로 (줄 · 이유 · 바꿀 글자 · 공식 문서)
 3. 사용자가 고치라고 했으면 **결과에 나온 줄만** 고치기. 같은 파일의 다른 옛 코드, 라이브러리 버전 올리기, 리팩터링은 하지 않기
 4. 고친 뒤 같은 명령으로 다시 검사해서 0개인지 확인

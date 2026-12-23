@@ -5,7 +5,8 @@ import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
-import { checkText, formatJson, formatText, langOf, summarize, type CheckResult } from "./check";
+import { checkText, formatJson, formatText, langOf, summarize, type CheckResult, type UsedConfig } from "./check";
+import { CONFIG_FILE, findConfig, type LoadedConfig } from "./config";
 import { editedRanges, hookMessage, onlyEdited, type HookInput } from "./hook";
 import { loadProject, type Project, type ProjectFs } from "./project";
 import {
@@ -30,7 +31,7 @@ const MAX_BYTES = 1_000_000;
 /** 훅 색인 캐시 유효 시간: 라이브러리 파일 · 페이지 <script>가 바뀌어도 이 안에는 옛 색인 (고친 페이지 자신은 늘 새로 읽음) */
 const INDEX_TTL_MS = 10 * 60 * 1000;
 
-const HELP = `keydocs: AI가 쓴 프론트엔드 코드 검수 (옛 문법 · 버전 안 맞는 옵션 · 팀 기준보다 낮은 라이브러리)
+const HELP = `keydocs: AI가 쓴 프론트엔드 코드 검수 (옛 문법 · 버전 안 맞는 옵션 · 기준보다 낮은 라이브러리)
 
 사용법
   keydocs check [경로...]          파일 · 폴더 검사 (기본: 지금 폴더)
@@ -39,7 +40,13 @@ const HELP = `keydocs: AI가 쓴 프론트엔드 코드 검수 (옛 문법 · �
   keydocs check --changed          git에서 바뀐 파일만 보고 (버전은 프로젝트 전체에서 찾음)
   keydocs hook                     Claude Code 훅: stdin JSON의 파일에서 방금 고친 부분만 검사
 
-종료 코드: check 0 문제 없음 · 1 실패 기준에 걸림 · 2 사용법 오류
+설정: 프로젝트 폴더의 ${CONFIG_FILE} (검사하는 파일 폴더에서 위로 올라가며 가장 가까운 것)
+  {
+    "baseline": { "swiper": "11", "jquery": "1.12" },   기준 버전 (낮은 버전 경고 · 버전 못 찾은 파일)
+    "rules": { "version-behind": "off", "typo": "warning" }   규칙 끄기(off) · 세기(info · warning)
+  }
+
+종료 코드: check 0 문제 없음 · 1 실패 기준에 걸림 · 2 사용법 · 설정 오류
            hook  0 문제 없음 · 2 문제 있음(stderr가 에이전트에게 전달)
 `;
 
@@ -135,6 +142,20 @@ function projectReader() {
   };
 }
 
+/** 폴더마다 가장 가까운 keydocs.json 한 번만 읽기 */
+function configReader() {
+  const cache = new Map<string, Promise<LoadedConfig<string>>>();
+  return (file: string) => {
+    const dir = dirname(file);
+    let p = cache.get(dir);
+    if (!p) {
+      p = findConfig(nodeFs, dir);
+      cache.set(dir, p);
+    }
+    return p;
+  };
+}
+
 /* ── check ───────────────────────────────────────────── */
 
 type Args = { paths: string[]; json: boolean; changed: boolean; failOn: "warning" | "info" | "none" };
@@ -168,6 +189,10 @@ async function runCheck(rest: string[]) {
   const { texts, skipped, index } = await scan(args.paths.map((p) => resolve(p)));
   const versions = versionsFromIndex(index);
   const projectOf = projectReader();
+  const configOf = configReader();
+  /** 쓴 keydocs.json (경로 → 설정), 잘못 쓴 부분 */
+  const used = new Map<string, UsedConfig>();
+  const configErrors = new Map<string, string[]>();
   const results: CheckResult[] = [];
   const changed = args.changed ? changedFiles(cwd) : undefined;
   if (changed === null) {
@@ -178,15 +203,27 @@ async function runCheck(rest: string[]) {
   for (const [file, text] of texts) {
     if (changed && !changed.has(resolve(file).toLowerCase())) continue;
     const project = await projectOf(file);
-    // node_modules에서 찾은 버전이 파일 · 페이지에서 찾은 버전보다 우선
+    const config = await configOf(file);
+    if (config.at) {
+      const shown = shownPath(cwd, config.at);
+      used.set(shown, { file: shown, baseline: config.baseline, rules: config.rules });
+      if (config.errors.length) configErrors.set(shown, config.errors);
+    }
+    // node_modules에서 찾은 버전이 파일 · 페이지에서 찾은 버전보다 우선 (keydocs.json 기준 버전은 그 아래, checkText에서)
     const installed = { ...versions.versionsOf(file), ...project.installed };
-    results.push(...checkText(shownPath(cwd, file), text, { ...project, installed }, { resolveSrc: versions.resolveSrc }));
+    results.push(...checkText(shownPath(cwd, file), text, { ...project, installed }, { resolveSrc: versions.resolveSrc, config }));
   }
   const checked = changed ? [...texts.keys()].filter((f) => changed.has(resolve(f).toLowerCase())).length : texts.size;
   const sum = summarize(results, checked, skipped.map((f) => shownPath(cwd, f)));
-  process.stdout.write(args.json ? formatJson(results, sum, versions.fallback) : formatText(results, sum, versions.fallback));
+  const configs = [...used.values()];
+  process.stdout.write(args.json ? formatJson(results, sum, versions.fallback, configs) : formatText(results, sum, versions.fallback, configs));
   const failed = args.failOn === "warning" ? sum.warnings > 0 : args.failOn === "info" ? results.length > 0 : false;
   process.exitCode = failed ? 1 : 0;
+  // 설정을 잘못 쓰면 그 부분은 빼고 검사했지만, 모르고 넘어가지 않게 실패(2)
+  for (const [file, errors] of configErrors) {
+    process.stderr.write(errors.map((e) => `${file}: ${e}`).join("\n") + "\n");
+    process.exitCode = 2;
+  }
 }
 
 /** git에서 바뀐 파일 (커밋 안 한 수정 · 스테이징 · 새 파일). 절대 경로 소문자. git이 아니면 null */
@@ -260,7 +297,9 @@ async function runHook() {
   // 프로젝트 밖 파일은 ../../ 대신 그대로
   const rel = shownPath(root, file);
   const shown = rel.startsWith("..") ? file.replace(/\\/g, "/") : rel;
-  const all = checkText(shown, text, { ...project, installed }, { resolveSrc: versions.resolveSrc });
+  // keydocs.json을 잘못 쓴 부분은 빼고 적용 (훅에서는 에이전트 작업을 막지 않게 오류로 안 멈춤)
+  const config = await findConfig(nodeFs, dirname(file));
+  const all = checkText(shown, text, { ...project, installed }, { resolveSrc: versions.resolveSrc, config });
   const results = onlyEdited(all, text, editedRanges(input, text));
   if (results.length === 0) return;
   process.stderr.write(hookMessage(shown, results) + "\n");
