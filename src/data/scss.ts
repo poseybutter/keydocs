@@ -1,4 +1,4 @@
-import type { OptionItem, SnippetItem } from "../types/item";
+import type { OptionItem } from "../types/item";
 
 type Opt = { note?: string; tip?: string; kw?: string[] };
 const S = "https://sass-lang.com/documentation/";
@@ -199,69 +199,4 @@ const syntax: OptionItem[] = [
   val("comment", "// · /* */", "한 줄 주석 · 여러 줄 주석", { note: "//는 CSS에 안 남고, /* */는 남음 (압축 출력이면 빠짐)", kw: ["주석", "comment"] }),
 ];
 
-// 믹스인은 @mixin · @if · @content만 써서 Dart Sass 1.x 어디서나 동작
-const sc = (id: string, title: string, code: string, keywords: string[], note?: string, tags?: string[]): SnippetItem => ({
-  kind: "snippet",
-  verified: true,
-  category: "scss",
-  id: `scss-${id}`,
-  title,
-  lang: "scss",
-  code,
-  keywords,
-  note,
-  group: "자주 쓰는 믹스인",
-  prefix: `mx-${id}`,
-  tags,
-  library: { name: "sass", versionRange: ">=1 <2" },
-});
-
-/** 값이 팀마다 다르지 않은 것만 남겼어요 */
-const mixins: SnippetItem[] = [
-  sc("blind", "숨김 텍스트 (blind / sr-only)", `@mixin blind {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
-
-.blind { @include blind; }`, ["blind", "sr-only", "숨김", "스크린리더", "접근성", "ir"], "display:none은 스크린리더도 못 읽음", ["a11y"]),
-  sc("ellipsis", "말줄임 (한 줄 / 여러 줄)", `@mixin ellipsis($lines: 1) {
-  overflow: hidden;
-  @if $lines == 1 {
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  } @else {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: $lines;
-  }
-}
-
-.card-title { @include ellipsis(2); }`, ["ellipsis", "말줄임", "...", "line clamp", "두 줄"]),
-  sc("hover", "마우스 있는 기기에서만 hover", `@mixin hover {
-  @media (hover: hover) and (pointer: fine) {
-    &:hover { @content; }
-  }
-}
-
-.btn {
-  @include hover { background: #f2f4f6; }
-}`, ["hover", "모바일 hover", "터치", "sticky hover"], "모바일에서 탭한 뒤 hover가 남는 문제 방지"),
-  sc("focus", "포커스 링", `@mixin focus-ring($color: #3182f6) {
-  &:focus-visible {
-    outline: 2px solid $color;
-    outline-offset: 2px;
-  }
-}
-
-a, button { @include focus-ring; }`, ["focus", "focus-visible", "포커스", "outline", "접근성", "키보드"], "outline: none만 주고 끝내면 접근성 위반", ["a11y"]),
-];
-
-export const scss: Array<OptionItem | SnippetItem> = [...syntax, ...mixins];
+export const scss: OptionItem[] = syntax;

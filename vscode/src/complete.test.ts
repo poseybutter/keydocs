@@ -131,7 +131,7 @@ describe("접두어 뼈대 스니펫", () => {
   it("파일 자리에 맞는 것만", () => {
     expect(prefixSnippets("js").map((s) => s.prefix)).toEqual(expect.arrayContaining(["sw-init", "gs-to", "ln-init"]));
     expect(prefixSnippets("html").map((s) => s.prefix)).toEqual(["sw-html"]);
-    expect(prefixSnippets("scss").every((s) => s.prefix?.startsWith("mx-"))).toBe(true);
+    expect(prefixSnippets("scss")).toEqual([]);
   });
   it("따옴표 안 자리(선택자)는 옵션 자리로 안 세요", () => {
     expect(objectStops('gsap.to("${1:.box}", {\n  $0\n});')).toBe(1);

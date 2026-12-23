@@ -14,7 +14,7 @@ export const categories: Category[] = [
   { id: "javascript", type: "option", label: "JavaScript", desc: "브라우저 DOM · 이벤트 · 배열 자주 쓰는 API", en: { desc: "Common DOM, event and array APIs" } },
   { id: "jquery", type: "option", label: "jQuery", desc: "v3.7 기준 자주 쓰는 메서드", en: { desc: "Common methods for v3.7" } },
   { id: "react", type: "option", label: "React", desc: "React 19 Hooks · JSX 문법", en: { desc: "React 19 hooks · JSX syntax" } },
-  { id: "scss", type: "option", label: "SCSS", desc: "Dart Sass 문법 · 용어 + 자주 쓰는 믹스인", en: { desc: "Dart Sass syntax · terms + common mixins" } },
+  { id: "scss", type: "option", label: "SCSS", desc: "Dart Sass 문법 · 용어", en: { desc: "Dart Sass syntax · terms" } },
   { id: "emmet", type: "snippet", label: "Emmet", desc: "약어 → 마크업", en: { desc: "Abbreviation → markup" } },
 ];
 
