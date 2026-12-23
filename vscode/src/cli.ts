@@ -5,7 +5,7 @@ import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
-import { checkText, formatJson, formatText, langOf, summarize, type CheckResult, type UsedConfig } from "./check";
+import { checkText, formatGithub, formatJson, formatText, langOf, summarize, type CheckResult, type UsedConfig } from "./check";
 import { CONFIG_FILE, findConfig, type LoadedConfig } from "./config";
 import { editedRanges, hookMessage, onlyEdited, type HookInput } from "./hook";
 import { installedVersions, loadProject, type Project, type ProjectFs } from "./project";
@@ -40,8 +40,10 @@ const HELP = `keydocs: AI가 쓴 프론트엔드 코드 검수 (옛 문법 · �
 사용법
   keydocs check [경로...]          파일 · 폴더 검사 (기본: 지금 폴더)
   keydocs check src --json         JSON 출력 (에이전트 · CI용)
+  keydocs check --format github    GitHub Actions: PR 화면 해당 줄에 경고 표시
   keydocs check --fail-on info     정보도 실패로 (기본 warning, none이면 항상 성공)
   keydocs check --changed          git에서 바뀐 파일만 보고 (버전은 프로젝트 전체에서 찾음)
+  keydocs check --base origin/main PR · CI: 기준 브랜치와 갈라진 뒤 바뀐 파일만
   keydocs hook                     Claude Code 훅: stdin JSON의 파일에서 방금 고친 부분만 검사
   keydocs session                  Claude Code 세션 시작 훅: 프로젝트 라이브러리 버전을 에이전트에게 미리 알려 줌
   keydocs init [폴더]              AGENTS.md에 프로젝트 버전 · 쓰지 말 옛 문법 (Cursor · Copilot · Codex용)
@@ -164,14 +166,24 @@ function configReader() {
 
 /* ── check ───────────────────────────────────────────── */
 
-type Args = { paths: string[]; json: boolean; changed: boolean; failOn: "warning" | "info" | "none" };
+type Format = "text" | "json" | "github";
+type Args = { paths: string[]; format: Format; changed: boolean; base?: string; failOn: "warning" | "info" | "none" };
 
 function parseCheck(rest: string[]): Args | string {
-  const args: Args = { paths: [], json: false, changed: false, failOn: "warning" };
+  const args: Args = { paths: [], format: "text", changed: false, failOn: "warning" };
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i];
-    if (a === "--json") args.json = true;
-    else if (a === "--changed") args.changed = true;
+    if (a === "--json") args.format = "json";
+    else if (a === "--format") {
+      const v = rest[++i];
+      if (v !== "text" && v !== "json" && v !== "github") return `--format은 text · json · github 중 하나\n\n${HELP}`;
+      args.format = v;
+    } else if (a === "--changed") args.changed = true;
+    else if (a === "--base") {
+      const v = rest[++i];
+      if (!v || v.startsWith("-")) return `--base에는 브랜치 이름 (예: --base origin/main)\n\n${HELP}`;
+      args.base = v;
+    }
     else if (a === "--fail-on") {
       const v = rest[++i];
       if (v !== "warning" && v !== "info" && v !== "none") return `--fail-on은 warning · info · none 중 하나\n\n${HELP}`;
@@ -200,9 +212,9 @@ async function runCheck(rest: string[]) {
   const used = new Map<string, UsedConfig>();
   const configErrors = new Map<string, string[]>();
   const results: CheckResult[] = [];
-  const changed = args.changed ? changedFiles(cwd) : undefined;
+  const changed = args.changed || args.base ? changedFiles(cwd, args.base) : undefined;
   if (changed === null) {
-    process.stderr.write("--changed: git 저장소가 아니거나 git을 실행할 수 없음\n");
+    process.stderr.write(args.base ? `--base: git 저장소가 아니거나 ${args.base}를 못 찾음 (CI에서는 checkout에 fetch-depth: 0)\n` : "--changed: git 저장소가 아니거나 git을 실행할 수 없음\n");
     process.exitCode = 2;
     return;
   }
@@ -222,7 +234,8 @@ async function runCheck(rest: string[]) {
   const checked = changed ? [...texts.keys()].filter((f) => changed.has(resolve(f).toLowerCase())).length : texts.size;
   const sum = summarize(results, checked, skipped.map((f) => shownPath(cwd, f)));
   const configs = [...used.values()];
-  process.stdout.write(args.json ? formatJson(results, sum, versions.fallback, configs) : formatText(results, sum, versions.fallback, configs));
+  const format = { text: formatText, json: formatJson, github: formatGithub }[args.format];
+  process.stdout.write(format(results, sum, versions.fallback, configs));
   const failed = args.failOn === "warning" ? sum.warnings > 0 : args.failOn === "info" ? results.length > 0 : false;
   process.exitCode = failed ? 1 : 0;
   // 설정을 잘못 쓰면 그 부분은 빼고 검사했지만, 모르고 넘어가지 않게 실패(2)
@@ -232,12 +245,20 @@ async function runCheck(rest: string[]) {
   }
 }
 
-/** git에서 바뀐 파일 (커밋 안 한 수정 · 스테이징 · 새 파일). 절대 경로 소문자. git이 아니면 null */
-function changedFiles(cwd: string): Set<string> | null {
-  const git = (args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" });
+/**
+ * git에서 바뀐 파일 (커밋 안 한 수정 · 스테이징 · 새 파일). base가 있으면 base 브랜치와 갈라진 뒤 바뀐 것도 (PR · CI용: 체크아웃한 상태라 커밋 안 한 변경이 없음).
+ * 절대 경로 소문자. git이 아니거나 base를 못 찾으면 null
+ */
+function changedFiles(cwd: string, base?: string): Set<string> | null {
+  const git = (args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
   try {
     const top = git(["rev-parse", "--show-toplevel"]).trim();
-    const list = [...git(["diff", "--name-only", "HEAD"]).split("\n"), ...git(["ls-files", "--others", "--exclude-standard"]).split("\n")];
+    const list = [
+      ...git(["diff", "--name-only", "HEAD"]).split("\n"),
+      ...git(["ls-files", "--others", "--exclude-standard"]).split("\n"),
+      // A...HEAD: base와 갈라진 지점부터 HEAD까지 (base 쪽 새 커밋은 안 섞임). 지운 파일은 빼요
+      ...(base ? git(["diff", "--name-only", "--diff-filter=d", `${base}...HEAD`]).split("\n") : []),
+    ];
     return new Set(list.filter(Boolean).map((p) => resolve(top, p).toLowerCase()));
   } catch {
     return null;

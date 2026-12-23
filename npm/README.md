@@ -1,0 +1,79 @@
+# keydocs
+
+AI가 짠 프론트엔드 코드 검수. 공식 마이그레이션 문서 · 라이브러리 버전 · 공식 타입 근거로만 알림 (추측 없음)
+
+대상: jQuery · Swiper · GSAP · Lenis · React · Sass. npm 없는 JSP · PHP · CDN 프로젝트도 `<script src>` 주소와 라이브러리 파일 맨 위 주석으로 버전을 찾음
+
+## 사용
+
+```bash
+npx keydocs check            # 지금 폴더 검사
+npx keydocs check src --json # JSON (에이전트 · CI용)
+npx keydocs init             # AGENTS.md에 프로젝트 버전 · 쓰지 말 문법 (Cursor · Copilot · Codex용)
+```
+
+Node 18 이상
+
+## 잡는 것
+
+| 규칙 | 예 |
+|---|---|
+| 옛 문법 · 삭제된 API | `$.isArray()` · `.bind()` · GSAP `TweenMax` · Swiper `loopedSlides` · `class="swiper-container"` · Sass `@import` |
+| 그 버전에 없는 옵션 (`version` · `unknown-option`) | Swiper 8 페이지에 `loopAddBlankSlides` (Swiper 11부터). Swiper 6~14 공식 타입 내장 |
+| 오타 (`typo`) | `sslidesPerView` → `slidesPerView` |
+| 기준보다 낮은 버전 (`version-behind`) | CDN으로 Swiper 11을 새로 불러옴 |
+| 정지 버튼 없는 자동 움직임 (`a11y-motion-stop`) | Swiper 자동재생 · GSAP 무한 반복 · 롤링 · 배경 영상 (KWCAG 정지 기능 제공 · WCAG 2.2.2) |
+
+- 페이지마다 그 페이지가 불러오는 버전으로 검사 (같은 프로젝트에 버전이 섞여 있어도)
+- 복사해 넣은 외부 라이브러리(라이선스 주석) · 라이브러리 예제 페이지는 건너뜀
+
+## 옵션
+
+| 옵션 | 내용 |
+|---|---|
+| `--json` · `--format text\|json\|github` | 출력 형식. `github`는 PR 화면 해당 줄에 경고 표시 |
+| `--changed` | git에서 바뀐 파일만 (커밋 안 한 것) |
+| `--base origin/main` | 기준 브랜치와 갈라진 뒤 바뀐 파일만 (PR · CI) |
+| `--fail-on warning\|info\|none` | 실패 기준 (기본 warning) |
+
+종료 코드: 0 통과 · 1 실패 기준에 걸림 · 2 사용법 · 설정 오류
+
+## GitHub Actions
+
+```yaml
+name: keydocs
+on: pull_request
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # --base 비교용
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npx keydocs check --base origin/${{ github.base_ref }} --format github
+```
+
+## 설정 (`keydocs.json`)
+
+프로젝트 폴더에 두면 검사하는 파일 폴더에서 위로 올라가며 가장 가까운 파일 하나를 읽음
+
+```json
+{
+  "baseline": { "swiper": "11", "jquery": "1.12" },
+  "rules": { "version-behind": "off", "typo": "warning" }
+}
+```
+
+- `baseline`: 프로젝트 기준 버전. 이보다 낮은 버전을 불러오면 알림, 버전을 못 찾은 파일은 이 버전으로 검사
+- `rules`: 규칙 끄기 `off` · 세기 `info` · `warning`. 규칙 이름은 결과 끝 `[규칙]`
+
+## AI 에이전트
+
+- **Claude Code**: 플러그인 `/plugin install keydocs --marketplace poseybutter/keydocs` → 세션 시작 때 프로젝트 버전을 알려 주고, 파일을 고칠 때마다 고친 줄만 검사
+- **직접 훅으로**: `keydocs hook`(PostToolUse, stdin JSON) · `keydocs session`(SessionStart)
+- **Cursor · Copilot · Codex**: `npx keydocs init` → `AGENTS.md`
+
+웹 · VS Code 확장: https://keydocs.netlify.app

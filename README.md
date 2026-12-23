@@ -26,6 +26,15 @@
 - 웹과 같은 데이터·검색 사용 (`vscode/`가 `src/`를 그대로 번들)
 - 사용법: [`vscode/README.md`](vscode/README.md)
 
+## CLI (터미널 · CI)
+
+```
+npx keydocs check
+npx keydocs check --base origin/main --format github   # PR 화면 해당 줄에 경고
+```
+
+- 같은 검사를 VS Code 없이. 사용법: [`npm/README.md`](npm/README.md)
+
 ## Claude Code 플러그인 (AI 코드 검수)
 
 ```
