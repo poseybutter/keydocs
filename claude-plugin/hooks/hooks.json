@@ -1,6 +1,18 @@
 {
-  "description": "에이전트가 파일을 고칠 때마다 고친 줄만 keydocs로 검수. 문제 있으면 에이전트에게 돌려줌(종료 코드 2), 없으면 조용히 통과",
+  "description": "세션 시작 때 프로젝트 라이브러리 버전을 에이전트에게 미리 알려 주고(예방), 에이전트가 파일을 고칠 때마다 고친 줄만 keydocs로 검수(문제 있으면 종료 코드 2로 돌려줌)",
   "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/keydocs.cjs\" session",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Edit|Write|MultiEdit",

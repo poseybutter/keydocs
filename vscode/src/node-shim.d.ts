@@ -9,6 +9,7 @@ declare module "node:fs/promises" {
 
 declare module "node:os" {
   export function tmpdir(): string;
+  export function homedir(): string;
 }
 
 declare module "node:path" {
@@ -24,7 +25,7 @@ declare const process: {
   env: Record<string, string | undefined>;
   cwd(): string;
   exitCode: number | undefined;
-  stdin: { setEncoding(enc: "utf8"): void; on(event: "data", fn: (chunk: string) => void): void; on(event: "end", fn: () => void): void };
+  stdin: { isTTY?: boolean; setEncoding(enc: "utf8"): void; on(event: "data", fn: (chunk: string) => void): void; on(event: "end", fn: () => void): void };
   stdout: { write(text: string): boolean };
   stderr: { write(text: string): boolean };
 };

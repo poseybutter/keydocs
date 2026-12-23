@@ -3475,8 +3475,7 @@ var val = make$3("값 · 내장 모듈");
 var clr = make$3("색 · CSS Color 4");
 var css = make$3("최신 CSS랑 같이 쓰기");
 var tool = make$3("도구 · 빌드");
-/** Dart Sass 1.x 모듈 시스템 기준 문법·용어 */
-var syntax = [
+var scss = [
 	mod("use", "@use", "다른 SCSS 파일을 모듈로 불러오기", {
 		note: "불러온 변수·믹스인은 tokens.$bg처럼 파일 이름(네임스페이스)을 붙여서 사용. @forward 말고는 다른 규칙보다 위에 둬야 함",
 		kw: [
@@ -3956,97 +3955,6 @@ var syntax = [
 		kw: ["주석", "comment"]
 	})
 ];
-var sc = (id, title, code, keywords, note, tags) => ({
-	kind: "snippet",
-	verified: true,
-	category: "scss",
-	id: `scss-${id}`,
-	title,
-	lang: "scss",
-	code,
-	keywords,
-	note,
-	group: "자주 쓰는 믹스인",
-	prefix: `mx-${id}`,
-	tags,
-	library: {
-		name: "sass",
-		versionRange: ">=1 <2"
-	}
-});
-/** 값이 팀마다 다르지 않은 것만 남겼어요 */
-var mixins = [
-	sc("blind", "숨김 텍스트 (blind / sr-only)", `@mixin blind {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
-
-.blind { @include blind; }`, [
-		"blind",
-		"sr-only",
-		"숨김",
-		"스크린리더",
-		"접근성",
-		"ir"
-	], "display:none은 스크린리더도 못 읽음", ["a11y"]),
-	sc("ellipsis", "말줄임 (한 줄 / 여러 줄)", `@mixin ellipsis($lines: 1) {
-  overflow: hidden;
-  @if $lines == 1 {
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  } @else {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: $lines;
-  }
-}
-
-.card-title { @include ellipsis(2); }`, [
-		"ellipsis",
-		"말줄임",
-		"...",
-		"line clamp",
-		"두 줄"
-	]),
-	sc("hover", "마우스 있는 기기에서만 hover", `@mixin hover {
-  @media (hover: hover) and (pointer: fine) {
-    &:hover { @content; }
-  }
-}
-
-.btn {
-  @include hover { background: #f2f4f6; }
-}`, [
-		"hover",
-		"모바일 hover",
-		"터치",
-		"sticky hover"
-	], "모바일에서 탭한 뒤 hover가 남는 문제 방지"),
-	sc("focus", "포커스 링", `@mixin focus-ring($color: #3182f6) {
-  &:focus-visible {
-    outline: 2px solid $color;
-    outline-offset: 2px;
-  }
-}
-
-a, button { @include focus-ring; }`, [
-		"focus",
-		"focus-visible",
-		"포커스",
-		"outline",
-		"접근성",
-		"키보드"
-	], "outline: none만 주고 끝내면 접근성 위반", ["a11y"])
-];
-var scss = [...syntax, ...mixins];
 // ../src/data/javascript.ts
 var API$1 = "https://developer.mozilla.org/en-US/docs/Web/API/";
 var JS = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/";
@@ -5367,6 +5275,10 @@ function parseRange(range) {
 		min: m[1],
 		max: m[2]
 	} : void 0;
+}
+/** 화면에 보여줄 버전: ">=3.7 <4" → "3.7" */
+function versionLabel(range) {
+	return parseRange(range)?.min ?? range;
 }
 /** "3.7" vs "4" 비교. 빠진 자리는 0: 음수면 a가 낮음 */
 function compareVersions(a, b) {
@@ -7312,6 +7224,15 @@ async function readDts(fs, root) {
 	await walk(root);
 	return out;
 }
+/** 폴더 기준 설치된 라이브러리 버전 (AI 규칙 파일 만들기에서도 사용) */
+async function installedVersions(fs, dir) {
+	const installed = {};
+	await Promise.all(Object.keys(NPM).map(async (lib) => {
+		const found = await findPackage(fs, dir, NPM[lib]);
+		if (found) installed[lib] = found.version;
+	}));
+	return installed;
+}
 /** 설치 버전 + 타입 있는 라이브러리(Swiper · Lenis)의 옵션 키 */
 async function loadProject(fs, dir) {
 	const installed = {};
@@ -7330,6 +7251,198 @@ async function loadProject(fs, dir) {
 		installed,
 		types
 	};
+}
+// src/rules.ts
+var LIBRARIES = [
+	"swiper",
+	"gsap",
+	"lenis",
+	"jquery",
+	"react",
+	"sass"
+];
+var CONVENTIONS = {
+	jquery: {
+		label: "jQuery 팀 컨벤션",
+		description: "IIFE + SEL · CLS · NS · CONFIG 상수 + .init()",
+		lines: [
+			"파일마다 IIFE로 감싸서 전역 오염 방지",
+			"선택자는 `SEL`, 클래스 이름은 `CLS`, 이벤트 네임스페이스는 `NS`, 설정값은 `CONFIG` 상수 객체에 모으기",
+			"모듈은 객체 리터럴 + `.init()`에서 시작, 메서드는 축약 문법(`init() {}`)",
+			"이벤트에 네임스페이스 붙이기(`\"click.gnb\"` 꼴, 이름은 `NS`에) → `.off(\".gnb\")`로 한 번에 해제 · 중복 바인딩 방지",
+			"jQuery 객체 변수는 `$` 접두어(`const $btn = $(SEL.btn)`), `var` 대신 `const` · `let`"
+		]
+	},
+	a11y: {
+		label: "접근성 (KWCAG 2.2)",
+		description: "정지 버튼 · 포커스 링 · 숨김 텍스트 · aria-label",
+		lines: [
+			"자동으로 움직이는 콘텐츠(Swiper autoplay 등)는 재생 · 정지 버튼 필수",
+			"`outline: none`만 쓰기 금지. `:focus-visible` 포커스 링 같이",
+			"스크린리더용 숨김 텍스트는 `.blind` (`display: none`은 스크린리더도 못 읽음)",
+			"아이콘만 있는 버튼은 `aria-label`, 클릭 요소는 `button` · `a`",
+			"Swiper는 `a11y` 안내 문구(prevSlideMessage 등)를 한국어로"
+		]
+	}
+};
+var START = /<!-- keydocs:start([^>]*)-->/;
+var END = "<!-- keydocs:end -->";
+/** keydocs 데이터의 기준 버전 (swiper → "14") */
+function baseline(lib) {
+	for (const item of allItems) if (item.kind !== "shortcut" && item.library?.name === lib) return versionLabel(item.library.versionRange);
+}
+/** 이 버전에 해당하는 옛 문법 (설치 버전이 since보다 낮으면 아직 쓰는 문법이라 빼요) */
+function rulesFor(lib, version) {
+	return legacyRules.filter((r) => r.library === lib && (!version || compareVersions(version, r.since) >= 0));
+}
+/** 옛 문법 한 줄: `lazy` → Lazy 모듈 삭제 … (9.0에서 삭제). 같은 문구는 한 번만 */
+function ruleLine(r) {
+	const old = "key" in r.find ? r.find.key : r.old;
+	return `- ${old ? `\`${old}\` → ` : ""}${r.message} (${r.since}${STATUS_TEXT[r.status]})`;
+}
+/** 표시용 라이브러리 이름 */
+function libTitle({ lib, version }) {
+	if (version) return `${LIB_LABEL[lib]} ${shownVersion(version)}`;
+	const base = baseline(lib);
+	return `${LIB_LABEL[lib]} (설치 정보 없음${base ? `, v${base} 기준` : ""})`;
+}
+/** keydocs 구간 전체 (시작 · 끝 표시 포함) */
+function rulesBlock({ libs, conventions }) {
+	const order = (l) => LIBRARIES.indexOf(l);
+	const sorted = [...libs].sort((a, b) => order(a.lib) - order(b.lib));
+	const conv = Object.keys(CONVENTIONS).filter((c) => conventions.includes(c));
+	const out = [
+		`<!-- keydocs:start libs="${sorted.map((l) => l.lib).join(",")}" conventions="${conv.join(",")}" -->`,
+		"## 라이브러리 버전 · 옛 문법",
+		"",
+		"> keydocs가 만든 구간. 직접 고치면 다시 만들 때 덮어씀 (VS Code 명령 \"keydocs: AI 규칙 파일 만들기\" · npx keydocs init)",
+		"",
+		"- 아래 버전 문법으로 작성. 예전 버전 예제(오래된 블로그 · 답변) 문법 금지",
+		"- 새로 넣는 <script src> · import · CDN 주소의 버전은 아래 버전 그대로. 올리거나 내려야 하면 먼저 묻기",
+		"- 옵션 · 메서드 이름은 설치된 패키지 타입(.d.ts) · 공식 문서에 있는 것만. 모르면 지어내지 말고 확인"
+	];
+	for (const l of sorted) {
+		const rules = rulesFor(l.lib, l.version);
+		out.push("", `### ${libTitle(l)}`, "");
+		if (rules.length === 0) {
+			out.push("- 이 버전 기준 옛 문법 규칙 없음");
+			continue;
+		}
+		out.push("쓰지 말 것:", "");
+		const seen = /* @__PURE__ */ new Set();
+		for (const r of rules) {
+			const line = ruleLine(r);
+			if (!seen.has(line)) out.push(line);
+			seen.add(line);
+		}
+	}
+	for (const c of conv) out.push("", `### ${CONVENTIONS[c].label}`, "", ...CONVENTIONS[c].lines.map((t) => `- ${t}`));
+	out.push(END);
+	return out.join("\n");
+}
+/** AGENTS.md에 구간 넣기 · 바꾸기. 파일이 없으면 구간만 */
+function upsertBlock(existing, block) {
+	if (!existing?.trim()) return `${block}\n`;
+	const start = START.exec(existing);
+	const end = start ? existing.indexOf(END, start.index) : -1;
+	if (start && end >= 0) return existing.slice(0, start.index) + block + existing.slice(end + 20);
+	return `${existing.replace(/\s*$/, "")}\n\n${block}\n`;
+}
+/** 지난번에 고른 것 (구간 시작 표시에서 읽기) */
+function previousChoices(agents) {
+	const attrs = agents && START.exec(agents)?.[1];
+	if (!attrs) return {};
+	const list = (name) => (new RegExp(`${name}="([^"]*)"`).exec(attrs)?.[1] ?? "").split(",").filter(Boolean);
+	return {
+		libs: list("libs").filter((l) => LIBRARIES.includes(l)),
+		conventions: list("conventions").filter((c) => c in CONVENTIONS)
+	};
+}
+// src/session.ts
+/** 프로젝트에서 찾은 라이브러리 버전. node_modules가 있으면 그게 우선 (npm 프로젝트) */
+function projectLibs(ix, installed = {}) {
+	const v = versionsFromIndex(ix);
+	const counts = /* @__PURE__ */ new Map();
+	for (const [, srcs] of ix.pages) {
+		const seen = /* @__PURE__ */ new Set();
+		for (const src of srcs) {
+			const f = v.resolveSrc(src);
+			if (!f || seen.has(`${f.lib}@${f.version}`)) continue;
+			seen.add(`${f.lib}@${f.version}`);
+			const m = counts.get(f.lib) ?? /* @__PURE__ */ new Map();
+			m.set(f.version, (m.get(f.version) ?? 0) + 1);
+			counts.set(f.lib, m);
+		}
+	}
+	const out = [];
+	for (const lib of VENDOR_LIBS) {
+		const npm = installed[lib];
+		const e = v.fallback[lib];
+		const pages = counts.get(lib);
+		if (npm) {
+			out.push({
+				lib,
+				version: npm,
+				where: "node_modules",
+				others: pages ? [...pages].filter(([ver]) => ver !== npm) : void 0
+			});
+			continue;
+		}
+		if (!e) continue;
+		const n = pages?.get(e.version);
+		const others = pages ? [...pages].filter(([ver]) => ver !== e.version) : [];
+		out.push({
+			lib,
+			version: e.version,
+			where: e.via === "script" && n ? `<script src> ${n}개 페이지` : "라이브러리 파일",
+			others: others.length ? others : void 0
+		});
+	}
+	for (const lib of ["react", "sass"]) if (installed[lib]) out.push({
+		lib,
+		version: installed[lib],
+		where: "node_modules"
+	});
+	return out.map((l) => l.others?.length ? l : {
+		...l,
+		others: void 0
+	});
+}
+/** 컨텍스트 최대 길이 (Claude Code는 1만 자에서 자름, 여유 있게) */
+var MAX = 6e3;
+/** 세션 시작 때 에이전트에게 줄 글. 찾은 게 없으면 빈 글자 */
+function sessionContext(libs, config) {
+	const base = Object.entries(config?.baseline ?? {});
+	if (!libs.length && !base.length) return "";
+	const lines = ["keydocs: 이 프로젝트의 프론트엔드 라이브러리 버전 (코드를 짜기 전에 확인)", ""];
+	for (const l of libs) {
+		if (!l.others?.length) {
+			lines.push(`- ${LIB_LABEL[l.lib]} ${shownVersion(l.version)} (${l.where})`);
+			continue;
+		}
+		const main = l.where === "node_modules" ? `${shownVersion(l.version)} (node_modules)` : void 0;
+		const pages = [...main ? [] : [[l.version, Number(/(\d+)개 페이지/.exec(l.where)?.[1] ?? 0)]], ...l.others].sort((a, b) => b[1] - a[1]);
+		const shown = pages.slice(0, 3).map(([ver, n]) => `${shownVersion(ver)} ${n}개 페이지`);
+		const rest = pages.length - shown.length;
+		lines.push(`- ${LIB_LABEL[l.lib]}: 페이지마다 다름 (${[...main ? [main] : [], ...shown].join(" · ")}${rest > 0 ? ` 외 ${rest}개 버전` : ""})`);
+	}
+	if (base.length) lines.push(`- 기준 버전 (keydocs.json): ${base.map(([lib, ver]) => `${LIB_LABEL[lib]} ${ver}`).join(" · ")}`);
+	lines.push("", "지킬 것", "- 새로 넣는 <script src> · import · CDN 주소의 버전은 위 버전 그대로. 기억하는 다른 버전으로 바꾸지 말 것", ...libs.some((l) => l.others?.length) ? ["- 버전이 페이지마다 다른 라이브러리는 고치는 페이지가 불러오는 버전을 따르기. 새 페이지에 쓸 버전은 사용자에게 확인"] : [], "- 버전을 올리거나 내려야 하면 먼저 사용자에게 묻기", "- 옵션 · 메서드 이름은 위 버전 공식 문서에 있는 것만. 모르면 지어내지 말 것");
+	const ruleLines = [];
+	for (const l of libs) {
+		const seen = /* @__PURE__ */ new Set();
+		const rules = rulesFor(l.lib, l.version).map(ruleLine).filter((r) => !seen.has(r) && seen.add(r));
+		if (rules.length) ruleLines.push("", `${LIB_LABEL[l.lib]} ${shownVersion(l.version)}에서 쓰지 말 것`, ...rules);
+	}
+	let text = lines.join("\n");
+	for (const line of ruleLines) {
+		if (text.length + line.length + 1 > MAX) {
+			text += "\n- (이하 생략: keydocs check로 확인)";
+			break;
+		}
+		text += "\n" + line;
+	}
+	return text;
 }
 // src/cli.ts
 /** 안 들어가는 폴더: 설치물 · 빌드 결과. 점(.)으로 시작하는 폴더(.git · .metadata 같은 도구 폴더)도 */
@@ -7355,6 +7468,8 @@ var HELP = `keydocs: AI가 쓴 프론트엔드 코드 검수 (옛 문법 · 버�
   keydocs check --fail-on info     정보도 실패로 (기본 warning, none이면 항상 성공)
   keydocs check --changed          git에서 바뀐 파일만 보고 (버전은 프로젝트 전체에서 찾음)
   keydocs hook                     Claude Code 훅: stdin JSON의 파일에서 방금 고친 부분만 검사
+  keydocs session                  Claude Code 세션 시작 훅: 프로젝트 라이브러리 버전을 에이전트에게 미리 알려 줌
+  keydocs init [폴더]              AGENTS.md에 프로젝트 버전 · 쓰지 말 옛 문법 (Cursor · Copilot · Codex용)
 
 설정: 프로젝트 폴더의 ${CONFIG_FILE} (검사하는 파일 폴더에서 위로 올라가며 가장 가까운 것)
   {
@@ -7613,7 +7728,7 @@ async function runHook() {
 	if (!file || !langOf(file)) return;
 	const text = await nodeFs.readText(file);
 	if (text === void 0 || isExternalCode(text)) return;
-	const root = (0, node_path.resolve)(process.env.CLAUDE_PROJECT_DIR ?? input.cwd ?? (0, node_path.dirname)(file));
+	const root = (0, node_path.resolve)(process.env.CLAUDE_PROJECT_DIR || input.cwd || (0, node_path.dirname)(file));
 	const index = await cachedIndex(root);
 	if (langOf(file)?.markup) index.pages = [...index.pages.filter(([p]) => p !== file), [file, scriptSrcs(text)]];
 	const versions = versionsFromIndex(index);
@@ -7636,10 +7751,62 @@ async function runHook() {
 	process.stderr.write(hookMessage(shown, results) + "\n");
 	process.exitCode = 2;
 }
+/** 프로젝트로 보기 어려운 곳(홈 · 드라이브 맨 위)은 안 훑어요: 세션 시작이 느려지지 않게 */
+var tooBroad = (root) => (0, node_path.resolve)(root) === (0, node_path.resolve)((0, node_os.homedir)()) || (0, node_path.dirname)((0, node_path.resolve)(root)) === (0, node_path.resolve)(root);
+async function projectInfo(root) {
+	const [index, installed, config] = await Promise.all([
+		cachedIndex(root),
+		installedVersions(nodeFs, root),
+		findConfig(nodeFs, root)
+	]);
+	return {
+		libs: projectLibs(index, installed),
+		config
+	};
+}
+/** SessionStart 훅: 찾은 버전이 있을 때만 additionalContext. 어떤 경우에도 세션을 막지 않음 */
+async function runSession() {
+	let input = {};
+	if (!process.stdin.isTTY) try {
+		input = JSON.parse(await readStdin());
+	} catch {}
+	const root = (0, node_path.resolve)(process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd());
+	if (tooBroad(root)) return;
+	const { libs, config } = await projectInfo(root);
+	const text = sessionContext(libs, config);
+	if (!text) return;
+	process.stdout.write(JSON.stringify({ hookSpecificOutput: {
+		hookEventName: "SessionStart",
+		additionalContext: text
+	} }) + "\n");
+}
+/** AGENTS.md keydocs 구간 만들기 · 바꾸기 (지난번 컨벤션 선택은 유지) */
+async function runInit(rest) {
+	const root = (0, node_path.resolve)(rest.find((a) => !a.startsWith("-")) ?? ".");
+	const { libs } = await projectInfo(root);
+	if (!libs.length) {
+		process.stdout.write("찾은 라이브러리 없음 (node_modules · <script src> · 라이브러리 파일): AGENTS.md 안 만듦\n");
+		return;
+	}
+	const file = (0, node_path.join)(root, "AGENTS.md");
+	const existing = await nodeFs.readText(file);
+	const block = rulesBlock({
+		libs: libs.map((l) => ({
+			lib: l.lib,
+			version: l.version
+		})),
+		conventions: previousChoices(existing).conventions ?? []
+	});
+	await (0, node_fs_promises.writeFile)(file, upsertBlock(existing, block));
+	const names = libs.map((l) => `${LIB_LABEL[l.lib]} ${shownVersion(l.version)}`).join(" · ");
+	process.stdout.write(`✓ ${shownPath(process.cwd(), file)}: ${names}\n  Cursor · Copilot · Codex가 읽음. Claude Code는 keydocs 플러그인이 세션 시작 때 알려 줌\n`);
+}
 async function main() {
 	const [cmd, ...rest] = process.argv.slice(2);
 	if (cmd === "check") return runCheck(rest);
 	if (cmd === "hook") return runHook();
+	if (cmd === "session") return runSession();
+	if (cmd === "init") return runInit(rest);
 	process.stdout.write(HELP);
 	process.exitCode = cmd === void 0 || cmd === "-h" || cmd === "--help" ? 0 : 2;
 }

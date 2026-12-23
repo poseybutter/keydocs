@@ -3,18 +3,22 @@
 //   keydocs hook                                                     Claude Code PostToolUse 훅 (stdin JSON)
 import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { checkText, formatJson, formatText, langOf, summarize, type CheckResult, type UsedConfig } from "./check";
 import { CONFIG_FILE, findConfig, type LoadedConfig } from "./config";
 import { editedRanges, hookMessage, onlyEdited, type HookInput } from "./hook";
-import { loadProject, type Project, type ProjectFs } from "./project";
+import { installedVersions, loadProject, type Project, type ProjectFs } from "./project";
+import { LIB_LABEL } from "./lint";
+import { previousChoices, rulesBlock, upsertBlock } from "./rules";
+import { projectLibs, sessionContext } from "./session";
 import {
   indexOf,
   isExternalCode,
   isLibraryPage,
   isVendorCandidate,
   scriptSrcs,
+  shownVersion,
   vendorDirsOf,
   versionFromBanner,
   versionFromName,
@@ -39,6 +43,8 @@ const HELP = `keydocs: AI가 쓴 프론트엔드 코드 검수 (옛 문법 · �
   keydocs check --fail-on info     정보도 실패로 (기본 warning, none이면 항상 성공)
   keydocs check --changed          git에서 바뀐 파일만 보고 (버전은 프로젝트 전체에서 찾음)
   keydocs hook                     Claude Code 훅: stdin JSON의 파일에서 방금 고친 부분만 검사
+  keydocs session                  Claude Code 세션 시작 훅: 프로젝트 라이브러리 버전을 에이전트에게 미리 알려 줌
+  keydocs init [폴더]              AGENTS.md에 프로젝트 버전 · 쓰지 말 옛 문법 (Cursor · Copilot · Codex용)
 
 설정: 프로젝트 폴더의 ${CONFIG_FILE} (검사하는 파일 폴더에서 위로 올라가며 가장 가까운 것)
   {
@@ -287,7 +293,7 @@ async function runHook() {
   const text = await nodeFs.readText(file);
   if (text === undefined || isExternalCode(text)) return;
 
-  const root = resolve(process.env.CLAUDE_PROJECT_DIR ?? input.cwd ?? dirname(file));
+  const root = resolve(process.env.CLAUDE_PROJECT_DIR || input.cwd || dirname(file));
   const index = await cachedIndex(root);
   // 고친 파일이 페이지면 <script>는 지금 글자로 (캐시는 고치기 전일 수 있어서)
   if (langOf(file)?.markup) index.pages = [...index.pages.filter(([p]) => p !== file), [file, scriptSrcs(text)]];
@@ -306,10 +312,57 @@ async function runHook() {
   process.exitCode = 2;
 }
 
+/* ── session · init ─────────────────────────────────── */
+
+/** 프로젝트로 보기 어려운 곳(홈 · 드라이브 맨 위)은 안 훑어요: 세션 시작이 느려지지 않게 */
+const tooBroad = (root: string) => resolve(root) === resolve(homedir()) || dirname(resolve(root)) === resolve(root);
+
+async function projectInfo(root: string) {
+  const [index, installed, config] = await Promise.all([cachedIndex(root), installedVersions(nodeFs, root), findConfig(nodeFs, root)]);
+  return { libs: projectLibs(index, installed), config };
+}
+
+/** SessionStart 훅: 찾은 버전이 있을 때만 additionalContext. 어떤 경우에도 세션을 막지 않음 */
+async function runSession() {
+  let input: { cwd?: string } = {};
+  if (!process.stdin.isTTY) {
+    try {
+      input = JSON.parse(await readStdin()) as { cwd?: string };
+    } catch {
+      /* 훅 입력이 아니어도 지금 폴더로 */
+    }
+  }
+  // 빈 값("")은 없는 걸로 (??는 빈 글자를 그대로 써서 엉뚱한 폴더를 훑음)
+  const root = resolve(process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd());
+  if (tooBroad(root)) return;
+  const { libs, config } = await projectInfo(root);
+  const text = sessionContext(libs, config);
+  if (!text) return;
+  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: text } }) + "\n");
+}
+
+/** AGENTS.md keydocs 구간 만들기 · 바꾸기 (지난번 컨벤션 선택은 유지) */
+async function runInit(rest: string[]) {
+  const root = resolve(rest.find((a) => !a.startsWith("-")) ?? ".");
+  const { libs } = await projectInfo(root);
+  if (!libs.length) {
+    process.stdout.write("찾은 라이브러리 없음 (node_modules · <script src> · 라이브러리 파일): AGENTS.md 안 만듦\n");
+    return;
+  }
+  const file = join(root, "AGENTS.md");
+  const existing = await nodeFs.readText(file);
+  const block = rulesBlock({ libs: libs.map((l) => ({ lib: l.lib, version: l.version })), conventions: previousChoices(existing).conventions ?? [] });
+  await writeFile(file, upsertBlock(existing, block));
+  const names = libs.map((l) => `${LIB_LABEL[l.lib]} ${shownVersion(l.version)}`).join(" · ");
+  process.stdout.write(`✓ ${shownPath(process.cwd(), file)}: ${names}\n  Cursor · Copilot · Codex가 읽음. Claude Code는 keydocs 플러그인이 세션 시작 때 알려 줌\n`);
+}
+
 async function main() {
   const [cmd, ...rest] = process.argv.slice(2);
   if (cmd === "check") return runCheck(rest);
   if (cmd === "hook") return runHook();
+  if (cmd === "session") return runSession();
+  if (cmd === "init") return runInit(rest);
   process.stdout.write(HELP);
   process.exitCode = cmd === undefined || cmd === "-h" || cmd === "--help" ? 0 : 2;
 }

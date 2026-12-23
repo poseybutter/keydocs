@@ -7,6 +7,7 @@ import { allItems } from "../../src/data";
 import { legacyRules, type LegacyRule } from "../../src/data/legacy";
 import { compareVersions, versionLabel } from "../../src/lib/version";
 import { LIB_LABEL, STATUS_TEXT } from "./lint";
+import { shownVersion } from "./vendor";
 
 export const LIBRARIES: Library[] = ["swiper", "gsap", "lenis", "jquery", "react", "sass"];
 
@@ -58,14 +59,14 @@ export function rulesFor(lib: Library, version?: string): LegacyRule[] {
 }
 
 /** 옛 문법 한 줄: `lazy` → Lazy 모듈 삭제 … (9.0에서 삭제). 같은 문구는 한 번만 */
-function ruleLine(r: LegacyRule): string {
+export function ruleLine(r: LegacyRule): string {
   const old = "key" in r.find ? r.find.key : r.old;
   return `- ${old ? `\`${old}\` → ` : ""}${r.message} (${r.since}${STATUS_TEXT[r.status]})`;
 }
 
 /** 표시용 라이브러리 이름 */
 function libTitle({ lib, version }: RuleLib): string {
-  if (version) return `${LIB_LABEL[lib]} ${version}`;
+  if (version) return `${LIB_LABEL[lib]} ${shownVersion(version)}`;
   const base = baseline(lib);
   return `${LIB_LABEL[lib]} (설치 정보 없음${base ? `, v${base} 기준` : ""})`;
 }
@@ -79,9 +80,10 @@ export function rulesBlock({ libs, conventions }: RulesInput): string {
     `<!-- keydocs:start libs="${sorted.map((l) => l.lib).join(",")}" conventions="${conv.join(",")}" -->`,
     "## 라이브러리 버전 · 옛 문법",
     "",
-    '> keydocs VS Code 확장이 만든 구간. 직접 고치면 다시 만들 때 덮어씀 (명령 팔레트 "keydocs: AI 규칙 파일 만들기")',
+    '> keydocs가 만든 구간. 직접 고치면 다시 만들 때 덮어씀 (VS Code 명령 "keydocs: AI 규칙 파일 만들기" · npx keydocs init)',
     "",
     "- 아래 버전 문법으로 작성. 예전 버전 예제(오래된 블로그 · 답변) 문법 금지",
+    "- 새로 넣는 <script src> · import · CDN 주소의 버전은 아래 버전 그대로. 올리거나 내려야 하면 먼저 묻기",
     "- 옵션 · 메서드 이름은 설치된 패키지 타입(.d.ts) · 공식 문서에 있는 것만. 모르면 지어내지 말고 확인",
   ];
   for (const l of sorted) {
