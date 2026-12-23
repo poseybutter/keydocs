@@ -6,7 +6,8 @@ import { KeyCols } from "./Kbd";
 import { Hl } from "./Highlight";
 import { RichText } from "./RichText";
 import { t } from "../lib/i18n";
-import { availability, isRecent, versionLabel } from "../lib/version";
+import { isRecent, versionLabel } from "../lib/version";
+import { optionAvailability, presenceOf } from "../lib/versionDiff";
 import { plainCode } from "../lib/snippet";
 
 const TOOL_LABEL: Record<Tool, string> = { vscode: "VS Code", cursor: "Cursor", intellij: "IntelliJ" };
@@ -143,7 +144,10 @@ export function OptionRow({ item, fav, onToggleFav, onCopy, q, version }: Omit<C
   // "a · b"처럼 여러 개를 묶은 건 그대로 붙여 넣을 수 없어서 복사 버튼을 빼요
   const copyable = !item.name.includes(" · ");
   const type = item.type && item.type !== "method" ? item.type : undefined;
-  const avail = availability(item.since, version);
+  const avail = optionAvailability(item, version);
+  const presence = presenceOf(item);
+  // 배지 글자: since가 없으면 있는 버전의 시작 (Swiper 공식 타입 표)
+  const from = item.since ?? presence?.from;
   // 버전을 골랐으면 그 버전 기준(없음 · 중간부터)만, 안 골랐으면 최근에 들어온 것만 배지
   const showRecent = !version && item.since && item.library && isRecent(item.library.name, item.since);
   return (
@@ -165,8 +169,8 @@ export function OptionRow({ item, fav, onToggleFav, onCopy, q, version }: Omit<C
             )}
             {(showRecent || avail !== "ok") && (
               <span className={`badge ${avail === "missing" ? "badge--missing" : "badge--since"}`}>
-                <span aria-hidden="true">v{item.since}+</span>
-                <span className="blind">{avail === "missing" ? t().missingOf(item.since!) : t().sinceOf(item.since!)}</span>
+                <span aria-hidden="true">v{from}+</span>
+                <span className="blind">{avail === "missing" ? t().missingOf(from!) : t().sinceOf(from!)}</span>
               </span>
             )}
           </span>
@@ -174,7 +178,7 @@ export function OptionRow({ item, fav, onToggleFav, onCopy, q, version }: Omit<C
         </span>
       }
     >
-      {(type || item.default !== undefined || item.since) && (
+      {(type || item.default !== undefined || presence) && (
         <dl className="spec">
           {type && (
             <div className="spec__item">
@@ -188,10 +192,10 @@ export function OptionRow({ item, fav, onToggleFav, onCopy, q, version }: Omit<C
               <dd><code>{item.default}</code></dd>
             </div>
           )}
-          {item.since && (
+          {presence && (
             <div className="spec__item">
-              <dt>{t().since}</dt>
-              <dd>v{item.since}</dd>
+              <dt>{t().presence}</dt>
+              <dd>{t().presenceText(presence)}</dd>
             </div>
           )}
         </dl>

@@ -117,7 +117,7 @@ describe("App 흐름", () => {
     const old = all(".row").find((r) => r.textContent?.includes("math.div()"))!;
     expect(old.querySelector(".badge--since")).toBeNull();
     click(old.querySelector(".row__toggle"));
-    expect(old.querySelector(".spec")?.textContent).toContain("추가 버전v1.33.0");
+    expect(old.querySelector(".spec")?.textContent).toContain("있는 버전v1.33.0 ~ 최신");
   });
 
   it("내 버전을 고르면 그 버전에 없는 옵션은 옅게, 중간 버전부터면 배지만", () => {
@@ -136,7 +136,16 @@ describe("App 흐름", () => {
     // 6.6.0부터: v6 안에서는 중간부터라 옅게 하지 않고 배지만
     expect(row("autoplay.pauseOnMouseEnter").classList).not.toContain("is-missing");
     expect(row("autoplay.pauseOnMouseEnter").querySelector(".badge--since")).not.toBeNull();
-    expect(q(".tool-bar__hint")).not.toBeNull();
+    // v6 → 최신 바뀐 것: 공식 마이그레이션 문서 규칙 (오래된 것부터, 줄마다 문서로)
+    expect(q(".vdiff__title")?.textContent).toBe("v6 → v14 바뀐 것 7개");
+    const changes = all(".vdiff__item").map((a) => a.textContent);
+    expect(changes[0]).toContain("v7.0");
+    const joined = changes.join(" | ");
+    expect(joined).toContain("slidesPerColumn");
+    expect(joined).toContain('class="swiper-container"');
+    expect(joined).toContain("loopedSlides");
+    expect(all(".vdiff__item").every((a) => a.getAttribute("target") === "_blank")).toBe(true);
+    expect(q(".vdiff__hint")?.textContent).toMatch(/새로 생긴 옵션 \d+개/);
     expect(JSON.parse(localStorage.getItem("keydocs:libVersion")!)).toEqual({ swiper: "6" });
   });
 

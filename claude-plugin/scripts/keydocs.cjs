@@ -1788,7 +1788,7 @@ var options$2 = [
 	{
 		...base("container-class", ".swiper", "바깥 컨테이너 클래스 (v7 전에는 .swiper-container)", {
 			type: "CSS 클래스",
-			note: "v7.0.0부터 swiper-container → swiper. swiper-wrapper · swiper-slide는 그대로. 옛 클래스만 쓰면 swiper.css가 안 먹어서 레이아웃이 깨짐. <swiper-container> 태그(Swiper Element)는 이름만 같은 다른 것",
+			note: "v7부터 swiper-container → swiper. swiper-wrapper · swiper-slide는 그대로. <swiper-container> 태그와는 다른 것",
 			kw: [
 				"swiper-container",
 				"컨테이너",
@@ -1882,7 +1882,7 @@ var options$2 = [
 		type: "boolean",
 		def: "false",
 		note: "loop, grid.rows랑은 같이 쓰지 않음",
-		tip: "팝업존처럼 운영자가 1개·2개·3개로 등록 개수를 바꾸는 영역에 유용. slidesPerView보다 적게 등록돼도 왼쪽으로 쏠리지 않고 가운데에 모임",
+		tip: "팝업존처럼 등록 개수가 바뀌는 곳에. slidesPerView보다 적어도 왼쪽으로 안 쏠리고 가운데에 모임",
 		kw: [
 			"가운데",
 			"센터",
@@ -2275,7 +2275,7 @@ var options$2 = [
 	}),
 	etc("element", "<swiper-container>", "Swiper Element (웹 컴포넌트)", {
 		type: "HTML",
-		note: "register()를 한 번 부르고 옵션은 slides-per-view=\"3\"처럼 속성으로 지정. 스타일은 Shadow DOM이라 injectStyles나 ::part()로 바꾸기. v6 이하의 .swiper-container 클래스와는 이름만 같은 다른 것",
+		note: "register()를 한 번 부르고 옵션은 slides-per-view=\"3\"처럼 속성으로. 스타일은 injectStyles · ::part()로. 옛 .swiper-container 클래스와는 다른 것",
 		kw: [
 			"web component",
 			"웹 컴포넌트",
@@ -2776,8 +2776,8 @@ var options$1 = [
 	}),
 	fn$1("split", "SplitText.create()", "글자·단어·줄 단위로 쪼개서 애니메이션", {
 		type: "plugin",
-		note: "type: \"words,chars\", mask: \"lines\"(줄마다 가림막)처럼 사용. autoSplit: true면 폰트 로드·리사이즈 때 다시 쪼갬",
-		tip: "쪼갠 텍스트도 스크린리더가 한 문장으로 읽게 aria 처리를 해 줌 (aria 옵션)",
+		note: "type: \"words,chars\"로 쪼개기. autoSplit: true면 폰트 로드·리사이즈 때 다시 쪼갬",
+		tip: "쪼갠 글자도 스크린리더는 한 문장으로 읽음 (aria 옵션)",
 		kw: [
 			"텍스트",
 			"글자",
@@ -3173,8 +3173,8 @@ var options = [
 	}),
 	pv("prevent", "data-lenis-prevent", "이 요소 안에서는 Lenis 끄고 기본 스크롤 쓰기", {
 		type: "HTML 속성",
-		note: "모달 본문, 드롭다운 목록, 가로 스크롤 영역처럼 안쪽에 따로 스크롤이 있는 요소에 지정",
-		tip: "Lenis를 켰더니 모달 안 스크롤이 안 되거나 뒤 페이지가 같이 움직이면, 모달 스크롤 영역에 data-lenis-prevent 하나만 붙이면 대부분 해결",
+		note: "모달 본문 · 드롭다운 목록처럼 안쪽에 따로 스크롤이 있는 요소에",
+		tip: "모달 안 스크롤이 안 되거나 뒤 페이지가 같이 움직일 때 이것 하나로 대부분 해결",
 		kw: [
 			"prevent",
 			"모달 스크롤",
@@ -4123,7 +4123,7 @@ var arr = make$2("배열 · 객체");
 var io = make$2("비동기 · 타이머");
 var javascript = [
 	dom("qs", ".querySelector() · .querySelectorAll()", "CSS 선택자로 찾기 (첫 번째 · 전부)", {
-		note: "없으면 querySelector는 null, querySelectorAll은 빈 NodeList. NodeList는 forEach만 있어서 map·filter는 [...list]나 Array.from()으로 바꾸기",
+		note: "없으면 null · 빈 NodeList. NodeList에 map·filter를 쓰려면 [...list]",
 		kw: [
 			"선택자",
 			"찾기",
@@ -4188,7 +4188,7 @@ var javascript = [
 		"클래스"
 	] }),
 	edit("attr", ".getAttribute() · .setAttribute()", "HTML 속성 읽기·쓰기", {
-		note: "aria-expanded처럼 값이 true/false인 aria 속성도 문자열로: setAttribute(\"aria-expanded\", \"true\"). 속성 지우기는 removeAttribute()",
+		note: "aria 값도 문자열로: setAttribute(\"aria-expanded\", \"true\"). 지우기는 removeAttribute()",
 		kw: [
 			"속성",
 			"attr",
@@ -4214,7 +4214,7 @@ var javascript = [
 		]
 	}),
 	edit("insert-html", ".insertAdjacentHTML()", "HTML 문자열을 지정한 위치에 넣기", {
-		note: "위치: \"beforebegin\" · \"afterbegin\" · \"beforeend\" · \"afterend\". innerHTML += 와 달리 기존 요소를 다시 안 만들어서 이벤트가 유지됨",
+		note: "\"beforeend\"처럼 위치를 정해 넣기. innerHTML +=와 달리 기존 요소의 이벤트가 유지됨",
 		kw: [
 			"html 넣기",
 			"append",
@@ -4260,7 +4260,7 @@ var javascript = [
 		]
 	}),
 	ev$1("passive", "{ passive: true }", "스크롤·터치 성능 옵션", {
-		note: "핸들러 안에서 preventDefault()를 안 부른다고 약속해서 스크롤이 덜 끊김. scroll · touchmove · wheel처럼 자주 불리는 이벤트에 사용",
+		note: "preventDefault()를 안 쓴다는 약속이라 스크롤이 덜 끊김. scroll · touchmove · wheel에",
 		kw: [
 			"passive",
 			"스크롤 성능",
@@ -4269,7 +4269,7 @@ var javascript = [
 		]
 	}),
 	ev$1("signal", "{ signal } · AbortController", "이벤트 여러 개 한 번에 해제", {
-		note: "const ac = new AbortController() → addEventListener(type, fn, { signal: ac.signal }) → ac.abort()로 전부 해제. 함수 참조를 따로 들고 있을 필요 없음",
+		note: "addEventListener(type, fn, { signal: ac.signal })로 걸고 ac.abort() 한 번으로 전부 해제",
 		kw: [
 			"해제",
 			"off",
@@ -4767,8 +4767,8 @@ var jquery = [
 		"크기"
 	] }),
 	es("const-let", "const · let", "var 대신 쓰는 변수 선언", {
-		note: "다시 안 바꾸면 const, 바꿀 거면 let. var는 블록 밖으로 새서 반복문 클릭 핸들러에서 마지막 값만 남는 버그 발생",
-		tip: "jQuery 객체는 const $btn = $(SEL.btn)처럼 $를 앞에 붙이면 DOM 요소랑 헷갈리지 않음",
+		note: "안 바꾸면 const, 바꾸면 let. var는 반복문 클릭 핸들러에서 마지막 값만 남는 버그",
+		tip: "jQuery 객체는 $btn처럼 $를 붙이면 DOM 요소와 구분 쉬움",
 		kw: [
 			"var",
 			"변수",
@@ -4778,7 +4778,7 @@ var jquery = [
 	}),
 	es("arrow-this", "(e) => {} 핸들러", "화살표 함수 이벤트 핸들러", {
 		note: "화살표 함수 안의 this는 클릭한 요소가 아님. $(e.currentTarget)으로 받기",
-		tip: "객체 리터럴 모듈에서 this(Module)를 그대로 쓰고 싶을 때 오히려 편함. .bind(this) 필요 없음",
+		tip: "객체 모듈에서 this를 그대로 쓸 때는 오히려 편함 (.bind(this) 불필요)",
 		kw: [
 			"화살표 함수",
 			"arrow function",
@@ -4876,7 +4876,7 @@ var jquery = [
 		]
 	}),
 	es("import", "import $ from \"jquery\"", "npm·번들러에서 jQuery 불러오기", {
-		note: "전역 $가 없는 환경(Vite 등)에서 사용. 플러그인이 전역 jQuery를 찾으면 window.$ = window.jQuery = $로 한 번 열어 주기. 4에서는 import { $ } from \"jquery\" 권장 (기존 방식도 동작)",
+		note: "Vite처럼 전역 $가 없을 때. 플러그인이 전역 jQuery를 찾으면 window.$ = window.jQuery = $. 4에서는 import { $ } from \"jquery\" 권장",
 		kw: [
 			"import",
 			"npm",
@@ -4955,8 +4955,8 @@ var api = make("컴포넌트 · API");
 var jsx = make("JSX (HTML이랑 다른 점)");
 var react = [
 	st("use-state", "useState", "컴포넌트 상태 만들기", {
-		note: "setCount((prev) => prev + 1)처럼 함수로 넘기면 최신 값 기준으로 바뀜",
-		tip: "객체·배열은 직접 고치지 말고 `{ ...prev, a: 1 }`처럼 새로 만들어 넘기기. 그대로 고치면 화면이 안 바뀜",
+		note: "setCount((prev) => prev + 1)처럼 함수로 넘기면 최신 값 기준",
+		tip: "객체·배열은 `{ ...prev, a: 1 }`처럼 새로 만들어 넘기기. 직접 고치면 화면이 안 바뀜",
 		kw: [
 			"state",
 			"상태",
@@ -4994,8 +4994,8 @@ var react = [
 		]
 	}),
 	st("use-id", "useId", "고유 id 만들기", {
-		note: "label의 htmlFor와 input id, aria-describedby 연결용. 목록 `key`로는 쓰지 않기",
-		tip: "레이블 연결(KWCAG 2.2 레이블 제공)을 컴포넌트 여러 개에서 id 안 겹치게 할 때",
+		note: "label htmlFor · input id · aria-describedby 연결용. 목록 `key`로는 쓰지 않기",
+		tip: "같은 컴포넌트를 여러 번 써도 id가 안 겹침",
 		kw: [
 			"id",
 			"label",
@@ -5005,8 +5005,8 @@ var react = [
 		]
 	}),
 	ef("use-effect", "useEffect", "그린 뒤에 실행 (구독 · 타이머 · 외부 라이브러리)", {
-		note: "두 번째 인자: 빈 배열이면 처음 한 번, 값이 있으면 그 값이 바뀔 때마다. return 함수로 정리(cleanup)",
-		tip: "Swiper·GSAP 인스턴스는 여기서 만들고 return에서 destroy()·kill(). 개발 모드 StrictMode에서는 일부러 두 번 실행돼서 정리를 안 하면 두 개가 생김",
+		note: "빈 배열이면 처음 한 번, 값을 넣으면 그 값이 바뀔 때마다 실행. 정리는 return 함수에서",
+		tip: "Swiper·GSAP는 여기서 만들고 return에서 destroy()·kill(). 개발 모드에서는 두 번 실행돼서 정리 안 하면 두 개 생김",
 		kw: [
 			"effect",
 			"마운트",
@@ -5206,8 +5206,8 @@ var react = [
 		docs: `${REF}Suspense`
 	}),
 	api("portal", "createPortal", "다른 DOM 위치에 그리기 (모달 · 토스트)", {
-		note: "react-dom에서 가져옴. `createPortal(children, document.body)`. 이벤트는 React 트리 기준으로 올라감",
-		tip: "부모에 overflow: hidden이나 z-index 문제가 있어서 모달이 잘리거나 가려질 때",
+		note: "`createPortal(children, document.body)`. react-dom에서 가져옴",
+		tip: "부모의 overflow: hidden · z-index 때문에 모달이 잘리거나 가려질 때",
 		kw: [
 			"portal",
 			"모달",
@@ -5279,7 +5279,7 @@ var react = [
 	}),
 	jsx("value", "value · defaultValue", "제어 / 비제어 입력", {
 		type: "JSX 속성",
-		note: "value를 쓰면 onChange도 같이 (안 그러면 입력이 안 됨). 처음 값만 주려면 defaultValue, 체크박스는 checked · defaultChecked",
+		note: "value를 쓰면 onChange 필수 (없으면 입력이 안 됨). 처음 값만이면 defaultValue (체크박스는 checked · defaultChecked)",
 		kw: [
 			"input",
 			"controlled",
@@ -5897,7 +5897,7 @@ var legacyRules = [
 		},
 		test: (m) => /(?:^|\s)swiper-container(?:\s|$)/.test(m.groups.cls) && !/(?:^|\s)swiper(?:\s|$)/.test(m.groups.cls),
 		fix: (m) => m[0].replace(/(["'`\s])swiper-container(?=[\s"'`])/, "$1swiper"),
-		message: "바깥 클래스 swiper-container → swiper (swiper-wrapper · swiper-slide는 그대로). swiper.css가 .swiper에만 스타일을 줘서 레이아웃이 깨짐",
+		message: "바깥 클래스 swiper-container → swiper (swiper-wrapper · swiper-slide는 그대로)",
 		docsUrl: `${SWIPER_CHANGELOG}#700-2021-08-25`
 	},
 	{

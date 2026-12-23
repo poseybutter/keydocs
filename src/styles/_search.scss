@@ -190,6 +190,11 @@
     flex-wrap: wrap;
   }
 
+  // 내 버전: 고르면 아래에 바뀐 것 목록 (한 줄 전체)
+  &--version {
+    align-items: flex-start;
+  }
+
   &--lnb,
   &__group--lnb {
     @media (min-width: 1025px) {
@@ -202,4 +207,81 @@
   margin: sp(5) sp(1) sp(2);
   color: var(--label-alternative);
   @include type(label1, 500);
+}
+
+// 내 버전 → 최신 바뀐 것 (공식 마이그레이션 문서). 줄마다 문서로 이동
+.vdiff {
+  flex-basis: 100%;
+  padding-top: sp(3);
+  border-top: 1px solid var(--line-alternative);
+
+  &__title {
+    color: var(--label-strong);
+    @include type(label1, 600);
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    margin: sp(2) (-(sp(2))) 0;
+  }
+
+  &__item {
+    display: flex;
+    align-items: baseline;
+    gap: sp(3);
+    padding: sp(2);
+    border-radius: $radius-sm;
+    color: var(--label-normal);
+    text-decoration: none;
+    @include interaction;
+    @include focus-ring;
+  }
+
+  // 바뀐 버전: 세로로 줄 맞춤
+  &__ver {
+    flex: none;
+    min-width: sp(10);
+    color: var(--label-alternative);
+    @include type(label2, 600);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: sp(1) sp(2);
+    min-width: 0;
+    @include type(label2);
+  }
+
+  &__status {
+    flex: none;
+    color: var(--label-neutral);
+    @include type(caption1, 700);
+
+    &--removed {
+      color: var(--label-strong);
+    }
+  }
+
+  &__old {
+    font-family: $mono;
+    color: var(--primary-strong);
+    @include type(label2, 600);
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__msg {
+    flex-basis: 100%;
+    color: var(--label-neutral);
+  }
+
+  &__hint {
+    margin-top: sp(2);
+    color: var(--label-alternative);
+    @include type(label2);
+  }
 }

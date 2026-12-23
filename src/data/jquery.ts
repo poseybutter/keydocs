@@ -106,8 +106,8 @@ export const jquery: OptionItem[] = [
   sz("outer", ".outerHeight() · .outerWidth()", "패딩·보더 포함 크기", { note: "인자로 true를 주면 마진까지 포함. 4에서는 음수 마진도 계산에 포함", kw: ["높이", "너비", "크기", "margin"] }),
   sz("size", ".width() · .height()", "내용 영역 크기", { kw: ["너비", "높이", "크기"] }),
 
-  es("const-let", "const · let", "var 대신 쓰는 변수 선언", { note: "다시 안 바꾸면 const, 바꿀 거면 let. var는 블록 밖으로 새서 반복문 클릭 핸들러에서 마지막 값만 남는 버그 발생", tip: "jQuery 객체는 const $btn = $(SEL.btn)처럼 $를 앞에 붙이면 DOM 요소랑 헷갈리지 않음", kw: ["var", "변수", "블록 스코프", "es6"] }),
-  es("arrow-this", "(e) => {} 핸들러", "화살표 함수 이벤트 핸들러", { note: "화살표 함수 안의 this는 클릭한 요소가 아님. $(e.currentTarget)으로 받기", tip: "객체 리터럴 모듈에서 this(Module)를 그대로 쓰고 싶을 때 오히려 편함. .bind(this) 필요 없음", kw: ["화살표 함수", "arrow function", "this", "currentTarget", "bind"] }),
+  es("const-let", "const · let", "var 대신 쓰는 변수 선언", { note: "안 바꾸면 const, 바꾸면 let. var는 반복문 클릭 핸들러에서 마지막 값만 남는 버그", tip: "jQuery 객체는 $btn처럼 $를 붙이면 DOM 요소와 구분 쉬움", kw: ["var", "변수", "블록 스코프", "es6"] }),
+  es("arrow-this", "(e) => {} 핸들러", "화살표 함수 이벤트 핸들러", { note: "화살표 함수 안의 this는 클릭한 요소가 아님. $(e.currentTarget)으로 받기", tip: "객체 모듈에서 this를 그대로 쓸 때는 오히려 편함 (.bind(this) 불필요)", kw: ["화살표 함수", "arrow function", "this", "currentTarget", "bind"] }),
   es("each-arrow", ".each((i, el) => {})", "화살표 함수로 .each 돌기", { note: "this 대신 두 번째 인자 el 사용. $(el)로 감싸면 jQuery 메서드 사용 가능", kw: ["each", "화살표 함수", "this", "반복"] }),
   es("method-short", "init() {} · bind() {}", "객체 메서드 축약 문법", { note: "init: function () {} 대신 사용. 팀 모듈 패턴(객체 리터럴 .init())에 그대로 맞음", kw: ["메서드", "축약", "객체 리터럴", "모듈"] }),
   es("template", "`${변수}`", "템플릿 리터럴로 HTML 조립", { note: "줄바꿈도 그대로 써져서 + 로 이어 붙일 필요 없음", tip: "사용자 입력이 들어가면 .html() 대신 .text()로 넣어야 XSS 방지", kw: ["템플릿 리터럴", "백틱", "문자열", "html 조립"] }),
@@ -118,5 +118,5 @@ export const jquery: OptionItem[] = [
   es("iterate", "for (const el of $items) · [...$items]", "jQuery 객체를 배열처럼 돌기", { note: "jQuery 3부터 for...of로 돌 수 있음. map·filter 같은 배열 메서드가 필요하면 [...$items] 또는 .toArray()", kw: ["for of", "배열", "toArray", "spread"] }),
   es("await-ajax", "await $.ajax()", "async/await로 ajax 받기", { note: "$.ajax()가 돌려주는 값은 then을 지원해서 await로 기다릴 수 있음. 에러는 try/catch로 잡기", kw: ["async", "await", "promise", "ajax", "비동기"] }),
   es("passive", 'addEventListener("scroll", fn, { passive: true })', "스크롤·터치 성능 옵션", { note: ".on()으로는 passive 옵션을 줄 수 없음. 스크롤·touchmove처럼 자주 불리는 이벤트만 바닐라로 붙이기", kw: ["passive", "스크롤 성능", "touchmove", "바닐라"] }),
-  es("import", 'import $ from "jquery"', "npm·번들러에서 jQuery 불러오기", { note: "전역 $가 없는 환경(Vite 등)에서 사용. 플러그인이 전역 jQuery를 찾으면 window.$ = window.jQuery = $로 한 번 열어 주기. 4에서는 import { $ } from \"jquery\" 권장 (기존 방식도 동작)", kw: ["import", "npm", "vite", "모듈", "esm"] }),
+  es("import", 'import $ from "jquery"', "npm·번들러에서 jQuery 불러오기", { note: "Vite처럼 전역 $가 없을 때. 플러그인이 전역 jQuery를 찾으면 window.$ = window.jQuery = $. 4에서는 import { $ } from \"jquery\" 권장", kw: ["import", "npm", "vite", "모듈", "esm"] }),
 ];

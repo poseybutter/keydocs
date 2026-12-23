@@ -53,8 +53,8 @@ const jsx = make("JSX (HTML이랑 다른 점)");
 
 export const react: OptionItem[] = [
   st("use-state", "useState", "컴포넌트 상태 만들기", {
-    note: "setCount((prev) => prev + 1)처럼 함수로 넘기면 최신 값 기준으로 바뀜",
-    tip: "객체·배열은 직접 고치지 말고 `{ ...prev, a: 1 }`처럼 새로 만들어 넘기기. 그대로 고치면 화면이 안 바뀜",
+    note: "setCount((prev) => prev + 1)처럼 함수로 넘기면 최신 값 기준",
+    tip: "객체·배열은 `{ ...prev, a: 1 }`처럼 새로 만들어 넘기기. 직접 고치면 화면이 안 바뀜",
     kw: ["state", "상태", "hook", "훅"],
   }),
   st("use-reducer", "useReducer", "상태 바뀌는 규칙을 한곳에 모으기", {
@@ -71,14 +71,14 @@ export const react: OptionItem[] = [
     kw: ["context", "전역", "prop drilling", "hook"],
   }),
   st("use-id", "useId", "고유 id 만들기", {
-    note: "label의 htmlFor와 input id, aria-describedby 연결용. 목록 `key`로는 쓰지 않기",
-    tip: "레이블 연결(KWCAG 2.2 레이블 제공)을 컴포넌트 여러 개에서 id 안 겹치게 할 때",
+    note: "label htmlFor · input id · aria-describedby 연결용. 목록 `key`로는 쓰지 않기",
+    tip: "같은 컴포넌트를 여러 번 써도 id가 안 겹침",
     kw: ["id", "label", "접근성", "aria", "hook"],
   }),
 
   ef("use-effect", "useEffect", "그린 뒤에 실행 (구독 · 타이머 · 외부 라이브러리)", {
-    note: "두 번째 인자: 빈 배열이면 처음 한 번, 값이 있으면 그 값이 바뀔 때마다. return 함수로 정리(cleanup)",
-    tip: "Swiper·GSAP 인스턴스는 여기서 만들고 return에서 destroy()·kill(). 개발 모드 StrictMode에서는 일부러 두 번 실행돼서 정리를 안 하면 두 개가 생김",
+    note: "빈 배열이면 처음 한 번, 값을 넣으면 그 값이 바뀔 때마다 실행. 정리는 return 함수에서",
+    tip: "Swiper·GSAP는 여기서 만들고 return에서 destroy()·kill(). 개발 모드에서는 두 번 실행돼서 정리 안 하면 두 개 생김",
     kw: ["effect", "마운트", "mount", "cleanup", "정리", "의존성 배열", "hook"],
   }),
   ef("use-layout-effect", "useLayoutEffect", "화면에 그리기 전에 실행", {
@@ -175,8 +175,8 @@ export const react: OptionItem[] = [
     docs: `${REF}Suspense`,
   }),
   api("portal", "createPortal", "다른 DOM 위치에 그리기 (모달 · 토스트)", {
-    note: "react-dom에서 가져옴. `createPortal(children, document.body)`. 이벤트는 React 트리 기준으로 올라감",
-    tip: "부모에 overflow: hidden이나 z-index 문제가 있어서 모달이 잘리거나 가려질 때",
+    note: "`createPortal(children, document.body)`. react-dom에서 가져옴",
+    tip: "부모의 overflow: hidden · z-index 때문에 모달이 잘리거나 가려질 때",
     kw: ["portal", "모달", "modal", "토스트", "z-index"],
     docs: `${DOM}createPortal`,
   }),
@@ -218,7 +218,7 @@ export const react: OptionItem[] = [
   }),
   jsx("value", "value · defaultValue", "제어 / 비제어 입력", {
     type: "JSX 속성",
-    note: "value를 쓰면 onChange도 같이 (안 그러면 입력이 안 됨). 처음 값만 주려면 defaultValue, 체크박스는 checked · defaultChecked",
+    note: "value를 쓰면 onChange 필수 (없으면 입력이 안 됨). 처음 값만이면 defaultValue (체크박스는 checked · defaultChecked)",
     kw: ["input", "controlled", "uncontrolled", "제어 컴포넌트", "입력"],
     docs: `${DOM}components/input`,
   }),

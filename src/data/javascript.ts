@@ -85,7 +85,7 @@ const arr = make("배열 · 객체");
 const io = make("비동기 · 타이머");
 
 export const javascript: OptionItem[] = [
-  dom("qs", ".querySelector() · .querySelectorAll()", "CSS 선택자로 찾기 (첫 번째 · 전부)", { note: "없으면 querySelector는 null, querySelectorAll은 빈 NodeList. NodeList는 forEach만 있어서 map·filter는 [...list]나 Array.from()으로 바꾸기", kw: ["선택자", "찾기", "$", "getElementById", "nodelist"] }),
+  dom("qs", ".querySelector() · .querySelectorAll()", "CSS 선택자로 찾기 (첫 번째 · 전부)", { note: "없으면 null · 빈 NodeList. NodeList에 map·filter를 쓰려면 [...list]", kw: ["선택자", "찾기", "$", "getElementById", "nodelist"] }),
   dom("closest", ".closest()", "가장 가까운 조상 찾기 (자기 포함)", { note: "없으면 null", kw: ["부모", "조상", "상위"] }),
   dom("matches", ".matches()", "선택자에 맞는지 확인", { kw: ["is", "확인", "체크", "선택자"] }),
   dom("parent", ".parentElement · .children", "부모 요소 · 자식 요소들", { note: "children은 요소만(글자 노드 제외). childNodes는 글자 노드까지", kw: ["부모", "자식", "parent", "children"] }),
@@ -94,18 +94,18 @@ export const javascript: OptionItem[] = [
   edit("class-add", ".classList.add() · .remove()", "클래스 추가 · 제거", { note: "여러 개를 쉼표로 한 번에: add(\"a\", \"b\")", kw: ["클래스", "class", "addClass", "removeClass"] }),
   edit("class-toggle", ".classList.toggle()", "클래스 넣었다 뺐다", { note: "두 번째 인자로 true/false를 주면 강제로 넣거나 뺌. 돌려주는 값은 클래스가 남았는지(true/false)", kw: ["토글", "active", "toggleClass"] }),
   edit("class-contains", ".classList.contains()", "클래스 있는지 확인", { kw: ["hasClass", "확인", "클래스"] }),
-  edit("attr", ".getAttribute() · .setAttribute()", "HTML 속성 읽기·쓰기", { note: "aria-expanded처럼 값이 true/false인 aria 속성도 문자열로: setAttribute(\"aria-expanded\", \"true\"). 속성 지우기는 removeAttribute()", kw: ["속성", "attr", "aria", "웹접근성"] }),
+  edit("attr", ".getAttribute() · .setAttribute()", "HTML 속성 읽기·쓰기", { note: "aria 값도 문자열로: setAttribute(\"aria-expanded\", \"true\"). 지우기는 removeAttribute()", kw: ["속성", "attr", "aria", "웹접근성"] }),
   edit("dataset", ".dataset", "data-* 값 읽기·쓰기 (속성)", { note: "data-slide-index → dataset.slideIndex처럼 camelCase. 값은 항상 문자열이라 숫자는 Number()로 바꾸기", kw: ["data 속성", "data", "데이터"] }),
   edit("text", ".textContent", "글자 읽기·쓰기 (속성)", { tip: "사용자 입력을 넣을 때는 innerHTML 말고 textContent (XSS 방지)", kw: ["텍스트", "text", "innerText", "내용"] }),
-  edit("insert-html", ".insertAdjacentHTML()", "HTML 문자열을 지정한 위치에 넣기", { note: "위치: \"beforebegin\" · \"afterbegin\" · \"beforeend\" · \"afterend\". innerHTML += 와 달리 기존 요소를 다시 안 만들어서 이벤트가 유지됨", kw: ["html 넣기", "append", "innerHTML", "템플릿"] }),
+  edit("insert-html", ".insertAdjacentHTML()", "HTML 문자열을 지정한 위치에 넣기", { note: "\"beforeend\"처럼 위치를 정해 넣기. innerHTML +=와 달리 기존 요소의 이벤트가 유지됨", kw: ["html 넣기", "append", "innerHTML", "템플릿"] }),
   edit("append", ".append() · .prepend()", "요소나 글자를 끝 · 앞에 넣기", { note: "여러 개를 한 번에 넣을 수 있고 문자열은 글자로 들어감", kw: ["추가", "appendChild", "넣기"] }),
   edit("remove", ".remove()", "요소 지우기", { kw: ["삭제", "제거", "removeChild"] }),
   edit("hidden", ".hidden", "숨기기 · 보이기 (속성)", { note: "true면 hidden 속성이 붙어 화면 · 스크린리더 모두에서 숨김. CSS에서 display를 직접 주면 hidden이 안 먹을 수 있음", kw: ["숨기기", "보이기", "show", "hide", "display"] }),
 
   ev("listen", ".addEventListener()", "이벤트 연결", { kw: ["이벤트", "click", "on", "바인딩"] }),
   ev("once", "{ once: true }", "한 번만 실행되는 이벤트", { note: "한 번 실행되면 알아서 해제", kw: ["한 번만", "one", "once"] }),
-  ev("passive", "{ passive: true }", "스크롤·터치 성능 옵션", { note: "핸들러 안에서 preventDefault()를 안 부른다고 약속해서 스크롤이 덜 끊김. scroll · touchmove · wheel처럼 자주 불리는 이벤트에 사용", kw: ["passive", "스크롤 성능", "touchmove", "wheel"] }),
-  ev("signal", "{ signal } · AbortController", "이벤트 여러 개 한 번에 해제", { note: "const ac = new AbortController() → addEventListener(type, fn, { signal: ac.signal }) → ac.abort()로 전부 해제. 함수 참조를 따로 들고 있을 필요 없음", kw: ["해제", "off", "abort", "destroy", "정리"] }),
+  ev("passive", "{ passive: true }", "스크롤·터치 성능 옵션", { note: "preventDefault()를 안 쓴다는 약속이라 스크롤이 덜 끊김. scroll · touchmove · wheel에", kw: ["passive", "스크롤 성능", "touchmove", "wheel"] }),
+  ev("signal", "{ signal } · AbortController", "이벤트 여러 개 한 번에 해제", { note: "addEventListener(type, fn, { signal: ac.signal })로 걸고 ac.abort() 한 번으로 전부 해제", kw: ["해제", "off", "abort", "destroy", "정리"] }),
   ev("unlisten", ".removeEventListener()", "이벤트 해제", { note: "붙일 때와 같은 함수(같은 참조)를 넘겨야 해제됨. 화살표 함수를 바로 쓰면 해제 불가", kw: ["해제", "off", "remove"] }),
   ev("delegate", "e.target.closest(selector)", "이벤트 위임", { note: "부모에 한 번만 연결하고 눌린 요소를 closest로 확인. 나중에 붙은 요소도 잡힘", kw: ["위임", "동적", "delegate", "부모에 연결"] }),
   ev("prevent", ".preventDefault()", "기본 동작 막기", { note: "링크 이동 · 폼 제출 등. passive: true로 붙인 이벤트에서는 효과 없음", kw: ["기본 동작", "막기", "submit", "링크", "return false"] }),

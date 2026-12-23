@@ -1,6 +1,8 @@
-import type { CategoryId, Keymap, Tool } from "../types/item";
+import type { CategoryId, Keymap, Library, Tool } from "../types/item";
 import { t } from "../lib/i18n";
 import type { VersionChoice } from "../lib/version";
+import { changesAfter } from "../lib/versionDiff";
+import { RichText } from "./RichText";
 
 export type Scope = "all" | "fav" | CategoryId;
 
@@ -62,32 +64,66 @@ export function ToolSegment({
 }
 
 /**
- * 라이브러리 카테고리 위 "내 버전" select. 고르면 그 버전에 없는 옵션을 옅게 표시해요.
- * 선택지가 길 수 있어서(Swiper v13~v3) 세그먼트 대신 네이티브 select
+ * 라이브러리 카테고리 위 "내 버전" select. 고르면 그 버전 → 최신 바뀐 것(공식 마이그레이션 문서) 목록 +
+ * 그 버전에 없는 옵션은 아래 목록에서 흐리게. 선택지가 길 수 있어서(Swiper v12~v3) 세그먼트 대신 네이티브 select
  */
 export function VersionBar({
+  lib,
   latest,
   choices,
   value,
   onChange,
+  newCount,
 }: {
+  lib: Library;
   latest: string;
   choices: VersionChoice[];
   value: string;
   onChange: (v: string) => void;
+  /** 고른 버전에 없는(나중에 생긴) 옵션 수 */
+  newCount: number;
 }) {
+  const choice = choices.find((c) => c.value === value);
+  const changes = choice ? changesAfter(lib, choice) : [];
+  const from = choice ? t().versionChoice(choice) : "";
   return (
-    <div className="tool-bar">
+    <div className="tool-bar tool-bar--version">
       <div className="tool-bar__group">
         <label className="tool-bar__label" htmlFor="version-select">{t().versionLabel}</label>
-        <select id="version-select" className="select" value={value} onChange={(e) => onChange(e.target.value)}>
-          <option value="">{t().versionLatest(latest)}</option>
-          {choices.map((c) => (
-            <option key={c.value} value={c.value}>{t().versionChoice(c)}</option>
-          ))}
-        </select>
+        <span className="select-wrap">
+          <select id="version-select" className="select" value={value} onChange={(e) => onChange(e.target.value)}>
+            <option value="">{t().versionLatest(latest)}</option>
+            {choices.map((c) => (
+              <option key={c.value} value={c.value}>{t().versionChoice(c)}</option>
+            ))}
+          </select>
+        </span>
       </div>
-      {value && <p className="tool-bar__hint">{t().versionHint}</p>}
+      {choice && (
+        <section className="vdiff" aria-labelledby="vdiff-title">
+          <h3 id="vdiff-title" className="vdiff__title">
+            {changes.length ? t().changesTitle(from, latest, changes.length) : t().noChanges(from, latest)}
+          </h3>
+          {changes.length > 0 && (
+            <ul className="vdiff__list">
+              {changes.map((c) => (
+                <li key={c.id}>
+                  <a className="vdiff__item" href={c.docsUrl} target="_blank" rel="noreferrer">
+                    <span className="vdiff__ver">v{c.since}</span>
+                    <span className="vdiff__body">
+                      <span className={`vdiff__status vdiff__status--${c.status}`}>{t().changeStatus[c.status]}</span>
+                      {c.old && <code className="vdiff__old">{c.old}</code>}
+                      <span className="vdiff__msg"><RichText text={c.message} /></span>
+                    </span>
+                    <span className="blind">{t().newWindow}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+          {newCount > 0 && <p className="vdiff__hint">{t().newOptions(newCount)}</p>}
+        </section>
+      )}
     </div>
   );
 }

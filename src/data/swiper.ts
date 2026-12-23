@@ -96,7 +96,7 @@ const options: OptionItem[] = [
   {
     ...base("container-class", ".swiper", "바깥 컨테이너 클래스 (v7 전에는 .swiper-container)", {
       type: "CSS 클래스",
-      note: "v7.0.0부터 swiper-container → swiper. swiper-wrapper · swiper-slide는 그대로. 옛 클래스만 쓰면 swiper.css가 안 먹어서 레이아웃이 깨짐. <swiper-container> 태그(Swiper Element)는 이름만 같은 다른 것",
+      note: "v7부터 swiper-container → swiper. swiper-wrapper · swiper-slide는 그대로. <swiper-container> 태그와는 다른 것",
       kw: ["swiper-container", "컨테이너", "클래스", "마크업", "구조", "wrapper", "v7", "업그레이드"],
     }),
     docsUrl: "https://swiperjs.com/get-started#add-swiper-html-layout",
@@ -110,7 +110,7 @@ const options: OptionItem[] = [
   base("loop", "loop", "무한 루프", { type: "boolean", def: "false", note: "슬라이드 수가 slidesPerView보다 넉넉해야 자연스러움. v9부터 루프 방식이 바뀜", kw: ["무한", "반복", "순환"] }),
   base("rewind", "rewind", "끝에서 다음 누르면 처음으로 되감기", { type: "boolean", def: "false", note: "loop처럼 슬라이드를 복제하지 않아서 가벼움", kw: ["되감기", "처음으로"] }),
   base("centered", "centeredSlides", "활성 슬라이드를 가운데에 두기", { type: "boolean", def: "false", note: 'slidesPerView: "auto"랑 같이 쓰면 양옆이 살짝 보임', kw: ["가운데", "센터", "peek"] }),
-  base("center-insufficient", "centerInsufficientSlides", "슬라이드가 slidesPerView보다 적으면 가운데 정렬", { type: "boolean", def: "false", note: "loop, grid.rows랑은 같이 쓰지 않음", tip: "팝업존처럼 운영자가 1개·2개·3개로 등록 개수를 바꾸는 영역에 유용. slidesPerView보다 적게 등록돼도 왼쪽으로 쏠리지 않고 가운데에 모임", kw: ["가운데", "센터", "개수 적을 때", "쏠림", "정렬", "팝업존", "배너", "등록 개수", "cms"] }),
+  base("center-insufficient", "centerInsufficientSlides", "슬라이드가 slidesPerView보다 적으면 가운데 정렬", { type: "boolean", def: "false", note: "loop, grid.rows랑은 같이 쓰지 않음", tip: "팝업존처럼 등록 개수가 바뀌는 곳에. slidesPerView보다 적어도 왼쪽으로 안 쏠리고 가운데에 모임", kw: ["가운데", "센터", "개수 적을 때", "쏠림", "정렬", "팝업존", "배너", "등록 개수", "cms"] }),
   base("auto-height", "autoHeight", "슬라이드마다 높이 맞추기", { type: "boolean", def: "false", kw: ["높이", "height"] }),
   base("grab", "grabCursor", "마우스 올리면 잡는 손 커서", { type: "boolean", def: "false", kw: ["커서", "cursor", "손"] }),
   base("touch", "allowTouchMove", "드래그·스와이프로 넘기기 허용", { type: "boolean", def: "true", kw: ["터치", "드래그", "스와이프", "막기"] }),
@@ -157,7 +157,7 @@ const options: OptionItem[] = [
   etc("lazy", 'loading="lazy"', "이미지 지연 로딩 (v9부터 Lazy 모듈 대신)", { type: "HTML 속성", note: 'img에 loading="lazy"를 주고, 로딩 표시는 <div class="swiper-lazy-preloader">', kw: ["lazy", "지연 로딩", "이미지", "성능"] }),
   etc("hash", "hashNavigation · history", "슬라이드마다 주소(#, URL) 바꾸기", { type: "boolean | object", def: "false", kw: ["url", "해시", "공유", "주소"] }),
   etc("parallax", "parallax", "슬라이드 안 요소를 다른 속도로 움직이기", { type: "boolean", def: "false", note: 'data-swiper-parallax="-300" 속성을 준 요소가 움직임', kw: ["패럴랙스", "메인 비주얼"] }),
-  etc("element", "<swiper-container>", "Swiper Element (웹 컴포넌트)", { type: "HTML", note: 'register()를 한 번 부르고 옵션은 slides-per-view="3"처럼 속성으로 지정. 스타일은 Shadow DOM이라 injectStyles나 ::part()로 바꾸기. v6 이하의 .swiper-container 클래스와는 이름만 같은 다른 것', kw: ["web component", "웹 컴포넌트", "element", "swiper element"] }),
+  etc("element", "<swiper-container>", "Swiper Element (웹 컴포넌트)", { type: "HTML", note: 'register()를 한 번 부르고 옵션은 slides-per-view="3"처럼 속성으로. 스타일은 injectStyles · ::part()로. 옛 .swiper-container 클래스와는 다른 것', kw: ["web component", "웹 컴포넌트", "element", "swiper element"] }),
   etc("init-false", "init: false · swiper.init()", "만들어 두고 나중에 시작", { type: "boolean", def: "true", note: "이벤트를 먼저 다 붙이고 시작하고 싶을 때 사용", kw: ["초기화", "나중에", "init"] }),
   etc("slide-to", "swiper.slideTo() · slideToLoop()", "원하는 슬라이드로 이동 (메서드)", { type: "method", note: "loop일 때는 slideToLoop(실제 순서) 사용", kw: ["이동", "몇 번째", "메서드"] }),
   etc("update", "swiper.update()", "크기·슬라이드 수 다시 계산 (메서드)", { type: "method", note: "슬라이드를 동적으로 넣고 뺀 뒤, 숨겨 뒀다 보여준 뒤 호출", kw: ["다시 계산", "깨짐", "ajax 후"] }),

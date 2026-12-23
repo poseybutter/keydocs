@@ -9,6 +9,7 @@ import { detectOs, isExtension, load, save } from "./lib/storage";
 import { currentSection } from "./lib/scroll";
 import { catDesc, catLabel, t } from "./lib/i18n";
 import { UNRELEASED_MAJORS, versionChoices, versionLabel, type VersionChoice } from "./lib/version";
+import { optionAvailability } from "./lib/versionDiff";
 import { Header } from "./components/Header";
 import { SearchBar } from "./components/SearchBar";
 import { ToolSegment, VersionBar, type Scope } from "./components/Chips";
@@ -366,6 +367,8 @@ export default function App() {
           )}
           {currentLib && (
             <VersionBar
+              lib={currentLib.name}
+              newCount={versionFor(currentLib.name) ? allItems.filter((i): i is OptionItem => i.kind === "option" && i.category === scope && optionAvailability(i, versionFor(currentLib.name)) === "missing").length : 0}
               latest={versionLabel(currentLib.range)}
               choices={currentLib.choices}
               value={versionFor(currentLib.name) ?? ""}

@@ -272,7 +272,7 @@ export const legacyRules: LegacyRule[] = [
     find: { code: /\bclass(?:Name)?\s*=\s*\{?\s*["'`](?<cls>[^"'`]*)["'`]/, strings: true, markup: true },
     test: (m) => /(?:^|\s)swiper-container(?:\s|$)/.test(m.groups!.cls) && !/(?:^|\s)swiper(?:\s|$)/.test(m.groups!.cls),
     fix: (m) => m[0].replace(/(["'`\s])swiper-container(?=[\s"'`])/, "$1swiper"),
-    message: "바깥 클래스 swiper-container → swiper (swiper-wrapper · swiper-slide는 그대로). swiper.css가 .swiper에만 스타일을 줘서 레이아웃이 깨짐",
+    message: "바깥 클래스 swiper-container → swiper (swiper-wrapper · swiper-slide는 그대로)",
     docsUrl: `${SWIPER_CHANGELOG}#700-2021-08-25`,
   },
   {
