@@ -66,7 +66,7 @@ const options: OptionItem[] = [
   fn("anchor", "lenis.scrollTo()", "특정 위치·요소로 이동", { type: "method", note: "offset: -80처럼 고정 헤더 높이만큼 빼기", kw: ["앵커", "anchor", "이동", "헤더"] }),
   fn("stop", "lenis.stop() · start()", "스크롤 멈추기·다시 켜기", { type: "method", note: "모달 열 때 stop, 닫을 때 start", kw: ["modal", "모달", "스크롤 막기", "body scroll"] }),
 
-  pv("prevent", "data-lenis-prevent", "이 요소 안에서는 Lenis 끄고 기본 스크롤 쓰기", { type: "HTML 속성", note: "모달 본문, 드롭다운 목록, 가로 스크롤 영역처럼 안쪽에 따로 스크롤이 있는 요소에 지정", tip: "Lenis를 켰더니 모달 안 스크롤이 안 되거나 뒤 페이지가 같이 움직이면, 모달 스크롤 영역에 data-lenis-prevent 하나만 붙이면 대부분 해결", kw: ["prevent", "모달 스크롤", "안쪽 스크롤", "중첩 스크롤", "nested scroll", "스크롤 안 됨"] }),
+  pv("prevent", "data-lenis-prevent", "이 요소 안에서는 Lenis 끄고 기본 스크롤 쓰기", { type: "HTML 속성", note: "모달 본문 · 드롭다운 목록처럼 안쪽에 따로 스크롤이 있는 요소에", tip: "모달 안 스크롤이 안 되거나 뒤 페이지가 같이 움직일 때 이것 하나로 대부분 해결", kw: ["prevent", "모달 스크롤", "안쪽 스크롤", "중첩 스크롤", "nested scroll", "스크롤 안 됨"] }),
   pv("prevent-wheel-touch", "data-lenis-prevent-wheel · data-lenis-prevent-touch", "휠만 · 터치만 골라서 막기", { type: "HTML 속성", kw: ["휠", "터치", "prevent"] }),
   pv("prevent-fn", "prevent: (node) => boolean", "스크롤을 막을 요소를 함수로 고르기 (옵션)", { type: "function", note: 'prevent: (node) => node.classList.contains("modal")처럼 속성 대신 코드로 지정', kw: ["prevent", "예외", "옵션"] }),
   pv("stopped-class", ".lenis-stopped", "lenis.stop() 했을 때 html에 붙는 클래스", { type: "CSS 클래스", note: "lenis.css에 overflow: hidden이 들어 있어서 stop()만 해도 스크롤이 잠김. 추가로 막을 스타일이 있으면 여기에 걸기", kw: ["stop", "클래스", "스크롤 잠금"] }),

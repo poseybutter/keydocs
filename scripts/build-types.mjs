@@ -1,4 +1,4 @@
-// 공식 npm 패키지의 .d.ts → 메이저별 옵션 키 목록 (vscode/src/builtin-types.json, 커밋 대상).
+// 공식 npm 패키지의 .d.ts → 메이저별 옵션 키 목록 (src/data/builtin-types.json, 커밋 대상).
 // node_modules가 없는 JSP · CDN 프로젝트에서도 "그 버전에 없는 옵션"을 잡으려고 내장.
 // 각 메이저의 마지막 버전을 npm pack으로 받기만 함 (의존성 추가 없음). 실행: npm run build:types (인터넷 필요)
 import { execFileSync } from "node:child_process";
@@ -43,5 +43,5 @@ for (const [lib, { pkg, majors }] of Object.entries(LIBS)) {
     }
   }
 }
-writeFileSync(new URL("../vscode/src/builtin-types.json", import.meta.url), JSON.stringify(result) + "\n");
-console.log("✓ vscode/src/builtin-types.json");
+writeFileSync(new URL("../src/data/builtin-types.json", import.meta.url), JSON.stringify(result) + "\n");
+console.log("✓ src/data/builtin-types.json");

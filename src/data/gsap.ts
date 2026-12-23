@@ -144,7 +144,7 @@ const options: OptionItem[] = [
   fn("tl-control", "tl.play() · pause() · reverse() · progress() · timeScale()", "타임라인 재생 제어", { type: "method", tip: "호버 애니메이션은 타임라인을 paused: true로 만들어 두고 mouseenter에 play, mouseleave에 reverse를 걸면 깔끔함", kw: ["재생", "정지", "되감기", "속도", "hover"] }),
   fn("label", "tl.addLabel() · 위치 값", '타임라인 위치 지정 ("<", ">", "-=0.3", 라벨)', { type: "method", note: '"<"는 바로 앞과 동시에, ">"는 앞이 끝난 뒤, "+=0.5"는 0.5초 뒤', kw: ["위치", "position", "라벨", "동시에"] }),
   fn("free", "모든 플러그인 무료", "GSAP 3.13부터 SplitText·MorphSVG·ScrollSmoother 등 전부 무료", { type: "info", note: "npm i gsap 하나로 gsap/SplitText처럼 바로 불러옴", kw: ["무료", "플러그인", "club", "라이선스"] }),
-  fn("split", "SplitText.create()", "글자·단어·줄 단위로 쪼개서 애니메이션", { type: "plugin", note: 'type: "words,chars", mask: "lines"(줄마다 가림막)처럼 사용. autoSplit: true면 폰트 로드·리사이즈 때 다시 쪼갬', tip: "쪼갠 텍스트도 스크린리더가 한 문장으로 읽게 aria 처리를 해 줌 (aria 옵션)", kw: ["텍스트", "글자", "split", "타이포", "한 글자씩"] }),
+  fn("split", "SplitText.create()", "글자·단어·줄 단위로 쪼개서 애니메이션", { type: "plugin", note: 'type: "words,chars"로 쪼개기. autoSplit: true면 폰트 로드·리사이즈 때 다시 쪼갬', tip: "쪼갠 글자도 스크린리더는 한 문장으로 읽음 (aria 옵션)", kw: ["텍스트", "글자", "split", "타이포", "한 글자씩"] }),
   fn("flip", "Flip.getState() · Flip.from()", "레이아웃이 바뀔 때 부드럽게 이어주기", { type: "plugin", note: "바꾸기 전 상태를 저장하고, DOM·클래스를 바꾼 뒤 from으로 애니메이션. 필터·정렬·그리드 전환에 유용", kw: ["flip", "레이아웃 전환", "필터", "정렬"] }),
   fn("observer", "Observer.create()", "휠·터치·포인터 방향 감지", { type: "plugin", note: "스크롤 없이 한 번에 한 섹션씩 넘기는 풀페이지에 사용", kw: ["휠", "스와이프", "풀페이지", "방향"] }),
   fn("scroll-to", "scrollTo (ScrollToPlugin)", "원하는 위치로 부드럽게 스크롤", { type: "plugin", note: 'gsap.to(window, { scrollTo: { y: "#section", offsetY: 80 } })', kw: ["앵커", "스크롤 이동", "헤더 높이"] }),

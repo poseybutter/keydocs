@@ -1,5 +1,7 @@
 import type { Category } from "../types/item";
 import type { VersionChoice } from "./version";
+import type { Presence } from "./versionDiff";
+import type { LegacyStatus } from "../data/legacy";
 
 /**
  * 화면 문구 ko / en. 브라우저 언어가 한국어면 ko, 아니면 en (토글은 일부러 안 둬요: 덜 보여주기).
@@ -95,7 +97,12 @@ const ko = {
   versionLatest: (v: string) => `최신 (v${v} 기준)`,
   versionChoice: (c: VersionChoice) =>
     c.below ? `v${c.min} 미만` : c.top ? `v${c.min} 이상` : c.max ? `v${c.min} ~ ${c.max}` : `v${c.min}`,
-  versionHint: "추가 버전을 확인한 항목만 비교. 삭제·이름이 바뀐 옵션은 미반영",
+  presence: "있는 버전",
+  presenceText: (p: Presence) => `${p.fromBefore ? `v${p.from} 이전` : `v${p.from}`} ~ ${p.to ? `v${p.to}` : "최신"}`,
+  changesTitle: (from: string, to: string, n: number) => `${from} → v${to} 바뀐 것 ${n}개`,
+  noChanges: (from: string, to: string) => `${from} → v${to} 바뀐 것 없음 (공식 마이그레이션 문서 기준)`,
+  newOptions: (n: number) => `새로 생긴 옵션 ${n}개는 아래 목록에서 흐리게 표시`,
+  changeStatus: { removed: "삭제", deprecated: "사용 중단 예정", legacy: "옛 방식" } as Record<LegacyStatus, string>,
   docs: "공식 문서",
   newWindow: "(새 창)",
   expandsTo: "펼치면",
@@ -198,7 +205,12 @@ const en: Strings = {
   versionLatest: (v) => `Latest (v${v})`,
   versionChoice: (c) =>
     c.below ? `Below v${c.min}` : c.top ? `v${c.min}+` : c.max ? `v${c.min} – ${c.max}` : `v${c.min}`,
-  versionHint: "Only items with a verified version are compared. Removed or renamed options are not covered",
+  presence: "Available in",
+  presenceText: (p) => `${p.fromBefore ? `before v${p.from}` : `v${p.from}`} – ${p.to ? `v${p.to}` : "latest"}`,
+  changesTitle: (from, to, n) => `${n} changes from ${from} to v${to}`,
+  noChanges: (from, to) => `No changes from ${from} to v${to} (per official migration guides)`,
+  newOptions: (n) => `${n} newer options are dimmed below`,
+  changeStatus: { removed: "Removed", deprecated: "Deprecated", legacy: "Old syntax" },
   docs: "Docs",
   newWindow: "(opens in new window)",
   expandsTo: "Expands to",

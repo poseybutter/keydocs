@@ -1,7 +1,7 @@
 // 내장 공식 타입: npm 패키지 .d.ts에서 뽑은 메이저별 옵션 키 (scripts/build-types.mjs → builtin-types.json).
 // node_modules가 없는 JSP · CDN 프로젝트도 "그 버전에 없는 옵션"을 잡게. 설치된 .d.ts가 있으면 그쪽이 우선
 import type { Library } from "../../src/types/item";
-import data from "./builtin-types.json";
+import data from "../../src/data/builtin-types.json";
 import { LIB_LABEL, type LintEnv, type Severity } from "./lint";
 import type { TypedLib, TypeKeys } from "./types";
 

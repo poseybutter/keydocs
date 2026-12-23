@@ -110,10 +110,30 @@ code, pre, kbd {
   }
 }
 
-// 네이티브 select (내 버전 고르기). 화살표·목록은 브라우저 기본 그대로, 터치 영역 40px
+// 네이티브 select (내 버전 고르기). 목록은 브라우저 기본, 화살표만 직접 그려서 오른쪽 여백을 맞춤 (기본 화살표는 끝에 붙어 보임)
+.select-wrap {
+  position: relative;
+  display: inline-flex;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: sp(3);
+    width: sp(4);
+    height: sp(4);
+    transform: translateY(-50%);
+    background-color: var(--label-alternative);
+    // 아래 화살표 모양 (색은 위 background-color, 다크모드 자동)
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    pointer-events: none;
+  }
+}
+
 .select {
+  appearance: none;
   min-height: h(md);
-  padding: 0 sp(2) 0 sp(3);
+  padding: 0 sp(10) 0 sp(3);
   border: 1px solid var(--line-normal);
   border-radius: $radius-md;
   background-color: var(--bg-normal);
