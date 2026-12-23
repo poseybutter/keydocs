@@ -6,6 +6,7 @@ import { compareVersions } from "../../src/lib/version";
 import { OPTION_SCOPES, type OptionEntry } from "./options";
 import { mask, scanObjects, type KeyAt, type Scope } from "./context";
 import type { TypedLib, TypeKeys } from "./types";
+import type { TypeNote } from "./builtin";
 
 export type Severity = "warning" | "info";
 export type Fix = { title: string; text: string };
@@ -30,8 +31,10 @@ export type LintEnv = {
   lang: LintLang;
   /** 프로젝트에 설치된 버전. 모르면 비워요 (옛 문법은 최신 기준으로 보고, 버전 검사는 안 함) */
   installed?: Partial<Record<Library, string>>;
-  /** 설치된 .d.ts에서 읽은 옵션 키 */
+  /** 설치된 .d.ts에서 읽은 옵션 키 (없으면 builtin.ts의 내장 공식 타입) */
   types?: Partial<Record<TypedLib, TypeKeys>>;
+  /** types가 내장 공식 타입일 때 메시지 · 세기 (없으면 설치된 타입) */
+  typeNotes?: Partial<Record<TypedLib, TypeNote>>;
 };
 
 export const LIB_LABEL: Record<Library, string> = { swiper: "Swiper", gsap: "GSAP", lenis: "Lenis", jquery: "jQuery", react: "React", sass: "Sass" };
@@ -156,7 +159,7 @@ function keyFindings(text: string, env: LintEnv): Finding[] {
         continue;
       }
       if (typed) {
-        if (!typed.has(key.name)) out.push(unknownFinding(key, lib, installed, typed));
+        if (!typed.has(key.name)) out.push(unknownFinding(key, obj.scope, lib, installed, typed, env.typeNotes?.[lib as TypedLib]));
         continue;
       }
       if (!TYPO_SCOPES(obj.scope)) continue;
@@ -190,14 +193,25 @@ function versionFinding(e: OptionEntry, key: KeyAt, lib: Library, installed: str
   };
 }
 
-function unknownFinding(key: KeyAt, lib: Library, installed: string | undefined, typed: Set<string>): Finding {
+function unknownFinding(
+  key: KeyAt,
+  scope: Scope,
+  lib: Library,
+  installed: string | undefined,
+  typed: Set<string>,
+  note: TypeNote | undefined
+): Finding {
   const near = closest(key.name, typed);
+  const later = note?.later?.(scope, key.name);
+  // 나중 메이저에 있는 옵션이면 오타가 아니라 버전 문제
+  if (later) return { start: key.start, end: key.end, severity: note!.severity, code: "unknown-option", message: `${note!.label} (${later})` };
+  const what = note ? note.label : `설치된 ${LIB_LABEL[lib]}${installed ? ` ${installed}` : ""} 타입에 없는 옵션`;
   return {
     start: key.start,
     end: key.end,
-    severity: "warning",
+    severity: note?.severity ?? "warning",
     code: "unknown-option",
-    message: `설치된 ${LIB_LABEL[lib]}${installed ? ` ${installed}` : ""} 타입에 없는 옵션${near ? `. ${near}의 오타?` : ""}`,
+    message: `${what}${near ? `. ${near}의 오타?` : ""}`,
     fix: near ? { title: `${near}(으)로 바꾸기`, text: near } : undefined,
   };
 }

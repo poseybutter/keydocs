@@ -61,17 +61,20 @@ export type VersionChoice = { value: string; min: string; max?: string; top?: bo
 /** 앞에서 n자리만: ("7.4.0", 1) → "7" */
 const cut = (v: string, n: number) => v.split(".").slice(0, n).join(".");
 
+/** 발매 안 된 메이저 (npm에 없음). 메이저 단위 select에서 빼요: Swiper는 12 다음이 14 */
+export const UNRELEASED_MAJORS: Partial<Record<string, number[]>> = { swiper: [13] };
+
 /**
  * select에 넣을 버전 (최신 기준 버전은 빼고, 높은 것부터).
- * - since가 걸친 메이저가 3개 이상이면 메이저 단위 (Swiper v13 … v3, React 18 … 16)
+ * - since가 걸친 메이저가 3개 이상이면 메이저 단위 (Swiper v12 … v3, React 18 … 16). skip은 발매 안 된 메이저
  * - 아니면 since가 바뀌는 마이너 지점 단위 (GSAP 3.13 · 3.11~3.12 · 3.10 · 3.8~3.9 · 3.8 미만)
  */
-export function versionChoices(sinces: string[], range: string): VersionChoice[] {
+export function versionChoices(sinces: string[], range: string, skip: number[] = []): VersionChoice[] {
   const cur = majorOf(range);
   const majors = new Set([cur, ...sinces.map((s) => Number(cut(s, 1)))]);
   if (majors.size >= 3) {
     const out: VersionChoice[] = [];
-    for (let m = cur - 1; m >= Math.min(...majors); m--) out.push({ value: String(m), min: String(m) });
+    for (let m = cur - 1; m >= Math.min(...majors); m--) if (!skip.includes(m)) out.push({ value: String(m), min: String(m) });
     return out;
   }
   const points = [...new Set(sinces.map((s) => cut(s, 2)))].sort((a, b) => compareVersions(b, a));

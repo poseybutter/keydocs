@@ -2,6 +2,7 @@
 import * as vscode from "vscode";
 import type { Library } from "../../src/types/item";
 import { applyRules, baselineVersions, findConfig, mergeConfig, parseConfig, type KeydocsConfig, type LoadedConfig } from "./config";
+import { withBuiltinTypes } from "./builtin";
 import { lint, scriptOnly, type Finding, type LintLang } from "./lint";
 import { installedVersions as installedIn, loadProject, type Project, type ProjectFs } from "./project";
 
@@ -75,10 +76,11 @@ function fileConfigOf(doc: vscode.TextDocument): Promise<LoadedConfig<vscode.Uri
   return p;
 }
 
-/** 에디터 설정(keydocs.baseline · keydocs.rules) = 개인 기본값. 잘못 쓴 값은 VS Code 설정 화면이 이미 표시해서 조용히 빼요 */
+/** 에디터 설정(keydocs.baseline.<라이브러리> · keydocs.rules) = 개인 기본값. 빈 값은 자동, 잘못 쓴 값은 VS Code 설정 화면이 이미 표시해서 조용히 빼요 */
 function editorConfig(): KeydocsConfig {
   const c = vscode.workspace.getConfiguration("keydocs");
-  return parseConfig({ baseline: c.get("baseline") ?? {}, rules: c.get("rules") ?? {} }).config;
+  const baseline = Object.fromEntries(Object.entries(c.get<Record<string, unknown>>("baseline") ?? {}).filter(([, v]) => v !== ""));
+  return parseConfig({ baseline, rules: c.get("rules") ?? {} }).config;
 }
 
 /** keydocs.json 오류는 파일 · 내용마다 한 번만 알림 */
@@ -124,7 +126,7 @@ export function registerLint(context: vscode.ExtensionContext) {
     const text = MARKUP.has(doc.languageId) ? scriptOnly(raw) : raw;
     // 기준 버전은 맨 아래: node_modules에서 찾은 버전이 우선
     const installed = { ...baselineVersions(config.baseline), ...project.installed };
-    const findings = applyRules(lint(text, { lang, ...project, installed }), config.rules);
+    const findings = applyRules(lint(text, withBuiltinTypes({ lang, ...project, installed })), config.rules);
     const list: Stored[] = [];
     const diags = findings.map((f) => {
       const range = new vscode.Range(doc.positionAt(f.start), doc.positionAt(f.end));
