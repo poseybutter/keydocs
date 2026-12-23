@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GNB 드롭다운</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Pretendard", sans-serif; background: #fff; color: #111; }
+  .header { height: 72px; border-bottom: 1px solid #eee; }
+  .gnb { max-width: 1200px; height: 100%; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: 32px; }
+  .gnb__logo { font-size: 22px; font-weight: 800; color: #0066ff; text-decoration: none; }
+  .gnb__list { display: flex; list-style: none; height: 100%; }
+  .gnb__item { position: relative; display: flex; align-items: center; }
+  .gnb__link { display: inline-flex; align-items: center; height: 44px; padding: 0 16px; font-size: 16px; font-weight: 600; color: #111; text-decoration: none; }
+  .gnb__link:focus-visible, .gnb__sub a:focus-visible { outline: 2px solid #0066ff; outline-offset: -2px; }
+  .gnb__sub { position: absolute; left: 0; top: 100%; min-width: 180px; padding: 8px 0; margin: 0; list-style: none; background: #fff; border: 1px solid #e5e5e5; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.08); display: none; }
+  .gnb__item:hover .gnb__sub,
+  .gnb__item:focus-within .gnb__sub,
+  .gnb__item.is-open .gnb__sub { display: block; }
+  .gnb__sub a { display: block; padding: 10px 20px; font-size: 15px; color: #333; text-decoration: none; white-space: nowrap; }
+  .gnb__sub a:hover { background: #f5f7fa; }
+</style>
+</head>
+<body>
+<header class="header">
+  <nav class="gnb" aria-label="주 메뉴">
+    <a href="#" class="gnb__logo">keystore</a>
+    <ul class="gnb__list">
+      <li class="gnb__item">
+        <a href="#" class="gnb__link" aria-haspopup="true" aria-expanded="false">회사소개</a>
+        <ul class="gnb__sub">
+          <li><a href="#">인사말</a></li>
+          <li><a href="#">연혁</a></li>
+          <li><a href="#">오시는 길</a></li>
+        </ul>
+      </li>
+      <li class="gnb__item">
+        <a href="#" class="gnb__link" aria-haspopup="true" aria-expanded="false">제품</a>
+        <ul class="gnb__sub">
+          <li><a href="#">신제품</a></li>
+          <li><a href="#">베스트</a></li>
+          <li><a href="#">카테고리별 보기</a></li>
+        </ul>
+      </li>
+      <li class="gnb__item">
+        <a href="#" class="gnb__link" aria-haspopup="true" aria-expanded="false">고객센터</a>
+        <ul class="gnb__sub">
+          <li><a href="#">공지사항</a></li>
+          <li><a href="#">자주 묻는 질문</a></li>
+          <li><a href="#">1:1 문의</a></li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script>
+  $(function () {
+    var $items = $('.gnb__item');
+
+    $items.on('mouseenter', function () {
+      $items.removeClass('is-open').find('.gnb__link').attr('aria-expanded', 'false');
+      $(this).addClass('is-open').find('.gnb__link').attr('aria-expanded', 'true');
+    });
+
+    $items.on('mouseleave', function () {
+      $(this).removeClass('is-open').find('.gnb__link').attr('aria-expanded', 'false');
+    });
+
+    // 키보드 포커스가 메뉴 밖으로 나가면 닫기
+    $items.on('focusout', function (e) {
+      if (!$.contains(this, e.relatedTarget)) {
+        $(this).removeClass('is-open').find('.gnb__link').attr('aria-expanded', 'false');
+      }
+    });
+  });
+</script>
+</body>
+</html>

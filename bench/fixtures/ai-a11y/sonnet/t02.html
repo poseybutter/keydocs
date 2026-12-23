@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공지사항 롤링</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  ul { list-style: none; }
+  a { color: inherit; text-decoration: none; }
+  body { font-family: 'Pretendard', 'Malgun Gothic', sans-serif; padding: 40px; }
+  .notice { display: flex; align-items: center; width: 600px; max-width: 100%; height: 44px; border: 1px solid #ddd; border-radius: 22px; padding: 0 20px; }
+  .notice .tit { font-weight: 700; color: #0066ff; margin-right: 16px; }
+  .notice .roll { position: relative; flex: 1; height: 44px; overflow: hidden; }
+  .notice .roll ul { position: absolute; left: 0; top: 0; width: 100%; }
+  .notice .roll li { height: 44px; line-height: 44px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .notice .roll li a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="notice">
+  <strong class="tit">공지사항</strong>
+  <div class="roll">
+    <ul>
+      <li><a href="#">2025년 설 연휴 배송 및 고객센터 운영 안내</a></li>
+      <li><a href="#">개인정보 처리방침 개정 안내</a></li>
+      <li><a href="#">시스템 정기 점검 안내 (매월 첫째 주 일요일)</a></li>
+      <li><a href="#">신규 서비스 오픈 기념 이벤트 당첨자 발표</a></li>
+    </ul>
+  </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+  $(function () {
+    var $list = $('.notice .roll ul');
+    var h = $list.find('li').first().outerHeight();
+
+    function rolling() {
+      $list.animate({ top: -h }, 500, function () {
+        $list.css('top', 0).find('li').first().appendTo($list);
+      });
+    }
+
+    setInterval(rolling, 3000);
+  });
+</script>
+</body>
+</html>

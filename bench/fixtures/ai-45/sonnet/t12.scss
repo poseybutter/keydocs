@@ -1,0 +1,71 @@
+@use 'sass:map';
+
+// 크기 맵
+$btn-sizes: (
+  sm: (height: 32px, padding: 0 12px, font-size: 13px, radius: 6px),
+  md: (height: 44px, padding: 0 20px, font-size: 15px, radius: 8px),
+  lg: (height: 56px, padding: 0 28px, font-size: 17px, radius: 12px),
+);
+
+// 색상 맵 (bg / ink / border / hover-bg)
+$btn-colors: (
+  primary: (bg: #0066ff, ink: #fff, border: #0066ff, hover: #0050cc),
+  secondary: (bg: #6b7280, ink: #fff, border: #6b7280, hover: #4b5563),
+  danger: (bg: #ef4444, ink: #fff, border: #ef4444, hover: #dc2626),
+  outline: (bg: transparent, ink: #0066ff, border: #0066ff, hover: #eff6ff),
+  ghost: (bg: transparent, ink: #111827, border: transparent, hover: #f3f4f6),
+);
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .2s, border-color .2s;
+
+  &:focus-visible {
+    outline: 2px solid #0066ff;
+    outline-offset: 2px;
+  }
+
+  &:disabled,
+  &.is-disabled {
+    opacity: .4;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  &--block {
+    display: flex;
+    width: 100%;
+  }
+
+  // 크기별
+  @each $name, $s in $btn-sizes {
+    &--#{$name} {
+      height: map.get($s, height);
+      padding: map.get($s, padding);
+      font-size: map.get($s, font-size);
+      border-radius: map.get($s, radius);
+    }
+  }
+
+  // 색상별
+  @each $name, $c in $btn-colors {
+    &--#{$name} {
+      background-color: map.get($c, bg);
+      color: map.get($c, ink);
+      border-color: map.get($c, border);
+
+      &:hover {
+        background-color: map.get($c, hover);
+      }
+    }
+  }
+}

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAQ 아코디언</title>
+<style>
+  .faq { max-width: 800px; margin: 0 auto; padding: 0; list-style: none; border-top: 2px solid #191f28; }
+  .faq__item { border-bottom: 1px solid #e5e8eb; }
+  .faq__q { margin: 0; }
+  .faq__btn { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 20px 16px; border: 0; background: none; font-size: 16px; text-align: left; cursor: pointer; }
+  .faq__btn::after { content: ""; width: 10px; height: 10px; border-right: 2px solid #333; border-bottom: 2px solid #333; transform: rotate(45deg); transition: transform .3s; }
+  .faq__item.is-open .faq__btn::after { transform: rotate(-135deg); }
+  .faq__btn:focus-visible { outline: 2px solid #0066ff; outline-offset: -2px; }
+  .faq__a { display: none; padding: 20px 16px; background: #f4f6fa; }
+</style>
+</head>
+<body>
+<ul class="faq" data-faq>
+  <li class="faq__item">
+    <h3 class="faq__q"><button type="button" class="faq__btn" aria-expanded="false" aria-controls="faq-a1" id="faq-q1">회원가입은 어떻게 하나요?</button></h3>
+    <div class="faq__a" id="faq-a1" role="region" aria-labelledby="faq-q1">상단 회원가입 버튼을 눌러 진행하시면 됩니다.</div>
+  </li>
+  <li class="faq__item">
+    <h3 class="faq__q"><button type="button" class="faq__btn" aria-expanded="false" aria-controls="faq-a2" id="faq-q2">비밀번호를 잊어버렸어요.</button></h3>
+    <div class="faq__a" id="faq-a2" role="region" aria-labelledby="faq-q2">로그인 화면의 비밀번호 찾기를 이용해 주세요.</div>
+  </li>
+  <li class="faq__item">
+    <h3 class="faq__q"><button type="button" class="faq__btn" aria-expanded="false" aria-controls="faq-a3" id="faq-q3">배송은 얼마나 걸리나요?</button></h3>
+    <div class="faq__a" id="faq-a3" role="region" aria-labelledby="faq-q3">결제 후 영업일 기준 2~3일 소요됩니다.</div>
+  </li>
+</ul>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+(function ($) {
+  'use strict';
+
+  var SEL = { root: '[data-faq]', item: '.faq__item', btn: '.faq__btn', answer: '.faq__a' };
+  var CLS = { open: 'is-open' };
+  var NS = '.faq';
+  var CONFIG = { speed: 250 };
+
+  var Faq = {
+    init: function () {
+      $(SEL.root).on('click' + NS, SEL.btn, function () {
+        Faq.toggle($(this).closest(SEL.item));
+      });
+    },
+    toggle: function ($item) {
+      var isOpen = $item.hasClass(CLS.open);
+
+      // 다른 항목 닫기
+      $item.siblings('.' + CLS.open).each(function () {
+        Faq.close($(this));
+      });
+
+      if (isOpen) Faq.close($item);
+      else Faq.open($item);
+    },
+    open: function ($item) {
+      $item.addClass(CLS.open);
+      $item.find(SEL.btn).attr('aria-expanded', 'true');
+      $item.find(SEL.answer).stop(true, true).slideDown(CONFIG.speed);
+    },
+    close: function ($item) {
+      $item.removeClass(CLS.open);
+      $item.find(SEL.btn).attr('aria-expanded', 'false');
+      $item.find(SEL.answer).stop(true, true).slideUp(CONFIG.speed);
+    }
+  };
+
+  $(function () { Faq.init(); });
+})(jQuery);
+</script>
+</body>
+</html>

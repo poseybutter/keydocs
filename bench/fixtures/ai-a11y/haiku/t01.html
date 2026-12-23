@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메인 비주얼</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11.1.14/swiper-bundle.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Pretendard", sans-serif; background: #fff; color: #111; }
+  .visual { position: relative; width: 100%; max-width: 1280px; margin: 0 auto; }
+  .visual__slide { position: relative; height: 480px; }
+  .visual__slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .visual__caption { position: absolute; left: 16px; bottom: 56px; color: #fff; background: rgba(0,0,0,.45); padding: 16px 20px; border-radius: 12px; }
+  .visual__caption h2 { font-size: 28px; font-weight: 700; }
+  .visual__caption p { margin-top: 6px; font-size: 16px; }
+  .visual .swiper-pagination-bullet { width: 10px; height: 10px; background: #fff; opacity: .6; }
+  .visual .swiper-pagination-bullet-active { opacity: 1; background: #0066ff; }
+  .visual .swiper-pagination { bottom: 16px; }
+  @media (max-width: 768px) {
+    .visual__slide { height: 320px; }
+    .visual__caption { left: 12px; right: 12px; bottom: 44px; }
+    .visual__caption h2 { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+<section class="visual" aria-label="메인 비주얼">
+  <div class="swiper visual__swiper">
+    <div class="swiper-wrapper">
+      <div class="swiper-slide">
+        <div class="visual__slide">
+          <img src="https://picsum.photos/id/1018/1280/480" alt="산 능선 위로 해가 뜨는 풍경">
+          <div class="visual__caption"><h2>새로운 시작을 응원합니다</h2><p>2026 봄 시즌 기획전</p></div>
+        </div>
+      </div>
+      <div class="swiper-slide">
+        <div class="visual__slide">
+          <img src="https://picsum.photos/id/1039/1280/480" alt="호수 옆 숲길">
+          <div class="visual__caption"><h2>조용한 휴식 공간</h2><p>주말 한정 특별 혜택</p></div>
+        </div>
+      </div>
+      <div class="swiper-slide">
+        <div class="visual__slide">
+          <img src="https://picsum.photos/id/1043/1280/480" alt="도시 야경 전경">
+          <div class="visual__caption"><h2>밤에도 빛나는 도시</h2><p>새로운 컬렉션을 만나보세요</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="swiper-pagination"></div>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11.1.14/swiper-bundle.min.js"></script>
+<script>
+  const visualSwiper = new Swiper('.visual__swiper', {
+    loop: true,
+    autoplay: {
+      delay: 5000,
+      disableOnInteraction: false
+    },
+    pagination: {
+      el: '.swiper-pagination',
+      clickable: true
+    }
+  });
+</script>
+</body>
+</html>

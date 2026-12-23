@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>카드 슬라이더</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11.1.14/swiper-bundle.min.css">
+<style>
+  body { margin: 0; font-family: sans-serif; padding: 24px; }
+  .cards { max-width: 1200px; margin: 0 auto; padding-bottom: 40px; }
+  .card { height: 260px; border-radius: 16px; background: #f3f4f6; border: 1px solid #e5e7eb; display: flex; align-items: center; justify-content: center; font-size: 20px; box-sizing: border-box; }
+  .cards .swiper-pagination-bullet-active { background: #0066ff; }
+</style>
+</head>
+<body>
+<section class="cards">
+  <div class="swiper cards__swiper">
+    <div class="swiper-wrapper">
+      <div class="swiper-slide"><div class="card">카드 1</div></div>
+      <div class="swiper-slide"><div class="card">카드 2</div></div>
+      <div class="swiper-slide"><div class="card">카드 3</div></div>
+      <div class="swiper-slide"><div class="card">카드 4</div></div>
+      <div class="swiper-slide"><div class="card">카드 5</div></div>
+      <div class="swiper-slide"><div class="card">카드 6</div></div>
+      <div class="swiper-slide"><div class="card">카드 7</div></div>
+      <div class="swiper-slide"><div class="card">카드 8</div></div>
+    </div>
+    <div class="swiper-pagination"></div>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11.1.14/swiper-bundle.min.js"></script>
+<script>
+  new Swiper('.cards__swiper', {
+    spaceBetween: 16,
+    slidesPerView: 1,           // 모바일 기본: 1개
+    pagination: {
+      el: '.swiper-pagination',
+      clickable: true
+    },
+    breakpoints: {
+      768: { slidesPerView: 2 },    // 태블릿: 2개
+      1025: { slidesPerView: 4 }    // PC: 4개
+    }
+  });
+</script>
+</body>
+</html>

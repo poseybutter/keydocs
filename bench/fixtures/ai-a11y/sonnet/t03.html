@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>협력사 로고 마퀴</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  ul { list-style: none; }
+  body { font-family: 'Pretendard', 'Malgun Gothic', sans-serif; padding: 60px 0; }
+  h2 { text-align: center; margin-bottom: 30px; font-size: 28px; }
+  .partners { overflow: hidden; border-top: 1px solid #eee; border-bottom: 1px solid #eee; padding: 24px 0; }
+  .partners .track { display: flex; width: max-content; }
+  .partners .track ul { display: flex; flex-shrink: 0; }
+  .partners li { flex-shrink: 0; width: 180px; height: 70px; margin: 0 20px; }
+  .partners li img { width: 100%; height: 100%; object-fit: contain; filter: grayscale(1); opacity: .7; }
+</style>
+</head>
+<body>
+<h2>함께하는 협력사</h2>
+<div class="partners">
+  <div class="track">
+    <ul class="group">
+      <li><img src="https://picsum.photos/180/70?random=11" alt="협력사 A"></li>
+      <li><img src="https://picsum.photos/180/70?random=12" alt="협력사 B"></li>
+      <li><img src="https://picsum.photos/180/70?random=13" alt="협력사 C"></li>
+      <li><img src="https://picsum.photos/180/70?random=14" alt="협력사 D"></li>
+      <li><img src="https://picsum.photos/180/70?random=15" alt="협력사 E"></li>
+      <li><img src="https://picsum.photos/180/70?random=16" alt="협력사 F"></li>
+    </ul>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+  const track = document.querySelector('.partners .track');
+  const group = track.querySelector('.group');
+
+  // 같은 목록을 한 번 복제해서 이어 붙임
+  track.appendChild(group.cloneNode(true));
+
+  const tween = gsap.to(track, {
+    x: () => -group.offsetWidth,
+    duration: 30,
+    ease: 'none',
+    repeat: -1
+  });
+
+  const wrap = document.querySelector('.partners');
+  wrap.addEventListener('mouseenter', () => tween.pause());
+  wrap.addEventListener('mouseleave', () => tween.play());
+</script>
+</body>
+</html>

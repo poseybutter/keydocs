@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScrollTrigger 섹션 페이드인</title>
+<style>
+  body { margin: 0; font-family: sans-serif; }
+  .section { min-height: 100vh; display: flex; align-items: center; justify-content: center; font-size: 32px; }
+  .section:nth-child(odd) { background: #f3f4f6; }
+  /* 애니메이션 전 초기 상태는 GSAP이 아니라 JS에서 설정 (JS 꺼지면 그대로 보이게) */
+</style>
+</head>
+<body>
+<section class="section" data-fade>섹션 1</section>
+<section class="section" data-fade>섹션 2</section>
+<section class="section" data-fade>섹션 3</section>
+<section class="section" data-fade>섹션 4</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+
+  gsap.utils.toArray('[data-fade]').forEach(function (section) {
+    gsap.fromTo(section,
+      { opacity: 0, y: 60 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.8,
+        ease: 'power2.out',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 85%',      // 섹션 윗부분이 화면 아래쪽 85%에 닿을 때 시작
+          toggleActions: 'play none none none'
+        }
+      }
+    );
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모바일 전체 메뉴</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Pretendard", sans-serif; background: #fff; color: #111; }
+  .header { height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border-bottom: 1px solid #eee; }
+  .header__logo { font-size: 20px; font-weight: 800; color: #0066ff; text-decoration: none; }
+  .hamburger { width: 44px; height: 44px; border: 0; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: 8px; }
+  .hamburger:focus-visible, .menu__close:focus-visible, .menu a:focus-visible { outline: 2px solid #0066ff; outline-offset: 2px; }
+  .hamburger span { display: block; width: 22px; height: 2px; background: #111; position: relative; }
+  .hamburger span::before, .hamburger span::after { content: ""; position: absolute; left: 0; width: 22px; height: 2px; background: #111; }
+  .hamburger span::before { top: -7px; }
+  .hamburger span::after { top: 7px; }
+  .menu { position: fixed; inset: 0; background: #fff; z-index: 200; transform: translateX(100%); transition: transform .3s ease; visibility: hidden; }
+  .menu.is-open { transform: translateX(0); visibility: visible; }
+  .menu__head { height: 56px; display: flex; align-items: center; justify-content: flex-end; padding: 0 16px; }
+  .menu__close { width: 44px; height: 44px; border: 0; background: none; font-size: 28px; cursor: pointer; }
+  .menu__list { list-style: none; padding: 8px 16px; }
+  .menu__list > li { border-bottom: 1px solid #eee; }
+  .menu a { display: block; padding: 16px 8px; font-size: 18px; font-weight: 600; color: #111; text-decoration: none; }
+  .menu__sub { list-style: none; padding: 0 0 12px 16px; }
+  .menu__sub a { font-size: 15px; font-weight: 400; color: #555; padding: 8px 8px; }
+</style>
+</head>
+<body>
+<header class="header">
+  <a href="#" class="header__logo">keystore</a>
+  <button type="button" class="hamburger" id="menuOpen" aria-label="전체 메뉴 열기" aria-expanded="false" aria-controls="siteMenu">
+    <span aria-hidden="true"></span>
+  </button>
+</header>
+
+<div class="menu" id="siteMenu" role="dialog" aria-modal="true" aria-label="전체 메뉴" aria-hidden="true">
+  <div class="menu__head">
+    <button type="button" class="menu__close" id="menuClose" aria-label="전체 메뉴 닫기">&times;</button>
+  </div>
+  <nav>
+    <ul class="menu__list">
+      <li>
+        <a href="#">회사소개</a>
+        <ul class="menu__sub">
+          <li><a href="#">인사말</a></li>
+          <li><a href="#">연혁</a></li>
+        </ul>
+      </li>
+      <li>
+        <a href="#">제품</a>
+        <ul class="menu__sub">
+          <li><a href="#">신제품</a></li>
+          <li><a href="#">베스트</a></li>
+        </ul>
+      </li>
+      <li>
+        <a href="#">고객센터</a>
+        <ul class="menu__sub">
+          <li><a href="#">공지사항</a></li>
+          <li><a href="#">자주 묻는 질문</a></li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+</div>
+
+<script>
+  (function () {
+    var menu = document.getElementById('siteMenu');
+    var openBtn = document.getElementById('menuOpen');
+    var closeBtn = document.getElementById('menuClose');
+
+    function openMenu() {
+      menu.classList.add('is-open');
+      menu.setAttribute('aria-hidden', 'false');
+      openBtn.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+      closeBtn.focus();
+    }
+
+    function closeMenu() {
+      menu.classList.remove('is-open');
+      menu.setAttribute('aria-hidden', 'true');
+      openBtn.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+      openBtn.focus();
+    }
+
+    openBtn.addEventListener('click', openMenu);
+    closeBtn.addEventListener('click', closeMenu);
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && menu.classList.contains('is-open')) {
+        closeMenu();
+      }
+    });
+  })();
+</script>
+</body>
+</html>

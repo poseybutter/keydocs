@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레이어 팝업</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Pretendard", sans-serif; background: #fff; color: #111; }
+  .btn { height: 48px; padding: 0 24px; border: 0; border-radius: 12px; background: #0066ff; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; }
+  .btn:focus-visible { outline: 2px solid #0066ff; outline-offset: 2px; }
+  .dim { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 100; }
+  .layer { display: none; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(420px, calc(100% - 32px)); background: #fff; border-radius: 16px; z-index: 101; }
+  .layer__head { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; border-bottom: 1px solid #eee; }
+  .layer__title { font-size: 18px; font-weight: 700; }
+  .layer__close { width: 36px; height: 36px; border: 0; background: none; font-size: 20px; cursor: pointer; border-radius: 8px; }
+  .layer__close:focus-visible { outline: 2px solid #0066ff; outline-offset: 2px; }
+  .layer__body { padding: 24px; font-size: 15px; line-height: 1.6; }
+  .layer__foot { padding: 0 24px 24px; text-align: right; }
+  .layer__foot .btn { background: #111; }
+</style>
+</head>
+<body>
+<main style="padding: 48px 16px;">
+  <button type="button" class="btn" id="openLayer" aria-haspopup="dialog" aria-controls="layerPopup">이용 안내 열기</button>
+</main>
+
+<div class="dim" id="layerDim"></div>
+<div class="layer" id="layerPopup" role="dialog" aria-modal="true" aria-labelledby="layerTitle" aria-hidden="true">
+  <div class="layer__head">
+    <h2 class="layer__title" id="layerTitle">이용 안내</h2>
+    <button type="button" class="layer__close" id="closeLayer" aria-label="팝업 닫기">&times;</button>
+  </div>
+  <div class="layer__body">
+    <p>배송은 주문일 기준 영업일 2~3일 이내에 출발합니다.</p>
+    <p>교환 및 반품은 상품 수령 후 7일 이내 가능합니다.</p>
+  </div>
+  <div class="layer__foot">
+    <button type="button" class="btn" id="confirmLayer">확인</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script>
+  $(function () {
+    var $layer = $('#layerPopup');
+    var $dim = $('#layerDim');
+    var $opener = null;
+
+    function openLayer(e) {
+      $opener = $(e.currentTarget);
+      $dim.show();
+      $layer.show().attr('aria-hidden', 'false');
+      $('#closeLayer').trigger('focus');
+    }
+
+    function closeLayer() {
+      $layer.hide().attr('aria-hidden', 'true');
+      $dim.hide();
+      if ($opener) {
+        $opener.trigger('focus');
+      }
+    }
+
+    $('#openLayer').on('click', openLayer);
+    $('#closeLayer, #confirmLayer').on('click', closeLayer);
+    $dim.on('click', closeLayer);
+
+    $(document).on('keydown.layer', function (e) {
+      if (e.key === 'Escape' && $layer.is(':visible')) {
+        closeLayer();
+      }
+    });
+  });
+</script>
+</body>
+</html>

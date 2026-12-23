@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lazy 로딩 + 카운트업</title>
+<style>
+  body { margin: 0; font-family: sans-serif; }
+  .spacer { height: 120vh; display: flex; align-items: center; justify-content: center; }
+  .lazy { display: block; width: 100%; max-width: 800px; aspect-ratio: 16 / 9; margin: 40px auto; background: #f2f4f6; object-fit: cover; opacity: 0; transition: opacity .4s; }
+  .lazy.is-loaded { opacity: 1; }
+  .stats { display: flex; justify-content: center; gap: 48px; padding: 80px 16px; list-style: none; }
+  .stats__num { font-size: 48px; font-weight: 700; color: #0066ff; }
+</style>
+</head>
+<body>
+<div class="spacer">스크롤 내려보기</div>
+
+<img class="lazy js-lazy" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="https://picsum.photos/id/30/1600/900" alt="회사 전경">
+<img class="lazy js-lazy" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="https://picsum.photos/id/31/1600/900" alt="사무실 내부">
+
+<ul class="stats">
+  <li><span class="stats__num js-count" data-count="1250">0</span><p>누적 고객사</p></li>
+  <li><span class="stats__num js-count" data-count="98.5" data-decimals="1">0</span><p>고객 만족도(%)</p></li>
+  <li><span class="stats__num js-count" data-count="320000">0</span><p>월간 방문자</p></li>
+</ul>
+<div class="spacer"></div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+(function ($) {
+  'use strict';
+
+  var SEL = { lazy: '.js-lazy', count: '.js-count' };
+  var CLS = { loaded: 'is-loaded' };
+  var NS = '.lazyCount';
+  var CONFIG = { offset: 200, duration: 2000 };
+
+  var hasIO = 'IntersectionObserver' in window;
+
+  // 화면에 들어오면 한 번 실행 (IO 없으면 스크롤 이벤트로 대체)
+  function onEnter($els, rootMargin, callback) {
+    if (hasIO) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          io.unobserve(entry.target);
+          callback($(entry.target));
+        });
+      }, { rootMargin: rootMargin });
+      $els.each(function () { io.observe(this); });
+      return;
+    }
+
+    var $win = $(window);
+    var ns = NS + Math.random().toString(36).slice(2);
+    var $left = $els;
+    function check() {
+      var bottom = $win.scrollTop() + $win.height() + CONFIG.offset;
+      $left = $left.filter(function () {
+        if ($(this).offset().top < bottom) {
+          callback($(this));
+          return false;
+        }
+        return true;
+      });
+      if (!$left.length) $win.off(ns);
+    }
+    $win.on('scroll' + ns + ' resize' + ns, check);
+    check();
+  }
+
+  var LazyImage = {
+    init: function () {
+      onEnter($(SEL.lazy), CONFIG.offset + 'px 0px', LazyImage.load);
+    },
+    load: function ($img) {
+      $img.one('load', function () { $img.addClass(CLS.loaded); });
+      $img.attr('src', $img.data('src')).removeAttr('data-src');
+    }
+  };
+
+  var CountUp = {
+    reduce: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+
+    init: function () {
+      onEnter($(SEL.count), '0px 0px -10% 0px', CountUp.run);
+    },
+    format: function (n, decimals) {
+      return n.toLocaleString('ko-KR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    },
+    run: function ($el) {
+      var target = parseFloat($el.data('count')) || 0;
+      var decimals = parseInt($el.data('decimals'), 10) || 0;
+
+      if (CountUp.reduce) {
+        $el.text(CountUp.format(target, decimals));
+        return;
+      }
+
+      $({ val: 0 }).animate({ val: target }, {
+        duration: CONFIG.duration,
+        easing: 'swing',
+        step: function (now) {
+          $el.text(CountUp.format(now, decimals));
+        },
+        complete: function () {
+          $el.text(CountUp.format(target, decimals));
+        }
+      });
+    }
+  };
+
+  $(function () {
+    LazyImage.init();
+    CountUp.init();
+  });
+})(jQuery);
+</script>
+</body>
+</html>

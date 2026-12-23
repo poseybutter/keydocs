@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>탭 메뉴</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  ul { list-style: none; }
+  body { font-family: 'Pretendard', 'Malgun Gothic', sans-serif; padding: 40px; }
+  .tabs { max-width: 600px; }
+  .tabs .tab-list { display: flex; border-bottom: 2px solid #ddd; }
+  .tabs .tab-list button { flex: 1; padding: 14px 0; border: 0; background: none; font-size: 16px; cursor: pointer; color: #666; }
+  .tabs .tab-list button.on { color: #0066ff; font-weight: 700; border-bottom: 2px solid #0066ff; margin-bottom: -2px; }
+  .tabs .tab-panel { display: none; padding: 24px 8px; line-height: 1.7; }
+  .tabs .tab-panel.on { display: block; }
+</style>
+</head>
+<body>
+<div class="tabs">
+  <div class="tab-list" role="tablist" aria-label="서비스 소개">
+    <button type="button" role="tab" id="tab1" aria-selected="true" aria-controls="panel1" class="on">서비스 소개</button>
+    <button type="button" role="tab" id="tab2" aria-selected="false" aria-controls="panel2" tabindex="-1">이용 방법</button>
+    <button type="button" role="tab" id="tab3" aria-selected="false" aria-controls="panel3" tabindex="-1">요금 안내</button>
+  </div>
+  <div class="tab-panel on" id="panel1" role="tabpanel" aria-labelledby="tab1">
+    <p>저희 서비스는 누구나 쉽게 사용할 수 있는 클라우드 기반 협업 도구입니다.</p>
+  </div>
+  <div class="tab-panel" id="panel2" role="tabpanel" aria-labelledby="tab2" hidden>
+    <p>회원가입 후 프로젝트를 만들고 팀원을 초대하면 바로 사용할 수 있습니다.</p>
+  </div>
+  <div class="tab-panel" id="panel3" role="tabpanel" aria-labelledby="tab3" hidden>
+    <p>기본 플랜은 무료이며, 프리미엄 플랜은 월 9,900원부터 시작합니다.</p>
+  </div>
+</div>
+
+<script>
+  const tabs = document.querySelectorAll('.tabs [role="tab"]');
+  const panels = document.querySelectorAll('.tabs [role="tabpanel"]');
+
+  function activate(index) {
+    tabs.forEach((tab, i) => {
+      const active = i === index;
+      tab.classList.toggle('on', active);
+      tab.setAttribute('aria-selected', active);
+      tab.tabIndex = active ? 0 : -1;
+      panels[i].classList.toggle('on', active);
+      panels[i].hidden = !active;
+    });
+  }
+
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => activate(i));
+    tab.addEventListener('keydown', (e) => {
+      let next = null;
+      if (e.key === 'ArrowRight') next = (i + 1) % tabs.length;
+      if (e.key === 'ArrowLeft') next = (i - 1 + tabs.length) % tabs.length;
+      if (next !== null) {
+        activate(next);
+        tabs[next].focus();
+      }
+    });
+  });
+</script>
+</body>
+</html>

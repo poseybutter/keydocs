@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메인 인트로</title>
+<style>
+  body { margin: 0; font-family: sans-serif; }
+  .intro { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: #0b1220; color: #fff; }
+  .intro__logo { width: 96px; height: 96px; border-radius: 24px; background: #0066ff; }
+  .intro__text { margin: 0; font-size: 28px; font-weight: 700; }
+  /* JS 켜졌을 때만 처음에 숨김 (JS 실패해도 내용은 보이게) */
+  .js .intro__logo, .js .intro__text { visibility: hidden; }
+  body.is-intro-done .intro { pointer-events: none; }
+</style>
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<div class="intro" aria-hidden="true">
+  <div class="intro__logo"></div>
+  <p class="intro__text">Welcome</p>
+  <p class="intro__text">to our</p>
+  <p class="intro__text">Website</p>
+</div>
+<main>
+  <h1>메인 콘텐츠</h1>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const introTl = gsap.timeline({
+    defaults: { ease: 'power3.out' },
+    onComplete: () => {
+      document.body.classList.add('is-intro-done');
+    },
+  });
+
+  if (reduce) {
+    introTl.set(['.intro__logo', '.intro__text'], { autoAlpha: 1 })
+      .to('.intro', { autoAlpha: 0, duration: 0.3 });
+  } else {
+    introTl
+      .fromTo('.intro__logo',
+        { autoAlpha: 0, scale: 0.6 },
+        { autoAlpha: 1, scale: 1, duration: 0.8 })
+      .fromTo('.intro__text',
+        { autoAlpha: 0, y: 30 },
+        { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.25 },
+        '-=0.2')
+      .to('.intro', { autoAlpha: 0, duration: 0.6, delay: 0.6 });
+  }
+</script>
+</body>
+</html>

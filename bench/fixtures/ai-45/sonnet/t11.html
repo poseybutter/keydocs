@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>헤더 fixed</title>
+<style>
+  body { margin: 0; font-family: sans-serif; }
+  .header-wrap { height: 70px; }
+  .header { position: relative; z-index: 100; display: flex; align-items: center; height: 70px; padding: 0 24px; background: #fff; transition: box-shadow .2s; }
+  .header.is-fixed { position: fixed; top: 0; left: 0; right: 0; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+  .content { height: 300vh; padding: 24px; background: linear-gradient(#fff, #dbeafe); }
+</style>
+</head>
+<body>
+<div class="header-wrap">
+  <header class="header" id="header"><strong>LOGO</strong></header>
+</div>
+<div class="content">스크롤 해보세요</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+(function ($) {
+  'use strict';
+
+  var $win = $(window);
+  var $header = $('#header');
+  var $wrap = $('.header-wrap');
+  var CLS = 'is-fixed';
+  var offset = 0;
+
+  function calc() {
+    // fixed 되면 자리가 비므로 wrap 높이 고정, 기준점은 wrap 위치
+    offset = $wrap.offset().top;
+    $wrap.height($header.outerHeight());
+  }
+
+  function check() {
+    $header.toggleClass(CLS, $win.scrollTop() > offset);
+  }
+
+  var timer;
+  $win.on('scroll.header', check);
+  $win.on('resize.header', function () {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      calc();
+      check();
+    }, 100);
+  });
+
+  calc();
+  check();
+})(jQuery);
+</script>
+</body>
+</html>

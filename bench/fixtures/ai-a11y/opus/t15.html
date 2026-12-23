@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>실적 섹션</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Pretendard', sans-serif; }
+  ul { list-style: none; }
+  .spacer { height: 100vh; display: flex; align-items: center; justify-content: center; background: #f2f4f7; font-size: 20px; color: #666; }
+  .stats { padding: 120px 20px; background: #0b1b3f; color: #fff; text-align: center; }
+  .stats h2 { font-size: 40px; margin-bottom: 16px; }
+  .stats .desc { margin-bottom: 60px; color: #b8c2d9; }
+  .stats ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; max-width: 1100px; margin: 0 auto; }
+  .stats li { padding: 40px 20px; border-radius: 12px; background: rgba(255,255,255,.06); }
+  .stats .num { display: block; font-size: 52px; font-weight: 800; color: #5ea0ff; }
+  .stats .label { display: block; margin-top: 10px; font-size: 17px; }
+  @media (max-width: 768px) {
+    .stats ul { grid-template-columns: repeat(2, 1fr); }
+    .stats .num { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+<div class="spacer">아래로 스크롤하세요</div>
+
+<section class="stats">
+  <h2 class="reveal">숫자로 보는 성과</h2>
+  <p class="desc reveal">고객과 함께 만들어 온 기록입니다</p>
+  <ul>
+    <li class="reveal"><span class="num" data-count="30" data-suffix="년">30년</span><span class="label">업력</span></li>
+    <li class="reveal"><span class="num" data-count="1200" data-suffix="+">1,200+</span><span class="label">누적 프로젝트</span></li>
+    <li class="reveal"><span class="num" data-count="350" data-suffix="곳">350곳</span><span class="label">협력사</span></li>
+    <li class="reveal"><span class="num" data-count="98" data-suffix="%">98%</span><span class="label">고객 만족도</span></li>
+  </ul>
+</section>
+
+<div class="spacer">끝</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (!reduceMotion) {
+    // 섹션 등장
+    gsap.from('.stats .reveal', {
+      y: 60,
+      opacity: 0,
+      duration: 0.8,
+      stagger: 0.15,
+      ease: 'power2.out',
+      scrollTrigger: {
+        trigger: '.stats',
+        start: 'top 75%',
+      },
+    });
+
+    // 숫자 카운트업
+    document.querySelectorAll('.stats .num').forEach(el => {
+      const target = Number(el.dataset.count);
+      const suffix = el.dataset.suffix || '';
+      const obj = { val: 0 };
+      el.setAttribute('aria-label', target.toLocaleString() + suffix);
+
+      gsap.to(obj, {
+        val: target,
+        duration: 2,
+        ease: 'power1.out',
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 85%',
+          once: true,
+        },
+        onUpdate: () => {
+          el.textContent = Math.floor(obj.val).toLocaleString() + suffix;
+        },
+      });
+      el.textContent = '0' + suffix;
+    });
+  }
+</script>
+</body>
+</html>

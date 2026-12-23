@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모달 팝업</title>
+<style>
+  body.is-modal-open { overflow: hidden; }
+  .modal { position: fixed; inset: 0; z-index: 1000; display: none; align-items: center; justify-content: center; }
+  .modal.is-open { display: flex; }
+  .modal__dim { position: absolute; inset: 0; background: rgba(0, 0, 0, .6); }
+  .modal__box { position: relative; width: min(90%, 480px); max-height: 80vh; overflow-y: auto; padding: 32px 24px 24px; border-radius: 16px; background: #fff; }
+  .modal__title { margin: 0 0 16px; font-size: 20px; }
+  .modal__close { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border: 0; background: none; font-size: 24px; cursor: pointer; }
+  .modal__close:focus-visible, .btn:focus-visible { outline: 2px solid #0066ff; outline-offset: 2px; }
+  .spacer { height: 200vh; }
+</style>
+</head>
+<body>
+<button type="button" class="btn js-modal-open" data-target="#modal-notice">공지 팝업 열기</button>
+<div class="spacer"></div>
+
+<div class="modal" id="modal-notice" role="dialog" aria-modal="true" aria-labelledby="modal-notice-title" aria-hidden="true">
+  <div class="modal__dim js-modal-close"></div>
+  <div class="modal__box" tabindex="-1">
+    <h2 class="modal__title" id="modal-notice-title">공지사항</h2>
+    <p>시스템 점검 안내입니다. 12월 25일 02:00 ~ 04:00 서비스가 일시 중단됩니다.</p>
+    <button type="button" class="btn js-modal-close">확인</button>
+    <button type="button" class="modal__close js-modal-close" aria-label="팝업 닫기">&times;</button>
+  </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+(function ($) {
+  'use strict';
+
+  var SEL = { open: '.js-modal-open', close: '.js-modal-close', modal: '.modal', box: '.modal__box' };
+  var CLS = { open: 'is-open', bodyLock: 'is-modal-open' };
+  var NS = '.modal';
+  var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
+
+  var Modal = {
+    $current: null,
+    $trigger: null,
+    scrollY: 0,
+
+    init: function () {
+      $(document)
+        .on('click' + NS, SEL.open, function (e) {
+          e.preventDefault();
+          Modal.open($($(this).data('target')), $(this));
+        })
+        .on('click' + NS, SEL.close, function () {
+          Modal.close();
+        })
+        .on('keydown' + NS, function (e) {
+          if (!Modal.$current) return;
+          if (e.key === 'Escape') Modal.close();
+          if (e.key === 'Tab') Modal.trapFocus(e);
+        });
+    },
+
+    open: function ($modal, $trigger) {
+      if (!$modal.length) return;
+      Modal.$current = $modal;
+      Modal.$trigger = $trigger;
+
+      // iOS Safari는 overflow:hidden만으로 안 막혀서 position fixed로 고정
+      Modal.scrollY = window.scrollY;
+      $('body').addClass(CLS.bodyLock).css({ position: 'fixed', top: -Modal.scrollY + 'px', left: 0, right: 0 });
+
+      $modal.addClass(CLS.open).attr('aria-hidden', 'false');
+      $modal.find(SEL.box).trigger('focus');
+    },
+
+    close: function () {
+      if (!Modal.$current) return;
+      Modal.$current.removeClass(CLS.open).attr('aria-hidden', 'true');
+
+      $('body').removeClass(CLS.bodyLock).css({ position: '', top: '', left: '', right: '' });
+      window.scrollTo(0, Modal.scrollY);
+
+      if (Modal.$trigger) Modal.$trigger.trigger('focus');
+      Modal.$current = null;
+      Modal.$trigger = null;
+    },
+
+    trapFocus: function (e) {
+      var $items = Modal.$current.find(FOCUSABLE).filter(':visible');
+      if (!$items.length) return;
+      var first = $items[0];
+      var last = $items[$items.length - 1];
+
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === Modal.$current.find(SEL.box)[0])) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  };
+
+  $(function () { Modal.init(); });
+})(jQuery);
+</script>
+</body>
+</html>

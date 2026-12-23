@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>협력사 로고 띠</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Pretendard', sans-serif; }
+  ul { list-style: none; }
+  .partner { padding: 80px 0; background: #f7f8fa; }
+  .partner h2 { margin-bottom: 40px; text-align: center; font-size: 32px; }
+  .partner .marquee { overflow: hidden; }
+  .partner .track { display: flex; width: max-content; }
+  .partner .track ul { display: flex; gap: 40px; padding-right: 40px; }
+  .partner .track li { flex-shrink: 0; width: 180px; height: 80px; display: flex; align-items: center; justify-content: center; background: #fff; border-radius: 8px; }
+  .partner .track img { max-width: 140px; max-height: 50px; filter: grayscale(1); }
+</style>
+</head>
+<body>
+<section class="partner">
+  <h2>함께하는 협력사</h2>
+  <div class="marquee">
+    <div class="track">
+      <ul>
+        <li><img src="https://picsum.photos/seed/logo1/140/50" alt="협력사 A"></li>
+        <li><img src="https://picsum.photos/seed/logo2/140/50" alt="협력사 B"></li>
+        <li><img src="https://picsum.photos/seed/logo3/140/50" alt="협력사 C"></li>
+        <li><img src="https://picsum.photos/seed/logo4/140/50" alt="협력사 D"></li>
+        <li><img src="https://picsum.photos/seed/logo5/140/50" alt="협력사 E"></li>
+        <li><img src="https://picsum.photos/seed/logo6/140/50" alt="협력사 F"></li>
+        <li><img src="https://picsum.photos/seed/logo7/140/50" alt="협력사 G"></li>
+        <li><img src="https://picsum.photos/seed/logo8/140/50" alt="협력사 H"></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+  const track = document.querySelector('.partner .track');
+  const list = track.querySelector('ul');
+
+  // 끊김 없이 흐르게 목록 하나 복제 (스크린리더에선 숨김)
+  const clone = list.cloneNode(true);
+  clone.setAttribute('aria-hidden', 'true');
+  clone.querySelectorAll('img').forEach(img => img.alt = '');
+  track.appendChild(clone);
+
+  const tween = gsap.to(track, {
+    x: () => -list.offsetWidth,
+    duration: 30,
+    ease: 'none',
+    repeat: -1,
+  });
+
+  track.addEventListener('mouseenter', () => tween.pause());
+  track.addEventListener('mouseleave', () => tween.play());
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    tween.pause();
+  }
+</script>
+</body>
+</html>

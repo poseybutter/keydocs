@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lenis + ScrollTrigger 연동</title>
+<style>
+  body { margin: 0; font-family: sans-serif; }
+  .section { height: 100vh; display: flex; align-items: center; justify-content: center; font-size: 32px; }
+  .section:nth-child(odd) { background: #f3f4f6; }
+  .box { opacity: 0; transform: translateY(60px); padding: 40px; background: #0066ff; color: #fff; }
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  .lenis.lenis-stopped { overflow: hidden; }
+</style>
+</head>
+<body>
+<section class="section"><div class="box" data-reveal>첫 번째 블록</div></section>
+<section class="section"><div class="box" data-reveal>두 번째 블록</div></section>
+<section class="section"><div class="box" data-reveal>세 번째 블록</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+
+  // 1. Lenis 생성 (직접 rAF를 돌리지 않고 GSAP ticker에 맡김)
+  var lenis = new Lenis({
+    duration: 1.2,
+    smoothWheel: true
+  });
+
+  // 2. Lenis가 스크롤할 때마다 ScrollTrigger 위치 다시 계산
+  lenis.on('scroll', ScrollTrigger.update);
+
+  // 3. GSAP ticker로 Lenis 프레임 구동 (time은 초 단위라 ms로 변환)
+  gsap.ticker.add(function (time) {
+    lenis.raf(time * 1000);
+  });
+
+  // 끊김 방지 (프레임 드롭 때 시간 점프 막기)
+  gsap.ticker.lagSmoothing(0);
+
+  // 4. ScrollTrigger 애니메이션
+  gsap.utils.toArray('[data-reveal]').forEach(function (el) {
+    gsap.to(el, {
+      opacity: 1,
+      y: 0,
+      duration: 0.8,
+      ease: 'power2.out',
+      scrollTrigger: {
+        trigger: el,
+        start: 'top 80%'
+      }
+    });
+  });
+
+  // 앵커 링크도 Lenis로 이동
+  document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var target = document.querySelector(a.getAttribute('href'));
+      if (!target) return;
+      e.preventDefault();
+      lenis.scrollTo(target);
+    });
+  });
+</script>
+</body>
+</html>

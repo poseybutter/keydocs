@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자주 묻는 질문</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Pretendard", sans-serif; background: #fff; color: #111; }
+  .faq { max-width: 720px; margin: 48px auto; padding: 0 16px; }
+  .faq__title { font-size: 24px; font-weight: 700; margin-bottom: 24px; }
+  .faq__item { border-bottom: 1px solid #e5e5e5; }
+  .faq__q { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 4px; border: 0; background: none; text-align: left; font-size: 16px; font-weight: 600; cursor: pointer; }
+  .faq__q:focus-visible { outline: 2px solid #0066ff; outline-offset: 2px; }
+  .faq__icon { flex: none; width: 12px; height: 12px; position: relative; }
+  .faq__icon::before, .faq__icon::after { content: ""; position: absolute; left: 0; top: 50%; width: 12px; height: 2px; background: #111; transition: transform .2s; }
+  .faq__icon::after { transform: rotate(90deg); }
+  .faq__q[aria-expanded="true"] .faq__icon::after { transform: rotate(0deg); }
+  .faq__a { padding: 0 4px 20px; font-size: 15px; line-height: 1.6; color: #444; }
+  .faq__a[hidden] { display: none; }
+</style>
+</head>
+<body>
+<main class="faq">
+  <h1 class="faq__title">자주 묻는 질문</h1>
+  <div class="faq__list" id="faqList">
+    <div class="faq__item">
+      <h2><button type="button" class="faq__q" aria-expanded="false" aria-controls="faqA1" id="faqQ1">배송은 얼마나 걸리나요?<span class="faq__icon" aria-hidden="true"></span></button></h2>
+      <div class="faq__a" id="faqA1" role="region" aria-labelledby="faqQ1" hidden>
+        <p>주문 후 영업일 기준 2~3일 이내에 받아보실 수 있습니다.</p>
+      </div>
+    </div>
+    <div class="faq__item">
+      <h2><button type="button" class="faq__q" aria-expanded="false" aria-controls="faqA2" id="faqQ2">주문을 취소할 수 있나요?<span class="faq__icon" aria-hidden="true"></span></button></h2>
+      <div class="faq__a" id="faqA2" role="region" aria-labelledby="faqQ2" hidden>
+        <p>출고 전이라면 마이페이지에서 직접 취소할 수 있습니다.</p>
+      </div>
+    </div>
+    <div class="faq__item">
+      <h2><button type="button" class="faq__q" aria-expanded="false" aria-controls="faqA3" id="faqQ3">교환·반품은 어떻게 하나요?<span class="faq__icon" aria-hidden="true"></span></button></h2>
+      <div class="faq__a" id="faqA3" role="region" aria-labelledby="faqQ3" hidden>
+        <p>상품 수령 후 7일 이내에 고객센터로 접수해 주세요.</p>
+      </div>
+    </div>
+    <div class="faq__item">
+      <h2><button type="button" class="faq__q" aria-expanded="false" aria-controls="faqA4" id="faqQ4">회원 등급은 어떻게 올라가나요?<span class="faq__icon" aria-hidden="true"></span></button></h2>
+      <div class="faq__a" id="faqA4" role="region" aria-labelledby="faqQ4" hidden>
+        <p>최근 6개월 구매 금액을 기준으로 매월 1일에 등급이 갱신됩니다.</p>
+      </div>
+    </div>
+    <div class="faq__item">
+      <h2><button type="button" class="faq__q" aria-expanded="false" aria-controls="faqA5" id="faqQ5">비밀번호를 잊어버렸어요.<span class="faq__icon" aria-hidden="true"></span></button></h2>
+      <div class="faq__a" id="faqA5" role="region" aria-labelledby="faqQ5" hidden>
+        <p>로그인 화면의 비밀번호 찾기에서 가입한 이메일로 재설정 링크를 받을 수 있습니다.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  (function () {
+    var buttons = document.querySelectorAll('#faqList .faq__q');
+    Array.prototype.forEach.call(buttons, function (btn) {
+      btn.addEventListener('click', function () {
+        var expanded = btn.getAttribute('aria-expanded') === 'true';
+        var panel = document.getElementById(btn.getAttribute('aria-controls'));
+        btn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+        panel.hidden = expanded;
+      });
+    });
+  })();
+</script>
+</body>
+</html>

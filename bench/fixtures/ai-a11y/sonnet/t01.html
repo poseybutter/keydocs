@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메인 비주얼 슬라이더</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Pretendard', 'Malgun Gothic', sans-serif; }
+  .visual { position: relative; width: 100%; max-width: 1200px; margin: 0 auto; }
+  .visual .swiper-slide { position: relative; height: 480px; }
+  .visual .swiper-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .visual .caption { position: absolute; left: 60px; bottom: 80px; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+  .visual .caption h2 { font-size: 40px; margin-bottom: 12px; }
+  .visual .caption p { font-size: 18px; }
+  .visual .swiper-pagination-bullet { width: 12px; height: 12px; background: #fff; opacity: .6; }
+  .visual .swiper-pagination-bullet-active { background: #0066ff; opacity: 1; }
+  @media (max-width: 768px) {
+    .visual .swiper-slide { height: 300px; }
+    .visual .caption { left: 20px; bottom: 50px; }
+    .visual .caption h2 { font-size: 24px; }
+    .visual .caption p { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<section class="visual">
+  <div class="swiper main-swiper">
+    <div class="swiper-wrapper">
+      <div class="swiper-slide">
+        <img src="https://picsum.photos/1200/480?random=1" alt="봄 신상품 기획전">
+        <div class="caption"><h2>봄 신상품 기획전</h2><p>새로운 시즌을 만나보세요</p></div>
+      </div>
+      <div class="swiper-slide">
+        <img src="https://picsum.photos/1200/480?random=2" alt="여름 특가 이벤트">
+        <div class="caption"><h2>여름 특가 이벤트</h2><p>최대 50% 할인</p></div>
+      </div>
+      <div class="swiper-slide">
+        <img src="https://picsum.photos/1200/480?random=3" alt="회원 전용 혜택">
+        <div class="caption"><h2>회원 전용 혜택</h2><p>가입하고 쿠폰 받기</p></div>
+      </div>
+      <div class="swiper-slide">
+        <img src="https://picsum.photos/1200/480?random=4" alt="브랜드 스토리">
+        <div class="caption"><h2>브랜드 스토리</h2><p>우리가 걸어온 길</p></div>
+      </div>
+      <div class="swiper-slide">
+        <img src="https://picsum.photos/1200/480?random=5" alt="파트너 모집">
+        <div class="caption"><h2>파트너 모집</h2><p>함께 성장할 파트너를 찾습니다</p></div>
+      </div>
+    </div>
+    <div class="swiper-pagination"></div>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script>
+  const swiper = new Swiper('.main-swiper', {
+    loop: true,
+    speed: 600,
+    autoplay: {
+      delay: 5000,
+      disableOnInteraction: false
+    },
+    pagination: {
+      el: '.swiper-pagination',
+      clickable: true
+    }
+  });
+</script>
+</body>
+</html>

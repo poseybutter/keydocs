@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>커스텀 셀렉트</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  ul { list-style: none; }
+  body { font-family: 'Pretendard', 'Malgun Gothic', sans-serif; padding: 40px; }
+  label.lb { display: block; margin-bottom: 8px; font-weight: 600; }
+  .select { position: relative; width: 260px; }
+  .select .btn { display: flex; justify-content: space-between; align-items: center; width: 100%; height: 48px; padding: 0 16px; border: 1px solid #ccc; border-radius: 8px; background: #fff; font-size: 16px; cursor: pointer; text-align: left; }
+  .select .btn::after { content: ''; width: 8px; height: 8px; border-right: 2px solid #666; border-bottom: 2px solid #666; transform: rotate(45deg); transition: transform .2s; }
+  .select.open .btn { border-color: #0066ff; }
+  .select.open .btn::after { transform: rotate(-135deg); }
+  .select .list { display: none; position: absolute; left: 0; top: 52px; width: 100%; max-height: 200px; overflow-y: auto; border: 1px solid #ccc; border-radius: 8px; background: #fff; z-index: 10; }
+  .select.open .list { display: block; }
+  .select .list li { padding: 12px 16px; cursor: pointer; }
+  .select .list li:hover, .select .list li.focus { background: #f0f5ff; }
+  .select .list li[aria-selected="true"] { color: #0066ff; font-weight: 700; }
+</style>
+</head>
+<body>
+<span class="lb" id="lbl">관심 분야</span>
+<div class="select" id="sel">
+  <button type="button" class="btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="lbl selBtn" id="selBtn">선택해주세요</button>
+  <ul class="list" role="listbox" aria-labelledby="lbl" tabindex="-1">
+    <li role="option" data-value="web" aria-selected="false">웹 개발</li>
+    <li role="option" data-value="app" aria-selected="false">앱 개발</li>
+    <li role="option" data-value="design" aria-selected="false">UI/UX 디자인</li>
+    <li role="option" data-value="data" aria-selected="false">데이터 분석</li>
+  </ul>
+  <input type="hidden" name="interest" value="">
+</div>
+
+<script>
+  const sel = document.getElementById('sel');
+  const btn = sel.querySelector('.btn');
+  const list = sel.querySelector('.list');
+  const opts = [...list.querySelectorAll('[role="option"]')];
+  const hidden = sel.querySelector('input[type="hidden"]');
+  let idx = -1;
+
+  function open(v) {
+    sel.classList.toggle('open', v);
+    btn.setAttribute('aria-expanded', v);
+  }
+
+  function choose(i) {
+    opts.forEach((o, n) => o.setAttribute('aria-selected', n === i));
+    btn.textContent = opts[i].textContent;
+    hidden.value = opts[i].dataset.value;
+    open(false);
+    btn.focus();
+  }
+
+  function focusOpt(i) {
+    idx = Math.max(0, Math.min(opts.length - 1, i));
+    opts.forEach((o, n) => o.classList.toggle('focus', n === idx));
+  }
+
+  btn.addEventListener('click', () => open(!sel.classList.contains('open')));
+
+  btn.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); open(true); focusOpt(idx + 1); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); open(true); focusOpt(idx - 1); }
+    if ((e.key === 'Enter' || e.key === ' ') && sel.classList.contains('open') && idx > -1) {
+      e.preventDefault();
+      choose(idx);
+    }
+    if (e.key === 'Escape') open(false);
+  });
+
+  opts.forEach((o, i) => o.addEventListener('click', () => choose(i)));
+
+  document.addEventListener('click', (e) => {
+    if (!sel.contains(e.target)) open(false);
+  });
+</script>
+</body>
+</html>

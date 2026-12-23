@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>협력사 로고 띠</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Pretendard", sans-serif; background: #fff; color: #111; }
+  .partners { padding: 48px 0; border-top: 1px solid #eee; border-bottom: 1px solid #eee; overflow: hidden; }
+  .partners__title { text-align: center; font-size: 16px; font-weight: 600; color: #555; margin-bottom: 24px; }
+  .partners__track { display: flex; width: max-content; will-change: transform; }
+  .partners__item { flex: none; width: 180px; height: 72px; margin: 0 24px; display: flex; align-items: center; justify-content: center; }
+  .partners__item img { max-width: 100%; max-height: 100%; object-fit: contain; filter: grayscale(100%); opacity: .8; }
+  .partners:hover .partners__item img { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .partners__track { transform: none !important; }
+  }
+</style>
+</head>
+<body>
+<section class="partners" aria-labelledby="partnersTitle">
+  <h2 class="partners__title" id="partnersTitle">함께하는 협력사</h2>
+  <div class="partners__viewport">
+    <div class="partners__track" id="partnersTrack">
+      <div class="partners__item"><img src="https://picsum.photos/id/201/360/144" alt="협력사 A 로고"></div>
+      <div class="partners__item"><img src="https://picsum.photos/id/202/360/144" alt="협력사 B 로고"></div>
+      <div class="partners__item"><img src="https://picsum.photos/id/203/360/144" alt="협력사 C 로고"></div>
+      <div class="partners__item"><img src="https://picsum.photos/id/204/360/144" alt="협력사 D 로고"></div>
+      <div class="partners__item"><img src="https://picsum.photos/id/205/360/144" alt="협력사 E 로고"></div>
+      <div class="partners__item"><img src="https://picsum.photos/id/206/360/144" alt="협력사 F 로고"></div>
+    </div>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+  (function () {
+    var track = document.getElementById('partnersTrack');
+    var items = track.children;
+    // 한 세트 복제해서 끊김 없이 이어지게
+    Array.prototype.forEach.call(Array.prototype.slice.call(items), function (node) {
+      var clone = node.cloneNode(true);
+      clone.setAttribute('aria-hidden', 'true');
+      track.appendChild(clone);
+    });
+
+    var setWidth = track.scrollWidth / 2;
+    var tween = gsap.to(track, {
+      x: -setWidth,
+      duration: 20,
+      ease: 'none',
+      repeat: -1,
+      modifiers: {
+        x: gsap.utils.unitize(function (x) {
+          return parseFloat(x) % setWidth;
+        })
+      }
+    });
+
+    var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (mq.matches) {
+      tween.pause();
+    }
+  })();
+</script>
+</body>
+</html>

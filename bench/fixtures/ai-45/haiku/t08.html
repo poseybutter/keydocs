@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>게시판 목록</title>
+<style>
+  body { margin: 0; font-family: sans-serif; padding: 24px; }
+  .board { width: 100%; max-width: 960px; margin: 0 auto; border-collapse: collapse; }
+  .board th, .board td { padding: 12px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+  .board th { background: #f9fafb; }
+  .board td.title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 360px; }
+  .board__empty { text-align: center; color: #6b7280; }
+  .notice { max-width: 960px; margin: 0 auto 16px; padding: 12px 16px; border-radius: 8px; display: none; }
+  .notice.is-error { display: block; background: #fef2f2; color: #b91c1c; }
+</style>
+</head>
+<body>
+<p class="notice" role="alert" id="notice"></p>
+<table class="board">
+  <caption class="blind" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">게시판 목록</caption>
+  <thead>
+    <tr><th scope="col">번호</th><th scope="col">제목</th><th scope="col">작성자</th><th scope="col">작성일</th></tr>
+  </thead>
+  <tbody id="board-body"></tbody>
+</table>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+  $(function () {
+    var $body = $('#board-body');
+    var $notice = $('#notice');
+
+    function showError(msg) {
+      $notice.text(msg).addClass('is-error');
+    }
+
+    function render(list) {
+      $body.empty();
+
+      if (!list || list.length === 0) {
+        $body.append('<tr><td class="board__empty" colspan="4">게시글이 없습니다.</td></tr>');
+        return;
+      }
+
+      $.each(list, function (i, item) {
+        var $tr = $('<tr>');
+        $tr.append($('<td>').text(item.no));
+        $tr.append($('<td class="title">').text(item.title));   // text()로 넣어 XSS 방지
+        $tr.append($('<td>').text(item.writer));
+        $tr.append($('<td>').text(item.date));
+        $body.append($tr);
+      });
+    }
+
+    $.ajax({
+      url: '/api/board/list.json',
+      method: 'GET',
+      dataType: 'json',
+      timeout: 10000,
+      cache: false
+    })
+      .done(function (data) {
+        $notice.removeClass('is-error').text('');
+        render(data);
+      })
+      .fail(function (xhr, status) {
+        console.error('게시판 목록 요청 실패:', status, xhr.status);
+        showError('목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
+        $body.empty();
+      });
+  });
+</script>
+</body>
+</html>

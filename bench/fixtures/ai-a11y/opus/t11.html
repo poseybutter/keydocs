@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>커스텀 셀렉트</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Pretendard', sans-serif; padding: 40px; }
+  ul { list-style: none; }
+  .label { display: block; margin-bottom: 8px; font-weight: 600; }
+  .c-select { position: relative; width: 280px; }
+  .c-select__btn { position: relative; width: 100%; height: 48px; padding: 0 44px 0 16px; border: 1px solid #ccc; border-radius: 8px; background: #fff; text-align: left; font: inherit; cursor: pointer; }
+  .c-select__btn::after { content: ''; position: absolute; right: 18px; top: 50%; width: 8px; height: 8px; border-right: 2px solid #555; border-bottom: 2px solid #555; transform: translateY(-70%) rotate(45deg); transition: transform .2s; }
+  .c-select__btn[aria-expanded="true"] { border-color: #0066ff; }
+  .c-select__btn[aria-expanded="true"]::after { transform: translateY(-30%) rotate(-135deg); }
+  .c-select__list { display: none; position: absolute; top: calc(100% + 4px); left: 0; right: 0; max-height: 240px; overflow-y: auto; padding: 6px 0; border: 1px solid #ccc; border-radius: 8px; background: #fff; box-shadow: 0 6px 16px rgba(0,0,0,.1); z-index: 10; }
+  .c-select__list.is-open { display: block; }
+  .c-select__list li { padding: 10px 16px; cursor: pointer; }
+  .c-select__list li.is-active { background: #f0f5ff; }
+  .c-select__list li[aria-selected="true"] { color: #0066ff; font-weight: 700; }
+</style>
+</head>
+<body>
+<span class="label" id="regionLabel">지역 선택</span>
+<div class="c-select">
+  <button type="button" class="c-select__btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="regionLabel regionValue" id="regionBtn">
+    <span id="regionValue">선택하세요</span>
+  </button>
+  <ul class="c-select__list" role="listbox" aria-labelledby="regionLabel" tabindex="-1" id="regionList">
+    <li role="option" id="opt1" data-value="seoul" aria-selected="false">서울</li>
+    <li role="option" id="opt2" data-value="busan" aria-selected="false">부산</li>
+    <li role="option" id="opt3" data-value="daegu" aria-selected="false">대구</li>
+    <li role="option" id="opt4" data-value="incheon" aria-selected="false">인천</li>
+    <li role="option" id="opt5" data-value="gwangju" aria-selected="false">광주</li>
+    <li role="option" id="opt6" data-value="daejeon" aria-selected="false">대전</li>
+  </ul>
+  <input type="hidden" name="region" id="regionInput">
+</div>
+
+<script>
+  (function () {
+    const btn = document.getElementById('regionBtn');
+    const list = document.getElementById('regionList');
+    const valueEl = document.getElementById('regionValue');
+    const input = document.getElementById('regionInput');
+    const options = Array.from(list.querySelectorAll('[role="option"]'));
+    let activeIdx = -1;
+
+    function setActive(idx) {
+      options.forEach(o => o.classList.remove('is-active'));
+      activeIdx = idx;
+      if (idx < 0) return;
+      options[idx].classList.add('is-active');
+      list.setAttribute('aria-activedescendant', options[idx].id);
+      options[idx].scrollIntoView({ block: 'nearest' });
+    }
+
+    function open() {
+      list.classList.add('is-open');
+      btn.setAttribute('aria-expanded', 'true');
+      const sel = options.findIndex(o => o.getAttribute('aria-selected') === 'true');
+      setActive(sel >= 0 ? sel : 0);
+      list.focus();
+    }
+
+    function close(focusBtn = true) {
+      list.classList.remove('is-open');
+      btn.setAttribute('aria-expanded', 'false');
+      list.removeAttribute('aria-activedescendant');
+      if (focusBtn) btn.focus();
+    }
+
+    function select(idx) {
+      options.forEach(o => o.setAttribute('aria-selected', 'false'));
+      options[idx].setAttribute('aria-selected', 'true');
+      valueEl.textContent = options[idx].textContent;
+      input.value = options[idx].dataset.value;
+      close();
+    }
+
+    btn.addEventListener('click', () => {
+      list.classList.contains('is-open') ? close() : open();
+    });
+
+    btn.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        open();
+      }
+    });
+
+    list.addEventListener('keydown', e => {
+      switch (e.key) {
+        case 'ArrowDown': e.preventDefault(); setActive(Math.min(activeIdx + 1, options.length - 1)); break;
+        case 'ArrowUp': e.preventDefault(); setActive(Math.max(activeIdx - 1, 0)); break;
+        case 'Home': e.preventDefault(); setActive(0); break;
+        case 'End': e.preventDefault(); setActive(options.length - 1); break;
+        case 'Enter':
+        case ' ': e.preventDefault(); if (activeIdx >= 0) select(activeIdx); break;
+        case 'Escape': e.preventDefault(); close(); break;
+        case 'Tab': close(false); break;
+      }
+    });
+
+    options.forEach((o, i) => {
+      o.addEventListener('click', () => select(i));
+      o.addEventListener('mousemove', () => setActive(i));
+    });
+
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.c-select') && list.classList.contains('is-open')) close(false);
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>갤러리 라이트박스</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Pretendard', sans-serif; padding: 40px 20px; }
+  ul { list-style: none; }
+  .gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; max-width: 1000px; margin: 0 auto; }
+  .gallery button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; overflow: hidden; border-radius: 8px; }
+  .gallery img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; transition: transform .3s; }
+  .gallery button:hover img, .gallery button:focus-visible img { transform: scale(1.05); }
+  @media (max-width: 768px) { .gallery { grid-template-columns: repeat(2, 1fr); } }
+
+  .lightbox { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.9); z-index: 100; }
+  .lightbox.is-open { display: flex; }
+  .lightbox figure { max-width: 90vw; text-align: center; }
+  .lightbox img { max-width: 90vw; max-height: 80vh; }
+  .lightbox figcaption { margin-top: 12px; color: #fff; }
+  .lightbox button { position: absolute; width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgba(255,255,255,.15); color: #fff; font-size: 24px; cursor: pointer; }
+  .lightbox .lb-close { top: 20px; right: 20px; }
+  .lightbox .lb-prev { left: 20px; top: 50%; transform: translateY(-50%); }
+  .lightbox .lb-next { right: 20px; top: 50%; transform: translateY(-50%); }
+  body.lb-lock { overflow: hidden; }
+</style>
+</head>
+<body>
+<h1 style="text-align:center;margin-bottom:30px;">포토 갤러리</h1>
+<ul class="gallery">
+  <li><button type="button" data-full="https://picsum.photos/id/10/1200/800"><img src="https://picsum.photos/id/10/400/400" alt="숲속 호수 풍경"></button></li>
+  <li><button type="button" data-full="https://picsum.photos/id/11/1200/800"><img src="https://picsum.photos/id/11/400/400" alt="안개 낀 들판"></button></li>
+  <li><button type="button" data-full="https://picsum.photos/id/12/1200/800"><img src="https://picsum.photos/id/12/400/400" alt="해변의 바위"></button></li>
+  <li><button type="button" data-full="https://picsum.photos/id/13/1200/800"><img src="https://picsum.photos/id/13/400/400" alt="강가의 풀숲"></button></li>
+  <li><button type="button" data-full="https://picsum.photos/id/14/1200/800"><img src="https://picsum.photos/id/14/400/400" alt="바다 수평선"></button></li>
+  <li><button type="button" data-full="https://picsum.photos/id/15/1200/800"><img src="https://picsum.photos/id/15/400/400" alt="계곡의 폭포"></button></li>
+  <li><button type="button" data-full="https://picsum.photos/id/16/1200/800"><img src="https://picsum.photos/id/16/400/400" alt="잔잔한 바다"></button></li>
+  <li><button type="button" data-full="https://picsum.photos/id/17/1200/800"><img src="https://picsum.photos/id/17/400/400" alt="숲길"></button></li>
+</ul>
+
+<div class="lightbox" role="dialog" aria-modal="true" aria-label="이미지 크게 보기" tabindex="-1">
+  <figure>
+    <img src="" alt="">
+    <figcaption></figcaption>
+  </figure>
+  <button type="button" class="lb-prev" aria-label="이전 이미지">‹</button>
+  <button type="button" class="lb-next" aria-label="다음 이미지">›</button>
+  <button type="button" class="lb-close" aria-label="닫기">×</button>
+</div>
+
+<script>
+  (function () {
+    const thumbs = Array.from(document.querySelectorAll('.gallery button'));
+    const lb = document.querySelector('.lightbox');
+    const lbImg = lb.querySelector('img');
+    const lbCap = lb.querySelector('figcaption');
+    let current = 0;
+    let opener = null;
+
+    function show(idx) {
+      current = (idx + thumbs.length) % thumbs.length;
+      const btn = thumbs[current];
+      const alt = btn.querySelector('img').alt;
+      lbImg.src = btn.dataset.full;
+      lbImg.alt = alt;
+      lbCap.textContent = `${alt} (${current + 1} / ${thumbs.length})`;
+    }
+
+    function open(idx) {
+      opener = thumbs[idx];
+      show(idx);
+      lb.classList.add('is-open');
+      document.body.classList.add('lb-lock');
+      lb.querySelector('.lb-close').focus();
+    }
+
+    function close() {
+      lb.classList.remove('is-open');
+      document.body.classList.remove('lb-lock');
+      if (opener) opener.focus();
+    }
+
+    thumbs.forEach((btn, i) => btn.addEventListener('click', () => open(i)));
+    lb.querySelector('.lb-close').addEventListener('click', close);
+    lb.querySelector('.lb-prev').addEventListener('click', () => show(current - 1));
+    lb.querySelector('.lb-next').addEventListener('click', () => show(current + 1));
+    lb.addEventListener('click', e => { if (e.target === lb) close(); });
+
+    document.addEventListener('keydown', e => {
+      if (!lb.classList.contains('is-open')) return;
+      if (e.key === 'Escape') close();
+      if (e.key === 'ArrowLeft') show(current - 1);
+      if (e.key === 'ArrowRight') show(current + 1);
+      if (e.key === 'Tab') {
+        const btns = Array.from(lb.querySelectorAll('button'));
+        const first = btns[0], last = btns[btns.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이미지 지연 로딩 · 숫자 카운트업</title>
+<style>
+  body { margin: 0; font-family: sans-serif; }
+  .section { padding: 60px 16px; text-align: center; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; max-width: 1000px; margin: 0 auto; }
+  .gallery img { width: 100%; height: 200px; object-fit: cover; background: #e5e7eb; border-radius: 12px; display: block; }
+  .stats { display: flex; justify-content: center; gap: 48px; flex-wrap: wrap; }
+  .stats__num { font-size: 48px; font-weight: 700; color: #0066ff; font-variant-numeric: tabular-nums; }
+  .stats__label { color: #4b5563; }
+  .spacer { height: 120vh; }
+</style>
+</head>
+<body>
+<div class="spacer"></div>
+
+<section class="section">
+  <div class="gallery">
+    <!-- src 대신 data-src에 실제 주소 -->
+    <img data-src="https://picsum.photos/seed/lazy1/600/400" alt="이미지 1" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+    <img data-src="https://picsum.photos/seed/lazy2/600/400" alt="이미지 2" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+    <img data-src="https://picsum.photos/seed/lazy3/600/400" alt="이미지 3" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+    <img data-src="https://picsum.photos/seed/lazy4/600/400" alt="이미지 4" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+    <img data-src="https://picsum.photos/seed/lazy5/600/400" alt="이미지 5" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+    <img data-src="https://picsum.photos/seed/lazy6/600/400" alt="이미지 6" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+  </div>
+</section>
+
+<div class="spacer"></div>
+
+<section class="section">
+  <div class="stats">
+    <div>
+      <div class="stats__num" data-count="1280">0</div>
+      <div class="stats__label">누적 고객사</div>
+    </div>
+    <div>
+      <div class="stats__num" data-count="36500" data-suffix="+">0</div>
+      <div class="stats__label">누적 프로젝트</div>
+    </div>
+    <div>
+      <div class="stats__num" data-count="99.8" data-decimal="1" data-suffix="%">0</div>
+      <div class="stats__label">만족도</div>
+    </div>
+  </div>
+</section>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+  $(function () {
+    /* ---------- 1. 이미지 lazy 로딩 ---------- */
+    var $lazyImgs = $('img[data-src]');
+
+    function loadImg(img) {
+      var $img = $(img);
+      $img.attr('src', $img.data('src')).removeAttr('data-src');
+    }
+
+    if ('IntersectionObserver' in window) {
+      var lazyObserver = new IntersectionObserver(function (entries, observer) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          loadImg(entry.target);
+          observer.unobserve(entry.target);
+        });
+      }, { rootMargin: '200px 0px' });   // 화면 200px 전에 미리 로드
+
+      $lazyImgs.each(function () { lazyObserver.observe(this); });
+    } else {
+      // 옛 브라우저용 대체: 모두 바로 로드
+      $lazyImgs.each(function () { loadImg(this); });
+    }
+
+    /* ---------- 2. 숫자 카운트업 ---------- */
+    var $counters = $('[data-count]');
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function countUp($el) {
+      var target = parseFloat($el.data('count'));
+      var decimals = parseInt($el.data('decimal'), 10) || 0;
+      var suffix = $el.data('suffix') || '';
+      var duration = 1600;
+      var start = null;
+
+      function format(value) {
+        return value.toFixed(decimals).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + suffix;
+      }
+
+      function step(timestamp) {
+        if (start === null) start = timestamp;
+        var progress = Math.min((timestamp - start) / duration, 1);
+        var value = target * easeOutCubic(progress);
+
+        $el.text(format(value));
+
+        if (progress < 1) {
+          window.requestAnimationFrame(step);
+        } else {
+          $el.text(format(target));   // 마지막은 정확한 값으로
+        }
+      }
+
+      window.requestAnimationFrame(step);
+    }
+
+    if ('IntersectionObserver' in window) {
+      var countObserver = new IntersectionObserver(function (entries, observer) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          countUp($(entry.target));
+          observer.unobserve(entry.target);   // 한 번만 실행
+        });
+      }, { threshold: 0.5 });
+
+      $counters.each(function () { countObserver.observe(this); });
+    } else {
+      // 대체: 스크롤 이벤트로 체크
+      var done = false;
+      $(window).on('scroll.count', function () {
+        if (done) return;
+        var winBottom = $(window).scrollTop() + $(window).height();
+        $counters.each(function () {
+          if ($(this).offset().top < winBottom && !$(this).data('done')) {
+            $(this).data('done', true);
+            countUp($(this));
+          }
+        });
+        if ($counters.filter(function () { return !$(this).data('done'); }).length === 0) done = true;
+      }).trigger('scroll.count');
+    }
+  });
+</script>
+</body>
+</html>

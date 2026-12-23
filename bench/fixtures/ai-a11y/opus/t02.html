@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>공지사항 롤링</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Pretendard', sans-serif; padding: 40px; }
+  ul { list-style: none; }
+  a { color: inherit; text-decoration: none; }
+  .notice-bar { display: flex; align-items: center; max-width: 800px; height: 50px; padding: 0 20px; border: 1px solid #ddd; border-radius: 8px; }
+  .notice-bar .tit { flex-shrink: 0; margin-right: 20px; font-weight: 700; color: #0066ff; }
+  .notice-bar .roll { position: relative; flex: 1; height: 24px; overflow: hidden; }
+  .notice-bar .roll ul { position: absolute; top: 0; left: 0; width: 100%; }
+  .notice-bar .roll li { height: 24px; line-height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .notice-bar .roll li a:hover, .notice-bar .roll li a:focus { text-decoration: underline; }
+  .notice-bar .roll .date { margin-left: 10px; color: #888; font-size: 14px; }
+  .notice-bar .btn-stop { flex-shrink: 0; margin-left: 10px; padding: 4px 10px; border: 1px solid #ccc; background: #fff; border-radius: 4px; cursor: pointer; }
+  .notice-bar .more { flex-shrink: 0; margin-left: 10px; font-size: 14px; color: #666; }
+</style>
+</head>
+<body>
+<div class="notice-bar">
+  <strong class="tit">공지사항</strong>
+  <div class="roll">
+    <ul>
+      <li><a href="#">2026년 설 연휴 고객센터 운영 안내</a><span class="date">2026.01.20</span></li>
+      <li><a href="#">개인정보처리방침 개정 안내</a><span class="date">2026.01.15</span></li>
+      <li><a href="#">시스템 정기 점검 안내 (1월 18일 02:00~06:00)</a><span class="date">2026.01.12</span></li>
+      <li><a href="#">신규 회원 가입 이벤트 당첨자 발표</a><span class="date">2026.01.08</span></li>
+    </ul>
+  </div>
+  <button type="button" class="btn-stop">정지</button>
+  <a href="#" class="more">더보기</a>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+$(function () {
+  var $roll = $('.notice-bar .roll ul');
+  var itemH = $roll.find('li').outerHeight();
+  var timer = null;
+  var isPaused = false;
+
+  function rolling() {
+    $roll.stop().animate({ top: -itemH }, 400, function () {
+      $roll.find('li:first').appendTo($roll);
+      $roll.css('top', 0);
+    });
+  }
+
+  function start() {
+    stop();
+    timer = setInterval(rolling, 3000);
+  }
+
+  function stop() {
+    clearInterval(timer);
+  }
+
+  start();
+
+  // 마우스 올리거나 포커스 들어오면 잠깐 멈춤
+  $('.notice-bar .roll').on('mouseenter focusin', stop).on('mouseleave focusout', function () {
+    if (!isPaused) start();
+  });
+
+  $('.notice-bar .btn-stop').on('click', function () {
+    isPaused = !isPaused;
+    if (isPaused) {
+      stop();
+      $(this).text('재생');
+    } else {
+      start();
+      $(this).text('정지');
+    }
+  });
+});
+</script>
+</body>
+</html>

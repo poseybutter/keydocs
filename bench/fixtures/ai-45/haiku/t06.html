@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAQ 아코디언</title>
+<style>
+  .faq { max-width: 640px; margin: 40px auto; font-family: sans-serif; border-top: 1px solid #ddd; }
+  .faq__item { border-bottom: 1px solid #ddd; }
+  .faq__q { width: 100%; padding: 16px 40px 16px 0; border: 0; background: none; text-align: left; font-size: 16px; font-weight: 600; cursor: pointer; position: relative; }
+  .faq__q::after { content: "+"; position: absolute; right: 0; top: 50%; transform: translateY(-50%); font-size: 20px; }
+  .faq__item.is-open .faq__q::after { content: "-"; }
+  .faq__a { display: none; padding: 0 0 16px; color: #4b5563; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="faq" data-faq>
+  <div class="faq__item">
+    <button class="faq__q" type="button" aria-expanded="false" aria-controls="faq-a1" id="faq-q1">배송은 얼마나 걸리나요?</button>
+    <div class="faq__a" id="faq-a1" role="region" aria-labelledby="faq-q1">보통 2~3 영업일 안에 도착합니다.</div>
+  </div>
+  <div class="faq__item">
+    <button class="faq__q" type="button" aria-expanded="false" aria-controls="faq-a2" id="faq-q2">환불은 어떻게 하나요?</button>
+    <div class="faq__a" id="faq-a2" role="region" aria-labelledby="faq-q2">마이페이지에서 환불 신청을 할 수 있습니다.</div>
+  </div>
+  <div class="faq__item">
+    <button class="faq__q" type="button" aria-expanded="false" aria-controls="faq-a3" id="faq-q3">회원 탈퇴는 어디서 하나요?</button>
+    <div class="faq__a" id="faq-a3" role="region" aria-labelledby="faq-q3">설정 &gt; 회원 정보에서 탈퇴할 수 있습니다.</div>
+  </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+  $(function () {
+    $('[data-faq] .faq__q').on('click', function () {
+      var $item = $(this).closest('.faq__item');
+      var isOpen = $item.hasClass('is-open');
+
+      // 나머지 닫기 (하나만 열리게)
+      $item.siblings('.is-open').removeClass('is-open')
+        .find('.faq__q').attr('aria-expanded', 'false')
+        .end().find('.faq__a').slideUp(200);
+
+      // 누른 항목 토글
+      if (isOpen) {
+        $item.removeClass('is-open');
+        $(this).attr('aria-expanded', 'false');
+        $item.find('.faq__a').slideUp(200);
+      } else {
+        $item.addClass('is-open');
+        $(this).attr('aria-expanded', 'true');
+        $item.find('.faq__a').slideDown(200);
+      }
+    });
+  });
+</script>
+</body>
+</html>

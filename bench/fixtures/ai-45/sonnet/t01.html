@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>탭 메뉴</title>
+<style>
+  .tabs { max-width: 640px; margin: 40px auto; font-family: sans-serif; }
+  .tabs__list { display: flex; border-bottom: 1px solid #ddd; margin: 0; padding: 0; list-style: none; }
+  .tabs__btn { padding: 12px 20px; border: 0; background: none; cursor: pointer; font-size: 16px; color: #666; border-bottom: 2px solid transparent; }
+  .tabs__btn.is-active { color: #0066ff; border-bottom-color: #0066ff; font-weight: 700; }
+  .tabs__panel { display: none; padding: 20px 4px; }
+  .tabs__panel.is-active { display: block; }
+</style>
+</head>
+<body>
+<div class="tabs" id="tabs">
+  <ul class="tabs__list" role="tablist">
+    <li role="presentation"><button type="button" class="tabs__btn is-active" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true">공지사항</button></li>
+    <li role="presentation"><button type="button" class="tabs__btn" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1">보도자료</button></li>
+    <li role="presentation"><button type="button" class="tabs__btn" role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" tabindex="-1">이벤트</button></li>
+  </ul>
+  <div class="tabs__panel is-active" role="tabpanel" id="panel-1" aria-labelledby="tab-1">공지사항 내용입니다.</div>
+  <div class="tabs__panel" role="tabpanel" id="panel-2" aria-labelledby="tab-2">보도자료 내용입니다.</div>
+  <div class="tabs__panel" role="tabpanel" id="panel-3" aria-labelledby="tab-3">이벤트 내용입니다.</div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+(function ($) {
+  'use strict';
+  var $tabs = $('#tabs');
+  var $btns = $tabs.find('.tabs__btn');
+
+  function activate($btn) {
+    $btns.removeClass('is-active').attr({ 'aria-selected': 'false', tabindex: -1 });
+    $tabs.find('.tabs__panel').removeClass('is-active');
+    $btn.addClass('is-active').attr({ 'aria-selected': 'true', tabindex: 0 });
+    $('#' + $btn.attr('aria-controls')).addClass('is-active');
+  }
+
+  $btns.on('click', function () {
+    activate($(this));
+  });
+
+  // 좌우 방향키 이동
+  $btns.on('keydown', function (e) {
+    var idx = $btns.index(this);
+    if (e.key === 'ArrowRight') idx = (idx + 1) % $btns.length;
+    else if (e.key === 'ArrowLeft') idx = (idx - 1 + $btns.length) % $btns.length;
+    else return;
+    e.preventDefault();
+    $btns.eq(idx).focus();
+    activate($btns.eq(idx));
+  });
+})(jQuery);
+</script>
+</body>
+</html>

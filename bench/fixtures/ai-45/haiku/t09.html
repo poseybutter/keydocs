@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상품 상세 썸네일 갤러리</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11.1.14/swiper-bundle.min.css">
+<style>
+  body { margin: 0; font-family: sans-serif; padding: 24px; }
+  .gallery { max-width: 480px; margin: 0 auto; }
+  .gallery__main { width: 100%; aspect-ratio: 1 / 1; border-radius: 16px; overflow: hidden; }
+  .gallery__main img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gallery__thumbs { margin-top: 12px; height: 80px; }
+  .gallery__thumbs .swiper-slide { width: 80px; height: 80px; border-radius: 8px; overflow: hidden; cursor: pointer; opacity: 0.5; border: 2px solid transparent; box-sizing: border-box; }
+  .gallery__thumbs .swiper-slide-thumb-active { opacity: 1; border-color: #0066ff; }
+  .gallery__thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+</style>
+</head>
+<body>
+<div class="gallery">
+  <!-- 큰 이미지 -->
+  <div class="swiper gallery__main">
+    <div class="swiper-wrapper">
+      <div class="swiper-slide"><img src="https://picsum.photos/seed/item1/800/800" alt="상품 이미지 1"></div>
+      <div class="swiper-slide"><img src="https://picsum.photos/seed/item2/800/800" alt="상품 이미지 2"></div>
+      <div class="swiper-slide"><img src="https://picsum.photos/seed/item3/800/800" alt="상품 이미지 3"></div>
+      <div class="swiper-slide"><img src="https://picsum.photos/seed/item4/800/800" alt="상품 이미지 4"></div>
+    </div>
+  </div>
+
+  <!-- 작은 썸네일 -->
+  <div class="swiper gallery__thumbs">
+    <div class="swiper-wrapper">
+      <div class="swiper-slide"><img src="https://picsum.photos/seed/item1/160/160" alt="썸네일 1"></div>
+      <div class="swiper-slide"><img src="https://picsum.photos/seed/item2/160/160" alt="썸네일 2"></div>
+      <div class="swiper-slide"><img src="https://picsum.photos/seed/item3/160/160" alt="썸네일 3"></div>
+      <div class="swiper-slide"><img src="https://picsum.photos/seed/item4/160/160" alt="썸네일 4"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11.1.14/swiper-bundle.min.js"></script>
+<script>
+  var thumbsSwiper = new Swiper('.gallery__thumbs', {
+    spaceBetween: 8,
+    slidesPerView: 4,
+    watchSlidesProgress: true,   // 현재 보이는 썸네일 표시용
+    freeMode: true
+  });
+
+  var mainSwiper = new Swiper('.gallery__main', {
+    spaceBetween: 10,
+    thumbs: {
+      swiper: thumbsSwiper       // 썸네일 클릭 시 큰 이미지 변경 (Swiper가 연결 처리)
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lenis + ScrollTrigger</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.css">
+<style>
+  body { margin: 0; font-family: sans-serif; }
+  .section { height: 100vh; display: flex; align-items: center; justify-content: center; font-size: 40px; }
+  .section:nth-child(odd) { background: #eef2ff; }
+  .box { width: 160px; height: 160px; background: #3b82f6; border-radius: 16px; }
+</style>
+</head>
+<body>
+<section class="section">스크롤 해보세요</section>
+<section class="section"><div class="box"></div></section>
+<section class="section">끝</section>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+
+  var lenis = new Lenis();
+
+  // Lenis 스크롤 때마다 ScrollTrigger 갱신
+  lenis.on('scroll', ScrollTrigger.update);
+
+  // GSAP ticker로 Lenis raf 구동 (ticker 시간은 초 단위 → ms)
+  gsap.ticker.add(function (time) {
+    lenis.raf(time * 1000);
+  });
+  gsap.ticker.lagSmoothing(0);
+
+  gsap.to('.box', {
+    x: 300,
+    rotation: 360,
+    scrollTrigger: {
+      trigger: '.box',
+      start: 'top 80%',
+      end: 'top 20%',
+      scrub: true,
+    },
+  });
+</script>
+</body>
+</html>

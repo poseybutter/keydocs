@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메인 배경 영상</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Pretendard", sans-serif; background: #000; color: #fff; }
+  .hero { position: relative; height: 100vh; min-height: 520px; overflow: hidden; }
+  .hero__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+  .hero__shade { position: absolute; inset: 0; background: rgba(0,0,0,.4); z-index: 1; }
+  .hero__content { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 16px; }
+  .hero__title { font-size: 56px; font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; }
+  .hero__desc { margin-top: 20px; font-size: 18px; line-height: 1.6; opacity: .92; }
+  .hero__btn { margin-top: 36px; height: 52px; padding: 0 32px; border: 0; border-radius: 12px; background: #0066ff; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; }
+  .hero__btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .hero__toggle { position: absolute; right: 16px; bottom: 16px; z-index: 3; width: 44px; height: 44px; border: 1px solid rgba(255,255,255,.6); border-radius: 50%; background: rgba(0,0,0,.3); color: #fff; cursor: pointer; }
+  .hero__toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  @media (max-width: 768px) {
+    .hero__title { font-size: 36px; }
+    .hero__desc { font-size: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero__video { display: none; }
+    .hero { background: #111 url("https://picsum.photos/id/1036/1920/1080") center / cover; }
+  }
+</style>
+</head>
+<body>
+<section class="hero" aria-label="메인 소개">
+  <video class="hero__video" autoplay muted loop playsinline preload="auto" poster="https://picsum.photos/id/1036/1920/1080" id="heroVideo">
+    <source src="videos/main.mp4" type="video/mp4">
+  </video>
+  <div class="hero__shade"></div>
+  <div class="hero__content">
+    <h1 class="hero__title">함께 만드는 더 나은 내일</h1>
+    <p class="hero__desc">고객의 일상에 가장 가까운 가치를 전합니다.</p>
+    <button type="button" class="hero__btn">서비스 둘러보기</button>
+  </div>
+  <button type="button" class="hero__toggle" id="heroToggle" aria-label="영상 일시정지">&#10074;&#10074;</button>
+</section>
+
+<script>
+  (function () {
+    var video = document.getElementById('heroVideo');
+    var toggle = document.getElementById('heroToggle');
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    if (reduce.matches) {
+      video.pause();
+    }
+
+    toggle.addEventListener('click', function () {
+      if (video.paused) {
+        video.play();
+        toggle.textContent = '❚❚';
+        toggle.setAttribute('aria-label', '영상 일시정지');
+      } else {
+        video.pause();
+        toggle.textContent = '▶';
+        toggle.setAttribute('aria-label', '영상 재생');
+      }
+    });
+  })();
+</script>
+</body>
+</html>

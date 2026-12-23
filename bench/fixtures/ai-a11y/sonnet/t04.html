@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레이어 팝업</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Pretendard', 'Malgun Gothic', sans-serif; padding: 40px; }
+  .btn-open { padding: 12px 28px; background: #0066ff; color: #fff; border: 0; border-radius: 6px; font-size: 16px; cursor: pointer; }
+  .layer { display: none; position: fixed; inset: 0; z-index: 1000; }
+  .layer .dim { position: absolute; inset: 0; background: rgba(0,0,0,.6); }
+  .layer .box { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 400px; max-width: 90%; background: #fff; border-radius: 12px; padding: 32px 24px 24px; }
+  .layer h2 { font-size: 22px; margin-bottom: 12px; }
+  .layer p { line-height: 1.6; color: #444; }
+  .layer .btn-close { position: absolute; right: 12px; top: 12px; width: 32px; height: 32px; border: 0; background: none; font-size: 24px; cursor: pointer; }
+  .layer .btn-confirm { margin-top: 24px; width: 100%; padding: 12px; border: 0; border-radius: 6px; background: #222; color: #fff; cursor: pointer; }
+</style>
+</head>
+<body>
+<button type="button" class="btn-open">이벤트 안내 보기</button>
+
+<div class="layer" id="layerEvent">
+  <div class="dim"></div>
+  <div class="box">
+    <h2>이벤트 안내</h2>
+    <p>지금 가입하시면 3,000원 할인 쿠폰을 드립니다.<br>쿠폰은 가입 후 마이페이지에서 확인할 수 있습니다.</p>
+    <button type="button" class="btn-confirm">확인</button>
+    <button type="button" class="btn-close">&times;</button>
+  </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+  $(function () {
+    var $layer = $('#layerEvent');
+
+    $('.btn-open').on('click', function () {
+      $layer.fadeIn(200);
+    });
+
+    $layer.on('click', '.btn-close, .btn-confirm, .dim', function () {
+      $layer.fadeOut(200);
+    });
+
+    $(document).on('keydown', function (e) {
+      if (e.key === 'Escape') $layer.fadeOut(200);
+    });
+  });
+</script>
+</body>
+</html>

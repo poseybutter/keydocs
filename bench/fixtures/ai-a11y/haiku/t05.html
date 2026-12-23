@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>탭 메뉴</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Pretendard", sans-serif; background: #fff; color: #111; }
+  .tabs { max-width: 640px; margin: 48px auto; padding: 0 16px; }
+  .tabs__list { display: flex; border-bottom: 1px solid #ddd; list-style: none; }
+  .tabs__btn { flex: 1; height: 48px; border: 0; background: none; font-size: 16px; color: #666; cursor: pointer; border-bottom: 2px solid transparent; }
+  .tabs__btn[aria-selected="true"] { color: #111; font-weight: 700; border-bottom-color: #0066ff; }
+  .tabs__btn:focus-visible { outline: 2px solid #0066ff; outline-offset: -2px; }
+  .tabs__panel { padding: 24px 4px; font-size: 15px; line-height: 1.7; }
+  .tabs__panel[hidden] { display: none; }
+</style>
+</head>
+<body>
+<div class="tabs">
+  <div role="tablist" aria-label="상품 정보" class="tabs__list">
+    <button type="button" role="tab" class="tabs__btn" id="tab1" aria-selected="true" aria-controls="panel1" tabindex="0">상품 설명</button>
+    <button type="button" role="tab" class="tabs__btn" id="tab2" aria-selected="false" aria-controls="panel2" tabindex="-1">배송 정보</button>
+    <button type="button" role="tab" class="tabs__btn" id="tab3" aria-selected="false" aria-controls="panel3" tabindex="-1">리뷰</button>
+  </div>
+  <div class="tabs__panel" role="tabpanel" id="panel1" aria-labelledby="tab1">
+    <p>편안한 착용감을 살린 기본 면 티셔츠입니다. 사계절 내내 부담 없이 입을 수 있어요.</p>
+  </div>
+  <div class="tabs__panel" role="tabpanel" id="panel2" aria-labelledby="tab2" hidden>
+    <p>오후 2시 이전 주문은 당일 출고됩니다. 제주 및 도서산간 지역은 추가 배송비가 있습니다.</p>
+  </div>
+  <div class="tabs__panel" role="tabpanel" id="panel3" aria-labelledby="tab3" hidden>
+    <p>아직 등록된 리뷰가 없습니다. 구매 후 첫 리뷰를 남겨 주세요.</p>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+
+    function selectTab(tab) {
+      tabs.forEach(function (t) {
+        var panel = document.getElementById(t.getAttribute('aria-controls'));
+        var selected = t === tab;
+        t.setAttribute('aria-selected', selected ? 'true' : 'false');
+        t.setAttribute('tabindex', selected ? '0' : '-1');
+        panel.hidden = !selected;
+      });
+      tab.focus();
+    }
+
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () {
+        selectTab(tab);
+      });
+      tab.addEventListener('keydown', function (e) {
+        var next = null;
+        if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+        if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
+        if (e.key === 'Home') next = tabs[0];
+        if (e.key === 'End') next = tabs[tabs.length - 1];
+        if (next) {
+          e.preventDefault();
+          selectTab(next);
+        }
+      });
+    });
+  })();
+</script>
+</body>
+</html>
