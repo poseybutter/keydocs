@@ -236,3 +236,11 @@ describe("jQuery 4.0 (업그레이드 가이드 Deprecated APIs removed)", () =>
     expect(hits('$(".a").toggleClass("on"); $(".a").toggleClass("on", true); if (el.nodeName === "DIV") {} $(".a").toggleClass(flag);', v("4.1.0"))).toEqual([]);
   });
 });
+
+describe("Dart Sass 2.0에서 삭제된 색 함수", () => {
+  it("2.x면 삭제, 1.x면 deprecated", () => {
+    const at = (v: string) => lint(".a { color: darken($c, 10%); }", { lang: "scss", installed: { sass: v } })[0].message;
+    expect(at("2.3.0")).toContain("Sass 2.0.0에서 삭제");
+    expect(at("1.99.0")).toContain("부터 deprecated");
+  });
+});

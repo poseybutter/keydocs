@@ -24,10 +24,11 @@ Node 18 이상
 | 그 버전에 없는 옵션 (`version` · `unknown-option`) | Swiper 8 페이지에 `loopAddBlankSlides` (Swiper 11부터). Swiper 6~14 공식 타입 내장 |
 | 오타 (`typo`) | `sslidesPerView` → `slidesPerView` |
 | 기준보다 낮은 버전 (`version-behind`) | CDN으로 Swiper 11을 새로 불러옴 |
-| 정지 버튼 없는 자동 움직임 (`a11y-motion-stop`) | Swiper 자동재생 · GSAP 무한 반복 · 롤링 · 배경 영상 (KWCAG 정지 기능 제공 · WCAG 2.2.2) |
+| 정지 버튼 없는 자동 움직임 (`a11y-motion-stop`) | Swiper · Slick · bxSlider 자동재생 · GSAP 무한 반복 · 롤링 · 배경 영상 (KWCAG 정지 기능 제공 · WCAG 2.2.2). JSP `include`한 파일의 버튼은 인정 |
 
 - 페이지마다 그 페이지가 불러오는 버전으로 검사 (같은 프로젝트에 버전이 섞여 있어도)
-- 복사해 넣은 외부 라이브러리(라이선스 주석) · 라이브러리 예제 페이지는 건너뜀
+- 복사해 넣은 외부 라이브러리(파일 이름 · 머리말 주석) · 라이브러리 예제 페이지는 건너뜀
+- 메시지는 한국어
 
 ## 옵션
 

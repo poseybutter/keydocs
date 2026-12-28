@@ -6154,8 +6154,9 @@ var legacyRules = [
 		library: "sass",
 		status: "deprecated",
 		since: "1.79.0",
+		removedIn: "2.0.0",
 		find: { code: /(?<![\w.$-])(?<hit>darken|lighten|adjust-hue)\s*\(/ },
-		message: "color.scale() · color.adjust() 사용 (@use \"sass:color\", Dart Sass 2.0에서 삭제 예정)",
+		message: "color.scale() · color.adjust() 사용 (@use \"sass:color\")",
 		docsUrl: "https://sass-lang.com/documentation/breaking-changes/color-functions/#single-channel-adjustment-functions"
 	}
 ];
@@ -6292,7 +6293,7 @@ var LEGACY_EN = {
 	"sass-map-get": "Use map.get() instead of the global map-get() (requires @use \"sass:map\")",
 	"sass-map-merge": "Use map.merge() instead of the global map-merge() (requires @use \"sass:map\")",
 	"sass-map-has-key": "Use map.has-key() instead of the global map-has-key() (requires @use \"sass:map\")",
-	"sass-color-functions": "Use color.scale() or color.adjust() (@use \"sass:color\"; removal planned in Dart Sass 2.0)"
+	"sass-color-functions": "Use color.scale() or color.adjust() (@use \"sass:color\")"
 };
 // src/messages.ts
 var lang = "ko";
@@ -6914,10 +6915,10 @@ function isExternalCode(text) {
 	return /Ken Wheeler|bxSlider v\d|jQuery UI - v\d|Owl Carousel v\d|jQuery JavaScript Library v\d/i.test(comment);
 }
 /**
-* 라이브러리 원본 파일 이름 (slick.js · jquery.bxslider.min.js · jquery-ui.js · jquery-3.7.1.js …). 팀 코드로 검사 안 함.
-* jquery-team.tab.js 같은 자체 플러그인은 걸리지 않게 이름 전체로만
+* 라이브러리 원본으로만 쓰는 파일 이름 (jquery-3.7.1.js · jquery-ui.js · jquery.bxslider.min.js · swiper-bundle.js). 팀 코드로 검사 안 함.
+* swiper.js · gsap.js · slick.js · aos.js 같은 이름은 팀 초기화 코드에도 흔해서 이름으로 안 빼요 (원본이면 머리말 주석으로 isExternalCode가 뺌)
 */
-var isLibraryFile = (path) => /(?:^|[\\/])(?:slick|jquery[.-]bxslider|bxslider|jquery-ui|owl\.carousel|aos|swiper(?:-bundle)?|gsap|scrolltrigger|lenis|jquery(?:-\d[\d.]*)?)(?:\.min)?\.js$/i.test(path);
+var isLibraryFile = (path) => /(?:^|[\\/])(?:jquery(?:-\d[\d.]*)?|jquery-ui|jquery\.bxslider|owl\.carousel|swiper-bundle)(?:\.min)?\.js$/i.test(path);
 /** 주소 끝 경로 → 실제 파일 찾기용: ${contextPath}/resources/js/a.js · ../../resources/js/a.js → "resources/js/a.js" */
 function srcTail(src) {
 	return src.split(/[?#]/)[0].replace(/\\/g, "/").replace(/<%[\s\S]*?%>|<[^>]*>|\$\{[^}]*\}|\{\{[^}]*\}\}/g, "").replace(/^[a-z]+:\/\/[^/]+/i, "").split("/").filter((p) => p && p !== "." && p !== "..").join("/").toLowerCase();

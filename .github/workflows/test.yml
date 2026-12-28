@@ -23,3 +23,5 @@ jobs:
       - run: npm run build
       # CLI를 빌드해서 bench/fixtures(AI가 짠 코드 90개)를 검사하고 bench/expected.json과 비교
       - run: npm run bench
+      # 플러그인은 커밋된 실행 파일이 사용자 PC에서 그대로 돌아요 → 소스로 빌드한 것과 같아야 함
+      - run: npm run build:plugin && git diff --exit-code --ignore-space-at-eol claude-plugin/scripts
