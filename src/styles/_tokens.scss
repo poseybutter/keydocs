@@ -115,7 +115,7 @@ $type: (
 );
 
 $font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
-$mono: "SF Mono", ui-monospace, "D2Coding", Menlo, Consolas, monospace;
+$mono: ui-monospace, "SF Mono", "Cascadia Code", "D2Coding", Menlo, Consolas, "Pretendard Variable", Pretendard, monospace;
 
 // ─── 간격 ────────────────────────────────────────────
 // 4px 단위로만 써요 (8px 그리드 기준, 광학 보정만 2px)

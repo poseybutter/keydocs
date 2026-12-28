@@ -41,7 +41,8 @@ const ko = {
   heroSub: "업무 프로그램 단축키부터 코딩 옵션까지 한곳에. 이름이 기억 안 나면 하고 싶은 동작 그대로 검색",
   favSub: "별을 누른 항목만 모아 보기",
   skip: "결과로 바로가기",
-  home: "keydocs 처음으로",
+  home: "keydocs 홈",
+  help: "확장 · 도움말",
   popularTitle: "많이 찾는 것",
   popular: ["자동재생", "줄 복제", "가운데 정렬", "모달 스크롤", "@use"],
 
@@ -150,6 +151,7 @@ const en: Strings = {
   favSub: "Only the items you starred",
   skip: "Skip to results",
   home: "keydocs home",
+  help: "Extension & help",
   popularTitle: "Popular",
   popular: ["autoplay", "duplicate", "align center", "modal", "@use"],
 

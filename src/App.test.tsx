@@ -43,6 +43,10 @@ const type = (text: string) => {
 };
 
 describe("App 흐름", () => {
+  it("헤더에서 도움말 페이지로", () => {
+    expect(document.querySelector(".header__link")?.getAttribute("href")).toBe("ko/help/");
+  });
+
   it("첫 화면은 전부 늘어놓지 않고 카테고리 카드를 보여줘요", () => {
     expect(all(".card").length).toBeGreaterThan(5);
     expect(all(".row").length).toBe(0);

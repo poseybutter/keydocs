@@ -28,6 +28,19 @@
   }
 }
 
+.header__link {
+  display: inline-flex;
+  align-items: center;
+  height: h(sm);
+  padding: 0 sp(3);
+  border-radius: $radius-sm;
+  color: var(--label-alternative);
+  text-decoration: none;
+  @include type(label1, 600);
+  @include interaction;
+  @include focus-ring;
+}
+
 .logo {
   display: inline-flex;
   align-items: center;

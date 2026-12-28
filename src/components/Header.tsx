@@ -1,6 +1,10 @@
-import { t } from "../lib/i18n";
+import { getLang, t } from "../lib/i18n";
+import { isExtension } from "../lib/storage";
 
 export function Header({ onHome }: { onHome: () => void }) {
+  const path = getLang() === "ko" ? "ko/help/" : "help/";
+  // 확장 프로그램 zip에는 도움말이 없어서 웹 주소를 새 탭으로
+  const popup = isExtension();
   return (
     <header className="header">
       <div className="header__inner">
@@ -22,6 +26,10 @@ export function Header({ onHome }: { onHome: () => void }) {
             <path d="M15.6 9.2 12.4 16.3" stroke="var(--primary-normal)" strokeWidth="2.4" strokeLinecap="round" />
           </svg>
           <span className="logo__text">keydocs</span>
+        </a>
+        <a className="header__link" href={popup ? `https://keydocs.netlify.app/${path}` : path} {...(popup && { target: "_blank", rel: "noreferrer" })}>
+          {t().help}
+          {popup && <span className="blind"> {t().newWindow}</span>}
         </a>
       </div>
     </header>

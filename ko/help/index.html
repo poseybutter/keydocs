@@ -169,7 +169,7 @@
     </table></div>
     <h3>프로젝트 설정 파일: keydocs.json</h3>
     <p>프로젝트 폴더에 두면 팀이 같은 기준 사용. 확장 · CLI · Claude Code 플러그인이 함께 읽음. 가장 가까운 파일 하나를 쓰고 편집기 설정보다 우선</p>
-<pre><code>{
+<pre data-label="keydocs.json"><code>{
   "baseline": { "swiper": "11", "jquery": "1.12" },
   "rules": { "typo": "off" }
 }</code></pre>
@@ -181,7 +181,7 @@
     <p class="eyebrow">CLI · CI</p>
     <h2>에디터 없이 같은 검사</h2>
     <p>에디터 없이 같은 검사. Node 18 이상, JSP · PHP 파일 포함. npm 배포 전이라 저장소를 받아서 실행</p>
-<pre><code>git clone https://github.com/poseybutter/keydocs.git
+<pre class="term" data-label="터미널"><code>git clone https://github.com/poseybutter/keydocs.git
 cd keydocs
 npm install
 npm run build:cli
@@ -201,7 +201,7 @@ node vscode/dist-cli/keydocs.cjs check 프로젝트경로</code></pre>
     <section id="claude">
     <p class="eyebrow">Claude Code 플러그인</p>
     <h2>에이전트가 쓴 코드 검사</h2>
-<pre><code>/plugin install keydocs --marketplace poseybutter/keydocs</code></pre>
+<pre class="term" data-label="Claude Code"><code>/plugin install keydocs --marketplace poseybutter/keydocs</code></pre>
     <p>Claude Code가 파일을 고치면 바뀐 줄만 검사해 결과를 에이전트에게 전달. <code>/keydocs:review</code>로 여러 파일 일괄 점검</p>
 
     </section>

@@ -167,7 +167,7 @@
     </table></div>
     <h3>Project file: keydocs.json</h3>
     <p>Place it in the project folder to share rules with your team. The extension, CLI and Claude Code plugin all read it. The nearest file wins, and it takes precedence over editor settings.</p>
-<pre><code>{
+<pre data-label="keydocs.json"><code>{
   "baseline": { "swiper": "11", "jquery": "1.12" },
   "rules": { "typo": "off" }
 }</code></pre>
@@ -179,7 +179,7 @@
     <p class="eyebrow">CLI and CI</p>
     <h2>Run the same checks without an editor</h2>
     <p>The same checks run without an editor on Node 18 or later, including JSP and PHP files. The CLI is not published to npm yet, so run it from the repository. CLI messages are in Korean.</p>
-<pre><code>git clone https://github.com/poseybutter/keydocs.git
+<pre class="term" data-label="Terminal"><code>git clone https://github.com/poseybutter/keydocs.git
 cd keydocs
 npm install
 npm run build:cli
@@ -199,7 +199,7 @@ node vscode/dist-cli/keydocs.cjs check path/to/project</code></pre>
     <section id="claude">
     <p class="eyebrow">Claude Code plugin</p>
     <h2>Check code an agent writes</h2>
-<pre><code>/plugin install keydocs --marketplace poseybutter/keydocs</code></pre>
+<pre class="term" data-label="Claude Code"><code>/plugin install keydocs --marketplace poseybutter/keydocs</code></pre>
     <p>After Claude Code edits a file, only the changed lines are checked and findings go back to the agent. <code>/keydocs:review</code> checks several files at once. Messages are in Korean.</p>
 
     </section>
