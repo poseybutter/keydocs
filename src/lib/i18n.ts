@@ -5,12 +5,15 @@ import type { LegacyStatus } from "../data/legacy";
 
 /**
  * 화면 문구 ko / en. 브라우저 언어가 한국어면 ko, 아니면 en (토글은 일부러 안 둬요: 덜 보여주기).
+ * VS Code 사이드바는 확장이 정한 언어(<meta name="keydocs-lang">: 설정 keydocs.language · VS Code 표시 언어)를 따라요.
  * 데이터(제목·메모)는 아직 한국어만이라 여기 없어요
  */
 export type Lang = "ko" | "en";
 
 export function detectLang(): Lang {
   try {
+    const host = typeof document === "undefined" ? undefined : document.querySelector<HTMLMetaElement>('meta[name="keydocs-lang"]')?.content;
+    if (host === "ko" || host === "en") return host;
     const list = navigator.languages?.length ? navigator.languages : [navigator.language];
     return list.some((l) => l?.toLowerCase().startsWith("ko")) ? "ko" : "en";
   } catch {
@@ -138,7 +141,7 @@ const en: Strings = {
   fav: "Favorites",
   favOff: "Remove from favorites",
   favOf: (title) => `Favorite ${title}`,
-  groups: { shortcut: "Shortcuts", option: "Options · Syntax", snippet: "Snippets" },
+  groups: { shortcut: "Shortcuts", option: "Options & Syntax", snippet: "Snippets" },
   categoryNav: "Categories",
   close: "Close",
 
@@ -155,16 +158,16 @@ const en: Strings = {
   searchLabel: "Search shortcuts and snippets",
   clear: "Clear search",
   suggestions: "Suggestions",
-  capture: "Find by keys",
+  capture: "Search by keys",
   captureOff: "Stop",
   captureNone: "No shortcuts in this category",
   captureLabel: "Press the key combination to find. Press Esc to go back to text search.",
   capturePlaceholder: "Press keys",
   captureHint: "Finds shortcuts that match the keys you press. Keys the browser uses first (⌘W, ⌘T, etc.) can't be captured. Press Esc to stop",
 
-  found: (n) => `${n} found`,
+  found: (n) => `${n} ${n === 1 ? "result" : "results"}`,
   pressToSearch: "Press keys to search",
-  queryStatus: (q, where, n) => `${n} for ‘${q}’${where ? ` in ${where}` : ""}`,
+  queryStatus: (q, where, n) => `${n} ${n === 1 ? "result" : "results"} for ‘${q}’${where ? ` in ${where}` : ""}`,
   copied: "Copied",
   copyFailed: "Copy failed. Select the code and copy it manually",
   inserted: "Inserted into the editor",
@@ -198,10 +201,10 @@ const en: Strings = {
   copyCodeOf: (title) => `Copy ${title} code`,
   type: "Type",
   default: "Default",
-  since: "Since",
-  sinceOf: (v) => `Since v${v}`,
-  missingOf: (v) => `Not in this version. Since v${v}`,
-  versionLabel: "My version",
+  since: "Added in",
+  sinceOf: (v) => `Added in v${v}`,
+  missingOf: (v) => `Not in this version. Added in v${v}`,
+  versionLabel: "Your version",
   versionLatest: (v) => `Latest (v${v})`,
   versionChoice: (c) =>
     c.below ? `Below v${c.min}` : c.top ? `v${c.min}+` : c.max ? `v${c.min} – ${c.max}` : `v${c.min}`,

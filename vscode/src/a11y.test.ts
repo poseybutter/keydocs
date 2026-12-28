@@ -131,3 +131,63 @@ describe("swiper-container-class: v7부터 바깥 클래스 swiper", () => {
     expect(checkText("a.js", 'new Swiper(".s"); el.innerHTML = `<div class="swiper-container">`;').map((x) => x.code)).toEqual(["swiper-container-class"]);
   });
 });
+
+describe("a11y-motion-stop: jQuery 슬라이더 (Slick · bxSlider)", () => {
+  it("Slick autoplay: true + 정지 버튼 없음 → 걸림, pauseOnHover · pauseOnFocus만으로는 부족", () => {
+    const code = '$(".visual").slick({ autoplay: true, autoplaySpeed: 3000, pauseOnHover: true, pauseOnFocus: true, dots: true });';
+    const [f] = a11y(code);
+    expect(code.slice(f.start, f.end)).toBe("autoplay");
+    expect(f.message).toContain("Slick");
+    expect(a11y('$(".visual").slick({ autoplay: false });')).toEqual([]);
+    expect(a11y('$(".visual").slick({ dots: true });')).toEqual([]);
+  });
+
+  it("Slick 정지 버튼: click에서 slickPause · 정지 버튼 글자", () => {
+    const base = '$(".visual").slick({ autoplay: true });\n';
+    expect(a11y(base + '$(".btn-pause").on("click", function () { $(".visual").slick("slickPause"); });')).toEqual([]);
+    expect(a11y(base + "$('.btn-ctrl').on('click', function () { $('.visual').slick($(this).hasClass('on') ? 'slickPlay' : 'slickPause'); });")).toEqual([]);
+    expect(a11y('<button type="button" class="pause">일시정지</button><script>' + base + "</script>")).toEqual([]);
+  });
+
+  it("bxSlider auto: true → 걸림, autoControls: true · autoStart: false · stopAuto 버튼이면 통과", () => {
+    const [f] = a11y('var slider = $(".banner").bxSlider({ auto: true, pause: 4000 });');
+    expect(f.message).toContain("bxSlider");
+    expect(a11y('$(".banner").bxSlider({ auto: true, autoControls: true });')).toEqual([]);
+    expect(a11y('$(".banner").bxSlider({ auto: true, autoStart: false });')).toEqual([]);
+    expect(a11y('var s = $(".banner").bxSlider({ auto: true }); $(".stop").on("click", function () { s.stopAuto(); });')).toEqual([]);
+  });
+});
+
+describe("a11y-motion-stop: 실제 프로젝트에서 나온 오탐", () => {
+  it("GNB 메뉴 닫기 타이머(slideDown 옆 setInterval)는 롤링 아님", () => {
+    expect(a11y("$('.menu-bg').slideDown(300);\ninterval = setInterval(\"closeMenu()\", 500);")).toEqual([]);
+    // slide 자체는 그대로 잡음
+    expect(a11y("function nextSlide() {}\nsetInterval(nextSlide, 3000);")).toHaveLength(1);
+  });
+
+  it("주석 처리한 <video autoplay>는 안 봄", () => {
+    expect(a11y('<video src="a.mp4" loop muted></video>\n<!-- <video src="a.mp4" autoplay loop muted></video> -->')).toEqual([]);
+  });
+
+  it("slickPause가 click이 아닌 슬라이드 이벤트 안이면 정지 수단 아님", () => {
+    const code = "$v.slick({ autoplay: true, pauseOnHover: false });\n$v.on('beforeChange', function () { $v.slick('slickPause', true); setTimeout(function () { $v.slick('slickPlay', true); }, 800); });";
+    expect(a11y(code)).toHaveLength(1);
+  });
+});
+
+describe("a11y-motion-stop: 이미지 버튼 · onclick · 단어 경계", () => {
+  it("<a><img alt=\"정지\"></a> · onclick=\"x.pause()\" 이미지 버튼", () => {
+    const video = '<video src="a.mp4" autoplay muted loop></video>';
+    expect(a11y(video + '<a href="#v" onclick="rollVisual.pause(); return false;"><img src="stop.png" alt="정지" /></a>')).toEqual([]);
+    expect(a11y(video + '<a href="#v" onclick="rollVisual.pause(); return false;"><img src="stop.png" alt="" /></a>')).toEqual([]);
+  });
+
+  it("범위 끝에서 잘린 slideDown도 슬라이드로 안 봄", () => {
+    const pad = "x".repeat(205);
+    expect(a11y(`interval = setInterval(close, 500);${pad.slice(0, 165)}\n$('.menu-bg').slideDown(300);`)).toEqual([]);
+  });
+
+  it("Display · replay 같은 다른 단어의 play는 정지 버튼 아님", () => {
+    expect(a11y('<video src="a.mp4" autoplay muted loop></video><a href="/display">Display settings</a>')).toHaveLength(1);
+  });
+});

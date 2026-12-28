@@ -2,7 +2,7 @@ import type { Category, CategoryId } from "../types/item";
 
 export const categories: Category[] = [
   { id: "editor", type: "shortcut", label: "에디터", desc: "VS Code · Cursor · IntelliJ (VS Code 키맵 · 기본 키맵)", en: { label: "Editor", desc: "VS Code · Cursor · IntelliJ (VS Code keymap · default keymap)" } },
-  { id: "figma", type: "shortcut", label: "Figma", desc: "시안 볼 때 자주 쓰는 것", en: { desc: "What you use when reviewing designs" } },
+  { id: "figma", type: "shortcut", label: "Figma", desc: "시안 볼 때 자주 쓰는 것", en: { desc: "Handy for reviewing designs" } },
   { id: "devtools", type: "shortcut", label: "DevTools", desc: "Chrome 개발자 도구", en: { desc: "Chrome Developer Tools" } },
   { id: "excel", type: "shortcut", label: "Excel", desc: "Microsoft 365 기준", en: { desc: "Based on Microsoft 365" } },
   { id: "powerpoint", type: "shortcut", label: "PowerPoint", desc: "Microsoft 365 기준", en: { desc: "Based on Microsoft 365" } },

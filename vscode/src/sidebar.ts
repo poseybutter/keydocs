@@ -29,6 +29,8 @@ export function registerSidebar(
     editorContext: () => Promise<EditorContext>;
     /** 넣을 대상 편집기에 포커스 */
     focusEditor: () => void;
+    /** 화면 언어 (설정 · VS Code 표시 언어) */
+    lang: () => "ko" | "en";
   }
 ) {
   const root = vscode.Uri.joinPath(context.extensionUri, "webview");
@@ -56,7 +58,7 @@ export function registerSidebar(
       webview.html = "<p>keydocs: webview 빌드 없음 (npm run build:webview)</p>";
       return;
     }
-    webview.html = webviewHtml(html, { root: webview.asWebviewUri(root).toString(), cspSource: webview.cspSource, state });
+    webview.html = webviewHtml(html, { root: webview.asWebviewUri(root).toString(), cspSource: webview.cspSource, state, lang: opts.lang() });
   };
 
   const provider: vscode.WebviewViewProvider = {
@@ -86,6 +88,10 @@ export function registerSidebar(
 
   context.subscriptions.push(
     vscode.window.registerWebviewViewProvider(SIDEBAR_VIEW, provider),
+    // 언어 설정을 바꾸면 화면을 새로 그려요
+    vscode.workspace.onDidChangeConfiguration((e) => {
+      if (view && e.affectsConfiguration("keydocs.language")) void render(view.webview);
+    }),
     vscode.window.onDidChangeActiveTextEditor(pushContext),
     vscode.window.onDidChangeTextEditorSelection((e) => {
       if (e.textEditor === vscode.window.activeTextEditor) pushContext();

@@ -1,4 +1,8 @@
 {
-  "appName": { "message": "keydocs: Shortcut & Cheat Sheet Search" },
-  "appDesc": { "message": "Forgot a shortcut? Search it in plain words. Office apps to coding tools in one place, or press any key combo to see what it does." }
+  "appName": {
+    "message": "keydocs: Shortcut & Cheat Sheet Search"
+  },
+  "appDesc": {
+    "message": "Keyboard shortcuts for Office and dev tools, plus front-end cheat sheets. Search in plain words, or press keys to see what they do."
+  }
 }

@@ -243,3 +243,20 @@ describe("projectVersions: 가장 가까운 상위 폴더의 라이브러리", (
     expect(v.versionsOf("/w/js/team.js").jquery).toBe("3.7.1");
   });
 });
+
+describe("라이브러리 원본 파일 건너뛰기", () => {
+  it("파일 이름", async () => {
+    const { isLibraryFile } = await import("./vendor");
+    for (const p of ["js/slick.js", "js/slick.min.js", "lib/jquery.bxslider.min.js", "js/jquery-ui.js", "js/owl.carousel.min.js", "js/aos.js", "js/swiper-bundle.min.js", String.raw`D:\p\js\jquery-3.7.1.js`, "js/jquery.js"])
+      expect(isLibraryFile(p), p).toBe(true);
+    for (const p of ["js/jquery-team.tab.js", "js/main.js", "js/slick-init.js", "js/visual-swiper.js"]) expect(isLibraryFile(p), p).toBe(false);
+  });
+
+  it("라이선스 문구 없는 머리말 (Slick 1.8.1 · bxSlider · jQuery UI)", async () => {
+    const { isExternalCode } = await import("./vendor");
+    expect(isExternalCode("/*\n     _ _      _       _\n ___| (_) ___| | __  (_)___\n Version: 1.8.1\n  Author: Ken Wheeler\n*/\n;(function(){})")).toBe(true);
+    expect(isExternalCode("/**\n * bxSlider v4.2.12\n */")).toBe(true);
+    expect(isExternalCode("/*! jQuery UI - v1.13.2 - 2022-07-14 */")).toBe(true);
+    expect(isExternalCode("/* 메인 비주얼 스크립트 · 작성: 퍼블리싱팀 */")).toBe(false);
+  });
+});

@@ -88,6 +88,8 @@ export type CheckOptions = {
   resolveSrc?: (src: string) => Found | undefined;
   /** keydocs.json (+ 에디터 설정): 기준 버전 · 규칙 */
   config?: KeydocsConfig;
+  /** include한 파일들의 글자 (include.ts): 정지 버튼이 거기 있으면 인정 */
+  included?: string[];
 };
 
 /** <script src>로 기준보다 낮은 버전을 불러오는 곳 (AI가 학습 시점 버전을 CDN으로 끌어오는 경우) */
@@ -125,7 +127,7 @@ export function checkText(file: string, raw: string, project: Project = {}, opts
   const script = kind.markup ? scriptOnly(text) : text;
   const findings = lint(script, withBuiltinTypes({ lang: kind.lang, ...project, installed }));
   if (kind.markup) findings.push(...markupFindings(text, { lang: kind.lang, installed }));
-  if (kind.lang !== "scss") findings.push(...a11yFindings(text, script));
+  if (kind.lang !== "scss") findings.push(...a11yFindings(text, script, opts.included));
   if (kind.markup && opts.resolveSrc) findings.push(...behindFindings(text, opts.resolveSrc, opts.config));
   const at = positioner(text);
   return applyRules(findings, opts.config?.rules ?? {})

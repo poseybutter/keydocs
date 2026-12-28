@@ -7,6 +7,8 @@ import { OPTION_SCOPES, type OptionEntry } from "./options";
 import { mask, scanObjects, type KeyAt, type Scope } from "./context";
 import type { TypedLib, TypeKeys } from "./types";
 import type { TypeNote } from "./builtin";
+import { LEGACY_EN } from "../../src/data/legacy-en";
+import { isEnglish, tr } from "./messages";
 
 export type Severity = "warning" | "info";
 export type Fix = { title: string; text: string };
@@ -51,6 +53,9 @@ const USES: Record<Library, RegExp> = {
 
 export const STATUS_TEXT: Record<LegacyStatus, string> = { removed: "에서 삭제", deprecated: "부터 deprecated", legacy: "부터 옛 문법" };
 
+const STATUS_EN: Record<LegacyStatus, string> = { removed: "Removed in", deprecated: "Deprecated since", legacy: "Legacy syntax since" };
+const replaceTitle = (to: string) => tr(`${to}(으)로 바꾸기`, `Replace with '${to}'`);
+
 const libOfScope = (scope: Scope) => scope.split(".")[0] as Library;
 
 /** 규칙이 이 파일 · 버전에 해당하는지 */
@@ -71,10 +76,12 @@ function ruleFinding(rule: LegacyRule, start: number, end: number, fixText: stri
     end,
     severity: status === "legacy" ? "info" : "warning",
     code: rule.id,
-    message: `${LIB_LABEL[rule.library]} ${since}${STATUS_TEXT[status]}: ${rule.message}`,
+    message: isEnglish()
+      ? `${STATUS_EN[status]} ${LIB_LABEL[rule.library]} ${since}: ${LEGACY_EN[rule.id]}`
+      : `${LIB_LABEL[rule.library]} ${since}${STATUS_TEXT[status]}: ${rule.message}`,
     deprecated: status !== "removed",
     docsUrl: rule.docsUrl,
-    fix: fixText === undefined ? undefined : { title: `${fixText}(으)로 바꾸기`, text: fixText },
+    fix: fixText === undefined ? undefined : { title: replaceTitle(fixText), text: fixText },
   };
 }
 
@@ -193,8 +200,11 @@ function keyFindings(text: string, env: LintEnv): Finding[] {
           end: key.end,
           severity: "info",
           code: "typo",
-          message: `${LIB_LABEL[lib]} 옵션 ${near}의 오타? (설치된 타입을 못 읽어서 keydocs 데이터 기준)`,
-          fix: { title: `${near}(으)로 바꾸기`, text: near },
+          message: tr(
+            `${LIB_LABEL[lib]} 옵션 ${near}의 오타? (설치된 타입을 못 읽어서 keydocs 데이터 기준)`,
+            `Possible typo. Did you mean '${near}'? (based on keydocs data; installed ${LIB_LABEL[lib]} types could not be read)`
+          ),
+          fix: { title: replaceTitle(near), text: near },
         });
       }
     }
@@ -211,7 +221,7 @@ function versionFinding(e: OptionEntry, key: KeyAt, lib: Library, installed: str
     end: key.end,
     severity: "warning",
     code: "version",
-    message: `설치된 ${LIB_LABEL[lib]} ${installed}에 없는 옵션 (${since}부터)`,
+    message: tr(`설치된 ${LIB_LABEL[lib]} ${installed}에 없는 옵션 (${since}부터)`, `Not available in the installed ${LIB_LABEL[lib]} ${installed} (added in ${since})`),
     docsUrl: e.item.docsUrl,
   };
 }
@@ -228,14 +238,15 @@ function unknownFinding(
   const later = note?.later?.(scope, key.name);
   // 나중 메이저에 있는 옵션이면 오타가 아니라 버전 문제
   if (later) return { start: key.start, end: key.end, severity: note!.severity, code: "unknown-option", message: `${note!.label} (${later})` };
-  const what = note ? note.label : `설치된 ${LIB_LABEL[lib]}${installed ? ` ${installed}` : ""} 타입에 없는 옵션`;
+  const name = `${LIB_LABEL[lib]}${installed ? ` ${installed}` : ""}`;
+  const what = note ? note.label : tr(`설치된 ${name} 타입에 없는 옵션`, `Option not found in the installed ${name} types`);
   return {
     start: key.start,
     end: key.end,
     severity: note?.severity ?? "warning",
     code: "unknown-option",
-    message: `${what}${near ? `. ${near}의 오타?` : ""}`,
-    fix: near ? { title: `${near}(으)로 바꾸기`, text: near } : undefined,
+    message: `${what}${near ? tr(`. ${near}의 오타?`, `. Did you mean '${near}'?`) : ""}`,
+    fix: near ? { title: replaceTitle(near), text: near } : undefined,
   };
 }
 

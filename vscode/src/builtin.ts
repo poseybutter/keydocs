@@ -4,6 +4,7 @@ import type { Library } from "../../src/types/item";
 import data from "../../src/data/builtin-types.json";
 import { LIB_LABEL, type LintEnv, type Severity } from "./lint";
 import type { TypedLib, TypeKeys } from "./types";
+import { tr } from "./messages";
 
 type Table = Record<string, Record<string, { version: string; scopes: Record<string, string[]> }>>;
 const TABLE = data as Table;
@@ -25,7 +26,7 @@ function unionOf(lib: TypedLib): TypeKeys {
 /** 이 옵션이 처음 들어온 내장 메이저 (지금 메이저보다 뒤에서) → "Swiper 11부터" */
 function laterMajor(lib: TypedLib, after: number, scope: string, key: string): string | undefined {
   const m = builtinMajors(lib).find((x) => x > after && TABLE[lib][x].scopes[scope]?.includes(key));
-  return m === undefined ? undefined : `${LIB_LABEL[lib as Library]} ${m}부터`;
+  return m === undefined ? undefined : tr(`${LIB_LABEL[lib as Library]} ${m}부터`, `added in ${LIB_LABEL[lib as Library]} ${m}`);
 }
 
 export type TypeNote = { label: string; severity: Severity; later?: (scope: string, key: string) => string | undefined };
@@ -42,14 +43,14 @@ export function builtinTypes(lib: TypedLib, version: string | undefined): Builti
   if (!majors.length) return undefined;
   const name = LIB_LABEL[lib as Library];
   if (version === undefined) {
-    return { keys: unionOf(lib), label: `${name} ${majors[0]}~${majors.at(-1)} 어느 버전 공식 타입에도 없는 옵션 (버전 모름)`, severity: "info" };
+    return { keys: unionOf(lib), label: tr(`${name} ${majors[0]}~${majors.at(-1)} 어느 버전 공식 타입에도 없는 옵션 (버전 모름)`, `Unknown option: not in the official types of ${name} ${majors[0]}–${majors.at(-1)} (version not detected)`), severity: "info" };
   }
   const major = version.split(".")[0];
   const hit = TABLE[lib][major];
   if (!hit) return undefined;
   return {
     keys: toKeys(hit.scopes),
-    label: `${name} ${major} 공식 타입에 없는 옵션`,
+    label: tr(`${name} ${major} 공식 타입에 없는 옵션`, `Unknown option: not in the official ${name} ${major} types`),
     severity: "warning",
     later: (scope, key) => laterMajor(lib, Number(major), scope, key),
   };
