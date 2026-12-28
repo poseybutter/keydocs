@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>keydocs 도움말</title>
+  <meta name="description" content="VS Code용 프론트엔드 코드 검사: 옛 API, 지금 버전에 없는 옵션, 멈출 수 없는 자동 움직임">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help/help.css">
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../"><img src="../../favicon.svg" alt="">keydocs</a>
+    <nav aria-label="사이트">
+    <a href="https://github.com/poseybutter/keydocs">GitHub</a>
+    <a href="../../help/" class="lang" lang="en" hreflang="en">English</a>
+  </nav>
+  </div>
+</header>
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <div class="badge-row"><img src="../../favicon.svg" alt=""><span class="badge">무료 · 오픈소스</span></div>
+      <h1>keydocs<br>VS Code 도움말</h1>
+      <p class="lead">옛 API, 지금 버전에 없는 옵션, 사용자가 멈출 수 없는 움직임을 코드를 쓰는 자리에서 바로 표시</p>
+      <p class="aside">VS Code Marketplace 또는 Open VSX에서 설치. 화면은 예제 프로젝트라 실제 결과와 다를 수 있음</p>
+      <div class="actions">
+        <a class="button primary" href="https://marketplace.visualstudio.com/items?itemName=poseybutter.keydocs-vscode">VS Code Marketplace</a>
+        <a class="button" href="https://open-vsx.org/extension/poseybutter/keydocs-vscode">Open VSX</a>
+      </div>
+    </div>
+    <img class="shot" src="../../help/img/ko-hover.png" alt="자동재생 슬라이드에 정지 버튼이 없다는 설명 창">
+  </div>
+</div>
+<div class="wrap layout">
+  <nav class="toc" aria-label="목차">
+    <p>목차</p>
+    <ul>
+      <li><a href="#overview">개요</a></li>
+      <li><a href="#start">시작하기</a></li>
+      <li><a href="#check">코드 검사</a></li>
+      <li><a href="#a11y">접근성 검사</a></li>
+      <li><a href="#insert">검색해서 넣기</a></li>
+      <li><a href="#sidebar">사이드바</a></li>
+      <li><a href="#settings">설정</a></li>
+      <li><a href="#cli">CLI · CI</a></li>
+      <li><a href="#claude">Claude Code 플러그인</a></li>
+      <li><a href="#privacy">개인정보</a></li>
+      <li><a href="#troubleshooting">문제 해결</a></li>
+    </ul>
+  </nav>
+  <main id="main">
+
+    <section id="overview">
+    <p class="eyebrow">개요</p>
+    <h2>에디터 안에서 하는 코드 검수</h2>
+    <p>옛 API, 지금 버전에 없는 옵션, 오타 의심, 사용자가 멈출 수 없는 자동 움직임을 표시. 대상은 jQuery · Swiper · GSAP · Lenis · React · Sass</p>
+    <p>ESLint · TypeScript · 접근성 진단 도구를 대신하지 않고 함께 쓰는 도구. CDN으로 라이브러리를 불러오는 페이지처럼 기존 도구가 잘 못 보는 프로젝트에서 특히 유용</p>
+    <p><strong>언어:</strong> 진단 · Hover · 명령 · 설정은 한국어와 영어. 항목 제목 · 설명과 선택창은 현재 한국어만</p>
+
+    </section>
+
+    <section id="start">
+    <p class="eyebrow">시작하기</p>
+    <h2>요구사항과 설치</h2>
+    <div class="cards">
+      <div class="card"><h3>VS Code 1.74 이상</h3><p>Cursor에서도 사용. 계정 · 초기 설정 없음</p></div>
+      <div class="card"><h3>검사하는 파일</h3><p>JavaScript · TypeScript · JSX · HTML · Vue · Svelte · SCSS</p></div>
+    </div>
+    <h3>설치하고 써 보기</h3>
+    <ol class="steps">
+      <li><strong>확장 설치</strong>확장 보기에서 “keydocs” 검색, 또는 <a href="https://marketplace.visualstudio.com/items?itemName=poseybutter.keydocs-vscode">VS Code Marketplace</a> · <a href="https://open-vsx.org/extension/poseybutter/keydocs-vscode">Open VSX</a>에서 설치</li>
+      <li><strong>프론트엔드 파일 열기</strong>옛 문법과 확인할 옵션이 입력하는 대로 표시됨</li>
+      <li><strong>이유 확인</strong>표시된 글자에 마우스 올리기. 전체 목록은 Problems 창</li>
+    </ol>
+    <div class="note"><strong>설정 없이 시작</strong><p>에디터를 열면 검사 시작. 프로젝트의 라이브러리 버전이나 규칙이 다를 때만 keydocs.json 추가</p></div>
+    <figure>
+      <img src="../../help/img/ko-problems.png" alt="지적한 글자 6곳이 표시된 JavaScript 파일과 아래 Problems 목록">
+      <figcaption>지적한 곳은 코드에 표시되고 Problems 창에도 모임</figcaption>
+    </figure>
+
+    </section>
+
+    <section id="check">
+    <p class="eyebrow">코드 검사</p>
+    <h2>표시하는 문제</h2>
+    <div class="table"><table>
+      <thead><tr><th>검사 항목</th><th>예</th><th>수준</th></tr></thead>
+      <tbody>
+        <tr><td>삭제 · 사용 중단된 API</td><td><code>.bind()</code>, <code>$.isArray()</code>, <code>ReactDOM.render</code>, Sass <code>@import</code></td><td>경고</td></tr>
+        <tr><td>아직 동작하는 옛 문법</td><td><code>TweenMax</code>, <code>Power3.easeInOut</code></td><td>정보</td></tr>
+        <tr><td>지금 버전에 없는 옵션</td><td>Swiper 8 프로젝트의 Swiper 11 옵션</td><td>경고</td></tr>
+        <tr><td>오타 의심</td><td><code>slidesPerVeiw</code></td><td>경고 · 정보</td></tr>
+        <tr><td>정지 수단 없는 자동 움직임</td><td><a href="#a11y">접근성 검사</a> 참고</td><td>정보</td></tr>
+      </tbody>
+    </table></div>
+    <p>경고는 노랑, 정보는 파랑 배경. 근거는 공식 마이그레이션 가이드 · 타입 정의 · 문서뿐이고, 근거가 없으면 표시하지 않음</p>
+    <h3>기준이 되는 버전</h3>
+    <p><code>node_modules</code>에 설치된 버전 우선. 없으면 <code>keydocs.json</code>이나 설정의 <code>baseline</code>. Swiper 6~14 공식 타입이 내장돼 <code>node_modules</code> 없이도 없는 옵션 검사</p>
+    <h3>빠른 수정</h3>
+    <p>바꿀 글자가 확실한 항목은 <code>Ctrl+.</code> (Mac <code>⌘.</code>)</p>
+
+    </section>
+
+    <section id="a11y">
+    <p class="eyebrow">접근성 검사</p>
+    <h2>사용자가 멈출 수 있는 움직임</h2>
+    <p>스스로 움직이는 콘텐츠에는 멈출 수단이 필요 (KWCAG 정지 기능 제공 · <a href="https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html">WCAG 2.2.2</a>). 아래 항목에 정지 수단이 없으면 표시</p>
+    <ul>
+      <li>Swiper · Slick · bxSlider 자동재생</li>
+      <li><code>repeat: -1</code>인 GSAP 애니메이션</li>
+      <li><code>setInterval</code>로 넘기는 롤링</li>
+      <li><code>controls</code> 없는 <code>&lt;video autoplay&gt;</code></li>
+    </ul>
+    <p>마우스 올림 · 포커스 때만 멈추거나 reduced-motion 사용자만 멈추는 방식은 인정하지 않음. 버튼이 읽지 않는 파일에 있을 수 있어 정보로 표시</p>
+    <div class="cards">
+      <div class="card"><h3>정지 수단으로 인정</h3><p>키보드 · 스크린리더 사용자가 누를 수 있는 정지 · 재생 버튼</p></div>
+      <div class="card"><h3>인정하지 않음</h3><p>마우스 올림 · 포커스 때만, 또는 reduced-motion 사용자에게만 멈춤</p></div>
+    </div>
+
+    </section>
+
+    <section id="insert">
+    <p class="eyebrow">검색해서 넣기</p>
+    <h2>옵션을 찾아 바로 넣기</h2>
+    <p><code>Ctrl+Alt+/</code> (Mac <code>⌘⌥/</code>) → <code>자동재생</code>, <code>간격</code>처럼 검색 → Enter. 옵션은 기본값까지 입력, 메서드는 괄호 안에 커서</p>
+    <img src="../../help/img/editor-quickpick.png" alt="자동재생을 검색한 결과 목록">
+    <p>Swiper · GSAP · Lenis 옵션 객체 안에서는 그 위치에 쓸 수 있는 옵션만 추천</p>
+    <img src="../../help/img/editor-completion.png" alt="autoplay 객체 안에서 뜬 옵션 목록과 설명">
+    <p>접두어를 입력하면 뼈대 코드 입력</p>
+    <div class="table"><table>
+      <thead><tr><th>라이브러리</th><th>접두어</th></tr></thead>
+      <tbody>
+        <tr><td>Swiper</td><td><code>sw-init</code> <code>sw-nav</code> <code>sw-import</code> <code>sw-html</code></td></tr>
+        <tr><td>GSAP</td><td><code>gs-to</code> <code>gs-from</code> <code>gs-fromto</code> <code>gs-tl</code> <code>gs-st</code> <code>gs-import</code></td></tr>
+        <tr><td>Lenis</td><td><code>ln-init</code> <code>ln-gsap</code> <code>ln-import</code></td></tr>
+      </tbody>
+    </table></div>
+
+    </section>
+
+    <section id="sidebar">
+    <p class="eyebrow">사이드바</p>
+    <h2>커서를 따라가는 사이드바</h2>
+    <p>Activity Bar의 keydocs 아이콘. 지금 파일 · 커서 위치에 맞는 항목을 먼저 표시</p>
+    <ul>
+      <li>줄 클릭: 편집기에 입력</li>
+      <li>화살표: 설명 펼치기</li>
+      <li>별: 즐겨찾기</li>
+    </ul>
+    <img src="../../help/img/sidebar-cursor.png" alt="커서가 autoplay 객체 안일 때 관련 옵션을 보여 주는 사이드바">
+
+    </section>
+
+    <section id="settings">
+    <p class="eyebrow">설정</p>
+    <h2>설정과 프로젝트 규칙</h2>
+    <div class="table"><table>
+      <thead><tr><th>설정</th><th>기본값</th><th>설명</th></tr></thead>
+      <tbody>
+        <tr><td><code>keydocs.language</code></td><td><code>auto</code></td><td>진단 · Hover · 사이드바 언어 (<code>ko</code> · <code>en</code>). <code>auto</code>는 VS Code 표시 언어</td></tr>
+        <tr><td><code>keydocs.lint.enable</code></td><td><code>true</code></td><td>코드 검사 켜기 · 끄기</td></tr>
+        <tr><td><code>keydocs.highlight</code></td><td><code>true</code></td><td>지적한 글자 배경색</td></tr>
+        <tr><td><code>keydocs.baseline.&lt;라이브러리&gt;</code></td><td>자동</td><td>버전을 찾지 못했을 때의 기준</td></tr>
+        <tr><td><code>keydocs.rules</code></td><td><code>{}</code></td><td>규칙별 <code>off</code> · <code>info</code> · <code>warning</code></td></tr>
+      </tbody>
+    </table></div>
+    <h3>프로젝트 설정 파일: keydocs.json</h3>
+    <p>프로젝트 폴더에 두면 팀이 같은 기준 사용. 확장 · CLI · Claude Code 플러그인이 함께 읽음. 가장 가까운 파일 하나를 쓰고 편집기 설정보다 우선</p>
+<pre><code>{
+  "baseline": { "swiper": "11", "jquery": "1.12" },
+  "rules": { "typo": "off" }
+}</code></pre>
+    <p>규칙 이름은 각 메시지 끝에 표시</p>
+
+    </section>
+
+    <section id="cli">
+    <p class="eyebrow">CLI · CI</p>
+    <h2>에디터 없이 같은 검사</h2>
+    <p>에디터 없이 같은 검사. Node 18 이상, JSP · PHP 파일 포함. npm 배포 전이라 저장소를 받아서 실행</p>
+<pre><code>git clone https://github.com/poseybutter/keydocs.git
+cd keydocs
+npm install
+npm run build:cli
+node vscode/dist-cli/keydocs.cjs check 프로젝트경로</code></pre>
+    <div class="table"><table>
+      <thead><tr><th>옵션</th><th>설명</th></tr></thead>
+      <tbody>
+        <tr><td><code>--changed</code></td><td>git에서 바뀐 파일만</td></tr>
+        <tr><td><code>--base origin/main</code></td><td>기준 브랜치 이후 바뀐 파일만</td></tr>
+        <tr><td><code>--format text|json|github</code></td><td><code>github</code>는 PR 화면 해당 줄에 표시</td></tr>
+        <tr><td><code>--fail-on warning|info|none</code></td><td>종료 코드 1 기준. 기본 <code>warning</code></td></tr>
+      </tbody>
+    </table></div>
+
+    </section>
+
+    <section id="claude">
+    <p class="eyebrow">Claude Code 플러그인</p>
+    <h2>에이전트가 쓴 코드 검사</h2>
+<pre><code>/plugin install keydocs --marketplace poseybutter/keydocs</code></pre>
+    <p>Claude Code가 파일을 고치면 바뀐 줄만 검사해 결과를 에이전트에게 전달. <code>/keydocs:review</code>로 여러 파일 일괄 점검</p>
+
+    </section>
+
+    <section id="privacy">
+    <p class="eyebrow">개인정보</p>
+    <h2>코드는 내 PC에만</h2>
+    <p>수집 · 전송하는 데이터 없음, 네트워크 요청 없음. 파일은 읽기만 하고 실행하지 않아 제한 모드에서도 동작. 자세한 내용은 <a href="https://github.com/poseybutter/keydocs/blob/main/SECURITY.md">보안 정책</a></p>
+
+    </section>
+
+    <section id="troubleshooting">
+    <p class="eyebrow">문제 해결</p>
+    <h2>결과가 이상할 때</h2>
+    <div class="table"><table>
+      <thead><tr><th>증상</th><th>확인할 것</th></tr></thead>
+      <tbody>
+        <tr><td><code>.jsp</code> · <code>.php</code>에 표시가 안 됨</td><td>확장은 이 파일 형식을 검사하지 않음. CLI나 Claude Code 플러그인 사용</td></tr>
+        <tr><td>버전 관련 지적이 없음</td><td>버전을 찾지 못한 상태. <code>keydocs.json</code>에 <code>baseline</code> 추가</td></tr>
+        <tr><td>정지 버튼이 있는데 지적됨</td><td>버튼이 다른 파일에 있을 가능성. 해당 프로젝트에서 <code>"a11y-motion-stop": "off"</code></td></tr>
+        <tr><td>언어가 다르게 나옴</td><td><code>keydocs.language</code> 지정. 명령 이름은 VS Code 표시 언어를 따름</td></tr>
+        <tr><td>지적이 틀린 것 같음</td><td>짧은 코드와 라이브러리 버전을 적어 <a href="https://github.com/poseybutter/keydocs/issues">이슈 등록</a></td></tr>
+      </tbody>
+    </table></div>
+    </section>
+  </main>
+</div>
+<footer><div class="wrap">MIT License · <a href="https://github.com/poseybutter/keydocs">GitHub 소스</a></div></footer>
+</body>
+</html>

@@ -12,6 +12,15 @@ export default defineConfig(({ mode }) => ({
   publicDir: mode === "vscode" ? false : "public",
   // 즐겨찾기는 localStorage(주소별 저장)라서 포트가 바뀌면 빈 목록이 돼요.
   // 5173이 이미 쓰이고 있으면 5174로 몰래 옮기지 말고 에러를 내게 해요. preview도 같은 주소로 맞춰서 즐겨찾기를 같이 써요
+  // 웹 빌드는 도움말 페이지(help/ · ko/help/)도 같이. 확장 빌드(ext · vscode)는 앱만
+  build:
+    mode === "ext" || mode === "vscode"
+      ? {}
+      : {
+          rolldownOptions: {
+            input: ["index.html", "help/index.html", "ko/help/index.html"].map((p) => fileURLToPath(new URL(p, import.meta.url))),
+          },
+        },
   server: { port: 5173, strictPort: true },
   preview: { port: 5173, strictPort: true },
   resolve: {

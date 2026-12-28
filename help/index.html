@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>keydocs help</title>
+  <meta name="description" content="Front-end code checks for VS Code: outdated APIs, options your library version does not have, and auto-playing motion with no way to pause it.">
+  <link rel="icon" href="../favicon.svg">
+  <link rel="stylesheet" href="help.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../"><img src="../favicon.svg" alt="">keydocs</a>
+    <nav aria-label="Site">
+    <a href="https://github.com/poseybutter/keydocs">GitHub</a>
+    <a href="../ko/help/" class="lang" lang="ko" hreflang="ko">한국어</a>
+  </nav>
+  </div>
+</header>
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <div class="badge-row"><img src="../favicon.svg" alt=""><span class="badge">Free · Open source</span></div>
+      <h1>keydocs for<br>VS Code help</h1>
+      <p class="lead">keydocs points out outdated APIs, options your library version does not have, and motion that users cannot pause, right where you write the code.</p>
+      <p class="aside">Install it from the VS Code Marketplace or Open VSX. The screenshots use a sample project, so your results will differ.</p>
+      <div class="actions">
+        <a class="button primary" href="https://marketplace.visualstudio.com/items?itemName=poseybutter.keydocs-vscode">VS Code Marketplace</a>
+        <a class="button" href="https://open-vsx.org/extension/poseybutter/keydocs-vscode">Open VSX</a>
+      </div>
+    </div>
+    <img class="shot" src="img/en-hover.png" alt="Hover explaining that an autoplaying slider has no pause control">
+  </div>
+</div>
+<div class="wrap layout">
+  <nav class="toc" aria-label="Contents">
+    <p>Help topics</p>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#start">Getting started</a></li>
+      <li><a href="#check">Code check</a></li>
+      <li><a href="#a11y">Accessibility check</a></li>
+      <li><a href="#insert">Search and insert</a></li>
+      <li><a href="#sidebar">Sidebar</a></li>
+      <li><a href="#settings">Settings</a></li>
+      <li><a href="#cli">CLI and CI</a></li>
+      <li><a href="#claude">Claude Code plugin</a></li>
+      <li><a href="#privacy">Privacy</a></li>
+      <li><a href="#troubleshooting">Troubleshooting</a></li>
+    </ul>
+  </nav>
+  <main id="main">
+
+    <section id="overview">
+    <p class="eyebrow">Overview</p>
+    <h2>Code review inside the editor</h2>
+    <p>keydocs flags outdated APIs, options your library version does not have, likely typos, and auto-playing motion that users cannot pause. It covers jQuery, Swiper, GSAP, Lenis, React and Sass.</p>
+    <p>It is meant to sit next to ESLint, TypeScript and accessibility scanners, not to replace them. It is most useful in projects those tools cannot see well, such as pages that load libraries from a CDN.</p>
+    <p><strong>Language:</strong> messages, hover text, commands and settings are available in English and Korean. Reference item titles, descriptions and pickers are currently in Korean only.</p>
+
+    </section>
+
+    <section id="start">
+    <p class="eyebrow">Getting started</p>
+    <h2>Requirements and installation</h2>
+    <div class="cards">
+      <div class="card"><h3>VS Code 1.74 or later</h3><p>Cursor works too. No account and no setup.</p></div>
+      <div class="card"><h3>Supported files</h3><p>JavaScript, TypeScript, JSX, HTML, Vue, Svelte and SCSS.</p></div>
+    </div>
+    <h3>Install and try it</h3>
+    <ol class="steps">
+      <li><strong>Install the extension</strong>Search for “keydocs” in the Extensions view, or get it from the <a href="https://marketplace.visualstudio.com/items?itemName=poseybutter.keydocs-vscode">VS Code Marketplace</a> or <a href="https://open-vsx.org/extension/poseybutter/keydocs-vscode">Open VSX</a>.</li>
+      <li><strong>Open a front-end file</strong>Outdated syntax and risky options are highlighted as you type.</li>
+      <li><strong>Read the reason</strong>Hover over a highlighted word. Open the Problems panel to see every finding.</li>
+    </ol>
+    <div class="note"><strong>Nothing to configure</strong><p>The check starts with the editor. Add a keydocs.json file only when a project needs a different library version or rule.</p></div>
+    <figure>
+      <img src="img/en-problems.png" alt="A JavaScript file with six highlighted words and the matching entries in the Problems panel">
+      <figcaption>Findings are highlighted in the code and listed in the Problems panel.</figcaption>
+    </figure>
+
+    </section>
+
+    <section id="check">
+    <p class="eyebrow">Code check</p>
+    <h2>What gets flagged</h2>
+    <div class="table"><table>
+      <thead><tr><th>Finds</th><th>Examples</th><th>Level</th></tr></thead>
+      <tbody>
+        <tr><td>Removed or deprecated APIs</td><td><code>.bind()</code>, <code>$.isArray()</code>, <code>ReactDOM.render</code>, Sass <code>@import</code></td><td>Warning</td></tr>
+        <tr><td>Legacy syntax that still works</td><td><code>TweenMax</code>, <code>Power3.easeInOut</code></td><td>Information</td></tr>
+        <tr><td>Options your version does not have</td><td>A Swiper 11 option in a Swiper 8 project</td><td>Warning</td></tr>
+        <tr><td>Likely typos</td><td><code>slidesPerVeiw</code></td><td>Warning or information</td></tr>
+        <tr><td>Auto-playing motion without a pause control</td><td>See <a href="#a11y">Accessibility check</a></td><td>Information</td></tr>
+      </tbody>
+    </table></div>
+    <p>Highlighting uses yellow for warnings and blue for information. Findings come from official migration guides, type definitions and documentation. When there is no such basis, nothing is reported.</p>
+    <h3>Which version is checked</h3>
+    <p>The extension reads the installed version from <code>node_modules</code>. Without it, it uses <code>baseline</code> from <code>keydocs.json</code> or your settings. Official Swiper 6 to 14 option types are built in, so unknown options are caught without <code>node_modules</code>.</p>
+    <h3>Quick fixes</h3>
+    <p>Where the replacement is unambiguous, press <code>Ctrl+.</code> (Mac <code>⌘.</code>).</p>
+    <img src="img/en-quickfix.png" alt="Quick Fix menu offering to replace bind with on">
+
+    </section>
+
+    <section id="a11y">
+    <p class="eyebrow">Accessibility check</p>
+    <h2>Motion that users can stop</h2>
+    <p>Content that moves on its own needs a way to pause or stop it (<a href="https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html">WCAG 2.2.2 Pause, Stop, Hide</a>). keydocs reports these when it finds no such control:</p>
+    <ul>
+      <li>Swiper, Slick and bxSlider autoplay</li>
+      <li>GSAP tweens with <code>repeat: -1</code></li>
+      <li>Rotating content driven by <code>setInterval</code></li>
+      <li><code>&lt;video autoplay&gt;</code> without <code>controls</code></li>
+    </ul>
+    <p>Pausing only on hover or focus, or only for reduced-motion users, does not count. The finding is informational because the control can live in a file keydocs does not read.</p>
+    <div class="cards">
+      <div class="card"><h3>Counts as a control</h3><p>A pause or play button that keyboard and screen reader users can reach.</p></div>
+      <div class="card"><h3>Does not count</h3><p>Pausing only on hover, on focus, or for reduced-motion users.</p></div>
+    </div>
+
+    </section>
+
+    <section id="insert">
+    <p class="eyebrow">Search and insert</p>
+    <h2>Find an option and insert it</h2>
+    <p>Press <code>Ctrl+Alt+/</code> (Mac <code>⌘⌥/</code>), type, and press Enter. Options are inserted with their default values, and methods leave the cursor inside the parentheses. English keywords work; results are labelled in Korean.</p>
+    <p>Inside Swiper, GSAP and Lenis option objects, completion suggests only the options valid at that position.</p>
+    <p>Type a prefix for a starter snippet:</p>
+    <div class="table"><table>
+      <thead><tr><th>Library</th><th>Prefixes</th></tr></thead>
+      <tbody>
+        <tr><td>Swiper</td><td><code>sw-init</code> <code>sw-nav</code> <code>sw-import</code> <code>sw-html</code></td></tr>
+        <tr><td>GSAP</td><td><code>gs-to</code> <code>gs-from</code> <code>gs-fromto</code> <code>gs-tl</code> <code>gs-st</code> <code>gs-import</code></td></tr>
+        <tr><td>Lenis</td><td><code>ln-init</code> <code>ln-gsap</code> <code>ln-import</code></td></tr>
+      </tbody>
+    </table></div>
+
+    </section>
+
+    <section id="sidebar">
+    <p class="eyebrow">Sidebar</p>
+    <h2>Items that follow your cursor</h2>
+    <p>Open the keydocs icon in the Activity Bar. Items matching the current file and cursor position come first.</p>
+    <ul>
+      <li>Click a row to insert it into the editor.</li>
+      <li>Use the arrow to read the description.</li>
+      <li>Star an item to keep it at the top.</li>
+    </ul>
+
+    </section>
+
+    <section id="settings">
+    <p class="eyebrow">Settings</p>
+    <h2>Settings and project rules</h2>
+    <div class="table"><table>
+      <thead><tr><th>Setting</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>keydocs.language</code></td><td><code>auto</code></td><td><code>en</code> or <code>ko</code> for messages, hover and sidebar. <code>auto</code> follows the VS Code display language.</td></tr>
+        <tr><td><code>keydocs.lint.enable</code></td><td><code>true</code></td><td>Turn the code check on or off.</td></tr>
+        <tr><td><code>keydocs.highlight</code></td><td><code>true</code></td><td>Highlight flagged code.</td></tr>
+        <tr><td><code>keydocs.baseline.&lt;library&gt;</code></td><td>auto</td><td>Version to check against when none is detected.</td></tr>
+        <tr><td><code>keydocs.rules</code></td><td><code>{}</code></td><td><code>off</code>, <code>info</code> or <code>warning</code> per rule.</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Project file: keydocs.json</h3>
+    <p>Place it in the project folder to share rules with your team. The extension, CLI and Claude Code plugin all read it. The nearest file wins, and it takes precedence over editor settings.</p>
+<pre><code>{
+  "baseline": { "swiper": "11", "jquery": "1.12" },
+  "rules": { "typo": "off" }
+}</code></pre>
+    <p>The rule id is shown at the end of each message.</p>
+
+    </section>
+
+    <section id="cli">
+    <p class="eyebrow">CLI and CI</p>
+    <h2>Run the same checks without an editor</h2>
+    <p>The same checks run without an editor on Node 18 or later, including JSP and PHP files. The CLI is not published to npm yet, so run it from the repository. CLI messages are in Korean.</p>
+<pre><code>git clone https://github.com/poseybutter/keydocs.git
+cd keydocs
+npm install
+npm run build:cli
+node vscode/dist-cli/keydocs.cjs check path/to/project</code></pre>
+    <div class="table"><table>
+      <thead><tr><th>Option</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>--changed</code></td><td>Only files changed in git.</td></tr>
+        <tr><td><code>--base origin/main</code></td><td>Only files changed since the base branch.</td></tr>
+        <tr><td><code>--format text|json|github</code></td><td><code>github</code> annotates lines in a pull request.</td></tr>
+        <tr><td><code>--fail-on warning|info|none</code></td><td>Exit code 1 threshold. Default <code>warning</code>.</td></tr>
+      </tbody>
+    </table></div>
+
+    </section>
+
+    <section id="claude">
+    <p class="eyebrow">Claude Code plugin</p>
+    <h2>Check code an agent writes</h2>
+<pre><code>/plugin install keydocs --marketplace poseybutter/keydocs</code></pre>
+    <p>After Claude Code edits a file, only the changed lines are checked and findings go back to the agent. <code>/keydocs:review</code> checks several files at once. Messages are in Korean.</p>
+
+    </section>
+
+    <section id="privacy">
+    <p class="eyebrow">Privacy</p>
+    <h2>Your code stays on your machine</h2>
+    <p>No telemetry and no network requests. Project files are read, never executed, so the extension also works in Restricted Mode. Details are in the <a href="https://github.com/poseybutter/keydocs/blob/main/SECURITY.md">security policy</a>.</p>
+
+    </section>
+
+    <section id="troubleshooting">
+    <p class="eyebrow">Troubleshooting</p>
+    <h2>When something looks off</h2>
+    <div class="table"><table>
+      <thead><tr><th>Problem</th><th>What to check</th></tr></thead>
+      <tbody>
+        <tr><td>Nothing is highlighted in <code>.jsp</code> or <code>.php</code></td><td>The extension does not check these file types. Use the CLI or the Claude Code plugin.</td></tr>
+        <tr><td>Version options are not reported</td><td>No version was detected. Add <code>baseline</code> to <code>keydocs.json</code>.</td></tr>
+        <tr><td>A pause button exists but motion is still reported</td><td>The control is probably in another file. Turn the rule off for that project: <code>"a11y-motion-stop": "off"</code>.</td></tr>
+        <tr><td>Wrong language</td><td>Set <code>keydocs.language</code>. Command names follow the VS Code display language.</td></tr>
+        <tr><td>A finding looks wrong</td><td><a href="https://github.com/poseybutter/keydocs/issues">Report it</a> with a short code sample and the library version.</td></tr>
+      </tbody>
+    </table></div>
+    </section>
+  </main>
+</div>
+<footer><div class="wrap">MIT License · <a href="https://github.com/poseybutter/keydocs">Source on GitHub</a></div></footer>
+</body>
+</html>
