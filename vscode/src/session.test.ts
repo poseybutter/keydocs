@@ -16,7 +16,7 @@ describe("projectLibs: 프로젝트에서 찾은 버전", () => {
     ]);
   });
 
-  it("섞여 있으면 다른 버전도 (Swiper 12.1.3 · 14.2.0 반반)", () => {
+  it("섞여 있으면 다른 버전도 (예: Swiper 12.1.3 · 14.2.0 반반)", () => {
     const libs = projectLibs(ix([page("/p/a.html", SW("12.1.3")), page("/p/b.html", SW("14.2.0"))]));
     expect(libs[0].others).toHaveLength(1);
   });
