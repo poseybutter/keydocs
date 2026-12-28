@@ -41,9 +41,11 @@ npx keydocs check --base origin/main --format github   # PR 화면 해당 줄에
 /plugin install keydocs --marketplace poseybutter/keydocs
 ```
 
-- 에이전트가 파일을 고칠 때마다 고친 줄만 검사 → 옛 문법 · 버전에 없는 옵션 · 오타 · 기준보다 낮은 라이브러리 · 정지 버튼 없는 자동 움직임(접근성)을 에이전트에게 돌려줌
-- 세션 시작 때 프로젝트 라이브러리 버전을 미리 알려 줌 (옛 버전을 끌어오지 않게)
-- `/keydocs:review`: git에서 바뀐 파일 한 번에 점검
+> AI 에이전트가 반복해서 누락하는 항목(자동 움직임 정지 수단 · deprecated API · 낮은 CDN 버전)을 공식 문서 근거로 검사. AI 생성 코드 90파일과 사람이 검토한 정답표로 검증
+
+- 에이전트가 파일을 고칠 때마다 고친 줄만 검사 → 정지 버튼 없는 자동 움직임(접근성) · 옛 문법 · 버전에 없는 옵션 · 오타 · 기준보다 낮은 라이브러리를 에이전트에게 돌려줌
+- `/keydocs:review`: git에서 바뀐 파일 일괄 점검 (레거시 프로젝트 점검 포함)
+- 세션 시작 때 프로젝트 라이브러리 버전을 에이전트에게 전달
 - 프로젝트 기준 버전 · 규칙은 `keydocs.json`으로 변경
 - 사용법: [`claude-plugin/README.md`](claude-plugin/README.md)
 

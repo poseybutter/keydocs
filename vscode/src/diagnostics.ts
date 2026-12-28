@@ -3,6 +3,8 @@ import * as vscode from "vscode";
 import type { Library } from "../../src/types/item";
 import { applyRules, baselineVersions, findConfig, mergeConfig, parseConfig, type KeydocsConfig, type LoadedConfig } from "./config";
 import { a11yFindings } from "./a11y";
+import { includedTexts } from "./include";
+import { tr } from "./messages";
 import { withBuiltinTypes } from "./builtin";
 import { lint, markupFindings, scriptOnly, type Finding, type LintLang } from "./lint";
 import { installedVersions as installedIn, loadProject, type Project, type ProjectFs } from "./project";
@@ -91,9 +93,9 @@ function warnConfig(cfg: LoadedConfig<vscode.Uri>) {
   const key = cfg.at.toString() + "\n" + cfg.errors.join("\n");
   if (warned.has(key)) return;
   warned.add(key);
-  const open = "열기";
+  const open = tr("열기", "Open");
   void vscode.window
-    .showWarningMessage(`keydocs.json: ${cfg.errors.join(" / ")} (이 부분은 빼고 적용)`, open)
+    .showWarningMessage(`keydocs.json: ${cfg.errors.join(" / ")} ${tr("(이 부분은 빼고 적용)", "(these entries are ignored)")}`, open)
     .then((pick) => {
       if (pick === open) void vscode.window.showTextDocument(cfg.at!);
     });
@@ -109,16 +111,41 @@ export function registerLint(context: vscode.ExtensionContext) {
   const stored = new Map<string, Stored[]>();
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
 
+  /** 물결 밑줄은 가늘어서 잘 안 보여요 (특히 정보 = 파랑) → 지적한 글자에 옅은 배경색. 설정 keydocs.highlight로 끔 */
+  const tint = (dark: string, light: string) =>
+    vscode.window.createTextEditorDecorationType({
+      borderRadius: "2px",
+      dark: { backgroundColor: dark },
+      light: { backgroundColor: light },
+    });
+  const highlights = {
+    warning: tint("rgba(255, 196, 0, 0.28)", "rgba(255, 184, 0, 0.30)"),
+    info: tint("rgba(56, 148, 255, 0.32)", "rgba(0, 102, 255, 0.18)"),
+  };
+  function paint(editor: vscode.TextEditor) {
+    const on = vscode.workspace.getConfiguration("keydocs").get<boolean>("highlight", true);
+    const list = (on && stored.get(editor.document.uri.toString())) || [];
+    for (const severity of ["warning", "info"] as const) {
+      editor.setDecorations(highlights[severity], list.filter((s) => s.finding.severity === severity).map((s) => s.range));
+    }
+  }
+  const paintDoc = (doc: vscode.TextDocument) => vscode.window.visibleTextEditors.filter((e) => e.document === doc).forEach(paint);
+
   async function run(doc: vscode.TextDocument) {
     const lang = LANG[doc.languageId];
     const key = doc.uri.toString();
     if (!lang || !enabled()) {
       collection.delete(doc.uri);
       stored.delete(key);
+      paintDoc(doc);
       return;
     }
     const version = doc.version;
-    const [project, fileConfig] = await Promise.all([projectOf(doc), fileConfigOf(doc)]);
+    const [project, fileConfig, included] = await Promise.all([
+      projectOf(doc),
+      fileConfigOf(doc),
+      doc.isUntitled ? [] : includedTexts(vsFs, vscode.Uri.joinPath(doc.uri, ".."), doc.getText()),
+    ]);
     // 읽는 사이 글자가 바뀌었으면 다음 차례에 맡겨요
     if (doc.version !== version || doc.isClosed) return;
     if (fileConfig) warnConfig(fileConfig);
@@ -129,7 +156,7 @@ export function registerLint(context: vscode.ExtensionContext) {
     const installed = { ...baselineVersions(config.baseline), ...project.installed };
     const found = lint(text, withBuiltinTypes({ lang, ...project, installed }));
     if (MARKUP.has(doc.languageId)) found.push(...markupFindings(raw, { lang, installed }));
-    if (lang !== "scss") found.push(...a11yFindings(raw, text));
+    if (lang !== "scss") found.push(...a11yFindings(raw, text, included));
     const findings = applyRules(found, config.rules);
     const list: Stored[] = [];
     const diags = findings.map((f) => {
@@ -148,6 +175,7 @@ export function registerLint(context: vscode.ExtensionContext) {
     });
     collection.set(doc.uri, diags);
     stored.set(key, list);
+    paintDoc(doc);
   }
 
   function schedule(doc: vscode.TextDocument, delay = DEBOUNCE_MS) {
@@ -198,6 +226,9 @@ export function registerLint(context: vscode.ExtensionContext) {
 
   context.subscriptions.push(
     collection,
+    highlights.warning,
+    highlights.info,
+    vscode.window.onDidChangeVisibleTextEditors((editors) => editors.forEach(paint)),
     watcher,
     watcher.onDidChange(clearProjects),
     watcher.onDidCreate(clearProjects),
@@ -219,7 +250,7 @@ export function registerLint(context: vscode.ExtensionContext) {
       stored.delete(d.uri.toString());
     }),
     vscode.workspace.onDidChangeConfiguration((e) => {
-      if (["keydocs.lint.enable", "keydocs.baseline", "keydocs.rules"].some((k) => e.affectsConfiguration(k))) rerunAll();
+      if (["keydocs.language", "keydocs.lint.enable", "keydocs.highlight", "keydocs.baseline", "keydocs.rules"].some((k) => e.affectsConfiguration(k))) rerunAll();
     }),
     { dispose: () => timers.forEach((t) => clearTimeout(t)) }
   );

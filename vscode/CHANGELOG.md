@@ -1,11 +1,22 @@
-# 변경 기록
+# Changelog
+
+## 0.0.3
+
+- New setting `keydocs.language` (auto, English, Korean); the sidebar now follows it too
+- Flagged code is tinted (yellow: warning, blue: info). Turn off with `keydocs.highlight`
+- Diagnostic messages, quick fixes and hover text are shown in English unless VS Code is set to Korean
+
+- Accessibility check covers Slick and bxSlider autoplay
+- Pause controls in included JSP files are recognized
+- Fewer false positives: menu timers, commented-out videos, image pause buttons
+- Commands and settings are localized (English · Korean); listing rewritten in English
 
 ## 0.0.2
 
-- 옵션 객체 빈 자리({ │ })에서 목록을 열면 keydocs 옵션이 맨 위 (전에는 브라우저 기본 이름 뒤로 밀림)
-- README: 웹 주소 · 사용 화면 추가
-- Marketplace 홈페이지 · 문의 링크
+- keydocs options now appear first when completing inside an empty options object
+- README: web app address and screenshots
+- Marketplace homepage and support links
 
 ## 0.0.1
 
-- 첫 공개: 검색해서 넣기 · 사이드바 · 뼈대 코드 · 옵션 자동완성 · AI 코드 검사 · AI 규칙 파일
+- First release: search and insert, sidebar, starter snippets, option completion, code check, AI rules file

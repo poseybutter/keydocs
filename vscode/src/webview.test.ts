@@ -13,7 +13,7 @@ const BUILT = `<!DOCTYPE html>
 </html>`;
 
 const ROOT = "https://file+.vscode-resource.vscode-cdn.net/ext/webview";
-const out = (state: Record<string, unknown> = {}) => webviewHtml(BUILT, { root: ROOT, cspSource: "https://*.vscode-cdn.net", state });
+const out = (state: Record<string, unknown> = {}) => webviewHtml(BUILT, { root: ROOT, cspSource: "https://*.vscode-cdn.net", state, lang: "en" });
 
 describe("webviewHtml", () => {
   it("상대 경로를 확장 파일 주소로", () => {

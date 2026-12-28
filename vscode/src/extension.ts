@@ -20,6 +20,7 @@ import { itemAtCursor } from "./cursorItem";
 import type { EditorContext } from "../../src/lib/host";
 import { findPicks, snippetCode, toPick, type EditorTool, type Pick } from "./pick";
 import { registerSidebar } from "./sidebar";
+import { setDiagLang } from "./messages";
 
 // @types/node 없이 OS만 알면 돼서 필요한 것만 선언 (확장은 Node에서 돌아요)
 declare const process: { platform: string };
@@ -203,7 +204,21 @@ async function sidebarContext(): Promise<EditorContext> {
   };
 }
 
+/** 화면 언어: 설정 keydocs.language가 auto면 VS Code 표시 언어 (한국어면 ko, 아니면 en) */
+function displayLang(): "ko" | "en" {
+  const set = vscode.workspace.getConfiguration("keydocs").get<string>("language", "auto");
+  if (set === "ko" || set === "en") return set;
+  return vscode.env.language.startsWith("ko") ? "ko" : "en";
+}
+
 export function activate(context: vscode.ExtensionContext) {
+  setDiagLang(displayLang());
+  // 진단을 다시 그리기 전에 언어부터 (진단은 다음 차례에 다시 돌아요)
+  context.subscriptions.push(
+    vscode.workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration("keydocs.language")) setDiagLang(displayLang());
+    })
+  );
   registerLint(context);
   const pkgWatcher = vscode.workspace.createFileSystemWatcher("**/package.json");
   lastEditor = vscode.window.activeTextEditor;
@@ -211,6 +226,7 @@ export function activate(context: vscode.ExtensionContext) {
     // 에디터 기준 탭은 처음에 지금 에디터(VS Code / Cursor)로
     defaults: { "keydocs:tool": TOOL },
     insert: insertFromSidebar,
+    lang: displayLang,
     editorContext: sidebarContext,
     focusEditor: () => {
       const e = targetEditor();

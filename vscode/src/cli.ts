@@ -8,6 +8,7 @@ import { basename, dirname, join, relative, resolve } from "node:path";
 import { checkText, formatGithub, formatJson, formatText, langOf, summarize, type CheckResult, type UsedConfig } from "./check";
 import { CONFIG_FILE, findConfig, type LoadedConfig } from "./config";
 import { editedRanges, hookMessage, onlyEdited, type HookInput } from "./hook";
+import { includedTexts } from "./include";
 import { installedVersions, loadProject, type Project, type ProjectFs } from "./project";
 import { LIB_LABEL } from "./lint";
 import { previousChoices, rulesBlock, upsertBlock } from "./rules";
@@ -15,6 +16,7 @@ import { projectLibs, sessionContext } from "./session";
 import {
   indexOf,
   isExternalCode,
+  isLibraryFile,
   isLibraryPage,
   isVendorCandidate,
   scriptSrcs,
@@ -128,7 +130,7 @@ async function scan(roots: string[]): Promise<{ texts: Map<string, string>; skip
   const skipped: string[] = [];
   const vendorDirs = vendorDirsOf(vendors);
   for (const [file, text] of texts) {
-    if (isExternalCode(text) || (langOf(file)?.markup && isLibraryPage(file, vendorDirs))) {
+    if (isExternalCode(text) || isLibraryFile(file) || (langOf(file)?.markup && isLibraryPage(file, vendorDirs))) {
       skipped.push(file);
       texts.delete(file);
     }
@@ -229,7 +231,8 @@ async function runCheck(rest: string[]) {
     }
     // node_modules에서 찾은 버전이 파일 · 페이지에서 찾은 버전보다 우선 (keydocs.json 기준 버전은 그 아래, checkText에서)
     const installed = { ...versions.versionsOf(file), ...project.installed };
-    results.push(...checkText(shownPath(cwd, file), text, { ...project, installed }, { resolveSrc: versions.resolveSrc, config }));
+    const included = await includedTexts(nodeFs, dirname(file), text);
+    results.push(...checkText(shownPath(cwd, file), text, { ...project, installed }, { resolveSrc: versions.resolveSrc, config, included }));
   }
   const checked = changed ? [...texts.keys()].filter((f) => changed.has(resolve(f).toLowerCase())).length : texts.size;
   const sum = summarize(results, checked, skipped.map((f) => shownPath(cwd, f)));
@@ -312,7 +315,7 @@ async function runHook() {
   const file = input.tool_input?.file_path;
   if (!file || !langOf(file)) return;
   const text = await nodeFs.readText(file);
-  if (text === undefined || isExternalCode(text)) return;
+  if (text === undefined || isExternalCode(text) || isLibraryFile(file)) return;
 
   const root = resolve(process.env.CLAUDE_PROJECT_DIR || input.cwd || dirname(file));
   const index = await cachedIndex(root);
@@ -326,7 +329,8 @@ async function runHook() {
   const shown = rel.startsWith("..") ? file.replace(/\\/g, "/") : rel;
   // keydocs.json을 잘못 쓴 부분은 빼고 적용 (훅에서는 에이전트 작업을 막지 않게 오류로 안 멈춤)
   const config = await findConfig(nodeFs, dirname(file));
-  const all = checkText(shown, text, { ...project, installed }, { resolveSrc: versions.resolveSrc, config });
+  const included = await includedTexts(nodeFs, dirname(file), text);
+  const all = checkText(shown, text, { ...project, installed }, { resolveSrc: versions.resolveSrc, config, included });
   const results = onlyEdited(all, text, editedRanges(input, text));
   if (results.length === 0) return;
   process.stderr.write(hookMessage(shown, results) + "\n");

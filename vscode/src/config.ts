@@ -1,6 +1,7 @@
 // 프로젝트 설정 keydocs.json: 기준 버전(baseline) · 규칙 끄기 · 세기(rules).
 // Prettier처럼 파일 폴더에서 위로 올라가며 가장 가까운 파일 하나. 에디터 설정(VS Code keydocs.baseline · keydocs.rules)은 개인 기본값, 파일이 우선
 import { legacyRules } from "../../src/data/legacy";
+import { tr } from "./messages";
 import { A11Y_RULE_IDS } from "./a11y";
 import type { Library } from "../../src/types/item";
 import { LIB_LABEL, type Severity } from "./lint";
@@ -40,25 +41,25 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "obj
 export function parseConfig(raw: unknown): { config: KeydocsConfig; errors: string[] } {
   const config = emptyConfig();
   const errors: string[] = [];
-  if (!isObject(raw)) return { config, errors: ["맨 바깥은 { } 객체여야 함"] };
+  if (!isObject(raw)) return { config, errors: [tr("맨 바깥은 { } 객체여야 함", "The top level must be a { } object")] };
   for (const key of Object.keys(raw)) {
-    if (key !== "baseline" && key !== "rules" && key !== "$schema") errors.push(`모르는 항목 "${key}" (baseline · rules만)`);
+    if (key !== "baseline" && key !== "rules" && key !== "$schema") errors.push(tr(`모르는 항목 "${key}" (baseline · rules만)`, `Unknown key "${key}" (only baseline and rules)`));
   }
   if (raw.baseline !== undefined) {
-    if (!isObject(raw.baseline)) errors.push("baseline은 { \"swiper\": \"14\" } 꼴 객체");
+    if (!isObject(raw.baseline)) errors.push(tr("baseline은 { \"swiper\": \"14\" } 꼴 객체", "baseline must be an object like { \"swiper\": \"14\" }"));
     else
       for (const [lib, v] of Object.entries(raw.baseline)) {
-        if (!(LIBS as string[]).includes(lib)) errors.push(`baseline: 모르는 라이브러리 "${lib}" (${LIBS.join(" · ")})`);
-        else if (typeof v !== "string" || !VERSION.test(v)) errors.push(`baseline.${lib}: "14" · "3.7" · "3.7.1" 꼴 버전 글자`);
+        if (!(LIBS as string[]).includes(lib)) errors.push(tr(`baseline: 모르는 라이브러리 "${lib}" (${LIBS.join(" · ")})`, `baseline: unknown library "${lib}" (${LIBS.join(", ")})`));
+        else if (typeof v !== "string" || !VERSION.test(v)) errors.push(tr(`baseline.${lib}: "14" · "3.7" · "3.7.1" 꼴 버전 글자`, `baseline.${lib}: use a version string like "14", "3.7" or "3.7.1"`));
         else config.baseline[lib as Library] = v;
       }
   }
   if (raw.rules !== undefined) {
-    if (!isObject(raw.rules)) errors.push("rules는 { \"version-behind\": \"off\" } 꼴 객체");
+    if (!isObject(raw.rules)) errors.push(tr("rules는 { \"version-behind\": \"off\" } 꼴 객체", "rules must be an object like { \"version-behind\": \"off\" }"));
     else
       for (const [id, v] of Object.entries(raw.rules)) {
-        if (!RULE_IDS.includes(id)) errors.push(`rules: 모르는 규칙 "${id}"`);
-        else if (!LEVELS.includes(v as RuleLevel)) errors.push(`rules.${id}: off · info · warning 중 하나`);
+        if (!RULE_IDS.includes(id)) errors.push(tr(`rules: 모르는 규칙 "${id}"`, `rules: unknown rule "${id}"`));
+        else if (!LEVELS.includes(v as RuleLevel)) errors.push(tr(`rules.${id}: off · info · warning 중 하나`, `rules.${id}: must be off, info or warning`));
         else config.rules[id] = v as RuleLevel;
       }
   }
@@ -70,7 +71,7 @@ export function parseConfigText(text: string): { config: KeydocsConfig; errors: 
   try {
     return parseConfig(JSON.parse(text.charCodeAt(0) === 0xfeff ? text.slice(1) : text));
   } catch (e) {
-    return { config: emptyConfig(), errors: [`JSON 형식 오류: ${e instanceof Error ? e.message : String(e)}`] };
+    return { config: emptyConfig(), errors: [tr("JSON 형식 오류", "Invalid JSON") + `: ${e instanceof Error ? e.message : String(e)}`] };
   }
 }
 

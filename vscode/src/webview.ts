@@ -7,8 +7,8 @@
 
 const escapeAttr = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-export function webviewHtml(html: string, opts: { root: string; cspSource: string; state: Record<string, unknown> }): string {
-  const { root, cspSource, state } = opts;
+export function webviewHtml(html: string, opts: { root: string; cspSource: string; state: Record<string, unknown>; lang: "ko" | "en" }): string {
+  const { root, cspSource, state, lang } = opts;
   const csp = [
     "default-src 'none'",
     `script-src ${cspSource}`,
@@ -19,6 +19,7 @@ export function webviewHtml(html: string, opts: { root: string; cspSource: strin
   ].join("; ");
   const head = [
     `<meta http-equiv="Content-Security-Policy" content="${csp}">`,
+    `<meta name="keydocs-lang" content="${lang}">`,
     `<meta name="keydocs-state" content="${escapeAttr(JSON.stringify(state))}">`,
   ].join("\n    ");
   return (

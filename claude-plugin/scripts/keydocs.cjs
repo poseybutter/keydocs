@@ -4500,7 +4500,7 @@ var make$1 = (group) => (id, name, title, o = {}) => ({
 	docsUrl: DOCS[id] ?? apiPage(name) ?? API
 });
 var ev = make$1("이벤트");
-var tr = make$1("찾기 · 순회");
+var tr$1 = make$1("찾기 · 순회");
 var at = make$1("클래스 · 속성");
 var fx = make$1("효과");
 var sz = make$1("크기 · 위치");
@@ -4547,39 +4547,39 @@ var jquery = [
 			"focus"
 		]
 	}),
-	tr("find", ".find()", "자손 중에서 찾기", { kw: [
+	tr$1("find", ".find()", "자손 중에서 찾기", { kw: [
 		"찾기",
 		"자식",
 		"하위"
 	] }),
-	tr("closest", ".closest()", "가장 가까운 조상 찾기 (자기 포함)", { kw: [
+	tr$1("closest", ".closest()", "가장 가까운 조상 찾기 (자기 포함)", { kw: [
 		"부모",
 		"조상",
 		"상위"
 	] }),
-	tr("parent", ".parent() · .parents()", "바로 위 부모 · 모든 조상", { kw: ["부모", "상위"] }),
-	tr("siblings", ".siblings()", "형제 요소들", { kw: [
+	tr$1("parent", ".parent() · .parents()", "바로 위 부모 · 모든 조상", { kw: ["부모", "상위"] }),
+	tr$1("siblings", ".siblings()", "형제 요소들", { kw: [
 		"형제",
 		"나머지",
 		"다른 탭"
 	] }),
-	tr("eq", ".eq()", "n번째 요소 (0부터)", { kw: [
+	tr$1("eq", ".eq()", "n번째 요소 (0부터)", { kw: [
 		"번째",
 		"순서",
 		"index"
 	] }),
-	tr("index", ".index()", "형제 중 몇 번째인지", { kw: [
+	tr$1("index", ".index()", "형제 중 몇 번째인지", { kw: [
 		"순서",
 		"인덱스",
 		"몇 번째"
 	] }),
-	tr("filter", ".filter() · .not()", "조건에 맞는 것만 · 맞는 것 빼고", { kw: ["거르기", "제외"] }),
-	tr("each", ".each()", "하나씩 돌면서 실행", { kw: [
+	tr$1("filter", ".filter() · .not()", "조건에 맞는 것만 · 맞는 것 빼고", { kw: ["거르기", "제외"] }),
+	tr$1("each", ".each()", "하나씩 돌면서 실행", { kw: [
 		"반복",
 		"forEach",
 		"루프"
 	] }),
-	tr("is", ".is()", "조건에 맞는지 확인", {
+	tr$1("is", ".is()", "조건에 맞는지 확인", {
 		note: ".is(\":visible\"), .is(\".is-active\")처럼 사용",
 		kw: [
 			"확인",
@@ -4587,7 +4587,7 @@ var jquery = [
 			"visible"
 		]
 	}),
-	tr("length", ".length", "찾은 요소 개수 (속성)", {
+	tr$1("length", ".length", "찾은 요소 개수 (속성)", {
 		note: "요소가 없으면 init에서 바로 빠져나갈 때 사용",
 		kw: [
 			"개수",
@@ -5393,171 +5393,6 @@ function scanObjects(masked, known) {
 	}
 	return result;
 }
-// src/options.ts
-/** 옵션이 아닌 type (insert.ts의 NOT_OPTION과 같은 뜻) */
-var NOT_OPTION = /* @__PURE__ */ new Set([
-	"method",
-	"hook",
-	"event",
-	"plugin",
-	"info",
-	"component"
-]);
-/** 옵션이 아니라 인스턴스 속성: swiper.realIndex */
-var INSTANCE = /* @__PURE__ */ new Set([
-	"swiper",
-	"lenis",
-	"tl",
-	"gsap"
-]);
-/** "autoplay.delay" · "init: false" · "prevent: (node) => boolean" → 키 이름만 */
-var PIECE = /^([A-Za-z_$][\w$]*)(?:\.([A-Za-z_$][\w$]*))?(?:\s*:.*)?$/;
-function scopeOf(item, parent) {
-	if (item.category === "swiper") return parent ? `swiper.${parent}` : "swiper";
-	if (item.category === "gsap" && !parent) return item.group === "ScrollTrigger" ? "gsap.scrollTrigger" : "gsap";
-	if (item.category === "lenis" && !parent) return "lenis";
-}
-/** 데이터 한 줄 → 키 목록. 메서드 · 이벤트 · HTML 속성처럼 객체 키가 아닌 건 빈 배열 */
-function entriesOf(item) {
-	if (item.type !== void 0 && NOT_OPTION.has(item.type)) return [];
-	const pieces = item.name.split(" · ");
-	const types = item.type?.split(" · ");
-	const typeAt = (i) => types && types.length === pieces.length ? types[i] : item.type;
-	let prefix;
-	const out = [];
-	pieces.forEach((piece, i) => {
-		const m = PIECE.exec(piece.trim());
-		if (!m) return;
-		const [parent, key] = m[2] ? [m[1], m[2]] : [i > 0 ? prefix : void 0, m[1]];
-		if (i === 0) prefix = m[2] ? m[1] : void 0;
-		if (parent && INSTANCE.has(parent)) return;
-		const scope = scopeOf(item, parent);
-		if (!scope) return;
-		out.push({
-			scope,
-			key,
-			item,
-			type: typeAt(i),
-			def: pieces.length === 1 ? item.default : void 0
-		});
-	});
-	return out;
-}
-/** scope → 키 목록 (데이터 순서, 같은 키는 처음 것만: stagger와 "stagger: { each … }") */
-var OPTION_SCOPES = /* @__PURE__ */ new Map();
-for (const item of allItems) {
-	if (item.kind !== "option") continue;
-	for (const e of entriesOf(item)) {
-		const list = OPTION_SCOPES.get(e.scope) ?? [];
-		if (!list.some((x) => x.key === e.key)) list.push(e);
-		OPTION_SCOPES.set(e.scope, list);
-	}
-}
-// src/a11y.ts
-var A11Y_RULE_IDS = ["a11y-motion-stop"];
-/** WCAG 2.2.2 Pause, Stop, Hide (KWCAG "정지 기능 제공"과 같은 내용) */
-var PAUSE_STOP_HIDE = "https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html";
-/** 객체 키 뒤 값의 첫 단어 (autoplay: false → "false", autoplay: { … } → "{", repeat: -1 → "-1") */
-function valueAfter(masked, end) {
-	return /^\s*:\s*(-?[\w$.]+|\{)/.exec(masked.slice(end))?.[1] ?? "";
-}
-/** 정지 · 재생 버튼 글자 (버튼 안 글자 · aria-label · title) */
-var PAUSE_WORD = /정지|일시\s*정지|멈춤|재생|pause|stop|play/i;
-/** 멈추는 호출 */
-var STOP_CALL = /\.\s*(?:autoplay\s*\.\s*(?:stop|pause)|pause|stop)\s*\(|\bclearInterval\s*\(/g;
-/**
-* 사용자가 직접 멈출 수단이 있는지.
-* - 정지 · 재생 버튼(<button> 글자 · aria-label · title)
-* - click 처리 안에서 멈추는 호출
-* mouseenter · focusin · prefers-reduced-motion 안에서만 멈추는 건 아님 (마우스 · OS 설정 사용자만)
-*/
-function hasPauseControl(text, masked, withStrings) {
-	for (const m of text.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/gi)) {
-		const label = /aria-label\s*=\s*["']([^"']*)/i.exec(m[1])?.[1] ?? /title\s*=\s*["']([^"']*)/i.exec(m[1])?.[1] ?? m[2].replace(/<[^>]+>/g, "");
-		if (PAUSE_WORD.test(label)) return true;
-	}
-	if (/aria-label=\{[^}]*(?:정지|일시정지|재생|pause|play)/i.test(text)) return true;
-	const stops = [...masked.matchAll(STOP_CALL)];
-	if (!stops.length) return false;
-	for (const m of stops) {
-		const last = [...withStrings.slice(Math.max(0, m.index - 400), m.index).matchAll(/\b(click|onclick|onClick|mouseenter|mouseover|mouseleave|focusin|focus|hover|matches|change)\b/g)].at(-1)?.[1];
-		if (last === "click" || last === "onclick" || last === "onClick") return true;
-	}
-	return /(?:['"][^'"]*(?:play|stop|pause|toggle)[^'"]*['"]\s*\)|\b\w*(?:play|stop|pause|toggle)\w*)\s*\.\s*(?:on\(\s*['"]click|click\(|addEventListener\(\s*['"]click|onclick\s*=)/i.test(withStrings);
-}
-/**
-* Swiper 인스턴스를 다른 함수에 넘기는지 (on: { init() { swiperOption(".sel", this) } }).
-* 다른 파일의 공통 함수가 정지 버튼을 붙이는 구조라 이 파일만 보고는 판단 못 함 → 안 띄움
-*/
-var HANDS_OFF_SWIPER = /\binit\s*(?::\s*function\s*)?\([^)]*\)\s*\{[^}]*\b\w+\s*\([^)]*\bthis\b/;
-/** 자동으로 움직이는 것들의 위치 (Swiper autoplay · GSAP repeat: -1 · 롤링 setInterval · <video autoplay>) */
-function motions(text, masked) {
-	const out = [];
-	if (/swiper/i.test(text) || /gsap|TweenMax|TimelineMax/.test(text)) {
-		const known = (scope) => OPTION_SCOPES.has(scope) || scope === "swiper" || scope === "swiper.autoplay";
-		const objs = scanObjects(masked, known);
-		for (const obj of objs) {
-			if (obj.scope === "swiper" && !HANDS_OFF_SWIPER.test(masked)) {
-				const key = obj.keys.find((k) => k.name === "autoplay");
-				if (!key || valueAfter(masked, key.end) === "false") continue;
-				const noInteract = objs.find((o) => o.scope === "swiper.autoplay" && o.keys.some((k) => k.start > key.end && k.start < key.end + 400))?.keys.some((k) => k.name === "disableOnInteraction" && valueAfter(masked, k.end) === "false");
-				out.push({
-					start: key.start,
-					end: key.end,
-					what: "자동재생 슬라이드",
-					extra: noInteract ? "disableOnInteraction: false라 사용자가 조작해도 계속 넘어감" : void 0
-				});
-			}
-			if (obj.scope.startsWith("gsap")) {
-				const key = obj.keys.find((k) => k.name === "repeat");
-				if (key && valueAfter(masked, key.end) === "-1") out.push({
-					start: key.start,
-					end: key.end,
-					what: "끝없이 반복하는 애니메이션(repeat: -1)"
-				});
-			}
-		}
-	}
-	for (const m of masked.matchAll(/\bsetInterval\s*\(/g)) {
-		const around = masked.slice(Math.max(0, m.index - 300), m.index + 200);
-		if (/(?<!sc)roll|slide|ticker|carousel|banner|rotat|marquee/i.test(around)) out.push({
-			start: m.index,
-			end: m.index + 11,
-			what: "자동으로 넘어가는 롤링(setInterval)"
-		});
-	}
-	for (const m of text.matchAll(/<video\b[^>]*\bautoplay\b[^>]*>/gi)) {
-		if (/\bcontrols\b/i.test(m[0])) continue;
-		const at = m.index + m[0].search(/autoplay/i);
-		out.push({
-			start: at,
-			end: at + 8,
-			what: "자동재생 동영상(controls 없음)"
-		});
-	}
-	return out;
-}
-/** 자동으로 움직이는데 사용자가 멈출 수단 없음 (AI 60파일 중 15건 · 10건 해당). 버튼이 다른 파일에 있을 수 있어서 info */
-function motionStop(text, masked, withStrings) {
-	const list = motions(text, masked);
-	if (!list.length || hasPauseControl(text, masked, withStrings)) return [];
-	return list.map((m) => ({
-		start: m.start,
-		end: m.end,
-		severity: "info",
-		code: "a11y-motion-stop",
-		message: `${m.what}에 정지 · 재생 버튼 없음${m.extra ? `. ${m.extra}` : ""}. 마우스 올림 · OS 설정(reduced-motion)만으로는 부족, 키보드 · 스크린리더 사용자도 멈출 수 있어야 함 (KWCAG 정지 기능 제공 · WCAG 2.2.2)`,
-		docsUrl: PAUSE_STOP_HIDE
-	}));
-}
-/**
-* 파일 전체 접근성 검사. text는 원래 글자(마크업의 <button> · <video>용), script는 코드 부분
-* (마크업이면 scriptOnly 결과, 위치는 같음). 코드 판단은 script를 mask한 글자로
-*/
-function a11yFindings(text, script = text) {
-	return motionStop(text, mask(script), mask(script, true));
-}
-var builtin_types_default = { swiper: /* @__PURE__ */ JSON.parse("{\"6\":{\"version\":\"6.8.4\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"freeModeMinimumVelocity\",\"freeModeMomentum\",\"freeModeMomentumBounce\",\"freeModeMomentumBounceRatio\",\"freeModeMomentumRatio\",\"freeModeMomentumVelocityRatio\",\"freeModeSticky\",\"grabCursor\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"keyboard\",\"lazy\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopAdditionalSlides\",\"loopFillGroupWithBlank\",\"loopPreventsSlide\",\"loopedSlides\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"pagination\",\"parallax\",\"passiveListeners\",\"preloadImages\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideBlankClass\",\"slideClass\",\"slideDuplicateActiveClass\",\"slideDuplicateClass\",\"slideDuplicateNextClass\",\"slideDuplicatePrevClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerColumn\",\"slidesPerColumnFill\",\"slidesPerGroup\",\"slidesPerGroupSkip\",\"slidesPerView\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnImagesReady\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"watchSlidesVisibility\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"slideLabelMessage\",\"slideRole\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"slideShadows\",\"stretch\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\"],\"swiper.hashNavigation\":[\"replaceState\",\"watchState\"],\"swiper.history\":[\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\"],\"swiper.lazy\":[\"checkInView\",\"elementClass\",\"loadOnTransitionStart\",\"loadPrevNext\",\"loadPrevNextAmount\",\"loadedClass\",\"loadingClass\",\"preloaderClass\",\"scrollingElement\"],\"swiper.mousewheel\":[\"eventsTarget\",\"forceToAxis\",\"invert\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"disabledClass\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"modifierClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"hide\",\"lockClass\",\"snapOnRelease\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\"],\"swiper.zoom\":[\"containerClass\",\"maxRatio\",\"minRatio\",\"toggle\",\"zoomedSlideClass\"]}},\"7\":{\"version\":\"7.4.1\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"keyboard\",\"lazy\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopAdditionalSlides\",\"loopFillGroupWithBlank\",\"loopPreventsSlide\",\"loopedSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"pagination\",\"parallax\",\"passiveListeners\",\"preloadImages\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideBlankClass\",\"slideClass\",\"slideDuplicateActiveClass\",\"slideDuplicateClass\",\"slideDuplicateNextClass\",\"slideDuplicatePrevClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnImagesReady\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"slideLabelMessage\",\"slideRole\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\",\"transformEl\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\",\"transformEl\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\",\"transformEl\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\",\"transformEl\"],\"swiper.cardsEffect\":[\"slideShadows\",\"transformEl\"],\"swiper.hashNavigation\":[\"replaceState\",\"watchState\"],\"swiper.history\":[\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\"],\"swiper.lazy\":[\"checkInView\",\"elementClass\",\"loadOnTransitionStart\",\"loadPrevNext\",\"loadPrevNextAmount\",\"loadedClass\",\"loadingClass\",\"preloaderClass\",\"scrollingElement\"],\"swiper.mousewheel\":[\"eventsTarget\",\"forceToAxis\",\"invert\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"disabledClass\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"hide\",\"lockClass\",\"snapOnRelease\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\"],\"swiper.zoom\":[\"containerClass\",\"maxRatio\",\"minRatio\",\"toggle\",\"zoomedSlideClass\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"]}},\"8\":{\"version\":\"8.4.7\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"keyboard\",\"lazy\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopAdditionalSlides\",\"loopFillGroupWithBlank\",\"loopPreventsSlide\",\"loopedSlides\",\"loopedSlidesLimit\",\"maxBackfaceHiddenSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"pagination\",\"parallax\",\"passiveListeners\",\"preloadImages\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideBlankClass\",\"slideClass\",\"slideDuplicateActiveClass\",\"slideDuplicateClass\",\"slideDuplicateNextClass\",\"slideDuplicatePrevClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnImagesReady\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"id\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"slideLabelMessage\",\"slideRole\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\",\"transformEl\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\",\"transformEl\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\",\"transformEl\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\",\"transformEl\"],\"swiper.cardsEffect\":[\"perSlideOffset\",\"perSlideRotate\",\"rotate\",\"slideShadows\",\"transformEl\"],\"swiper.hashNavigation\":[\"replaceState\",\"watchState\"],\"swiper.history\":[\"enabled\",\"keepQuery\",\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\"],\"swiper.lazy\":[\"checkInView\",\"elementClass\",\"enabled\",\"loadOnTransitionStart\",\"loadPrevNext\",\"loadPrevNextAmount\",\"loadedClass\",\"loadingClass\",\"preloaderClass\",\"scrollingElement\"],\"swiper.mousewheel\":[\"eventsTarget\",\"forceToAxis\",\"invert\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"disabledClass\",\"enabled\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"navigationDisabledClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"enabled\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"paginationDisabledClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"enabled\",\"hide\",\"horizontalClass\",\"lockClass\",\"scrollbarDisabledClass\",\"snapOnRelease\",\"verticalClass\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\"],\"swiper.zoom\":[\"containerClass\",\"maxRatio\",\"minRatio\",\"toggle\",\"zoomedSlideClass\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"]}},\"9\":{\"version\":\"9.4.1\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"injectStyles\",\"injectStylesUrls\",\"keyboard\",\"lazyPreloadPrevNext\",\"lazyPreloaderClass\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopPreventsSliding\",\"loopedSlides\",\"maxBackfaceHiddenSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"oneWayMovement\",\"pagination\",\"parallax\",\"passiveListeners\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"id\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"slideLabelMessage\",\"slideRole\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\"],\"swiper.cardsEffect\":[\"perSlideOffset\",\"perSlideRotate\",\"rotate\",\"slideShadows\"],\"swiper.hashNavigation\":[\"getSlideIndex\",\"replaceState\",\"watchState\"],\"swiper.history\":[\"enabled\",\"keepQuery\",\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\"],\"swiper.mousewheel\":[\"eventsTarget\",\"forceToAxis\",\"invert\",\"noMousewheelClass\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"disabledClass\",\"enabled\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"navigationDisabledClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"enabled\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"paginationDisabledClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"enabled\",\"hide\",\"horizontalClass\",\"lockClass\",\"scrollbarDisabledClass\",\"snapOnRelease\",\"verticalClass\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\"],\"swiper.zoom\":[\"containerClass\",\"maxRatio\",\"minRatio\",\"toggle\",\"zoomedSlideClass\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"]}},\"10\":{\"version\":\"10.3.1\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"injectStyles\",\"injectStylesUrls\",\"keyboard\",\"lazyPreloadPrevNext\",\"lazyPreloaderClass\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopPreventsSliding\",\"loopedSlides\",\"maxBackfaceHiddenSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"oneWayMovement\",\"pagination\",\"parallax\",\"passiveListeners\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"id\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"slideLabelMessage\",\"slideRole\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\"],\"swiper.cardsEffect\":[\"perSlideOffset\",\"perSlideRotate\",\"rotate\",\"slideShadows\"],\"swiper.hashNavigation\":[\"getSlideIndex\",\"replaceState\",\"watchState\"],\"swiper.history\":[\"enabled\",\"keepQuery\",\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\"],\"swiper.mousewheel\":[\"eventsTarget\",\"forceToAxis\",\"invert\",\"noMousewheelClass\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"disabledClass\",\"enabled\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"navigationDisabledClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"enabled\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"paginationDisabledClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"enabled\",\"hide\",\"horizontalClass\",\"lockClass\",\"scrollbarDisabledClass\",\"snapOnRelease\",\"verticalClass\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\"],\"swiper.zoom\":[\"containerClass\",\"maxRatio\",\"minRatio\",\"toggle\",\"zoomedSlideClass\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"]}},\"11\":{\"version\":\"11.2.10\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"eventsPrefix\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"injectStyles\",\"injectStylesUrls\",\"keyboard\",\"lazyPreloadPrevNext\",\"lazyPreloaderClass\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopAddBlankSlides\",\"loopAdditionalSlides\",\"loopPreventsSliding\",\"maxBackfaceHiddenSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"oneWayMovement\",\"pagination\",\"parallax\",\"passiveListeners\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideBlankClass\",\"slideClass\",\"slideFullyVisibleClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"swiperElementNodeName\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRole\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"id\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"scrollOnFocus\",\"slideLabelMessage\",\"slideRole\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\"],\"swiper.cardsEffect\":[\"perSlideOffset\",\"perSlideRotate\",\"rotate\",\"slideShadows\"],\"swiper.hashNavigation\":[\"getSlideIndex\",\"replaceState\",\"watchState\"],\"swiper.history\":[\"enabled\",\"keepQuery\",\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\"],\"swiper.mousewheel\":[\"enabled\",\"eventsTarget\",\"forceToAxis\",\"invert\",\"noMousewheelClass\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"disabledClass\",\"enabled\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"navigationDisabledClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"enabled\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"paginationDisabledClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"enabled\",\"hide\",\"horizontalClass\",\"lockClass\",\"scrollbarDisabledClass\",\"snapOnRelease\",\"verticalClass\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\"],\"swiper.zoom\":[\"containerClass\",\"limitToOriginalSize\",\"maxRatio\",\"minRatio\",\"panOnMouseMove\",\"toggle\",\"zoomedSlideClass\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"]}},\"12\":{\"version\":\"12.2.0\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"eventsPrefix\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"injectStyles\",\"injectStylesUrls\",\"keyboard\",\"lazyPreloadPrevNext\",\"lazyPreloaderClass\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopAddBlankSlides\",\"loopAdditionalSlides\",\"loopPreventsSliding\",\"maxBackfaceHiddenSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"oneWayMovement\",\"pagination\",\"parallax\",\"passiveListeners\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideBlankClass\",\"slideClass\",\"slideFullyVisibleClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"snapToSlideEdge\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"swiperElementNodeName\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRole\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"id\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"scrollOnFocus\",\"slideLabelMessage\",\"slideRole\",\"wrapperLiveRegion\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\"],\"swiper.cardsEffect\":[\"perSlideOffset\",\"perSlideRotate\",\"rotate\",\"slideShadows\"],\"swiper.hashNavigation\":[\"getSlideIndex\",\"replaceState\",\"watchState\"],\"swiper.history\":[\"enabled\",\"keepQuery\",\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\",\"speed\"],\"swiper.mousewheel\":[\"enabled\",\"eventsTarget\",\"forceToAxis\",\"invert\",\"noMousewheelClass\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"addIcons\",\"disabledClass\",\"enabled\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"navigationDisabledClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"enabled\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"paginationDisabledClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"enabled\",\"hide\",\"horizontalClass\",\"lockClass\",\"scrollbarDisabledClass\",\"snapOnRelease\",\"verticalClass\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\",\"slidesPerViewAutoSlideSize\"],\"swiper.zoom\":[\"containerClass\",\"limitToOriginalSize\",\"maxRatio\",\"minRatio\",\"panOnMouseMove\",\"toggle\",\"zoomedSlideClass\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"]}},\"14\":{\"version\":\"14.5.0\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"_loopSwapReset\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"eventsPrefix\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"injectStyles\",\"injectStylesUrls\",\"keyboard\",\"lazyPreload\",\"lazyPreloadPrevNext\",\"lazyPreloaderClass\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopAddBlankSlides\",\"loopAdditionalSlides\",\"loopPreventsSliding\",\"maxBackfaceHiddenSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"oneWayMovement\",\"pagination\",\"parallax\",\"passiveListeners\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideBlankClass\",\"slideClass\",\"slideFullyVisibleClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"snapToSlideEdge\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"swiperElementNodeName\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRole\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"id\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"scrollOnFocus\",\"slideLabelMessage\",\"slideRole\",\"wrapperLiveRegion\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"enabled\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.cardsEffect\":[\"perSlideOffset\",\"perSlideRotate\",\"rotate\",\"slideShadows\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\",\"mode\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"],\"swiper.hashNavigation\":[\"enabled\",\"getSlideIndex\",\"replaceState\",\"watchState\"],\"swiper.history\":[\"enabled\",\"keepQuery\",\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\",\"speed\"],\"swiper.mousewheel\":[\"enabled\",\"eventsTarget\",\"forceToAxis\",\"invert\",\"noMousewheelClass\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"addIcons\",\"disabledClass\",\"enabled\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"navigationDisabledClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"enabled\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"paginationDisabledClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"enabled\",\"hide\",\"horizontalClass\",\"lockClass\",\"scrollbarDisabledClass\",\"snapOnRelease\",\"verticalClass\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\",\"slidesPerViewAutoSlideSize\"],\"swiper.zoom\":[\"containerClass\",\"enabled\",\"limitToOriginalSize\",\"maxRatio\",\"minRatio\",\"panOnMouseMove\",\"toggle\",\"zoomedSlideClass\"]}}}") };
 // ../src/data/legacy.ts
 /** 핸들러 함수가 바로 오는 인자: function · async · (a) => · a => · 함수 이름 하나 */
 var HANDLER = String.raw`(?=function\b|async\b|\([^()]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>|[A-Za-z_$][\w$.]*\s*\))`;
@@ -6324,6 +6159,146 @@ var legacyRules = [
 		docsUrl: "https://sass-lang.com/documentation/breaking-changes/color-functions/#single-channel-adjustment-functions"
 	}
 ];
+// src/options.ts
+/** 옵션이 아닌 type (insert.ts의 NOT_OPTION과 같은 뜻) */
+var NOT_OPTION = /* @__PURE__ */ new Set([
+	"method",
+	"hook",
+	"event",
+	"plugin",
+	"info",
+	"component"
+]);
+/** 옵션이 아니라 인스턴스 속성: swiper.realIndex */
+var INSTANCE = /* @__PURE__ */ new Set([
+	"swiper",
+	"lenis",
+	"tl",
+	"gsap"
+]);
+/** "autoplay.delay" · "init: false" · "prevent: (node) => boolean" → 키 이름만 */
+var PIECE = /^([A-Za-z_$][\w$]*)(?:\.([A-Za-z_$][\w$]*))?(?:\s*:.*)?$/;
+function scopeOf(item, parent) {
+	if (item.category === "swiper") return parent ? `swiper.${parent}` : "swiper";
+	if (item.category === "gsap" && !parent) return item.group === "ScrollTrigger" ? "gsap.scrollTrigger" : "gsap";
+	if (item.category === "lenis" && !parent) return "lenis";
+}
+/** 데이터 한 줄 → 키 목록. 메서드 · 이벤트 · HTML 속성처럼 객체 키가 아닌 건 빈 배열 */
+function entriesOf(item) {
+	if (item.type !== void 0 && NOT_OPTION.has(item.type)) return [];
+	const pieces = item.name.split(" · ");
+	const types = item.type?.split(" · ");
+	const typeAt = (i) => types && types.length === pieces.length ? types[i] : item.type;
+	let prefix;
+	const out = [];
+	pieces.forEach((piece, i) => {
+		const m = PIECE.exec(piece.trim());
+		if (!m) return;
+		const [parent, key] = m[2] ? [m[1], m[2]] : [i > 0 ? prefix : void 0, m[1]];
+		if (i === 0) prefix = m[2] ? m[1] : void 0;
+		if (parent && INSTANCE.has(parent)) return;
+		const scope = scopeOf(item, parent);
+		if (!scope) return;
+		out.push({
+			scope,
+			key,
+			item,
+			type: typeAt(i),
+			def: pieces.length === 1 ? item.default : void 0
+		});
+	});
+	return out;
+}
+/** scope → 키 목록 (데이터 순서, 같은 키는 처음 것만: stagger와 "stagger: { each … }") */
+var OPTION_SCOPES = /* @__PURE__ */ new Map();
+for (const item of allItems) {
+	if (item.kind !== "option") continue;
+	for (const e of entriesOf(item)) {
+		const list = OPTION_SCOPES.get(e.scope) ?? [];
+		if (!list.some((x) => x.key === e.key)) list.push(e);
+		OPTION_SCOPES.set(e.scope, list);
+	}
+}
+// ../src/data/legacy-en.ts
+var callbackScope = (key) => `${key} was removed. Use callbackScope or .bind() on the function`;
+var LEGACY_EN = {
+	"gsap-tweenmax-call": "Use gsap instead of TweenMax or TweenLite",
+	"gsap-timeline-new": "Use gsap.timeline() instead of new TimelineMax()",
+	"gsap-old-class": "Use gsap or gsap.timeline() instead of legacy classes such as TweenMax and TimelineMax",
+	"gsap-ease": "Use a string such as \"power3.inOut\" instead of Power3.easeInOut",
+	"gsap-ease-linear": "Use \"none\" instead of Linear.easeNone",
+	"gsap-stagger-methods": "Use the tween's stagger property. The old methods return a timeline, not an array",
+	"gsap-cycle": "Use gsap.utils.wrap() instead of cycle",
+	"gsap-classname": "className tweens were removed. Animate the properties directly, or call classList.add() in onComplete",
+	"gsap-onStartScope": callbackScope("onStartScope"),
+	"gsap-onUpdateScope": callbackScope("onUpdateScope"),
+	"gsap-onCompleteScope": callbackScope("onCompleteScope"),
+	"gsap-onReverseCompleteScope": callbackScope("onReverseCompleteScope"),
+	"gsap-throwprops": "ThrowPropsPlugin is now InertiaPlugin",
+	"gsap-bezier-plugin": "Use MotionPathPlugin instead of BezierPlugin",
+	"gsap-bezier-key": "Use motionPath (MotionPathPlugin) instead of bezier",
+	"gsap-add-callback": "Use .call() instead of timeline.addCallback() (argument order differs)",
+	"gsap-gstransform": "Use gsap.getProperty() instead of _gsTransform",
+	"swiper-watch-visibility": "Merged into watchSlidesProgress; use that instead",
+	"swiper-slides-per-column": "Moved to the Grid module; use grid: { rows }",
+	"swiper-lazy": "Lazy loading is now part of core (v9 migration guide)",
+	"swiper-modules-import": "Import modules from \"swiper/modules\"",
+	"swiper-looped-slides": "loopedSlides was removed. If loop breaks, use loopAdditionalSlides",
+	"swiper-container-class": "Rename the outer class swiper-container to swiper (swiper-wrapper and swiper-slide are unchanged)",
+	"swiper-scss-import": "SCSS styles are gone; import swiper/css instead",
+	"lenis-package": "Package renamed to \"lenis\"",
+	"lenis-react-package": "Package renamed to \"lenis/react\"",
+	"lenis-wheel-events-target": "Use eventsTarget instead of wheelEventsTarget",
+	"lenis-naive-dimensions": "Renamed to naiveDimensions",
+	"jquery-bind": "Use .on() instead of .bind()",
+	"jquery-unbind": "Use .off() instead of .unbind()",
+	"jquery-delegate": "Use .on() instead of .delegate() (argument order differs: events, selector, handler)",
+	"jquery-undelegate": "Use .off() instead of .undelegate()",
+	"jquery-live": "Use .on() and .off() instead of .live() and .die()",
+	"jquery-and-self": "Use .addBack() instead of .andSelf()",
+	"jquery-size": "Use .length instead of .size()",
+	"jquery-load-shorthand": "Use .on(\"load\", handler); the event shorthand is gone",
+	"jquery-event-shorthand": "Use .on(\"click\", handler) instead of shorthands such as .click(handler)",
+	"jquery-hover": "Use .on(\"mouseenter\", …).on(\"mouseleave\", …) instead of .hover()",
+	"jquery-is-array": "Use Array.isArray()",
+	"jquery-parse-json": "Use JSON.parse()",
+	"jquery-now": "Use Date.now()",
+	"jquery-trim": "Use String.prototype.trim()",
+	"jquery-is-function": "Use typeof x === \"function\"",
+	"jquery-proxy": "Use Function.prototype.bind()",
+	"jquery-unique": "Use jQuery.uniqueSort()",
+	"jquery-is-numeric": "Use Number.isFinite() or your own check",
+	"jquery-is-window": "Use obj != null && obj === obj.window",
+	"jquery-type": "Use typeof for primitives, Array.isArray() for arrays, instanceof for objects",
+	"jquery-node-name": "Use element.nodeName.toLowerCase()",
+	"jquery-camel-case": "No replacement (undocumented internal API)",
+	"jquery-css-props": "No replacement (supported browsers need no prefixes)",
+	"jquery-fx-interval": "No replacement (no longer needed)",
+	"jquery-toggle-class-boolean": "The boolean-only and no-argument forms were removed. Pass the class names to toggle",
+	"jquery-position-selector": "Use the .eq() or .first() methods instead of jQuery-only selectors such as :eq() and :first",
+	"react-dom-render": "Use createRoot(el).render(<App />) (react-dom/client)",
+	"react-dom-render-import": "Use createRoot or hydrateRoot from react-dom/client instead of render or hydrate",
+	"react-dom-hydrate": "Use hydrateRoot() (react-dom/client)",
+	"react-unmount": "Use root.unmount()",
+	"react-find-dom-node": "Use a DOM ref (useRef)",
+	"react-prop-types": "propTypes checks were removed (silently ignored). Use TypeScript types",
+	"react-default-props": "defaultProps on function components was removed. Use default parameters ({ size = 16 })",
+	"react-legacy-context": "Legacy Context was removed. Use createContext()",
+	"react-string-ref": "String refs were removed. Use useRef() or a ref callback",
+	"react-create-factory": "createFactory was removed. Use JSX",
+	"react-test-utils": "Import act from \"react\"",
+	"react-forward-ref": "forwardRef is unnecessary since React 19; accept ref as a prop (to be deprecated later)",
+	"sass-import": "Use @use or @forward instead of @import (removal planned in Dart Sass 3.0)",
+	"sass-map-get": "Use map.get() instead of the global map-get() (requires @use \"sass:map\")",
+	"sass-map-merge": "Use map.merge() instead of the global map-merge() (requires @use \"sass:map\")",
+	"sass-map-has-key": "Use map.has-key() instead of the global map-has-key() (requires @use \"sass:map\")",
+	"sass-color-functions": "Use color.scale() or color.adjust() (@use \"sass:color\"; removal planned in Dart Sass 2.0)"
+};
+// src/messages.ts
+var lang = "ko";
+var isEnglish = () => lang === "en";
+/** 지금 언어 쪽 글자 */
+var tr = (ko, en) => lang === "en" ? en : ko;
 // src/lint.ts
 var LIB_LABEL = {
 	swiper: "Swiper",
@@ -6347,6 +6322,12 @@ var STATUS_TEXT = {
 	deprecated: "부터 deprecated",
 	legacy: "부터 옛 문법"
 };
+var STATUS_EN = {
+	removed: "Removed in",
+	deprecated: "Deprecated since",
+	legacy: "Legacy syntax since"
+};
+var replaceTitle = (to) => tr(`${to}(으)로 바꾸기`, `Replace with '${to}'`);
 var libOfScope = (scope) => scope.split(".")[0];
 /** 규칙이 이 파일 · 버전에 해당하는지 */
 function applies(rule, env, text) {
@@ -6363,11 +6344,11 @@ function ruleFinding(rule, start, end, fixText, env) {
 		end,
 		severity: status === "legacy" ? "info" : "warning",
 		code: rule.id,
-		message: `${LIB_LABEL[rule.library]} ${since}${STATUS_TEXT[status]}: ${rule.message}`,
+		message: isEnglish() ? `${STATUS_EN[status]} ${LIB_LABEL[rule.library]} ${since}: ${LEGACY_EN[rule.id]}` : `${LIB_LABEL[rule.library]} ${since}${STATUS_TEXT[status]}: ${rule.message}`,
 		deprecated: status !== "removed",
 		docsUrl: rule.docsUrl,
 		fix: fixText === void 0 ? void 0 : {
-			title: `${fixText}(으)로 바꾸기`,
+			title: replaceTitle(fixText),
 			text: fixText
 		}
 	};
@@ -6476,9 +6457,9 @@ function keyFindings(text, env) {
 				end: key.end,
 				severity: "info",
 				code: "typo",
-				message: `${LIB_LABEL[lib]} 옵션 ${near}의 오타? (설치된 타입을 못 읽어서 keydocs 데이터 기준)`,
+				message: tr(`${LIB_LABEL[lib]} 옵션 ${near}의 오타? (설치된 타입을 못 읽어서 keydocs 데이터 기준)`, `Possible typo. Did you mean '${near}'? (based on keydocs data; installed ${LIB_LABEL[lib]} types could not be read)`),
 				fix: {
-					title: `${near}(으)로 바꾸기`,
+					title: replaceTitle(near),
 					text: near
 				}
 			});
@@ -6495,7 +6476,7 @@ function versionFinding(e, key, lib, installed) {
 		end: key.end,
 		severity: "warning",
 		code: "version",
-		message: `설치된 ${LIB_LABEL[lib]} ${installed}에 없는 옵션 (${since}부터)`,
+		message: tr(`설치된 ${LIB_LABEL[lib]} ${installed}에 없는 옵션 (${since}부터)`, `Not available in the installed ${LIB_LABEL[lib]} ${installed} (added in ${since})`),
 		docsUrl: e.item.docsUrl
 	};
 }
@@ -6509,15 +6490,16 @@ function unknownFinding(key, scope, lib, installed, typed, note) {
 		code: "unknown-option",
 		message: `${note.label} (${later})`
 	};
-	const what = note ? note.label : `설치된 ${LIB_LABEL[lib]}${installed ? ` ${installed}` : ""} 타입에 없는 옵션`;
+	const name = `${LIB_LABEL[lib]}${installed ? ` ${installed}` : ""}`;
+	const what = note ? note.label : tr(`설치된 ${name} 타입에 없는 옵션`, `Option not found in the installed ${name} types`);
 	return {
 		start: key.start,
 		end: key.end,
 		severity: note?.severity ?? "warning",
 		code: "unknown-option",
-		message: `${what}${near ? `. ${near}의 오타?` : ""}`,
+		message: `${what}${near ? tr(`. ${near}의 오타?`, `. Did you mean '${near}'?`) : ""}`,
 		fix: near ? {
-			title: `${near}(으)로 바꾸기`,
+			title: replaceTitle(near),
 			text: near
 		} : void 0
 	};
@@ -6539,8 +6521,152 @@ function scriptOnly(text) {
 	return out + blankOut(text.slice(at));
 }
 var blankOut = (s) => s.replace(/[^\n]/g, " ");
+// src/a11y.ts
+var A11Y_RULE_IDS = ["a11y-motion-stop"];
+/** WCAG 2.2.2 Pause, Stop, Hide (KWCAG "정지 기능 제공"과 같은 내용) */
+var PAUSE_STOP_HIDE = "https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html";
+/** 객체 키 뒤 값의 첫 단어 (autoplay: false → "false", autoplay: { … } → "{", repeat: -1 → "-1") */
+function valueAfter(masked, end) {
+	return /^\s*:\s*(-?[\w$.]+|\{)/.exec(masked.slice(end))?.[1] ?? "";
+}
+/** 정지 · 재생 버튼 글자 (버튼 안 글자 · aria-label · title) */
+var PAUSE_WORD = /정지|일시\s*정지|멈춤|재생|\bpause\b|\bstop\b|\bplay\b/i;
+/** 멈추는 호출 */
+var STOP_CALL = /\.\s*(?:autoplay\s*\.\s*(?:stop|pause)|pause|stop|stopAuto)\s*\(|\bclearInterval\s*\(/g;
+/** Slick 정지는 문자열 메서드 이름이라 문자열을 남긴 글자에서: $(el).slick('slickPause') (kenwheeler.github.io/slick Methods) */
+var SLICK_PAUSE = /\.slick\([^;]{0,120}?["']slickPause["']/g;
+/**
+* 사용자가 직접 멈출 수단이 있는지.
+* - 정지 · 재생 버튼(<button> 글자 · aria-label · title)
+* - click 처리 안에서 멈추는 호출
+* mouseenter · focusin · prefers-reduced-motion 안에서만 멈추는 건 아님 (마우스 · OS 설정 사용자만)
+*/
+function hasPauseControl(text, masked, withStrings) {
+	for (const m of text.matchAll(/<(button|a)\b([^>]*)>([\s\S]*?)<\/\1>/gi)) {
+		const attr = (name) => new RegExp(`${name}\\s*=\\s*["']([^"']*)`, "i").exec(m[2])?.[1];
+		const alts = [...m[3].matchAll(/<img\b[^>]*\balt\s*=\s*["']([^"']*)/gi)].map((x) => x[1]).join(" ");
+		const label = `${attr("aria-label") ?? ""} ${attr("title") ?? ""} ${m[3].replace(/<[^>]+>/g, "")} ${alts}`;
+		if (PAUSE_WORD.test(label)) return true;
+		if (/\bonclick\s*=\s*["'][^"']*\.(?:pause|stop|stopAuto)\s*\(/i.test(m[2])) return true;
+	}
+	if (/aria-label=\{[^}]*(?:정지|일시정지|재생|pause|play)/i.test(text)) return true;
+	const stops = [...masked.matchAll(STOP_CALL), ...withStrings.matchAll(SLICK_PAUSE)];
+	if (!stops.length) return false;
+	for (const m of stops) {
+		const last = [...withStrings.slice(Math.max(0, m.index - 400), m.index).matchAll(/\b(click|onclick|onClick|mouseenter|mouseover|mouseleave|focusin|focus|hover|matches|change)\b/g)].at(-1)?.[1];
+		if (last === "click" || last === "onclick" || last === "onClick") return true;
+	}
+	return /(?:['"][^'"]*(?:play|stop|pause|toggle)[^'"]*['"]\s*\)|\b\w*(?:play|stop|pause|toggle)\w*)\s*\.\s*(?:on\(\s*['"]click|click\(|addEventListener\(\s*['"]click|onclick\s*=)/i.test(withStrings);
+}
+/**
+* Swiper 인스턴스를 다른 함수에 넘기는지 (on: { init() { swiperOption(".sel", this) } }).
+* 다른 파일의 공통 함수가 정지 버튼을 붙이는 구조라 이 파일만 보고는 판단 못 함 → 안 띄움
+*/
+var HANDS_OFF_SWIPER = /\binit\s*(?::\s*function\s*)?\([^)]*\)\s*\{[^}]*\b\w+\s*\([^)]*\bthis\b/;
+/** 짝 맞는 } 위치 (masked 글자라 문자열 · 주석 속 괄호는 없음) */
+function closeOf$1(src, open) {
+	let depth = 0;
+	for (let i = open; i < src.length; i++) if (src[i] === "{") depth++;
+	else if (src[i] === "}" && --depth === 0) return i;
+	return -1;
+}
+/** 자동으로 움직이는 것들의 위치 (Swiper autoplay · GSAP repeat: -1 · 롤링 setInterval · <video autoplay>) */
+function motions(text, masked) {
+	const out = [];
+	if (/swiper/i.test(text) || /gsap|TweenMax|TimelineMax/.test(text)) {
+		const known = (scope) => OPTION_SCOPES.has(scope) || scope === "swiper" || scope === "swiper.autoplay";
+		const objs = scanObjects(masked, known);
+		for (const obj of objs) {
+			if (obj.scope === "swiper" && !HANDS_OFF_SWIPER.test(masked)) {
+				const key = obj.keys.find((k) => k.name === "autoplay");
+				if (!key || valueAfter(masked, key.end) === "false") continue;
+				const noInteract = objs.find((o) => o.scope === "swiper.autoplay" && o.keys.some((k) => k.start > key.end && k.start < key.end + 400))?.keys.some((k) => k.name === "disableOnInteraction" && valueAfter(masked, k.end) === "false");
+				out.push({
+					start: key.start,
+					end: key.end,
+					what: tr("자동재생 슬라이드", "Autoplaying slider"),
+					extra: noInteract ? tr("disableOnInteraction: false라 사용자가 조작해도 계속 넘어감", "disableOnInteraction: false keeps it moving after user interaction") : void 0
+				});
+			}
+			if (obj.scope.startsWith("gsap")) {
+				const key = obj.keys.find((k) => k.name === "repeat");
+				if (key && valueAfter(masked, key.end) === "-1") out.push({
+					start: key.start,
+					end: key.end,
+					what: tr("끝없이 반복하는 애니메이션(repeat: -1)", "Endlessly repeating animation (repeat: -1)")
+				});
+			}
+		}
+	}
+	for (const call of masked.matchAll(/\.(slick|bxSlider)\s*\(\s*\{/g)) {
+		const open = call.index + call[0].length - 1;
+		const close = closeOf$1(masked, open);
+		const body = masked.slice(open, close < 0 ? masked.length : close);
+		if (call[1] === "slick") {
+			const key = /\bautoplay\s*:\s*true\b/.exec(body);
+			if (key) out.push({
+				start: open + key.index,
+				end: open + key.index + 8,
+				what: tr("자동재생 슬라이드(Slick)", "Autoplaying slider (Slick)"),
+				extra: tr("pauseOnHover · pauseOnFocus는 마우스 · 포커스가 있을 때만 잠깐 멈춤", "pauseOnHover and pauseOnFocus only pause while hovered or focused")
+			});
+		} else {
+			const key = /\bauto\s*:\s*true\b/.exec(body);
+			if (key && !/\bautoControls\s*:\s*true\b/.test(body) && !/\bautoStart\s*:\s*false\b/.test(body)) out.push({
+				start: open + key.index,
+				end: open + key.index + 4,
+				what: tr("자동재생 슬라이드(bxSlider)", "Autoplaying slider (bxSlider)"),
+				extra: tr("autoControls: true면 시작 · 정지 버튼이 생김", "autoControls: true adds start and stop buttons")
+			});
+		}
+	}
+	for (const m of masked.matchAll(/\bsetInterval\s*\(/g)) {
+		let from = Math.max(0, m.index - 300);
+		let to = Math.min(masked.length, m.index + 200);
+		while (from > 0 && /\w/.test(masked[from - 1])) from--;
+		while (to < masked.length && /\w/.test(masked[to])) to++;
+		const around = masked.slice(from, to);
+		if (/(?<!sc)roll|slide(?!down|up|toggle)|ticker|carousel|banner|rotat|marquee/i.test(around)) out.push({
+			start: m.index,
+			end: m.index + 11,
+			what: tr("자동으로 넘어가는 롤링(setInterval)", "Auto-rotating content (setInterval)")
+		});
+	}
+	const markup = text.replace(/<!--[\s\S]*?-->/g, (c) => c.replace(/[^\n]/g, " "));
+	for (const m of markup.matchAll(/<video\b[^>]*\bautoplay\b[^>]*>/gi)) {
+		if (/\bcontrols\b/i.test(m[0])) continue;
+		const at = m.index + m[0].search(/autoplay/i);
+		out.push({
+			start: at,
+			end: at + 8,
+			what: tr("자동재생 동영상(controls 없음)", "Autoplaying video (no controls)")
+		});
+	}
+	return out;
+}
+/** 자동으로 움직이는데 사용자가 멈출 수단 없음 (AI 60파일 중 15건 · 10건 해당). 버튼이 다른 파일에 있을 수 있어서 info */
+function motionStop(text, masked, withStrings, included) {
+	const list = motions(text, masked);
+	if (!list.length || hasPauseControl(text, masked, withStrings)) return [];
+	if (included.some((t) => hasPauseControl(t, mask(scriptOnly(t)), mask(scriptOnly(t), true)))) return [];
+	return list.map((m) => ({
+		start: m.start,
+		end: m.end,
+		severity: "info",
+		code: "a11y-motion-stop",
+		message: tr(`${m.what}에 정지 · 재생 버튼 없음${m.extra ? `. ${m.extra}` : ""}. 마우스 올림 · OS 설정(reduced-motion)만으로는 부족, 키보드 · 스크린리더 사용자도 멈출 수 있어야 함 (KWCAG 정지 기능 제공 · WCAG 2.2.2)`, `${m.what} has no pause/play control${m.extra ? `. ${m.extra}` : ""}. Keyboard and screen reader users need a way to stop it (WCAG 2.2.2)`),
+		docsUrl: PAUSE_STOP_HIDE
+	}));
+}
+/**
+* 파일 전체 접근성 검사. text는 원래 글자(마크업의 <button> · <video>용), script는 코드 부분
+* (마크업이면 scriptOnly 결과, 위치는 같음). 코드 판단은 script를 mask한 글자로
+*/
+function a11yFindings(text, script = text, included = []) {
+	return motionStop(text, mask(script), mask(script, true), included);
+}
 // src/builtin.ts
-var TABLE = builtin_types_default;
+var TABLE = { swiper: /* @__PURE__ */ JSON.parse("{\"6\":{\"version\":\"6.8.4\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"freeModeMinimumVelocity\",\"freeModeMomentum\",\"freeModeMomentumBounce\",\"freeModeMomentumBounceRatio\",\"freeModeMomentumRatio\",\"freeModeMomentumVelocityRatio\",\"freeModeSticky\",\"grabCursor\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"keyboard\",\"lazy\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopAdditionalSlides\",\"loopFillGroupWithBlank\",\"loopPreventsSlide\",\"loopedSlides\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"pagination\",\"parallax\",\"passiveListeners\",\"preloadImages\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideBlankClass\",\"slideClass\",\"slideDuplicateActiveClass\",\"slideDuplicateClass\",\"slideDuplicateNextClass\",\"slideDuplicatePrevClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerColumn\",\"slidesPerColumnFill\",\"slidesPerGroup\",\"slidesPerGroupSkip\",\"slidesPerView\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnImagesReady\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"watchSlidesVisibility\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"slideLabelMessage\",\"slideRole\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"slideShadows\",\"stretch\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\"],\"swiper.hashNavigation\":[\"replaceState\",\"watchState\"],\"swiper.history\":[\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\"],\"swiper.lazy\":[\"checkInView\",\"elementClass\",\"loadOnTransitionStart\",\"loadPrevNext\",\"loadPrevNextAmount\",\"loadedClass\",\"loadingClass\",\"preloaderClass\",\"scrollingElement\"],\"swiper.mousewheel\":[\"eventsTarget\",\"forceToAxis\",\"invert\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"disabledClass\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"modifierClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"hide\",\"lockClass\",\"snapOnRelease\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\"],\"swiper.zoom\":[\"containerClass\",\"maxRatio\",\"minRatio\",\"toggle\",\"zoomedSlideClass\"]}},\"7\":{\"version\":\"7.4.1\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"keyboard\",\"lazy\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopAdditionalSlides\",\"loopFillGroupWithBlank\",\"loopPreventsSlide\",\"loopedSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"pagination\",\"parallax\",\"passiveListeners\",\"preloadImages\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideBlankClass\",\"slideClass\",\"slideDuplicateActiveClass\",\"slideDuplicateClass\",\"slideDuplicateNextClass\",\"slideDuplicatePrevClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnImagesReady\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"slideLabelMessage\",\"slideRole\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\",\"transformEl\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\",\"transformEl\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\",\"transformEl\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\",\"transformEl\"],\"swiper.cardsEffect\":[\"slideShadows\",\"transformEl\"],\"swiper.hashNavigation\":[\"replaceState\",\"watchState\"],\"swiper.history\":[\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\"],\"swiper.lazy\":[\"checkInView\",\"elementClass\",\"loadOnTransitionStart\",\"loadPrevNext\",\"loadPrevNextAmount\",\"loadedClass\",\"loadingClass\",\"preloaderClass\",\"scrollingElement\"],\"swiper.mousewheel\":[\"eventsTarget\",\"forceToAxis\",\"invert\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"disabledClass\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"hide\",\"lockClass\",\"snapOnRelease\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\"],\"swiper.zoom\":[\"containerClass\",\"maxRatio\",\"minRatio\",\"toggle\",\"zoomedSlideClass\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"]}},\"8\":{\"version\":\"8.4.7\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"keyboard\",\"lazy\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopAdditionalSlides\",\"loopFillGroupWithBlank\",\"loopPreventsSlide\",\"loopedSlides\",\"loopedSlidesLimit\",\"maxBackfaceHiddenSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"pagination\",\"parallax\",\"passiveListeners\",\"preloadImages\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideBlankClass\",\"slideClass\",\"slideDuplicateActiveClass\",\"slideDuplicateClass\",\"slideDuplicateNextClass\",\"slideDuplicatePrevClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnImagesReady\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"id\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"slideLabelMessage\",\"slideRole\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\",\"transformEl\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\",\"transformEl\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\",\"transformEl\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\",\"transformEl\"],\"swiper.cardsEffect\":[\"perSlideOffset\",\"perSlideRotate\",\"rotate\",\"slideShadows\",\"transformEl\"],\"swiper.hashNavigation\":[\"replaceState\",\"watchState\"],\"swiper.history\":[\"enabled\",\"keepQuery\",\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\"],\"swiper.lazy\":[\"checkInView\",\"elementClass\",\"enabled\",\"loadOnTransitionStart\",\"loadPrevNext\",\"loadPrevNextAmount\",\"loadedClass\",\"loadingClass\",\"preloaderClass\",\"scrollingElement\"],\"swiper.mousewheel\":[\"eventsTarget\",\"forceToAxis\",\"invert\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"disabledClass\",\"enabled\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"navigationDisabledClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"enabled\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"paginationDisabledClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"enabled\",\"hide\",\"horizontalClass\",\"lockClass\",\"scrollbarDisabledClass\",\"snapOnRelease\",\"verticalClass\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\"],\"swiper.zoom\":[\"containerClass\",\"maxRatio\",\"minRatio\",\"toggle\",\"zoomedSlideClass\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"]}},\"9\":{\"version\":\"9.4.1\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"injectStyles\",\"injectStylesUrls\",\"keyboard\",\"lazyPreloadPrevNext\",\"lazyPreloaderClass\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopPreventsSliding\",\"loopedSlides\",\"maxBackfaceHiddenSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"oneWayMovement\",\"pagination\",\"parallax\",\"passiveListeners\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"id\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"slideLabelMessage\",\"slideRole\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\"],\"swiper.cardsEffect\":[\"perSlideOffset\",\"perSlideRotate\",\"rotate\",\"slideShadows\"],\"swiper.hashNavigation\":[\"getSlideIndex\",\"replaceState\",\"watchState\"],\"swiper.history\":[\"enabled\",\"keepQuery\",\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\"],\"swiper.mousewheel\":[\"eventsTarget\",\"forceToAxis\",\"invert\",\"noMousewheelClass\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"disabledClass\",\"enabled\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"navigationDisabledClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"enabled\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"paginationDisabledClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"enabled\",\"hide\",\"horizontalClass\",\"lockClass\",\"scrollbarDisabledClass\",\"snapOnRelease\",\"verticalClass\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\"],\"swiper.zoom\":[\"containerClass\",\"maxRatio\",\"minRatio\",\"toggle\",\"zoomedSlideClass\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"]}},\"10\":{\"version\":\"10.3.1\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"injectStyles\",\"injectStylesUrls\",\"keyboard\",\"lazyPreloadPrevNext\",\"lazyPreloaderClass\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopPreventsSliding\",\"loopedSlides\",\"maxBackfaceHiddenSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"oneWayMovement\",\"pagination\",\"parallax\",\"passiveListeners\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"id\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"slideLabelMessage\",\"slideRole\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\"],\"swiper.cardsEffect\":[\"perSlideOffset\",\"perSlideRotate\",\"rotate\",\"slideShadows\"],\"swiper.hashNavigation\":[\"getSlideIndex\",\"replaceState\",\"watchState\"],\"swiper.history\":[\"enabled\",\"keepQuery\",\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\"],\"swiper.mousewheel\":[\"eventsTarget\",\"forceToAxis\",\"invert\",\"noMousewheelClass\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"disabledClass\",\"enabled\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"navigationDisabledClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"enabled\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"paginationDisabledClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"enabled\",\"hide\",\"horizontalClass\",\"lockClass\",\"scrollbarDisabledClass\",\"snapOnRelease\",\"verticalClass\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\"],\"swiper.zoom\":[\"containerClass\",\"maxRatio\",\"minRatio\",\"toggle\",\"zoomedSlideClass\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"]}},\"11\":{\"version\":\"11.2.10\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"eventsPrefix\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"injectStyles\",\"injectStylesUrls\",\"keyboard\",\"lazyPreloadPrevNext\",\"lazyPreloaderClass\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopAddBlankSlides\",\"loopAdditionalSlides\",\"loopPreventsSliding\",\"maxBackfaceHiddenSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"oneWayMovement\",\"pagination\",\"parallax\",\"passiveListeners\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideBlankClass\",\"slideClass\",\"slideFullyVisibleClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"swiperElementNodeName\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRole\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"id\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"scrollOnFocus\",\"slideLabelMessage\",\"slideRole\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\"],\"swiper.cardsEffect\":[\"perSlideOffset\",\"perSlideRotate\",\"rotate\",\"slideShadows\"],\"swiper.hashNavigation\":[\"getSlideIndex\",\"replaceState\",\"watchState\"],\"swiper.history\":[\"enabled\",\"keepQuery\",\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\"],\"swiper.mousewheel\":[\"enabled\",\"eventsTarget\",\"forceToAxis\",\"invert\",\"noMousewheelClass\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"disabledClass\",\"enabled\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"navigationDisabledClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"enabled\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"paginationDisabledClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"enabled\",\"hide\",\"horizontalClass\",\"lockClass\",\"scrollbarDisabledClass\",\"snapOnRelease\",\"verticalClass\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\"],\"swiper.zoom\":[\"containerClass\",\"limitToOriginalSize\",\"maxRatio\",\"minRatio\",\"panOnMouseMove\",\"toggle\",\"zoomedSlideClass\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"]}},\"12\":{\"version\":\"12.2.0\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"eventsPrefix\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"injectStyles\",\"injectStylesUrls\",\"keyboard\",\"lazyPreloadPrevNext\",\"lazyPreloaderClass\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopAddBlankSlides\",\"loopAdditionalSlides\",\"loopPreventsSliding\",\"maxBackfaceHiddenSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"oneWayMovement\",\"pagination\",\"parallax\",\"passiveListeners\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideBlankClass\",\"slideClass\",\"slideFullyVisibleClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"snapToSlideEdge\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"swiperElementNodeName\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRole\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"id\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"scrollOnFocus\",\"slideLabelMessage\",\"slideRole\",\"wrapperLiveRegion\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\"],\"swiper.cardsEffect\":[\"perSlideOffset\",\"perSlideRotate\",\"rotate\",\"slideShadows\"],\"swiper.hashNavigation\":[\"getSlideIndex\",\"replaceState\",\"watchState\"],\"swiper.history\":[\"enabled\",\"keepQuery\",\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\",\"speed\"],\"swiper.mousewheel\":[\"enabled\",\"eventsTarget\",\"forceToAxis\",\"invert\",\"noMousewheelClass\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"addIcons\",\"disabledClass\",\"enabled\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"navigationDisabledClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"enabled\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"paginationDisabledClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"enabled\",\"hide\",\"horizontalClass\",\"lockClass\",\"scrollbarDisabledClass\",\"snapOnRelease\",\"verticalClass\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\",\"slidesPerViewAutoSlideSize\"],\"swiper.zoom\":[\"containerClass\",\"limitToOriginalSize\",\"maxRatio\",\"minRatio\",\"panOnMouseMove\",\"toggle\",\"zoomedSlideClass\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"]}},\"14\":{\"version\":\"14.5.0\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"_loopSwapReset\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"eventsPrefix\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"injectStyles\",\"injectStylesUrls\",\"keyboard\",\"lazyPreload\",\"lazyPreloadPrevNext\",\"lazyPreloaderClass\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopAddBlankSlides\",\"loopAdditionalSlides\",\"loopPreventsSliding\",\"maxBackfaceHiddenSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"oneWayMovement\",\"pagination\",\"parallax\",\"passiveListeners\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideBlankClass\",\"slideClass\",\"slideFullyVisibleClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"snapToSlideEdge\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"swiperElementNodeName\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRole\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"id\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"scrollOnFocus\",\"slideLabelMessage\",\"slideRole\",\"wrapperLiveRegion\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"enabled\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.cardsEffect\":[\"perSlideOffset\",\"perSlideRotate\",\"rotate\",\"slideShadows\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\",\"mode\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"],\"swiper.hashNavigation\":[\"enabled\",\"getSlideIndex\",\"replaceState\",\"watchState\"],\"swiper.history\":[\"enabled\",\"keepQuery\",\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\",\"speed\"],\"swiper.mousewheel\":[\"enabled\",\"eventsTarget\",\"forceToAxis\",\"invert\",\"noMousewheelClass\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"addIcons\",\"disabledClass\",\"enabled\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"navigationDisabledClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"enabled\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"paginationDisabledClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"enabled\",\"hide\",\"horizontalClass\",\"lockClass\",\"scrollbarDisabledClass\",\"snapOnRelease\",\"verticalClass\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\",\"slidesPerViewAutoSlideSize\"],\"swiper.zoom\":[\"containerClass\",\"enabled\",\"limitToOriginalSize\",\"maxRatio\",\"minRatio\",\"panOnMouseMove\",\"toggle\",\"zoomedSlideClass\"]}}}") };
 /** 이 라이브러리 · 메이저의 내장 타입이 있는지 */
 var builtinMajors = (lib) => Object.keys(TABLE[lib] ?? {}).map(Number).sort((a, b) => a - b);
 var toKeys = (scopes) => new Map(Object.entries(scopes).map(([s, keys]) => [s, new Set(keys)]));
@@ -6553,7 +6679,7 @@ function unionOf(lib) {
 /** 이 옵션이 처음 들어온 내장 메이저 (지금 메이저보다 뒤에서) → "Swiper 11부터" */
 function laterMajor(lib, after, scope, key) {
 	const m = builtinMajors(lib).find((x) => x > after && TABLE[lib][x].scopes[scope]?.includes(key));
-	return m === void 0 ? void 0 : `${LIB_LABEL[lib]} ${m}부터`;
+	return m === void 0 ? void 0 : tr(`${LIB_LABEL[lib]} ${m}부터`, `added in ${LIB_LABEL[lib]} ${m}`);
 }
 /**
 * 버전 → 내장 타입.
@@ -6567,7 +6693,7 @@ function builtinTypes(lib, version) {
 	const name = LIB_LABEL[lib];
 	if (version === void 0) return {
 		keys: unionOf(lib),
-		label: `${name} ${majors[0]}~${majors.at(-1)} 어느 버전 공식 타입에도 없는 옵션 (버전 모름)`,
+		label: tr(`${name} ${majors[0]}~${majors.at(-1)} 어느 버전 공식 타입에도 없는 옵션 (버전 모름)`, `Unknown option: not in the official types of ${name} ${majors[0]}–${majors.at(-1)} (version not detected)`),
 		severity: "info"
 	};
 	const major = version.split(".")[0];
@@ -6575,7 +6701,7 @@ function builtinTypes(lib, version) {
 	if (!hit) return void 0;
 	return {
 		keys: toKeys(hit.scopes),
-		label: `${name} ${major} 공식 타입에 없는 옵션`,
+		label: tr(`${name} ${major} 공식 타입에 없는 옵션`, `Unknown option: not in the official ${name} ${major} types`),
 		severity: "warning",
 		later: (scope, key) => laterMajor(lib, Number(major), scope, key)
 	};
@@ -6620,7 +6746,7 @@ var RULE_IDS = [
 ];
 var VERSION = /^\d+(?:\.\d+){0,2}$/;
 /** 위로 올라가는 최대 단계 */
-var MAX_UP$1 = 30;
+var MAX_UP$2 = 30;
 var emptyConfig = () => ({
 	baseline: {},
 	rules: {}
@@ -6632,19 +6758,19 @@ function parseConfig(raw) {
 	const errors = [];
 	if (!isObject(raw)) return {
 		config,
-		errors: ["맨 바깥은 { } 객체여야 함"]
+		errors: [tr("맨 바깥은 { } 객체여야 함", "The top level must be a { } object")]
 	};
-	for (const key of Object.keys(raw)) if (key !== "baseline" && key !== "rules" && key !== "$schema") errors.push(`모르는 항목 "${key}" (baseline · rules만)`);
+	for (const key of Object.keys(raw)) if (key !== "baseline" && key !== "rules" && key !== "$schema") errors.push(tr(`모르는 항목 "${key}" (baseline · rules만)`, `Unknown key "${key}" (only baseline and rules)`));
 	if (raw.baseline !== void 0) {
-		if (!isObject(raw.baseline)) errors.push("baseline은 { \"swiper\": \"14\" } 꼴 객체");
-		else for (const [lib, v] of Object.entries(raw.baseline)) if (!LIBS.includes(lib)) errors.push(`baseline: 모르는 라이브러리 "${lib}" (${LIBS.join(" · ")})`);
-		else if (typeof v !== "string" || !VERSION.test(v)) errors.push(`baseline.${lib}: "14" · "3.7" · "3.7.1" 꼴 버전 글자`);
+		if (!isObject(raw.baseline)) errors.push(tr("baseline은 { \"swiper\": \"14\" } 꼴 객체", "baseline must be an object like { \"swiper\": \"14\" }"));
+		else for (const [lib, v] of Object.entries(raw.baseline)) if (!LIBS.includes(lib)) errors.push(tr(`baseline: 모르는 라이브러리 "${lib}" (${LIBS.join(" · ")})`, `baseline: unknown library "${lib}" (${LIBS.join(", ")})`));
+		else if (typeof v !== "string" || !VERSION.test(v)) errors.push(tr(`baseline.${lib}: "14" · "3.7" · "3.7.1" 꼴 버전 글자`, `baseline.${lib}: use a version string like "14", "3.7" or "3.7.1"`));
 		else config.baseline[lib] = v;
 	}
 	if (raw.rules !== void 0) {
-		if (!isObject(raw.rules)) errors.push("rules는 { \"version-behind\": \"off\" } 꼴 객체");
-		else for (const [id, v] of Object.entries(raw.rules)) if (!RULE_IDS.includes(id)) errors.push(`rules: 모르는 규칙 "${id}"`);
-		else if (!LEVELS.includes(v)) errors.push(`rules.${id}: off · info · warning 중 하나`);
+		if (!isObject(raw.rules)) errors.push(tr("rules는 { \"version-behind\": \"off\" } 꼴 객체", "rules must be an object like { \"version-behind\": \"off\" }"));
+		else for (const [id, v] of Object.entries(raw.rules)) if (!RULE_IDS.includes(id)) errors.push(tr(`rules: 모르는 규칙 "${id}"`, `rules: unknown rule "${id}"`));
+		else if (!LEVELS.includes(v)) errors.push(tr(`rules.${id}: off · info · warning 중 하나`, `rules.${id}: must be off, info or warning`));
 		else config.rules[id] = v;
 	}
 	return {
@@ -6659,14 +6785,14 @@ function parseConfigText(text) {
 	} catch (e) {
 		return {
 			config: emptyConfig(),
-			errors: [`JSON 형식 오류: ${e instanceof Error ? e.message : String(e)}`]
+			errors: [tr("JSON 형식 오류", "Invalid JSON") + `: ${e instanceof Error ? e.message : String(e)}`]
 		};
 	}
 }
 /** 폴더에서 위로 올라가며 가장 가까운 keydocs.json */
 async function findConfig(fs, dir) {
 	let d = dir;
-	for (let i = 0; d !== void 0 && i < MAX_UP$1; i++, d = fs.parent(d)) {
+	for (let i = 0; d !== void 0 && i < MAX_UP$2; i++, d = fs.parent(d)) {
 		const at = fs.join(d, CONFIG_FILE);
 		const text = await fs.readText(at);
 		if (text === void 0) continue;
@@ -6783,8 +6909,15 @@ var scriptSrcs = (markup) => scriptSrcsAt(markup).map((s) => s.src);
 */
 function isExternalCode(text) {
 	const comment = /^﻿?\s*\/\*[\s\S]*?\*\//.exec(text.slice(0, 3e3))?.[0];
-	return !!comment && /@license|Licensed under|MIT License|Apache License|BSD License|SPDX-License-Identifier|\bSDK\b/i.test(comment);
+	if (!comment) return false;
+	if (/@license|Licensed under|MIT License|Apache License|BSD License|SPDX-License-Identifier|\bSDK\b/i.test(comment)) return true;
+	return /Ken Wheeler|bxSlider v\d|jQuery UI - v\d|Owl Carousel v\d|jQuery JavaScript Library v\d/i.test(comment);
 }
+/**
+* 라이브러리 원본 파일 이름 (slick.js · jquery.bxslider.min.js · jquery-ui.js · jquery-3.7.1.js …). 팀 코드로 검사 안 함.
+* jquery-team.tab.js 같은 자체 플러그인은 걸리지 않게 이름 전체로만
+*/
+var isLibraryFile = (path) => /(?:^|[\\/])(?:slick|jquery[.-]bxslider|bxslider|jquery-ui|owl\.carousel|aos|swiper(?:-bundle)?|gsap|scrolltrigger|lenis|jquery(?:-\d[\d.]*)?)(?:\.min)?\.js$/i.test(path);
 /** 주소 끝 경로 → 실제 파일 찾기용: ${contextPath}/resources/js/a.js · ../../resources/js/a.js → "resources/js/a.js" */
 function srcTail(src) {
 	return src.split(/[?#]/)[0].replace(/\\/g, "/").replace(/<%[\s\S]*?%>|<[^>]*>|\$\{[^}]*\}|\{\{[^}]*\}\}/g, "").replace(/^[a-z]+:\/\/[^/]+/i, "").split("/").filter((p) => p && p !== "." && p !== "..").join("/").toLowerCase();
@@ -7061,7 +7194,7 @@ function checkText(file, raw, project = {}, opts = {}) {
 		lang: kind.lang,
 		installed
 	}));
-	if (kind.lang !== "scss") findings.push(...a11yFindings(text, script));
+	if (kind.lang !== "scss") findings.push(...a11yFindings(text, script, opts.included));
 	if (kind.markup && opts.resolveSrc) findings.push(...behindFindings(text, opts.resolveSrc, opts.config));
 	const at = positioner(text);
 	return applyRules(findings, opts.config?.rules ?? {}).map((f) => {
@@ -7211,6 +7344,49 @@ function hookMessage(file, results) {
 		...lines,
 		"해당 줄만 고치기 (다른 줄의 옛 코드는 건드리지 않기). 의도한 것이면 그대로 둬도 됨"
 	].join("\n");
+}
+// src/include.ts
+/** 따라가는 깊이 · 파일 수 · 위로 올라가는 단계 */
+var MAX_DEPTH = 3;
+var MAX_FILES = 40;
+var MAX_UP$1 = 15;
+var INCLUDE = /(?:<%@\s*include\s+file|<jsp:include\b[^>]*?\bpage|<c:import\b[^>]*?\burl)\s*=\s*(["'])([^"']+)\1/g;
+/** 파일 글자 → 불러오는 경로들. JSP 주석 안은 빼고, 실행해야 아는 경로(<%= %> · ${})는 건너뜀 */
+function includePaths(text) {
+	const out = [];
+	for (const m of text.replace(/<%--[\s\S]*?--%>/g, "").matchAll(INCLUDE)) {
+		const path = m[2].split(/[?#]/)[0];
+		if (path && !/<%|\$\{|:\/\//.test(path)) out.push(path);
+	}
+	return out;
+}
+/**
+* 불러온 파일들의 글자 (안에서 또 불러온 것까지).
+* 웹앱 루트(WebContent · webapp)를 몰라서, 파일 폴더에서 위로 올라가며 처음 있는 곳
+*/
+async function includedTexts(fs, dir, text) {
+	const out = [];
+	const seen = /* @__PURE__ */ new Set();
+	const follow = async (from, source, depth) => {
+		for (const path of includePaths(source)) {
+			const parts = path.split("/").filter((p) => p && p !== ".");
+			let d = from;
+			for (let i = 0; d !== void 0 && i < MAX_UP$1 && out.length < MAX_FILES; i++, d = fs.parent(d)) {
+				const at = fs.join(d, ...parts);
+				const key = String(at);
+				if (seen.has(key)) break;
+				const found = await fs.readText(at);
+				if (found === void 0) continue;
+				seen.add(key);
+				out.push(found);
+				const up = fs.parent(at);
+				if (depth < MAX_DEPTH && up !== void 0) await follow(up, found, depth + 1);
+				break;
+			}
+		}
+	};
+	await follow(dir, text, 1);
+	return out;
 }
 // src/types.ts
 /** 타입을 읽을 수 있는 라이브러리와 최상위 옵션 타입 이름. GSAP 트윈 옵션은 아무 키나 받는 타입이라 제외 */
@@ -7689,7 +7865,7 @@ async function scan(roots) {
 	}
 	const skipped = [];
 	const vendorDirs = vendorDirsOf(vendors);
-	for (const [file, text] of texts) if (isExternalCode(text) || langOf(file)?.markup && isLibraryPage(file, vendorDirs)) {
+	for (const [file, text] of texts) if (isExternalCode(text) || isLibraryFile(file) || langOf(file)?.markup && isLibraryPage(file, vendorDirs)) {
 		skipped.push(file);
 		texts.delete(file);
 	}
@@ -7799,12 +7975,14 @@ async function runCheck(rest) {
 			...versions.versionsOf(file),
 			...project.installed
 		};
+		const included = await includedTexts(nodeFs, (0, node_path.dirname)(file), text);
 		results.push(...checkText(shownPath(cwd, file), text, {
 			...project,
 			installed
 		}, {
 			resolveSrc: versions.resolveSrc,
-			config
+			config,
+			included
 		}));
 	}
 	const sum = summarize(results, changed ? [...texts.keys()].filter((f) => changed.has((0, node_path.resolve)(f).toLowerCase())).length : texts.size, skipped.map((f) => shownPath(cwd, f)));
@@ -7899,7 +8077,7 @@ async function runHook() {
 	const file = input.tool_input?.file_path;
 	if (!file || !langOf(file)) return;
 	const text = await nodeFs.readText(file);
-	if (text === void 0 || isExternalCode(text)) return;
+	if (text === void 0 || isExternalCode(text) || isLibraryFile(file)) return;
 	const root = (0, node_path.resolve)(process.env.CLAUDE_PROJECT_DIR || input.cwd || (0, node_path.dirname)(file));
 	const index = await cachedIndex(root);
 	if (langOf(file)?.markup) index.pages = [...index.pages.filter(([p]) => p !== file), [file, scriptSrcs(text)]];
@@ -7912,12 +8090,14 @@ async function runHook() {
 	const rel = shownPath(root, file);
 	const shown = rel.startsWith("..") ? file.replace(/\\/g, "/") : rel;
 	const config = await findConfig(nodeFs, (0, node_path.dirname)(file));
+	const included = await includedTexts(nodeFs, (0, node_path.dirname)(file), text);
 	const results = onlyEdited(checkText(shown, text, {
 		...project,
 		installed
 	}, {
 		resolveSrc: versions.resolveSrc,
-		config
+		config,
+		included
 	}), text, editedRanges(input, text));
 	if (results.length === 0) return;
 	process.stderr.write(hookMessage(shown, results) + "\n");

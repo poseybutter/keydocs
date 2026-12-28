@@ -87,8 +87,18 @@ export const scriptSrcs = (markup: string): string[] => scriptSrcsAt(markup).map
  */
 export function isExternalCode(text: string): boolean {
   const comment = /^﻿?\s*\/\*[\s\S]*?\*\//.exec(text.slice(0, 3000))?.[0];
-  return !!comment && /@license|Licensed under|MIT License|Apache License|BSD License|SPDX-License-Identifier|\bSDK\b/i.test(comment);
+  if (!comment) return false;
+  if (/@license|Licensed under|MIT License|Apache License|BSD License|SPDX-License-Identifier|\bSDK\b/i.test(comment)) return true;
+  // 라이선스 문구 없이 이름 · 버전만 적힌 라이브러리 머리말 (Slick 1.8.1은 아스키아트 + Author: Ken Wheeler)
+  return /Ken Wheeler|bxSlider v\d|jQuery UI - v\d|Owl Carousel v\d|jQuery JavaScript Library v\d/i.test(comment);
 }
+
+/**
+ * 라이브러리 원본 파일 이름 (slick.js · jquery.bxslider.min.js · jquery-ui.js · jquery-3.7.1.js …). 팀 코드로 검사 안 함.
+ * jquery-team.tab.js 같은 자체 플러그인은 걸리지 않게 이름 전체로만
+ */
+export const isLibraryFile = (path: string): boolean =>
+  /(?:^|[\\/])(?:slick|jquery[.-]bxslider|bxslider|jquery-ui|owl\.carousel|aos|swiper(?:-bundle)?|gsap|scrolltrigger|lenis|jquery(?:-\d[\d.]*)?)(?:\.min)?\.js$/i.test(path);
 
 /** 주소 끝 경로 → 실제 파일 찾기용: ${contextPath}/resources/js/a.js · ../../resources/js/a.js → "resources/js/a.js" */
 export function srcTail(src: string): string {
