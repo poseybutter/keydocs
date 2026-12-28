@@ -11,6 +11,9 @@ updates:
     ignore:
       # 확장이 지원하는 최소 VS Code(engines ^1.74.0)에 맞춘 타입
       - dependency-name: "@types/vscode"
+      # 지금 Vite 8이 Sass 2를 받지 않음. 지원되면 이 두 줄 삭제
+      - dependency-name: sass
+        update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directory: /
     schedule:
