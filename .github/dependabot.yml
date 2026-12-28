@@ -1,0 +1,17 @@
+# 의존성 · GitHub Actions 업데이트 PR (매달). 병합은 CI 통과 확인 후 사람이
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # 확장이 지원하는 최소 VS Code(engines ^1.74.0)에 맞춘 타입
+      - dependency-name: "@types/vscode"
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

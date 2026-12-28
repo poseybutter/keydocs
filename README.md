@@ -1,15 +1,16 @@
 # keydocs: Shortcut & Cheat Sheet Search
 
-> 기억 안 나는 단축키, 한국어로 바로 검색. 업무 프로그램 단축키부터 프론트엔드 옵션·문법, 스니펫까지 한곳에서
+> 프론트엔드 코드 검사 + 단축키 · 옵션 · 스니펫 검색. 공식 문서 근거로만 알리고, 업무 프로그램 단축키부터 라이브러리 옵션까지 한곳에서
 
 ## 개요
 
 | 구분 | 내용 |
 |---|---|
 | 단축키 | VS Code · Cursor · IntelliJ(VS Code 키맵 / 기본 키맵), Figma, Chrome DevTools, Excel, PowerPoint, Word, 한글 |
-| 옵션 · 문법 | Swiper, GSAP, Lenis, jQuery, React, SCSS |
-| 스니펫 | Emmet, SCSS 믹스인 |
-| 배포 | 웹(Netlify) + Chrome 확장 프로그램 팝업(MV3) + VS Code · Cursor 확장 |
+| 옵션 · 문법 | Swiper, GSAP, Lenis, JavaScript, jQuery, React, SCSS |
+| 스니펫 | Emmet, Swiper · GSAP · Lenis 뼈대 코드 |
+| 코드 검사 | 옛 문법 · 버전에 없는 옵션 · 오타 · 정지 수단 없는 자동 움직임 (VS Code · CLI · Claude Code) |
+| 배포 | 웹(Netlify) + Chrome 확장 프로그램 팝업(MV3) + VS Code · Cursor 확장 + Claude Code 플러그인 |
 
 ## 주요 기능
 
@@ -17,23 +18,27 @@
 - **키로 찾기**: 단축키를 직접 눌러서 검색 (차례로 누르는 키는 첫 키만 눌러도 검색)
 - **Mac · Windows 같이 보기**: 한 줄에 두 OS 키를 나란히 표시
 - **즐겨찾기**: 줄 앞 별 버튼. 브라우저(localStorage)에 저장
-- **다국어 화면**: 브라우저 언어에 따라 한국어 / 영어 화면 문구 (데이터는 한국어)
+- **한국어 · 영어**: 웹은 브라우저 언어, VS Code는 표시 언어 또는 `keydocs.language` 설정 (항목 제목 · 설명은 한국어)
 - **공식 문서 바로가기**: Swiper · GSAP · jQuery · React는 항목 페이지·위치(#앵커)까지 연결
 
 ## VS Code · Cursor 확장
 
-- 에디터에서 **Ctrl+Alt+/** (Mac ⌘⌥/) → 한국어로 검색 → Enter로 옵션·스니펫 입력
+- 코드 검사: 밑줄 + 배경색, 빠른 수정(Ctrl+.)
+- 에디터에서 **Ctrl+Alt+/** (Mac ⌘⌥/) → 검색 → Enter로 옵션·스니펫 입력
 - 웹과 같은 데이터·검색 사용 (`vscode/`가 `src/`를 그대로 번들)
 - 사용법: [`vscode/README.md`](vscode/README.md)
 
 ## CLI (터미널 · CI)
 
-```
-npx keydocs check
-npx keydocs check --base origin/main --format github   # PR 화면 해당 줄에 경고
+npm 배포 전이라 지금은 저장소를 받아서 실행
+
+```bash
+npm install
+npm run build:cli
+npm run check -- <검사할 경로>
 ```
 
-- 같은 검사를 VS Code 없이. 사용법: [`npm/README.md`](npm/README.md)
+- 같은 검사를 VS Code 없이. 옵션 · CI 설정: [`npm/README.md`](npm/README.md) (배포 후에는 `npx keydocs check`)
 
 ## Claude Code 플러그인 (AI 코드 검수)
 
@@ -73,6 +78,7 @@ npm run check:links # 공식 문서 링크·#앵커 검사 (버전 올린 뒤)
 npm run check:versions # 라이브러리 새 메이저 버전 확인
 npm run build:vscode   # VS Code 확장 빌드 → vscode/dist/
 npm run package:vscode # VS Code 확장 패키지 → vscode/keydocs-vscode-<버전>.vsix
+npm run bench      # AI 코드 90개 검사 결과를 정답표와 비교
 ```
 
 ## 폴더 구조
@@ -90,8 +96,10 @@ src/
 │   ├── search.ts        점수 기반 검색 + 자동완성
 │   ├── richtext.ts      메모 속 코드 이름 · [[키]] 구분
 │   ├── snippet.ts       스니펫 자리 표시자 빼기 (화면 · 복사용)
+│   ├── version.ts       버전 범위 · 비교
 │   └── storage.ts       localStorage 래퍼
 ├── components/
+├── sidebar/             VS Code 사이드바 화면
 └── styles/              _tokens / _mixins / 컴포넌트별 파셜
 vscode/                  VS Code · Cursor 확장 (npm workspace)
 ├── src/extension.ts     검색창(QuickPick) · 입력 · 자동완성 · Hover 등록
@@ -99,7 +107,11 @@ vscode/                  VS Code · Cursor 확장 (npm workspace)
 ├── src/insert.ts        옵션 → 입력할 코드 규칙
 ├── src/context.ts       커서가 어느 옵션 객체 안인지
 ├── src/options.ts       옵션 표 · 커서 위치 옵션 (공용)
-└── src/complete.ts      옵션 → 넣을 코드 · 자동완성 · Hover 글
+├── src/complete.ts      옵션 → 넣을 코드 · 자동완성 · Hover 글
+├── src/lint.ts          코드 검사 (옛 문법 · 버전 · 타입 · 오타)
+├── src/a11y.ts          정지 수단 없는 자동 움직임
+├── src/diagnostics.ts   밑줄 · 배경색 · 빠른 수정
+└── src/cli.ts           keydocs check · hook · session · init
 ```
 
 ## 데이터 추가
@@ -147,7 +159,8 @@ s("table", "표 만들기", win("ctrl+N, T"), ["table"]);                    // 
 - **웹**: GitHub `main` push → Netlify 자동 배포 (`netlify.toml`)
 - **확장 프로그램**: `npm run build:ext` → `release/*.zip`을 Chrome 웹스토어에 업로드
 - **VS Code · Cursor 확장**: `npm run package:vscode` → `.vsix`를 VS Code Marketplace · Open VSX에 업로드
-- **CLI**: `npm run build:npm` → `npm/`에서 `npm publish` (npx keydocs)
+- **CLI**: `npm run build:npm` → `npm/`에서 `npm publish` (아직 배포 전)
+- **Claude Code 플러그인**: `npm run build:plugin` → 커밋 · push (`plugin.json` 버전을 올려야 사용자에게 반영)
 
 ## 지원 범위
 
@@ -155,7 +168,6 @@ s("table", "표 만들기", win("ctrl+N, T"), ["table"]);                    // 
 - 검사는 옛 버전도 대응 (Swiper 6~14 공식 타입 내장 · 공식 마이그레이션 가이드 규칙)
 - 매달 1일 자동 점검: 새 메이저 버전 · 공식 타입 옵션 비교 · 문서 링크 → 문제가 있으면 이슈
 - 벤치마크: Haiku · Sonnet · Opus가 짠 코드 90개(`bench/fixtures`)를 사람이 검토한 정답표와 비교, push · PR마다 자동 (`npm run bench`)
-- 개인이 유지하는 프로젝트라 대응은 여유 될 때 (best-effort)
 
 ## 기여 · 라이선스
 

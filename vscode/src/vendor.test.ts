@@ -247,9 +247,9 @@ describe("projectVersions: 가장 가까운 상위 폴더의 라이브러리", (
 describe("라이브러리 원본 파일 건너뛰기", () => {
   it("파일 이름", async () => {
     const { isLibraryFile } = await import("./vendor");
-    for (const p of ["js/slick.js", "js/slick.min.js", "lib/jquery.bxslider.min.js", "js/jquery-ui.js", "js/owl.carousel.min.js", "js/aos.js", "js/swiper-bundle.min.js", String.raw`D:\p\js\jquery-3.7.1.js`, "js/jquery.js"])
+    for (const p of ["lib/jquery.bxslider.min.js", "js/jquery-ui.js", "js/owl.carousel.min.js", "js/swiper-bundle.min.js", String.raw`D:\p\js\jquery-3.7.1.js`, "js/jquery.js"])
       expect(isLibraryFile(p), p).toBe(true);
-    for (const p of ["js/jquery-team.tab.js", "js/main.js", "js/slick-init.js", "js/visual-swiper.js"]) expect(isLibraryFile(p), p).toBe(false);
+    for (const p of ["js/jquery-team.tab.js", "js/main.js", "js/slick-init.js", "js/visual-swiper.js", "js/swiper.js", "js/gsap.js", "js/slick.js", "js/aos.js", "js/lenis.js", "js/bxslider.js", "js/scrolltrigger.js"]) expect(isLibraryFile(p), p).toBe(false);
   });
 
   it("라이선스 문구 없는 머리말 (Slick 1.8.1 · bxSlider · jQuery UI)", async () => {

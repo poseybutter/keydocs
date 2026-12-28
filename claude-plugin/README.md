@@ -9,7 +9,7 @@ AI 에이전트는 프로젝트의 라이브러리 버전을 대체로 정확히
 | 항목 | 검증 결과 |
 |---|---|
 | 자동으로 움직이는 UI의 정지 수단 (KWCAG 정지 기능 제공 · WCAG 2.2.2) | 슬라이더 · 롤링 · 마퀴 · 배경 영상 15건 중 10건 누락 (마우스 올림에만 멈춤 포함) |
-| deprecated API | jQuery `$.proxy()` · `$.isArray()` 사용 (3.3부터 deprecated) |
+| deprecated API | jQuery `$.proxy()`(3.3부터) · `$.isArray()`(3.2부터) deprecated 사용 |
 | 새 페이지의 CDN 버전 | 최신 메이저(14)보다 낮은 Swiper 11 사용 9건 |
 
 검증 대상: Claude Haiku · Sonnet · Opus가 생성한 실무형 과제 코드 90파일. 결과는 사람이 직접 검토 (`bench/`)
@@ -34,7 +34,7 @@ Node 18 이상 필요
 - **`/keydocs:review [경로]`**: 여러 파일 일괄 점검 (경로가 없으면 git에서 바뀐 파일). 커밋 전 · 레거시 프로젝트 점검용
 - **프로젝트 버전 안내 (세션 시작 훅)**: 세션 시작 · /clear · 압축 때 프로젝트 버전과 해당 버전에서 쓰지 않을 문법을 에이전트에게 전달. 페이지마다 버전이 다르면 "페이지마다 다름"으로 알림. 라이브러리를 찾지 못하면 전달하지 않음
 
-Cursor · Copilot · Codex에는 `npx keydocs init`(또는 플러그인의 `node scripts/keydocs.cjs init`)으로 같은 내용을 `AGENTS.md`에
+Cursor · Copilot · Codex에는 저장소의 `node claude-plugin/scripts/keydocs.cjs init <프로젝트 폴더>`로 같은 내용을 `AGENTS.md`에
 
 ## 검사 항목
 
@@ -43,12 +43,12 @@ Cursor · Copilot · Codex에는 `npx keydocs init`(또는 플러그인의 `node
 | 옛 문법 · 삭제된 API | `$.isArray()` · `$.proxy()` · GSAP `className` · Swiper `loopedSlides` · Sass `@import` |
 | 프로젝트 버전에 없는 옵션 | Swiper 8 프로젝트에 `loopAddBlankSlides` (Swiper 11부터). Swiper 6~14 공식 타입 내장이라 `node_modules` 없어도 |
 | 옵션 오타 | `sslidesPerView` |
-| 자동으로 움직이는데 정지 버튼 없음 (접근성) | Swiper 자동재생 · GSAP 무한 반복 · 롤링 · 배경 영상에 정지 · 재생 버튼 없음 (마우스 올릴 때만 멈춤 포함) |
+| 자동으로 움직이는데 정지 버튼 없음 (접근성) | Swiper · Slick · bxSlider 자동재생 · GSAP 무한 반복 · 롤링 · 배경 영상에 정지 · 재생 버튼 없음 (마우스 올릴 때만 멈춤 포함). JSP `include`한 파일의 버튼은 인정 |
 | 기준보다 낮은 라이브러리 | CDN으로 Swiper 11을 새로 불러옴 (기준 v14 · `keydocs.json`으로 변경) |
 
 - 버전은 `node_modules`, 없으면 `<script src>` 주소와 라이브러리 파일 맨 위 주석에서 (JSP · CDN 프로젝트도)
 - 근거는 공식 마이그레이션 문서 · 라이브러리 자체 주석 · 설치된 타입뿐 (추측 없음)
-- 복사해 넣은 외부 라이브러리(라이선스 주석) · 라이브러리 예제 페이지는 건너뜀
+- 복사해 넣은 외부 라이브러리(파일 이름 · 머리말 주석) · 라이브러리 예제 페이지는 건너뜀
 
 대상: jQuery · Swiper · GSAP · Lenis · React · Sass
 

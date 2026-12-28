@@ -72,5 +72,5 @@ export const LEGACY_EN: Record<string, string> = {
   "sass-map-get": 'Use map.get() instead of the global map-get() (requires @use "sass:map")',
   "sass-map-merge": 'Use map.merge() instead of the global map-merge() (requires @use "sass:map")',
   "sass-map-has-key": 'Use map.has-key() instead of the global map-has-key() (requires @use "sass:map")',
-  "sass-color-functions": 'Use color.scale() or color.adjust() (@use "sass:color"; removal planned in Dart Sass 2.0)',
+  "sass-color-functions": 'Use color.scale() or color.adjust() (@use "sass:color")',
 };

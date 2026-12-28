@@ -7,7 +7,7 @@
 - 데이터(설명 · 옵션 · 기본값): 각 라이브러리 **최신 메이저** 기준. jQuery만 3.7.1 기준 (4에서 삭제 · 변경된 것은 검사 규칙으로)
 - 검사: 옛 버전도 대응 (Swiper 6~14 공식 타입 내장 · 공식 마이그레이션 가이드 규칙)
 - 자주 쓰는 옵션 · 문법만. "데이터에 없음 = 오류"로 보지 않음
-- 대응은 여유 될 때 (best-effort). 개인이 유지하는 MIT 프로젝트
+- 개인이 유지하는 MIT 프로젝트. 응답 · 반영 기한은 정하지 않음
 
 ## 이슈
 
@@ -35,7 +35,7 @@ npm run bench      # AI가 짠 코드 90개를 검사해서 정답표(bench/expe
 
 - 공식 마이그레이션 가이드 · API 문서에 문장으로 있는 것만
 - 잡을 것 + 잡으면 안 되는 것 테스트를 같이 (`vscode/src/lint.test.ts`)
-- 규칙을 추가하면 `vscode/keydocs.schema.json`의 `rules`에도 (테스트가 검사)
+- 규칙을 추가하면 `vscode/keydocs.schema.json`의 `rules`와 영어 문구 `src/data/legacy-en.ts`에도 (테스트가 검사)
 - `npm run bench` 결과가 바뀌면 새로 잡힘(오탐인지) · 사라짐(놓친 건지) 확인 후 `npm run bench -- --update`, PR에 이유 한 줄
 
 ## 새 메이저가 나왔을 때 (메인테이너)

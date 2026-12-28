@@ -768,8 +768,9 @@ export const legacyRules: LegacyRule[] = [
     library: "sass",
     status: "deprecated",
     since: "1.79.0",
+    removedIn: "2.0.0",
     find: { code: /(?<![\w.$-])(?<hit>darken|lighten|adjust-hue)\s*\(/ },
-    message: "color.scale() · color.adjust() 사용 (@use \"sass:color\", Dart Sass 2.0에서 삭제 예정)",
+    message: "color.scale() · color.adjust() 사용 (@use \"sass:color\")",
     docsUrl: "https://sass-lang.com/documentation/breaking-changes/color-functions/#single-channel-adjustment-functions",
   },
 ];

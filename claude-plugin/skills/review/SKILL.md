@@ -1,6 +1,6 @@
 ---
 name: review
-description: AI가 짠 프론트엔드 코드 검수 (jQuery · Swiper · GSAP · Lenis · React · Sass). 옛 문법 · 프로젝트에서 쓰는 버전에 없는 옵션 · 오타 · 팀 기준보다 낮은 라이브러리를 공식 문서 근거로 찾고 고치기. npm 없는 JSP · CDN 프로젝트도 <script> · 라이브러리 파일 주석으로 버전을 알아냄. 커밋 전 점검, "AI가 짠 코드 검사해줘", "옛 문법 있는지 봐줘" 같은 요청에 사용
+description: AI가 짠 프론트엔드 코드 검수 (jQuery · Swiper · GSAP · Lenis · React · Sass). 옛 문법 · 프로젝트에서 쓰는 버전에 없는 옵션 · 오타 · 정지 버튼 없는 자동 움직임 · 기준보다 낮은 라이브러리를 공식 문서 근거로 찾고 고치기. npm 없는 JSP · CDN 프로젝트도 <script> · 라이브러리 파일 주석으로 버전을 알아냄. 커밋 전 점검, "AI가 짠 코드 검사해줘", "옛 문법 있는지 봐줘" 같은 요청에 사용
 argument-hint: "[경로...] (비우면 git에서 바뀐 파일)"
 ---
 

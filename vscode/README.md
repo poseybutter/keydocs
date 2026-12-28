@@ -123,7 +123,7 @@ $(".a").bind("click", fn)                    // → .on()
 - 지적한 글자는 밑줄 + 배경색 (노랑: 경고, 파랑: 정보)
 - 근거는 공식 마이그레이션 가이드 · 타입 정의 · 문서. 근거가 없으면 표시하지 않음
 - 바꿀 글자가 확실한 항목은 **Ctrl+.** (Mac **⌘.**)으로 수정
-- JSP의 `include`로 불러온 파일에 있는 정지 버튼도 인정
+- 검사 대상: JavaScript · TypeScript · JSX · HTML · Vue · Svelte · SCSS. JSP · PHP 파일은 keydocs CLI · Claude Code 플러그인에서 검사
 
 ![자동재생 정지 버튼 누락 설명](media/screenshots/ko-hover.png)
 
