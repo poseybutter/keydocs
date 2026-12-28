@@ -1,0 +1,48 @@
+# VS Code 확장을 Open VSX에 게시 (Actions 탭에서 직접 실행할 때만, main에서만).
+# 토큰 없이 Trusted Publishing(OIDC): open-vsx.org에 저장소 · publish.yml · release 환경을 등록해 둠
+# https://github.com/eclipse/openvsx/wiki/Trusted-Publishing
+# 빌드와 게시를 나눠서, 의존성을 설치 · 실행하는 job에는 게시 권한(id-token)이 없음
+name: 확장 게시 (Open VSX)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run
+      - run: npm run build
+      - run: npm run bench
+      - run: npm run package:vscode
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vsix
+          path: vscode/*.vsix
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: release # 승인해야 실행
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: vsix
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # 게시 권한이 있는 job이라 버전 고정 (올릴 때는 확인 후)
+      - run: npx --yes ovsx@1.5.0 publish *.vsix --trusted-publishing
