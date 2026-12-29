@@ -15,5 +15,6 @@
   "config.rules": "Turn rules off or change severity: `off`, `info` or `warning`, e.g. `{ \"typo\": \"off\" }`. The rule id is shown at the end of each message. `keydocs.json` in the project takes precedence per rule",
   "config.highlight": "Tint the code flagged by the code check (yellow: warning, blue: info) so it is easier to spot than the squiggle alone",
   "config.language": "Language of diagnostic messages, hover text, completion, search and the sidebar. Auto follows the VS Code display language. Command and setting names always follow VS Code",
+  "command.fixAll": "keydocs: Fix All in This File",
   "command.syncConfig": "keydocs: Sync Project Settings (keydocs.json)"
 }

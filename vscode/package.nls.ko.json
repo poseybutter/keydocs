@@ -15,5 +15,6 @@
   "config.rules": "규칙 끄기 · 세기: `off` · `info` · `warning`. 예: `{ \"typo\": \"off\" }`. 규칙 이름은 밑줄 설명 끝 `[규칙]`. 프로젝트 폴더의 `keydocs.json`이 있으면 규칙마다 그쪽이 우선",
   "config.highlight": "코드 검사가 지적한 글자에 배경색 (노랑: 경고, 파랑: 정보). 물결 밑줄만으로는 잘 안 보여서",
   "config.language": "진단 메시지 · Hover · 자동완성 · 검색 · 사이드바 언어. 자동은 VS Code 표시 언어. 명령 · 설정 이름은 항상 VS Code를 따름",
+  "command.fixAll": "keydocs: 이 파일에서 모두 고치기",
   "command.syncConfig": "keydocs: 프로젝트 설정 맞추기 (keydocs.json)"
 }

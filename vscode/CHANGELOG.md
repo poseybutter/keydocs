@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.0.8
+
+- React rules now work in `.jsx` and `.tsx` files that do not import React (the JSX transform used since React 17)
+- New fix for React 19: move `defaultProps` on function components to default parameters
+- Fix every match of the same problem in a file from the **Ctrl+.** menu, or run **keydocs: Fix All in This File**
+- Fix on save with `"editor.codeActionsOnSave": { "source.fixAll.keydocs": "explicit" }`
+- Ignore findings with `keydocs-disable-next-line`, `keydocs-disable-line` and `keydocs-disable` comments
+- Turn a rule off for the project from the **Ctrl+.** menu
+- The status bar shows only the libraries the current file uses, including versions from `node_modules`
+- jQuery rules no longer match other functions that start with `$`, such as `$Fn().bind()`
+- Completion no longer suggests options that your page's library version does not have. Search marks them, and the sidebar moves them to the end
+- The sidebar shows the version the current page loads, not only the one in `node_modules`
+- New demo and a rewritten help page
+
 ## 0.0.7
 
 - Search and Insert keeps the most relevant result on top. Searching “gap” in a JavaScript file now starts with `spaceBetween` instead of unrelated shortcuts

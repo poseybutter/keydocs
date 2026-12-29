@@ -2,7 +2,7 @@
   "name": "keydocs-vscode",
   "displayName": "keydocs",
   "description": "%description%",
-  "version": "0.0.7",
+  "version": "0.0.8",
   "publisher": "poseybutter",
   "license": "MIT",
   "icon": "icon.png",
@@ -35,6 +35,7 @@
     "commands": [
       { "command": "keydocs.search", "title": "%command.search%" },
       { "command": "keydocs.agentRules", "title": "%command.agentRules%" },
+      { "command": "keydocs.fixAll", "title": "%command.fixAll%" },
       { "command": "keydocs.syncConfig", "title": "%command.syncConfig%" }
     ],
     "viewsContainers": {
@@ -125,6 +126,7 @@
   "scripts": {
     "build": "tsc && vite build && npm run build:webview",
     "build:cli": "vite build -c vite.cli.config.ts",
+    "build:engine": "vite build -c vite.engine.config.ts",
     "build:webview": "vite build .. --mode vscode --outDir vscode/webview --emptyOutDir",
     "package": "npm run build && vsce package --no-dependencies --skip-license --baseImagesUrl https://github.com/poseybutter/keydocs/raw/HEAD/vscode --baseContentUrl https://github.com/poseybutter/keydocs/blob/HEAD/vscode"
   },
