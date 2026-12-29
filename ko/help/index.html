@@ -44,6 +44,7 @@
       <li><a href="#start">설치</a></li>
       <li><a href="#check">코드 검사</a></li>
       <li><a href="#fix">문제 고치기</a></li>
+      <li><a href="#upgrade">버전 올리기</a></li>
       <li><a href="#a11y">접근성 검사</a></li>
       <li><a href="#insert">검색과 자동완성</a></li>
       <li><a href="#sidebar">사이드바</a></li>
@@ -140,6 +141,25 @@
 <pre data-label="예시"><code>// keydocs-disable-next-line jquery-bind -- 구형 플러그인이라 유지
 $(".menu").bind("click", openMenu);</code></pre>
     <p>같은 줄에는 <code>keydocs-disable-line</code>, 파일 전체에는 <code>keydocs-disable</code>을 씁니다.</p>
+    </section>
+
+    <section id="upgrade">
+    <h2>버전 올리기</h2>
+    <p>라이브러리 버전을 올리기 전에 어디가 깨지는지, 어떤 순서로 고치면 되는지 미리 볼 수 있습니다. 명령 팔레트에서 <strong>keydocs: 버전 올리기 미리 보기</strong>를 실행하고 라이브러리와 버전을 고릅니다. 미리 보기만으로는 파일이 바뀌지 않습니다.</p>
+    <div class="table"><table>
+      <thead><tr><th>단계</th><th>내용</th></tr></thead>
+      <tbody>
+        <tr><td>1. 먼저 고치고 배포</td><td>지금 버전에서도 동작하는 코드로 바꿀 수 있는 곳입니다. 버전을 올리기 전에 따로 배포할 수 있습니다.</td></tr>
+        <tr><td>2. 버전과 같이 바꾸기</td><td>새 버전에서만 동작하는 코드라서 버전과 함께 바꿔야 하는 곳입니다.</td></tr>
+        <tr><td>3. 외부 플러그인</td><td>직접 고치지 말고 새 버전을 찾아야 하는 파일입니다. 압축된 jQuery 플러그인(<code>.min.js</code>)에서도 삭제된 기능을 찾습니다.</td></tr>
+        <tr><td>직접 확인할 것</td><td>코드만 읽어서는 알 수 없는 변화입니다. 공식 가이드 링크를 함께 보여 줍니다.</td></tr>
+      </tbody>
+    </table></div>
+    <p>1단계에서 자동으로 고칠 수 있는 곳은 버튼 한 번으로 바꿀 수 있습니다. 바꾼 파일은 저장되지 않은 상태로 열리므로 확인한 뒤 저장하세요.</p>
+    <h3>일부 폴더만 올리기</h3>
+    <p>프로젝트 전체를 한 번에 올리기 어렵다면 탐색기에서 폴더를 마우스 오른쪽 버튼으로 누르고 같은 메뉴를 고릅니다. 그 폴더의 페이지만 기준으로 계산하고, 다른 페이지와 함께 쓰는 파일은 따로 표시합니다.</p>
+    <h3>페이지마다 버전이 다를 때</h3>
+    <p>버전이 다른 페이지들이 함께 쓰는 공통 JS는 그 버전 모두로 검사합니다. 일부 페이지에서만 동작하지 않는 코드가 있으면 어떤 버전의 페이지 몇 곳에서 문제가 되는지 알려 줍니다. 가장 낮은 버전에서 동작하지 않는 수정은 자동으로 하지 않습니다.</p>
     </section>
 
     <section id="a11y">
@@ -240,6 +260,9 @@ node vscode/dist-cli/keydocs.cjs check 프로젝트경로</code></pre>
         <tr><td><code>--fail-on info</code></td><td>정보 수준의 문제가 있어도 실패로 처리합니다. 기본값은 <code>warning</code>입니다.</td></tr>
       </tbody>
     </table></div>
+    <h3>버전 올리기 계획</h3>
+    <p>버전을 올리면 깨지는 곳을 마크다운으로 출력합니다. <code>--only</code>로 폴더를 정할 수 있고, <code>--write</code>를 붙이면 1단계만 자동으로 고칩니다.</p>
+<pre class="term" data-label="터미널"><code>node vscode/dist-cli/keydocs.cjs upgrade jquery@3.7.1 프로젝트경로 --only shop</code></pre>
     </section>
 
     <section id="claude">

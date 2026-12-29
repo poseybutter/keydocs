@@ -44,6 +44,7 @@
       <li><a href="#start">Installation</a></li>
       <li><a href="#check">Code check</a></li>
       <li><a href="#fix">Fixing problems</a></li>
+      <li><a href="#upgrade">Upgrading a library</a></li>
       <li><a href="#a11y">Accessibility check</a></li>
       <li><a href="#insert">Search and completion</a></li>
       <li><a href="#sidebar">Sidebar</a></li>
@@ -140,6 +141,25 @@
 <pre data-label="Example"><code>// keydocs-disable-next-line jquery-bind -- needed by an old plugin
 $(".menu").bind("click", openMenu);</code></pre>
     <p>Use <code>keydocs-disable-line</code> on the same line, or <code>keydocs-disable</code> for the whole file.</p>
+    </section>
+
+    <section id="upgrade">
+    <h2>Upgrading a library</h2>
+    <p>Before you upgrade a library, you can see what will break and in what order to fix it. Run <strong>keydocs: Preview Upgrade</strong> from the Command Palette, then choose a library and a version. The preview does not change any files.</p>
+    <div class="table"><table>
+      <thead><tr><th>Step</th><th>What it covers</th></tr></thead>
+      <tbody>
+        <tr><td>1. Fix and ship first</td><td>Code you can replace with something that also works on your current version, so you can release it before the upgrade.</td></tr>
+        <tr><td>2. Change together with the version</td><td>Code whose replacement only works on the new version.</td></tr>
+        <tr><td>3. Third-party plugins</td><td>Files you should update to a newer release instead of editing. Minified jQuery plugins (<code>.min.js</code>) are searched for removed features too.</td></tr>
+        <tr><td>Check by hand</td><td>Changes that cannot be found by reading code, with links to the official guide.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Step 1 changes that are safe to automate can be applied with one button. The files are left unsaved so you can review them first.</p>
+    <h3>Upgrading one folder</h3>
+    <p>If the whole project is too much at once, right-click a folder in the Explorer and choose the same command. Only the pages in that folder are considered, and files shared with other pages are marked.</p>
+    <h3>Pages with different versions</h3>
+    <p>A script shared by pages that load different versions is checked against all of those versions. If something breaks on only some pages, the message tells you which version and how many pages. Fixes that do not work on the lowest version are not applied automatically.</p>
     </section>
 
     <section id="a11y">
@@ -240,6 +260,9 @@ node vscode/dist-cli/keydocs.cjs check path/to/project</code></pre>
         <tr><td><code>--fail-on info</code></td><td>Fails on information as well. The default is <code>warning</code>.</td></tr>
       </tbody>
     </table></div>
+    <h3>Upgrade plan</h3>
+    <p>Prints what an upgrade would break as Markdown. Use <code>--only</code> to limit it to a folder. <code>--write</code> applies the safe step 1 changes.</p>
+<pre class="term" data-label="Terminal"><code>node vscode/dist-cli/keydocs.cjs upgrade jquery@3.7.1 path/to/project --only shop</code></pre>
     </section>
 
     <section id="claude">
