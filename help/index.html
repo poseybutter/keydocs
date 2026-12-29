@@ -80,7 +80,7 @@
     </ol>
     <div class="note"><strong>Nothing to configure</strong><p>The check starts with the editor. Add a keydocs.json file only when a project needs a different library version or rule.</p></div>
     <figure>
-      <img src="img/en-problems.png" alt="A JavaScript file with six highlighted words and the matching entries in the Problems panel">
+      <img src="img/en-problems.png" alt="A JavaScript file with highlighted words, and every finding listed in the Problems panel: warnings in yellow, information in blue">
       <figcaption>Findings are highlighted in the code and listed in the Problems panel.</figcaption>
     </figure>
 
@@ -92,7 +92,8 @@
     <div class="table"><table>
       <thead><tr><th>Finds</th><th>Examples</th><th>Level</th></tr></thead>
       <tbody>
-        <tr><td>Removed or deprecated APIs</td><td><code>.bind()</code>, <code>$.isArray()</code>, <code>ReactDOM.render</code>, Sass <code>@import</code></td><td>Warning</td></tr>
+        <tr><td>Removed APIs that no longer work</td><td><code>.live()</code>, <code>.size()</code>, <code>ReactDOM.render</code></td><td>Warning</td></tr>
+        <tr><td>Deprecated APIs that still work</td><td><code>.bind()</code>, <code>.click(handler)</code>, Sass <code>@import</code></td><td>Information</td></tr>
         <tr><td>Legacy syntax that still works</td><td><code>TweenMax</code>, <code>Power3.easeInOut</code></td><td>Information</td></tr>
         <tr><td>Options your version does not have</td><td>A Swiper 11 option in a Swiper 8 project</td><td>Warning</td></tr>
         <tr><td>Likely typos</td><td><code>slidesPerVeiw</code></td><td>Warning or information</td></tr>

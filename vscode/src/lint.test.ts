@@ -245,6 +245,18 @@ describe("Dart Sass 2.0에서 삭제된 색 함수", () => {
   });
 });
 
+describe("세기: 삭제된 것만 경고", () => {
+  const severity = (code: string, jquery: string) => lint(`$(init);\n${code}`, { lang: "js", installed: { jquery } }).map((f) => f.severity);
+
+  it("아직 동작하면 정보, 그 버전에서 삭제됐으면 경고", () => {
+    expect(severity('$(".a").click(function () {});', "3.7.1")).toEqual(["info"]);
+    expect(severity('$(".a").live("click", fn);', "3.7.1")).toEqual(["warning"]);
+    // 같은 문법도 버전에 따라: $.trim은 3.5부터 deprecated, 4.0에서 삭제
+    expect(severity("$.trim(x);", "3.7.1")).toEqual(["info"]);
+    expect(severity("$.trim(x);", "4.0.0")).toEqual(["warning"]);
+  });
+});
+
 describe("jQuery 메서드: 다른 객체의 같은 이름은 제외 (점검에서 나온 오탐)", () => {
   // jQuery 파일로 보이게 $( 한 줄을 같이
   const found = (code: string) => lint(`$(init);\n${code}`, { lang: "js", installed: {} }).map((f) => f.code);

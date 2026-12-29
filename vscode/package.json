@@ -2,7 +2,7 @@
   "name": "keydocs-vscode",
   "displayName": "keydocs",
   "description": "%description%",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "publisher": "poseybutter",
   "license": "MIT",
   "icon": "icon.png",

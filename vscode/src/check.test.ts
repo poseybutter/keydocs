@@ -98,11 +98,11 @@ describe("project: node_modules 찾기 (가짜 파일 시스템)", () => {
 
 describe("--format github (GitHub Actions)", () => {
   it("경고는 ::warning, 정보는 ::notice + 파일 · 줄 · 칸 · 제목", () => {
-    const html = '<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>\n<script>$(".a").bind("click", f);</script>';
+    const html = '<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>\n<script>$(".a").live("click", f);</script>';
     const results = checkText("src/a,b.html", html, {}, { resolveSrc: (src) => (src.includes("swiper@11") ? { lib: "swiper", version: "11.999.999" } : undefined) });
     const out = formatGithub(results, summarize(results, 1)).split("\n");
     expect(out[0]).toMatch(/^::notice file=src\/a%2Cb\.html,line=1,col=14,endLine=1,endColumn=\d+,title=keydocs version-behind::Swiper 11\.x 불러옴/);
-    expect(out[1]).toMatch(/^::warning file=src\/a%2Cb\.html,line=2,col=\d+,.*title=keydocs jquery-bind::jQuery 3\.0부터 deprecated: .* → on \(https:\/\/api\.jquery\.com\/bind\/\)$/);
+    expect(out[1]).toMatch(/^::warning file=src\/a%2Cb\.html,line=2,col=\d+,.*title=keydocs jquery-live::jQuery 1\.9에서 삭제: .* \(https:\/\/api\.jquery\.com\/live\/\)$/);
     expect(out.at(-2)).toContain("경고 1개 · 정보 1개");
   });
 

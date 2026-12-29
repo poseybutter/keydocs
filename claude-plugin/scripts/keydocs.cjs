@@ -6767,7 +6767,7 @@ function ruleFinding(rule, start, end, fixText, env) {
 	return {
 		start,
 		end,
-		severity: status === "legacy" ? "info" : "warning",
+		severity: status === "removed" ? "warning" : "info",
 		code: rule.id,
 		message: isEnglish() ? `${STATUS_EN[status]} ${LIB_LABEL[rule.library]} ${since}: ${LEGACY_EN[rule.id]}` : `${LIB_LABEL[rule.library]} ${since}${STATUS_TEXT[status]}: ${rule.message}`,
 		deprecated: status !== "removed",

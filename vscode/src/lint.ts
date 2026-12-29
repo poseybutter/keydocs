@@ -75,7 +75,8 @@ function ruleFinding(rule: LegacyRule, start: number, end: number, fixText: stri
   return {
     start,
     end,
-    severity: status === "legacy" ? "info" : "warning",
+    // 이미 삭제돼서 안 되는 것만 경고. 아직 동작하는 건(deprecated · 옛 문법) 정보: 옛 페이지에서 진짜 고장이 묻히지 않게
+    severity: status === "removed" ? "warning" : "info",
     code: rule.id,
     message: isEnglish()
       ? `${STATUS_EN[status]} ${LIB_LABEL[rule.library]} ${since}: ${LEGACY_EN[rule.id]}`

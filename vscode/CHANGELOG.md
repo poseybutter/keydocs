@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.0.6
 
 - Library versions are detected without npm, from the `<script src>` addresses and library files each page loads. The status bar shows the versions in use
 - PHP files are checked, and JSP pages are checked against the versions they load
 - Versions are followed through JSP and PHP includes, so shared fragments such as headers and footers use the right version
+- Deprecated APIs that still work are now information (blue). Warnings (yellow) are kept for removed APIs and options your version does not have
 - Third-party library files are no longer checked
 
 ## 0.0.5

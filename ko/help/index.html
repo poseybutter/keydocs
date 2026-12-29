@@ -80,7 +80,7 @@
     </ol>
     <div class="note"><strong>설정 없이 시작</strong><p>에디터를 열면 검사 시작. 프로젝트의 라이브러리 버전이나 규칙이 다를 때만 keydocs.json 추가</p></div>
     <figure>
-      <img src="../../help/img/ko-problems.png" alt="지적한 글자 6곳이 표시된 JavaScript 파일과 아래 Problems 목록">
+      <img src="../../help/img/ko-problems.png" alt="지적한 글자가 표시된 JavaScript 파일과 아래 Problems 목록. 경고는 노랑, 정보는 파랑">
       <figcaption>지적한 곳은 코드에 표시되고 Problems 창에도 모임</figcaption>
     </figure>
 
@@ -92,7 +92,8 @@
     <div class="table"><table>
       <thead><tr><th>검사 항목</th><th>예</th><th>수준</th></tr></thead>
       <tbody>
-        <tr><td>삭제 · 사용 중단된 API</td><td><code>.bind()</code>, <code>$.isArray()</code>, <code>ReactDOM.render</code>, Sass <code>@import</code></td><td>경고</td></tr>
+        <tr><td>삭제돼서 동작하지 않는 API</td><td><code>.live()</code>, <code>.size()</code>, <code>ReactDOM.render</code></td><td>경고</td></tr>
+        <tr><td>아직 동작하지만 사용 중단 예정인 API</td><td><code>.bind()</code>, <code>.click(핸들러)</code>, Sass <code>@import</code></td><td>정보</td></tr>
         <tr><td>아직 동작하는 옛 문법</td><td><code>TweenMax</code>, <code>Power3.easeInOut</code></td><td>정보</td></tr>
         <tr><td>지금 버전에 없는 옵션</td><td>Swiper 8 프로젝트의 Swiper 11 옵션</td><td>경고</td></tr>
         <tr><td>오타 의심</td><td><code>slidesPerVeiw</code></td><td>경고 · 정보</td></tr>
