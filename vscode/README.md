@@ -22,6 +22,7 @@ Open a JavaScript, TypeScript, HTML, Vue, Svelte or SCSS file and hover over a h
 - **Accessibility check** for autoplay and looping motion without a pause control ([WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html))
 - **Search and insert** library options with **Ctrl+Alt+/** (Mac **⌘⌥/**)
 - **Completion, hover, starter snippets and a sidebar** for Swiper, GSAP, Lenis and more
+- **Sync Project Settings**: fills `keydocs.json` with the library versions found in your project, after you confirm
 - **AI rules file**: writes your library versions to `AGENTS.md` for coding agents
 
 Messages, commands and settings are available in English and Korean. Reference item descriptions and pickers are currently in **Korean** only.

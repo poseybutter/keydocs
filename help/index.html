@@ -172,6 +172,10 @@
   "rules": { "typo": "off" }
 }</code></pre>
     <p>The rule id is shown at the end of each message.</p>
+    <h3>Fill in baseline from the project</h3>
+    <p>Run <strong>keydocs: Sync Project Settings</strong> from the Command Palette. keydocs reads <code>node_modules</code>, <code>&lt;script src&gt;</code> addresses and library file headers, then shows what differs from <code>keydocs.json</code>. Only the items you pick are written; <code>rules</code> are left as they are.</p>
+    <p>When pages load different versions, the most used one is proposed and the others are listed. Lowering a baseline also hides warnings about older versions, so check before you apply.</p>
+    <p>From a terminal: <code>keydocs config</code> previews, <code>keydocs config --write</code> applies.</p>
 
     </section>
 

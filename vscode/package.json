@@ -32,7 +32,8 @@
   "contributes": {
     "commands": [
       { "command": "keydocs.search", "title": "%command.search%" },
-      { "command": "keydocs.agentRules", "title": "%command.agentRules%" }
+      { "command": "keydocs.agentRules", "title": "%command.agentRules%" },
+      { "command": "keydocs.syncConfig", "title": "%command.syncConfig%" }
     ],
     "viewsContainers": {
       "activitybar": [{ "id": "keydocs", "title": "keydocs", "icon": "media/activity.svg" }]

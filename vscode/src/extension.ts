@@ -21,6 +21,7 @@ import type { EditorContext } from "../../src/lib/host";
 import { findPicks, snippetCode, toPick, type EditorTool, type Pick } from "./pick";
 import { registerSidebar } from "./sidebar";
 import { setDiagLang } from "./messages";
+import { syncConfig } from "./configCommand";
 
 // @types/node 없이 OS만 알면 돼서 필요한 것만 선언 (확장은 Node에서 돌아요)
 declare const process: { platform: string };
@@ -241,6 +242,7 @@ export function activate(context: vscode.ExtensionContext) {
     pkgWatcher,
     pkgWatcher.onDidChange(() => versionCache.clear()),
     vscode.commands.registerCommand("keydocs.agentRules", makeAgentRules),
+    vscode.commands.registerCommand("keydocs.syncConfig", syncConfig),
     vscode.window.onDidChangeActiveTextEditor((e) => {
       if (e) lastEditor = e;
     }),

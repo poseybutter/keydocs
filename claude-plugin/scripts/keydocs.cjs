@@ -7300,95 +7300,6 @@ function formatGithub(results, sum, detected = {}, configs = []) {
 		...tailLines(sum)
 	].join("\n") + "\n";
 }
-// src/hook.ts
-/** 고친 글자가 파일 어디에 들어갔는지. 같은 글자가 여러 번 있으면 전부 (어느 쪽인지 몰라서 덜 놓치는 쪽) */
-function editedRanges(input, text) {
-	const ti = input.tool_input ?? {};
-	const pieces = ti.edits ? ti.edits.map((e) => e.new_string ?? "") : ti.new_string !== void 0 ? [ti.new_string] : void 0;
-	if (!pieces) return "all";
-	const out = [];
-	for (const piece of pieces) {
-		if (!piece.trim()) continue;
-		for (let at = text.indexOf(piece); at !== -1; at = text.indexOf(piece, at + piece.length)) out.push({
-			start: at,
-			end: at + piece.length
-		});
-	}
-	return out;
-}
-/** 글자 위치 → 1부터 세는 줄 번호 */
-var lineAt = (text, offset) => {
-	let line = 1;
-	for (let i = 0; i < offset && i < text.length; i++) if (text.charCodeAt(i) === 10) line++;
-	return line;
-};
-/** 고친 줄에 걸친 결과만 */
-function onlyEdited(results, text, edited) {
-	if (edited === "all") return results;
-	const body = text.charCodeAt(0) === 65279 ? text.slice(1) : text;
-	const shift = body === text ? 0 : 1;
-	const lines = edited.map((r) => ({
-		from: lineAt(body, r.start - shift),
-		to: lineAt(body, Math.max(r.start, r.end - 1) - shift)
-	}));
-	return results.filter((r) => lines.some((l) => r.line <= l.to && r.endLine >= l.from));
-}
-/** 에이전트에게 돌려줄 글자 (stderr → Claude가 읽고 고침) */
-function hookMessage(file, results) {
-	const lines = results.map((r) => {
-		const fix = r.fix !== void 0 ? ` → ${r.fix}` : "";
-		const docs = r.docsUrl ? ` (${r.docsUrl})` : "";
-		return `- ${r.line}:${r.column} ${r.message}${fix} [${r.code}]${docs}`;
-	});
-	return [
-		`keydocs 검수: ${file}에서 방금 고친 부분에 ${results.length}개. 근거는 공식 마이그레이션 문서 · 프로젝트에서 쓰는 라이브러리 버전 · 기준 버전(keydocs.json)`,
-		...lines,
-		"해당 줄만 고치기 (다른 줄의 옛 코드는 건드리지 않기). 의도한 것이면 그대로 둬도 됨"
-	].join("\n");
-}
-// src/include.ts
-/** 따라가는 깊이 · 파일 수 · 위로 올라가는 단계 */
-var MAX_DEPTH = 3;
-var MAX_FILES = 40;
-var MAX_UP$1 = 15;
-var INCLUDE = /(?:<%@\s*include\s+file|<jsp:include\b[^>]*?\bpage|<c:import\b[^>]*?\burl)\s*=\s*(["'])([^"']+)\1/g;
-/** 파일 글자 → 불러오는 경로들. JSP 주석 안은 빼고, 실행해야 아는 경로(<%= %> · ${})는 건너뜀 */
-function includePaths(text) {
-	const out = [];
-	for (const m of text.replace(/<%--[\s\S]*?--%>/g, "").matchAll(INCLUDE)) {
-		const path = m[2].split(/[?#]/)[0];
-		if (path && !/<%|\$\{|:\/\//.test(path)) out.push(path);
-	}
-	return out;
-}
-/**
-* 불러온 파일들의 글자 (안에서 또 불러온 것까지).
-* 웹앱 루트(WebContent · webapp)를 몰라서, 파일 폴더에서 위로 올라가며 처음 있는 곳
-*/
-async function includedTexts(fs, dir, text) {
-	const out = [];
-	const seen = /* @__PURE__ */ new Set();
-	const follow = async (from, source, depth) => {
-		for (const path of includePaths(source)) {
-			const parts = path.split("/").filter((p) => p && p !== ".");
-			let d = from;
-			for (let i = 0; d !== void 0 && i < MAX_UP$1 && out.length < MAX_FILES; i++, d = fs.parent(d)) {
-				const at = fs.join(d, ...parts);
-				const key = String(at);
-				if (seen.has(key)) break;
-				const found = await fs.readText(at);
-				if (found === void 0) continue;
-				seen.add(key);
-				out.push(found);
-				const up = fs.parent(at);
-				if (depth < MAX_DEPTH && up !== void 0) await follow(up, found, depth + 1);
-				break;
-			}
-		}
-	};
-	await follow(dir, text, 1);
-	return out;
-}
 // src/types.ts
 /** 타입을 읽을 수 있는 라이브러리와 최상위 옵션 타입 이름. GSAP 트윈 옵션은 아무 키나 받는 타입이라 제외 */
 var TYPED_ROOT = {
@@ -7502,11 +7413,11 @@ var NPM = {
 /** .d.ts를 이보다 많이 읽지 않아요 (Swiper 14 약 130개) */
 var MAX_DTS = 400;
 /** 위로 올라가는 최대 단계 */
-var MAX_UP = 30;
+var MAX_UP$1 = 30;
 /** 폴더에서 위로 올라가며 node_modules/<이름> 찾기 (모노레포 끌어올림 대응) */
 async function findPackage(fs, dir, name) {
 	let d = dir;
-	for (let i = 0; d !== void 0 && i < MAX_UP; i++, d = fs.parent(d)) {
+	for (let i = 0; d !== void 0 && i < MAX_UP$1; i++, d = fs.parent(d)) {
 		const root = fs.join(d, "node_modules", name);
 		const pkg = await fs.readText(fs.join(root, "package.json"));
 		if (pkg === void 0) continue;
@@ -7759,8 +7670,8 @@ function sessionContext(libs, config) {
 	}
 	return text;
 }
-// src/cli.ts
-/** 안 들어가는 폴더: 설치물 · 빌드 결과 · 테스트 샘플(fixtures, 실제 페이지가 아님). 점(.)으로 시작하는 폴더(.git · .metadata 같은 도구 폴더)도. 검사 경로로 직접 주면 검사 */
+// src/baseline.ts
+/** 안 들어가는 폴더 (cli.ts의 SKIP_DIRS와 같은 목록). 점(.)으로 시작하는 폴더도 */
 var SKIP_DIRS = /* @__PURE__ */ new Set([
 	"node_modules",
 	"dist",
@@ -7772,6 +7683,176 @@ var SKIP_DIRS = /* @__PURE__ */ new Set([
 	"fixtures",
 	"__fixtures__"
 ]);
+var MAX_CHARS = 1e6;
+/** 훑는 파일 수 상한 (아주 큰 폴더에서 멈추지 않게) */
+var MAX_FILES$1 = 3e4;
+/** 프로젝트를 훑어 라이브러리 버전 찾기. path는 D → "/"로 나뉜 경로 글자 */
+async function detectLibs(fs, root, path) {
+	const texts = /* @__PURE__ */ new Map();
+	const vendors = /* @__PURE__ */ new Map();
+	let count = 0;
+	const walk = async (dir) => {
+		for (const [name, isDir] of await fs.readDir(dir) ?? []) {
+			if (count >= MAX_FILES$1) return;
+			const at = fs.join(dir, name);
+			if (isDir) {
+				if (!SKIP_DIRS.has(name) && !name.startsWith(".")) await walk(at);
+				continue;
+			}
+			const vendor = isVendorCandidate(name);
+			if (!vendor && !langOf(name)) continue;
+			count++;
+			const p = path(at);
+			const text = await fs.readText(at);
+			if (vendor) vendors.set(p, versionFromName(p) ?? (text === void 0 ? void 0 : versionFromBanner(text)));
+			if (text !== void 0 && text.length <= MAX_CHARS && langOf(name)) texts.set(p, text);
+		}
+	};
+	await walk(root);
+	const vendorDirs = vendorDirsOf(vendors.keys());
+	for (const [file, text] of texts) if (isExternalCode(text) || isLibraryFile(file) || langOf(file)?.markup && isLibraryPage(file, vendorDirs)) texts.delete(file);
+	return projectLibs(indexOf({
+		texts,
+		isMarkup: (p) => !!langOf(p)?.markup,
+		vendors,
+		roots: [path(root)]
+	}), await fs.readText(fs.join(root, "package.json")) !== void 0 ? await installedVersions(fs, root) : {});
+}
+/** 찾은 버전 → baseline에 적을 글자: "11.999.999"(메이저만 앎) → "11". 적을 수 없는 꼴이면 undefined */
+function baselineValue(version) {
+	const v = shownVersion(version).replace(/(\.x)+$/, "");
+	return /^\d+(\.\d+){0,2}$/.test(v) ? v : void 0;
+}
+/** "14"는 14.2.0과 같은 것으로: 적은 자리까지만 비교 */
+var covers = (current, found) => current.split(".").every((part, i) => part === found.split(".")[i]);
+function compareBaseline(libs, current) {
+	return libs.flatMap((info) => {
+		const found = baselineValue(info.version);
+		if (!found) return [];
+		const now = current[info.lib];
+		const status = now === void 0 ? "add" : covers(now, found) ? "same" : "differs";
+		return [{
+			lib: info.lib,
+			current: now,
+			found,
+			status,
+			info
+		}];
+	});
+}
+/** 지금 keydocs.json 글자(없으면 undefined) → baseline. 잘못 쓴 파일이면 errors (덮어쓰지 않게) */
+function readBaseline(text) {
+	if (text === void 0) return {
+		baseline: {},
+		errors: []
+	};
+	const { config, errors } = parseConfigText(text);
+	return {
+		baseline: config.baseline,
+		errors
+	};
+}
+/** 고른 항목만 baseline에 반영한 새 파일 글자. rules · $schema · 다른 baseline은 그대로 */
+function applyBaseline(text, rows) {
+	const json = text === void 0 ? {} : JSON.parse(text.charCodeAt(0) === 65279 ? text.slice(1) : text);
+	const baseline = { ...json.baseline ?? {} };
+	for (const r of rows) baseline[r.lib] = r.found;
+	return JSON.stringify({
+		...json,
+		baseline
+	}, null, 2) + "\n";
+}
+// src/hook.ts
+/** 고친 글자가 파일 어디에 들어갔는지. 같은 글자가 여러 번 있으면 전부 (어느 쪽인지 몰라서 덜 놓치는 쪽) */
+function editedRanges(input, text) {
+	const ti = input.tool_input ?? {};
+	const pieces = ti.edits ? ti.edits.map((e) => e.new_string ?? "") : ti.new_string !== void 0 ? [ti.new_string] : void 0;
+	if (!pieces) return "all";
+	const out = [];
+	for (const piece of pieces) {
+		if (!piece.trim()) continue;
+		for (let at = text.indexOf(piece); at !== -1; at = text.indexOf(piece, at + piece.length)) out.push({
+			start: at,
+			end: at + piece.length
+		});
+	}
+	return out;
+}
+/** 글자 위치 → 1부터 세는 줄 번호 */
+var lineAt = (text, offset) => {
+	let line = 1;
+	for (let i = 0; i < offset && i < text.length; i++) if (text.charCodeAt(i) === 10) line++;
+	return line;
+};
+/** 고친 줄에 걸친 결과만 */
+function onlyEdited(results, text, edited) {
+	if (edited === "all") return results;
+	const body = text.charCodeAt(0) === 65279 ? text.slice(1) : text;
+	const shift = body === text ? 0 : 1;
+	const lines = edited.map((r) => ({
+		from: lineAt(body, r.start - shift),
+		to: lineAt(body, Math.max(r.start, r.end - 1) - shift)
+	}));
+	return results.filter((r) => lines.some((l) => r.line <= l.to && r.endLine >= l.from));
+}
+/** 에이전트에게 돌려줄 글자 (stderr → Claude가 읽고 고침) */
+function hookMessage(file, results) {
+	const lines = results.map((r) => {
+		const fix = r.fix !== void 0 ? ` → ${r.fix}` : "";
+		const docs = r.docsUrl ? ` (${r.docsUrl})` : "";
+		return `- ${r.line}:${r.column} ${r.message}${fix} [${r.code}]${docs}`;
+	});
+	return [
+		`keydocs 검수: ${file}에서 방금 고친 부분에 ${results.length}개. 근거는 공식 마이그레이션 문서 · 프로젝트에서 쓰는 라이브러리 버전 · 기준 버전(keydocs.json)`,
+		...lines,
+		"해당 줄만 고치기 (다른 줄의 옛 코드는 건드리지 않기). 의도한 것이면 그대로 둬도 됨"
+	].join("\n");
+}
+// src/include.ts
+/** 따라가는 깊이 · 파일 수 · 위로 올라가는 단계 */
+var MAX_DEPTH = 3;
+var MAX_FILES = 40;
+var MAX_UP = 15;
+var INCLUDE = /(?:<%@\s*include\s+file|<jsp:include\b[^>]*?\bpage|<c:import\b[^>]*?\burl)\s*=\s*(["'])([^"']+)\1/g;
+/** 파일 글자 → 불러오는 경로들. JSP 주석 안은 빼고, 실행해야 아는 경로(<%= %> · ${})는 건너뜀 */
+function includePaths(text) {
+	const out = [];
+	for (const m of text.replace(/<%--[\s\S]*?--%>/g, "").matchAll(INCLUDE)) {
+		const path = m[2].split(/[?#]/)[0];
+		if (path && !/<%|\$\{|:\/\//.test(path)) out.push(path);
+	}
+	return out;
+}
+/**
+* 불러온 파일들의 글자 (안에서 또 불러온 것까지).
+* 웹앱 루트(WebContent · webapp)를 몰라서, 파일 폴더에서 위로 올라가며 처음 있는 곳
+*/
+async function includedTexts(fs, dir, text) {
+	const out = [];
+	const seen = /* @__PURE__ */ new Set();
+	const follow = async (from, source, depth) => {
+		for (const path of includePaths(source)) {
+			const parts = path.split("/").filter((p) => p && p !== ".");
+			let d = from;
+			for (let i = 0; d !== void 0 && i < MAX_UP && out.length < MAX_FILES; i++, d = fs.parent(d)) {
+				const at = fs.join(d, ...parts);
+				const key = String(at);
+				if (seen.has(key)) break;
+				const found = await fs.readText(at);
+				if (found === void 0) continue;
+				seen.add(key);
+				out.push(found);
+				const up = fs.parent(at);
+				if (depth < MAX_DEPTH && up !== void 0) await follow(up, found, depth + 1);
+				break;
+			}
+		}
+	};
+	await follow(dir, text, 1);
+	return out;
+}
+// src/cli.ts
+/** 안 들어가는 폴더: 설치물 · 빌드 결과 · 테스트 샘플(SKIP_DIRS, baseline.ts). 점(.)으로 시작하는 폴더(.git · .metadata)도. 검사 경로로 직접 주면 검사 */
 var skipDir = (name) => SKIP_DIRS.has(name) || name.startsWith(".");
 /** 이보다 큰 파일은 번들 · 생성물로 보고 건너뜀 */
 var MAX_BYTES = 1e6;
@@ -7789,6 +7870,7 @@ var HELP = `keydocs: AI가 쓴 프론트엔드 코드 검수 (옛 문법 · 버�
   keydocs hook                     Claude Code 훅: stdin JSON의 파일에서 방금 고친 부분만 검사
   keydocs session                  Claude Code 세션 시작 훅: 프로젝트 라이브러리 버전을 에이전트에게 미리 알려 줌
   keydocs init [폴더]              AGENTS.md에 프로젝트 버전 · 쓰지 말 옛 문법 (Cursor · Copilot · Codex용)
+  keydocs config [폴더]            찾은 버전과 keydocs.json 기준 비교 (--write로 반영)
 
 설정: 프로젝트 폴더의 ${CONFIG_FILE} (검사하는 파일 폴더에서 위로 올라가며 가장 가까운 것)
   {
@@ -8155,12 +8237,51 @@ async function runInit(rest) {
 	const names = libs.map((l) => `${LIB_LABEL[l.lib]} ${shownVersion(l.version)}`).join(" · ");
 	process.stdout.write(`✓ ${shownPath(process.cwd(), file)}: ${names}\n  Cursor · Copilot · Codex가 읽음. Claude Code는 keydocs 플러그인이 세션 시작 때 알려 줌\n`);
 }
+/** keydocs.json 기준 버전 비교 · 반영. 종료 코드 0 같음 · 1 다름(반영 안 함) · 2 사용법 · 파일 오류 */
+async function runConfig(rest) {
+	const unknown = rest.find((a) => a.startsWith("-") && a !== "--write");
+	if (unknown) {
+		process.stdout.write(`모르는 옵션: ${unknown}\n\n${HELP}`);
+		process.exitCode = 2;
+		return;
+	}
+	const root = (0, node_path.resolve)(rest.find((a) => !a.startsWith("-")) ?? ".");
+	const file = (0, node_path.join)(root, CONFIG_FILE);
+	const text = await nodeFs.readText(file);
+	const { baseline, errors } = readBaseline(text);
+	if (errors.length) {
+		process.stderr.write(errors.map((e) => `${shownPath(process.cwd(), file)}: ${e}`).join("\n") + "\n");
+		process.exitCode = 2;
+		return;
+	}
+	const rows = compareBaseline(await detectLibs(nodeFs, root, (p) => p), baseline);
+	if (!rows.length) {
+		process.stdout.write("프로젝트에서 라이브러리 버전을 찾지 못함 (node_modules · <script src> · 라이브러리 파일)\n");
+		return;
+	}
+	for (const r of rows) {
+		const mark = r.status === "same" ? "같음" : r.status === "add" ? "추가" : "다름";
+		const change = r.status === "differs" ? `${r.current} → ${r.found}` : r.found;
+		const others = r.info.others?.map(([v, n]) => `${shownVersion(v)} ${n}개 페이지`).join(" · ");
+		process.stdout.write(`${mark}  ${LIB_LABEL[r.lib]} ${change}  (${r.info.where}${others ? ` · 다른 버전: ${others}` : ""})\n`);
+	}
+	const changes = rows.filter((r) => r.status !== "same");
+	if (!changes.length) process.stdout.write(`✓ ${CONFIG_FILE}이 프로젝트 버전과 같음\n`);
+	else if (rest.includes("--write")) {
+		await (0, node_fs_promises.writeFile)(file, applyBaseline(text, changes));
+		process.stdout.write(`✓ ${shownPath(process.cwd(), file)} 저장\n`);
+	} else {
+		process.stdout.write("반영하려면: keydocs config --write\n");
+		process.exitCode = 1;
+	}
+}
 async function main() {
 	const [cmd, ...rest] = process.argv.slice(2);
 	if (cmd === "check") return runCheck(rest);
 	if (cmd === "hook") return runHook();
 	if (cmd === "session") return runSession();
 	if (cmd === "init") return runInit(rest);
+	if (cmd === "config") return runConfig(rest);
 	process.stdout.write(HELP);
 	process.exitCode = cmd === void 0 || cmd === "-h" || cmd === "--help" ? 0 : 2;
 }

@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { checkText, formatGithub, formatJson, formatText, langOf, summarize, type CheckResult, type UsedConfig } from "./check";
+import { applyBaseline, compareBaseline, detectLibs, readBaseline, SKIP_DIRS } from "./baseline";
 import { CONFIG_FILE, findConfig, type LoadedConfig } from "./config";
 import { editedRanges, hookMessage, onlyEdited, type HookInput } from "./hook";
 import { includedTexts } from "./include";
@@ -29,8 +30,7 @@ import {
   type ProjectIndex,
 } from "./vendor";
 
-/** 안 들어가는 폴더: 설치물 · 빌드 결과 · 테스트 샘플(fixtures, 실제 페이지가 아님). 점(.)으로 시작하는 폴더(.git · .metadata 같은 도구 폴더)도. 검사 경로로 직접 주면 검사 */
-const SKIP_DIRS = new Set(["node_modules", "dist", "build", "out", "coverage", "vendor", "target", "fixtures", "__fixtures__"]);
+/** 안 들어가는 폴더: 설치물 · 빌드 결과 · 테스트 샘플(SKIP_DIRS, baseline.ts). 점(.)으로 시작하는 폴더(.git · .metadata)도. 검사 경로로 직접 주면 검사 */
 const skipDir = (name: string) => SKIP_DIRS.has(name) || name.startsWith(".");
 /** 이보다 큰 파일은 번들 · 생성물로 보고 건너뜀 */
 const MAX_BYTES = 1_000_000;
@@ -49,6 +49,7 @@ const HELP = `keydocs: AI가 쓴 프론트엔드 코드 검수 (옛 문법 · �
   keydocs hook                     Claude Code 훅: stdin JSON의 파일에서 방금 고친 부분만 검사
   keydocs session                  Claude Code 세션 시작 훅: 프로젝트 라이브러리 버전을 에이전트에게 미리 알려 줌
   keydocs init [폴더]              AGENTS.md에 프로젝트 버전 · 쓰지 말 옛 문법 (Cursor · Copilot · Codex용)
+  keydocs config [폴더]            찾은 버전과 keydocs.json 기준 비교 (--write로 반영)
 
 설정: 프로젝트 폴더의 ${CONFIG_FILE} (검사하는 파일 폴더에서 위로 올라가며 가장 가까운 것)
   {
@@ -384,12 +385,53 @@ async function runInit(rest: string[]) {
   process.stdout.write(`✓ ${shownPath(process.cwd(), file)}: ${names}\n  Cursor · Copilot · Codex가 읽음. Claude Code는 keydocs 플러그인이 세션 시작 때 알려 줌\n`);
 }
 
+/** keydocs.json 기준 버전 비교 · 반영. 종료 코드 0 같음 · 1 다름(반영 안 함) · 2 사용법 · 파일 오류 */
+async function runConfig(rest: string[]) {
+  const unknown = rest.find((a) => a.startsWith("-") && a !== "--write");
+  if (unknown) {
+    process.stdout.write(`모르는 옵션: ${unknown}\n\n${HELP}`);
+    process.exitCode = 2;
+    return;
+  }
+  const root = resolve(rest.find((a) => !a.startsWith("-")) ?? ".");
+  const file = join(root, CONFIG_FILE);
+  const text = await nodeFs.readText(file);
+  const { baseline, errors } = readBaseline(text);
+  if (errors.length) {
+    process.stderr.write(errors.map((e) => `${shownPath(process.cwd(), file)}: ${e}`).join("\n") + "\n");
+    process.exitCode = 2;
+    return;
+  }
+  const rows = compareBaseline(await detectLibs(nodeFs, root, (p) => p), baseline);
+  if (!rows.length) {
+    process.stdout.write("프로젝트에서 라이브러리 버전을 찾지 못함 (node_modules · <script src> · 라이브러리 파일)\n");
+    return;
+  }
+  for (const r of rows) {
+    const mark = r.status === "same" ? "같음" : r.status === "add" ? "추가" : "다름";
+    const change = r.status === "differs" ? `${r.current} → ${r.found}` : r.found;
+    const others = r.info.others?.map(([v, n]) => `${shownVersion(v)} ${n}개 페이지`).join(" · ");
+    process.stdout.write(`${mark}  ${LIB_LABEL[r.lib]} ${change}  (${r.info.where}${others ? ` · 다른 버전: ${others}` : ""})\n`);
+  }
+  const changes = rows.filter((r) => r.status !== "same");
+  if (!changes.length) {
+    process.stdout.write(`✓ ${CONFIG_FILE}이 프로젝트 버전과 같음\n`);
+  } else if (rest.includes("--write")) {
+    await writeFile(file, applyBaseline(text, changes));
+    process.stdout.write(`✓ ${shownPath(process.cwd(), file)} 저장\n`);
+  } else {
+    process.stdout.write("반영하려면: keydocs config --write\n");
+    process.exitCode = 1;
+  }
+}
+
 async function main() {
   const [cmd, ...rest] = process.argv.slice(2);
   if (cmd === "check") return runCheck(rest);
   if (cmd === "hook") return runHook();
   if (cmd === "session") return runSession();
   if (cmd === "init") return runInit(rest);
+  if (cmd === "config") return runConfig(rest);
   process.stdout.write(HELP);
   process.exitCode = cmd === undefined || cmd === "-h" || cmd === "--help" ? 0 : 2;
 }

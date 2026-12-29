@@ -68,6 +68,7 @@ Cursor · Copilot · Codex에는 저장소의 `node claude-plugin/scripts/keydoc
 | `baseline` | 프로젝트 기준 버전 (swiper · gsap · lenis · jquery · react · sass). 이보다 낮은 버전을 불러오면 알림, 버전을 못 찾은 파일은 이 버전으로 검사. 없으면 keydocs 기준(Swiper 14 · jQuery 3.7 · GSAP 3 · Lenis 1) |
 | `rules` | 규칙 끄기 `off` · 세기 `info` · `warning`. 규칙 이름은 결과 끝 `[규칙]` |
 
+- 직접 적지 않아도 저장소의 `node claude-plugin/scripts/keydocs.cjs config <프로젝트 폴더> --write`로 찾은 버전을 채움
 - `"11"`처럼 메이저만 쓰면 11.x 마지막 기준 (11.1에 들어온 옵션도 있는 걸로)
 - 페이지 `<script>` · `node_modules`에서 실제로 찾은 버전이 `baseline`보다 우선
 - 잘못 쓴 부분은 빼고 적용, CLI는 종료 코드 2

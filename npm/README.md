@@ -11,6 +11,7 @@ AI 에이전트가 반복해서 누락하는 항목(자동 움직임 정지 수�
 ```bash
 npx keydocs check            # 지금 폴더 검사
 npx keydocs check src --json # JSON (에이전트 · CI용)
+npx keydocs config           # 찾은 버전과 keydocs.json 비교 (--write로 반영)
 npx keydocs init             # AGENTS.md에 프로젝트 버전 · 쓰지 말 문법 (Cursor · Copilot · Codex용)
 ```
 

@@ -24,7 +24,7 @@ const LANG: Record<string, LintLang> = {
 const MARKUP = new Set(["html", "vue", "svelte"]);
 
 /** VS Code 파일 시스템(원격 · 가상 폴더 포함)으로 읽기 */
-const vsFs: ProjectFs<vscode.Uri> = {
+export const vsFs: ProjectFs<vscode.Uri> = {
   async readText(uri) {
     try {
       return new TextDecoder().decode(await vscode.workspace.fs.readFile(uri));

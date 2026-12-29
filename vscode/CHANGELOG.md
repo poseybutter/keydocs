@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New command **keydocs: Sync Project Settings**: detects library versions (`node_modules`, `<script src>`, library headers) and updates `keydocs.json` after you confirm
+
 ## 0.0.3
 
 - New setting `keydocs.language` (auto, English, Korean); the sidebar now follows it too
@@ -8,7 +12,6 @@
 
 - Accessibility check covers Slick and bxSlider autoplay
 - Pause controls in included JSP files are recognized
-- Fewer false positives: menu timers, commented-out videos, image pause buttons
 - Commands and settings are localized (English · Korean); listing rewritten in English
 
 ## 0.0.2
