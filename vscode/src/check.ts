@@ -5,6 +5,7 @@ import { compareVersions, parseRange } from "../../src/lib/version";
 import { a11yFindings } from "./a11y";
 import { withBuiltinTypes } from "./builtin";
 import { applyRules, baselineVersions, type KeydocsConfig } from "./config";
+import { withoutDisabled } from "./disable";
 import { tr } from "./messages";
 import { LIB_LABEL, lint, markupFindings, scriptOnly, type Finding, type LintLang } from "./lint";
 import type { Project } from "./project";
@@ -133,7 +134,7 @@ export function analyze(text: string, kind: FileKind, project: Project = {}, opt
   if (kind.markup) findings.push(...markupFindings(text, { lang: kind.lang, installed }));
   if (kind.lang !== "scss") findings.push(...a11yFindings(text, script, opts.included));
   if (kind.markup && opts.resolveSrc) findings.push(...behindFindings(text, opts.resolveSrc, opts.config, opts.ownBaselineOnly));
-  return applyRules(findings, opts.config?.rules ?? {});
+  return withoutDisabled(text, applyRules(findings, opts.config?.rules ?? {}));
 }
 
 /** 파일 하나 검사 → 줄 · 칸. 검사 안 하는 확장자면 빈 배열 */

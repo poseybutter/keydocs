@@ -53,26 +53,41 @@ export type LegacyRule = {
 /** 핸들러 함수가 바로 오는 인자: function · async · (a) => · a => · 함수 이름 하나 */
 const HANDLER = String.raw`(?=function\b|async\b|\([^()]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>|[A-Za-z_$][\w$.]*\s*\))`;
 
-/** `.메서드(`의 앞이 jQuery 객체인지: 점 앞 체인을 거슬러 올라가며 $( · $이름 · jQuery가 있으면 */
-function onJquery(text: string, dot: number): boolean {
+/** jQuery 객체가 아닌 것을 돌려주는 메서드: $(x).data("plugin").select(fn) · $(x).get(0).click(fn) */
+const NOT_CHAINED = new Set(["get", "data", "toArray"]);
+
+/**
+ * `.메서드(`의 앞이 jQuery 객체인지: 점 앞 체인을 거슬러 올라가 $(…) · jQuery(…) · $이름 변수로 시작하면.
+ * $Fn(…) · $Element(…)처럼 $로 시작하는 다른 함수(네이버 jindo)와 $items[0] 같은 DOM 요소는 아님
+ */
+export function onJquery(text: string, dot: number): boolean {
   let i = dot - 1;
-  for (;;) {
+  const skipSpace = () => {
     while (/\s/.test(text[i] ?? "")) i--;
+  };
+  for (;;) {
+    skipSpace();
+    let called = false;
+    let indexed = false;
     while (text[i] === ")" || text[i] === "]") {
+      if (text[i] === ")") called = true;
+      else indexed = true;
       let depth = 0;
       do {
         if (text[i] === ")" || text[i] === "]") depth++;
         else if (text[i] === "(" || text[i] === "[") depth--;
         i--;
       } while (depth > 0 && i >= 0);
-      while (/\s/.test(text[i] ?? "")) i--;
+      skipSpace();
     }
     const end = i + 1;
     while (/[\w$]/.test(text[i] ?? "")) i--;
     const name = text.slice(i + 1, end);
-    if (name.startsWith("$") || name === "jQuery") return true;
-    while (/\s/.test(text[i] ?? "")) i--;
-    if (!name || text[i] !== ".") return false;
+    if (indexed) return false;
+    if (name === "$" || name === "jQuery") return called;
+    if (name.startsWith("$") && !called) return true;
+    skipSpace();
+    if (!name || text[i] !== "." || (called && NOT_CHAINED.has(name))) return false;
     i--;
   }
 }

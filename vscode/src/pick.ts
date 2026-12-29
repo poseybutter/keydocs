@@ -1,5 +1,5 @@
 // 검색 결과(Resolved) → QuickPick 한 줄. vscode 모듈을 안 써서 vitest로 바로 테스트해요
-import type { CategoryId, Os, Tool } from "../../src/types/item";
+import type { CategoryId, Item, Library, Os, Tool } from "../../src/types/item";
 import { allItems } from "../../src/data";
 import { categories } from "../../src/data/categories";
 import { labelOf, steps, OS_LABEL } from "../../src/lib/keys";
@@ -7,7 +7,8 @@ import { codeParts } from "../../src/lib/richtext";
 import { resolveForTool, type Resolved } from "../../src/lib/resolve";
 import { localizeItem } from "../../src/lib/localize";
 import { searchItems } from "../../src/lib/search";
-import { versionLabel } from "../../src/lib/version";
+import { shownVersion, versionLabel } from "../../src/lib/version";
+import { optionAvailability } from "../../src/lib/versionDiff";
 import { insertCode } from "./insert";
 import { diagLang, tr } from "./messages";
 
@@ -139,13 +140,26 @@ const LANG_BONUS = 14;
 const OTHER_APP_PENALTY = 10;
 const otherApp = (i: Resolved) => i.kind === "shortcut" && i.category !== "editor";
 
-export function findPicks(query: string, os: Os, ctx: { tool?: EditorTool; languageId?: string } = {}): Pick[] {
+type Versions = Partial<Record<Library, string>>;
+
+/** 이 파일이 쓰는 버전에 없는 옵션인지 (공식 타입 표 · since). 버전을 모르면 false */
+export const isMissing = (item: Item, versions: Versions): boolean =>
+  item.kind === "option" && !!item.library && optionAvailability(item, versions[item.library.name]) === "missing";
+
+/** 없는 옵션이면 고르기 전에 알 수 있게 아래 줄에 표시 */
+function withMissing(pick: Pick, item: Resolved, versions: Versions): Pick {
+  if (!isMissing(item, versions) || !("library" in item) || !item.library) return pick;
+  const used = `${catName(item.category)} ${shownVersion(versions[item.library.name]!)}`;
+  return { ...pick, detail: `$(warning) ${tr(`${used}에 없음`, `Not in ${used}`)} · ${pick.detail}` };
+}
+
+export function findPicks(query: string, os: Os, ctx: { tool?: EditorTool; languageId?: string; versions?: Versions } = {}): Pick[] {
   const items = itemsFor(ctx.tool ?? "vscode");
   const first = (ctx.languageId && LANG_FIRST[ctx.languageId]) || [];
   const hits = query.trim()
     ? searchItems(items, query, os, (i) => (first.includes(i.category) ? LANG_BONUS : otherApp(i) ? -OTHER_APP_PENALTY : 0))
     : emptyOrder(items, first);
-  return hits.map((i) => toPick(i, os));
+  return hits.map((i) => withMissing(toPick(i, os), i, ctx.versions ?? {}));
 }
 
 /** 검색어가 비면: 지금 파일에 맞는 카테고리(정한 순서) → 나머지 옵션·스니펫 → 에디터 단축키 → 다른 프로그램 단축키 */

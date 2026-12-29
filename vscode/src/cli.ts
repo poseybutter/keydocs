@@ -5,8 +5,9 @@ import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
-import { checkText, formatGithub, formatJson, formatText, langOf, summarize, type CheckResult, type UsedConfig } from "./check";
+import { analyze, checkText, formatGithub, formatJson, formatText, langOf, summarize, type CheckResult, type UsedConfig } from "./check";
 import { applyBaseline, compareBaseline, detectLibs, readBaseline, SKIP_DIRS } from "./baseline";
+import { fixText } from "./fix";
 import { CONFIG_FILE, findConfig, type LoadedConfig } from "./config";
 import { editedRanges, hookMessage, onlyEdited, type HookInput } from "./hook";
 import { includedTexts } from "./include";
@@ -42,6 +43,7 @@ const HELP = `keydocs: AI가 쓴 프론트엔드 코드 검수 (옛 문법 · �
 사용법
   keydocs check [경로...]          파일 · 폴더 검사 (기본: 지금 폴더)
   keydocs check src --json         JSON 출력 (에이전트 · CI용)
+  keydocs check --fix              확실한 것만 자동으로 고치기 (오타 추측은 제외)
   keydocs check --all              같은 내용 10곳 이상도 묶지 않고 전부
   keydocs check --format github    GitHub Actions: PR 화면 해당 줄에 경고 표시
   keydocs check --fail-on info     정보도 실패로 (기본 warning, none이면 항상 성공)
@@ -171,10 +173,10 @@ function configReader() {
 /* ── check ───────────────────────────────────────────── */
 
 type Format = "text" | "json" | "github";
-type Args = { paths: string[]; format: Format; all: boolean; changed: boolean; base?: string; failOn: "warning" | "info" | "none" };
+type Args = { paths: string[]; format: Format; all: boolean; fix: boolean; changed: boolean; base?: string; failOn: "warning" | "info" | "none" };
 
 function parseCheck(rest: string[]): Args | string {
-  const args: Args = { paths: [], format: "text", all: false, changed: false, failOn: "warning" };
+  const args: Args = { paths: [], format: "text", all: false, fix: false, changed: false, failOn: "warning" };
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i];
     if (a === "--json") args.format = "json";
@@ -183,6 +185,7 @@ function parseCheck(rest: string[]): Args | string {
       if (v !== "text" && v !== "json" && v !== "github") return `--format은 text · json · github 중 하나\n\n${HELP}`;
       args.format = v;
     } else if (a === "--all") args.all = true;
+    else if (a === "--fix") args.fix = true;
     else if (a === "--changed") args.changed = true;
     else if (a === "--base") {
       const v = rest[++i];
@@ -217,13 +220,15 @@ async function runCheck(rest: string[]) {
   const used = new Map<string, UsedConfig>();
   const configErrors = new Map<string, string[]>();
   const results: CheckResult[] = [];
+  const fixed = { files: 0, count: 0, skipped: [] as string[] };
   const changed = args.changed || args.base ? changedFiles(cwd, args.base) : undefined;
   if (changed === null) {
     process.stderr.write(args.base ? `--base: git 저장소가 아니거나 ${args.base}를 못 찾음 (CI에서는 checkout에 fetch-depth: 0)\n` : "--changed: git 저장소가 아니거나 git을 실행할 수 없음\n");
     process.exitCode = 2;
     return;
   }
-  for (const [file, text] of texts) {
+  for (const [file, original] of texts) {
+    let text = original;
     if (changed && !changed.has(resolve(file).toLowerCase())) continue;
     const project = await projectOf(file);
     const config = await configOf(file);
@@ -235,13 +240,33 @@ async function runCheck(rest: string[]) {
     // node_modules에서 찾은 버전이 파일 · 페이지에서 찾은 버전보다 우선 (keydocs.json 기준 버전은 그 아래, checkText에서)
     const installed = { ...versions.versionsOf(file), ...project.installed };
     const included = await includedTexts(nodeFs, dirname(file), text);
-    results.push(...checkText(shownPath(cwd, file), text, { ...project, installed }, { resolveSrc: versions.resolveSrc, config, included }));
+    const info = { ...project, installed };
+    const opts = { resolveSrc: versions.resolveSrc, config, included };
+    if (args.fix) {
+      const kind = langOf(file)!;
+      const bom = original.startsWith("\uFEFF") ? "\uFEFF" : "";
+      const next = fixText(original.slice(bom.length), (t) => analyze(t, kind, info, opts));
+      if (next.count) {
+        // UTF-8이 아닌 파일(EUC-KR 등)은 다시 쓰면 글자가 깨져서 건드리지 않아요
+        if (!original.includes("\uFFFD")) {
+          text = bom + next.text;
+          await writeFile(file, text);
+          fixed.files++;
+          fixed.count += next.count;
+        } else fixed.skipped.push(shownPath(cwd, file));
+      }
+    }
+    results.push(...checkText(shownPath(cwd, file), text, info, opts));
   }
   const checked = changed ? [...texts.keys()].filter((f) => changed.has(resolve(f).toLowerCase())).length : texts.size;
   const sum = summarize(results, checked, skipped.map((f) => shownPath(cwd, f)));
   const configs = [...used.values()];
   const format = { text: formatText, json: formatJson, github: formatGithub }[args.format];
   process.stdout.write(format(results, sum, versions.fallback, configs, { all: args.all }));
+  if (args.fix) {
+    process.stderr.write(`고침: 파일 ${fixed.files}개 · ${fixed.count}곳\n`);
+    if (fixed.skipped.length) process.stderr.write(`UTF-8이 아니라 고치지 않음: ${fixed.skipped.join(", ")}\n`);
+  }
   const failed = args.failOn === "warning" ? sum.warnings > 0 : args.failOn === "info" ? results.length > 0 : false;
   process.exitCode = failed ? 1 : 0;
   // 설정을 잘못 쓰면 그 부분은 빼고 검사했지만, 모르고 넘어가지 않게 실패(2)

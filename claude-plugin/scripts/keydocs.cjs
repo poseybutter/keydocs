@@ -5281,6 +5281,8 @@ function versionLabel(range) {
 	return parseRange(range)?.min ?? range;
 }
 /** "3.7" vs "4" 비교. 빠진 자리는 0: 음수면 a가 낮음 */
+/** 화면용: 메이저만 아는 버전 "11.999.999" → "11.x" */
+var shownVersion = (v) => v.replace(/\.999\.999$/, ".x");
 function compareVersions(a, b) {
 	const pa = a.split(".").map(Number);
 	const pb = b.split(".").map(Number);
@@ -5396,26 +5398,44 @@ function scanObjects(masked, known) {
 // ../src/data/legacy.ts
 /** 핸들러 함수가 바로 오는 인자: function · async · (a) => · a => · 함수 이름 하나 */
 var HANDLER = String.raw`(?=function\b|async\b|\([^()]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>|[A-Za-z_$][\w$.]*\s*\))`;
-/** `.메서드(`의 앞이 jQuery 객체인지: 점 앞 체인을 거슬러 올라가며 $( · $이름 · jQuery가 있으면 */
+/** jQuery 객체가 아닌 것을 돌려주는 메서드: $(x).data("plugin").select(fn) · $(x).get(0).click(fn) */
+var NOT_CHAINED = /* @__PURE__ */ new Set([
+	"get",
+	"data",
+	"toArray"
+]);
+/**
+* `.메서드(`의 앞이 jQuery 객체인지: 점 앞 체인을 거슬러 올라가 $(…) · jQuery(…) · $이름 변수로 시작하면.
+* $Fn(…) · $Element(…)처럼 $로 시작하는 다른 함수(네이버 jindo)와 $items[0] 같은 DOM 요소는 아님
+*/
 function onJquery(text, dot) {
 	let i = dot - 1;
-	for (;;) {
+	const skipSpace = () => {
 		while (/\s/.test(text[i] ?? "")) i--;
+	};
+	for (;;) {
+		skipSpace();
+		let called = false;
+		let indexed = false;
 		while (text[i] === ")" || text[i] === "]") {
+			if (text[i] === ")") called = true;
+			else indexed = true;
 			let depth = 0;
 			do {
 				if (text[i] === ")" || text[i] === "]") depth++;
 				else if (text[i] === "(" || text[i] === "[") depth--;
 				i--;
 			} while (depth > 0 && i >= 0);
-			while (/\s/.test(text[i] ?? "")) i--;
+			skipSpace();
 		}
 		const end = i + 1;
 		while (/[\w$]/.test(text[i] ?? "")) i--;
 		const name = text.slice(i + 1, end);
-		if (name.startsWith("$") || name === "jQuery") return true;
-		while (/\s/.test(text[i] ?? "")) i--;
-		if (!name || text[i] !== ".") return false;
+		if (indexed) return false;
+		if (name === "$" || name === "jQuery") return called;
+		if (name.startsWith("$") && !called) return true;
+		skipSpace();
+		if (!name || text[i] !== "." || called && NOT_CHAINED.has(name)) return false;
 		i--;
 	}
 }
@@ -6339,6 +6359,68 @@ var lang = "ko";
 var isEnglish = () => lang === "en";
 /** 지금 언어 쪽 글자 */
 var tr = (ko, en) => lang === "en" ? en : ko;
+// src/reactFix.ts
+/** 값이 렌더마다 새로 생기지 않는 것만. 객체 · 배열 · 함수는 매개변수로 옮기면 매번 새것이라 useEffect가 계속 돌 수 있어요 */
+var LITERAL = /^(?:"[^"\n]*"|'[^'\n]*'|-?\d+(?:\.\d+)?|true|false|null)$/;
+/** open 자리의 괄호와 짝인 닫는 괄호 */
+function closing(src, open) {
+	let depth = 0;
+	for (let i = open; i < src.length; i++) if ("{[(".includes(src[i])) depth++;
+	else if ("}])".includes(src[i]) && --depth === 0) return i;
+	return -1;
+}
+/** { a, b: 1 } 안을 쉼표로 나눈 조각 (안쪽 괄호 · 문자열 속 쉼표는 빼고) */
+function parts(masked, open, close) {
+	const out = [];
+	let start = open + 1;
+	let depth = 0;
+	for (let i = start; i <= close; i++) if (i === close || masked[i] === "," && depth === 0) {
+		if (masked.slice(start, i).trim()) out.push({
+			start,
+			end: i
+		});
+		start = i + 1;
+	} else if ("{[(".includes(masked[i])) depth++;
+	else if ("}])".includes(masked[i])) depth--;
+	return out;
+}
+/** 이름.defaultProps = { … } 를 옮기는 수정. 하나라도 확실하지 않으면 undefined (사람이 직접) */
+function defaultPropsEdits(text, name) {
+	const masked = mask(text);
+	const assigns = [...masked.matchAll(new RegExp(String.raw`\b${name}\.defaultProps\b`, "g"))];
+	const heads = [...masked.matchAll(new RegExp(String.raw`(?:\bfunction\s+${name}|\bconst\s+${name}\s*=)\s*\(\s*\{`, "g"))];
+	if (assigns.length !== 1 || heads.length !== 1) return void 0;
+	const at = assigns[0].index;
+	const lineStart = text.lastIndexOf("\n", at - 1) + 1;
+	const open = /^\.defaultProps\s*=\s*\{/.exec(masked.slice(at + name.length));
+	if (text.slice(lineStart, at).trim() || !open) return void 0;
+	const bodyOpen = at + name.length + open[0].length - 1;
+	const bodyClose = closing(masked, bodyOpen);
+	const rest = /^[ \t]*;?[ \t]*(?:\r?\n|$)/.exec(text.slice(bodyClose + 1));
+	if (bodyClose < 0 || !rest) return void 0;
+	const patternOpen = heads[0].index + heads[0][0].length - 1;
+	const patternClose = closing(masked, patternOpen);
+	if (patternClose < 0) return void 0;
+	const params = new Map(parts(masked, patternOpen, patternClose).map(({ start, end }) => [text.slice(start, end).trim(), start + text.slice(start, end).trimEnd().length]));
+	const edits = [];
+	for (const { start, end } of parts(masked, bodyOpen, bodyClose)) {
+		const [, key, value] = /^\s*([A-Za-z_$][\w$]*)\s*:\s*([^]*?)\s*$/.exec(text.slice(start, end)) ?? [];
+		const to = key && params.get(key);
+		if (!to || !LITERAL.test(value)) return void 0;
+		edits.push({
+			start: to,
+			end: to,
+			text: ` = ${value}`
+		});
+	}
+	if (!edits.length) return void 0;
+	const blank = /\n(\r?\n)$/.exec(text.slice(0, lineStart))?.[1].length ?? 0;
+	return [...edits, {
+		start: lineStart - blank,
+		end: bodyClose + 1 + rest[0].length,
+		text: ""
+	}].sort((a, b) => a.start - b.start);
+}
 // src/include.ts
 /** 따라가는 깊이 · 파일 수 · 위로 올라가는 단계 */
 var MAX_DEPTH = 3;
@@ -6540,8 +6622,6 @@ function pickVersions(evidence) {
 	}
 	return out;
 }
-/** 화면용: "11.999.999" → "11.x" */
-var shownVersion = (v) => v.replace(/\.999\.999$/, ".x");
 var keyOf = (path) => "/" + path.replace(/\\/g, "/").toLowerCase();
 function indexOf(input) {
 	const pages = [];
@@ -6742,6 +6822,11 @@ var USES = {
 	react: /["']react(?:-dom)?(?:\/[\w-]+)?["']|\bReact\b/,
 	sass: /[\s\S]/
 };
+/** 새 JSX 방식(React 17+)은 import 없이도 React라서, React를 설치한 프로젝트의 .jsx · .tsx는 전부 */
+function usesLibrary(lib, text, { lang, installed }) {
+	if (lib === "sass") return lang === "scss";
+	return USES[lib].test(text) || lib === "react" && lang === "jsx" && installed?.react !== void 0;
+}
 var STATUS_TEXT = {
 	removed: "에서 삭제",
 	deprecated: "부터 deprecated",
@@ -6758,7 +6843,7 @@ var libOfScope = (scope) => scope.split(".")[0];
 function applies(rule, env, text) {
 	if (rule.library === "sass" !== (env.lang === "scss")) return false;
 	if (rule.jsxOnly && env.lang !== "jsx") return false;
-	if (!USES[rule.library].test(text)) return false;
+	if (!usesLibrary(rule.library, text, env)) return false;
 	const v = env.installed?.[rule.library];
 	return v === void 0 || compareVersions(v, rule.since) >= 0;
 }
@@ -6785,7 +6870,17 @@ function ruleMatches(rule, src, text, env, context) {
 	const re = new RegExp(rule.find.code.source, rule.find.code.flags.replace(/[gd]/g, "") + "gd");
 	return [...src.matchAll(re)].filter((m) => !rule.test || rule.test(m, text)).map((m) => {
 		const [start, end] = m.indices?.groups?.hit ?? [m.index, m.index + m[0].length];
-		return ruleFinding(rule, start, end, typeof rule.fix === "function" ? rule.fix(m, text) : rule.fix, env);
+		const found = ruleFinding(rule, start, end, typeof rule.fix === "function" ? rule.fix(m, text) : rule.fix, env);
+		const edits = rule.id === "react-default-props" ? defaultPropsEdits(text, m.groups.name) : void 0;
+		if (edits) {
+			const moved = edits.flatMap((e) => e.text ? [text.slice(0, e.start).match(/[\w$]+$/)[0] + e.text] : []);
+			found.fix = {
+				title: tr("매개변수 기본값으로 옮기기", "Move to default parameters"),
+				text: `{ ${moved.join(", ")} }`,
+				edits
+			};
+		}
+		return found;
 	});
 }
 /** 코드 글자 규칙 */
@@ -7244,6 +7339,35 @@ function applyRules(list, rules) {
 	}
 	return out;
 }
+// src/disable.ts
+/** 주석 기호 바로 뒤에 온 것만 (문자열 속 글자에 안 걸리게) */
+var DIRECTIVE = /(?:\/\/|\/\*|<!--|<%--)[ \t]*keydocs-disable(-next-line|-line)?(?![\w-])([^\n]*)/g;
+function lineOf(starts, offset) {
+	let lo = 0;
+	let hi = starts.length - 1;
+	while (lo < hi) {
+		const mid = lo + hi + 1 >> 1;
+		if (starts[mid] <= offset) lo = mid;
+		else hi = mid - 1;
+	}
+	return lo;
+}
+/** 주석으로 끈 결과 빼기 */
+function withoutDisabled(text, findings) {
+	if (!findings.length || !text.includes("keydocs-disable")) return findings;
+	const starts = [0];
+	for (let i = 0; i < text.length; i++) if (text[i] === "\n") starts.push(i + 1);
+	const directives = [...text.matchAll(DIRECTIVE)].map((m) => {
+		const line = lineOf(starts, m.index);
+		const rules = m[2].split("--")[0].replace(/\*\/.*$/, "").split(/[\s,]+/).filter((r) => /^[a-z][\w-]*$/i.test(r));
+		return {
+			scope: m[1] === "-next-line" ? line + 1 : m[1] === "-line" ? line : "file",
+			rules
+		};
+	});
+	const covers = (d, f) => (d.scope === "file" || d.scope === lineOf(starts, f.start)) && (!d.rules.length || d.rules.includes(f.code));
+	return findings.filter((f) => !directives.some((d) => covers(d, f)));
+}
 // src/check.ts
 /** 확장자 → 검사 언어. markup은 <script> 안만 (JSP · PHP 같은 서버 템플릿도 HTML처럼) */
 var EXT = {
@@ -7359,7 +7483,7 @@ function analyze(text, kind, project = {}, opts = {}) {
 	}));
 	if (kind.lang !== "scss") findings.push(...a11yFindings(text, script, opts.included));
 	if (kind.markup && opts.resolveSrc) findings.push(...behindFindings(text, opts.resolveSrc, opts.config, opts.ownBaselineOnly));
-	return applyRules(findings, opts.config?.rules ?? {});
+	return withoutDisabled(text, applyRules(findings, opts.config?.rules ?? {}));
 }
 /** 파일 하나 검사 → 줄 · 칸. 검사 안 하는 확장자면 빈 배열 */
 function checkText(file, raw, project = {}, opts = {}) {
@@ -7428,7 +7552,7 @@ var GROUP_MIN = 10;
 var GROUP_EXAMPLES = 3;
 var severityText = (r) => r.severity === "warning" ? "경고" : "정보";
 var position = (r) => `${r.file}:${r.line}:${r.column}`;
-var fixText = (r) => r.fix !== void 0 ? ` → ${r.fix}` : "";
+var fixText$1 = (r) => r.fix !== void 0 ? ` → ${r.fix}` : "";
 /** 같은 규칙 · 메시지끼리 묶기: 적은 건 한 줄씩, 많은 건 곳 수 · 파일 수 · 예시 위치 */
 function textLines(results, all) {
 	const groups = /* @__PURE__ */ new Map();
@@ -7440,13 +7564,13 @@ function textLines(results, all) {
 	}
 	const many = all ? [] : [...groups.values()].filter((g) => g.length >= GROUP_MIN);
 	const grouped = new Set(many.flat());
-	const lines = results.filter((r) => !grouped.has(r)).map((r) => `${position(r)}  ${severityText(r)}  ${r.message}${fixText(r)}  [${r.code}]`);
+	const lines = results.filter((r) => !grouped.has(r)).map((r) => `${position(r)}  ${severityText(r)}  ${r.message}${fixText$1(r)}  [${r.code}]`);
 	many.sort((a, b) => Number(b[0].severity === "warning") - Number(a[0].severity === "warning") || b.length - a.length);
 	for (const g of many) {
 		const first = g[0];
 		const byFile = /* @__PURE__ */ new Map();
 		for (const r of g) if (!byFile.has(r.file)) byFile.set(r.file, r);
-		const fix = g.every((r) => r.fix === first.fix) ? fixText(first) : "";
+		const fix = g.every((r) => r.fix === first.fix) ? fixText$1(first) : "";
 		const examples = [...byFile.values()].slice(0, GROUP_EXAMPLES);
 		lines.push(`${severityText(first)}  ${first.message}${fix}  [${first.code}]  ${g.length}곳 · 파일 ${byFile.size}개`);
 		lines.push(...examples.map((r) => `    ${position(r)}`));
@@ -7992,6 +8116,84 @@ function applyBaseline(text, rows) {
 		baseline
 	}, null, 2) + "\n";
 }
+// src/fix.ts
+var always = () => true;
+/** $(…) 체인에서 부른 것만. 다른 라이브러리도 같은 이름을 써요 (d3의 .select(함수)) */
+var onlyJquery = (text, f) => onJquery(text, f.start - 1);
+/** import로 가져온 파일은 호출만 바꾸면 이름이 없어서 깨져요 */
+var notImported = (text) => !/\bimport\b[^;]*\b(?:TweenMax|TweenLite|TimelineMax|TimelineLite)\b/.test(text);
+var withSassMap = (text) => /@use\s+["']sass:map["']\s*;/.test(text);
+/**
+* 묻지 않고 한꺼번에 고쳐도 되는 규칙과 조건. 여기 없는 규칙은 하나씩 누를 때만 고쳐요:
+* 오타 추측(typo · unknown-option) · 패키지를 새로 설치해야 하는 것(lenis) · CSS나 다른 파일도 같이 바꿔야 하는 것(swiper-container · ThrowPropsPlugin)
+*/
+var SAFE = {
+	"gsap-tweenmax-call": notImported,
+	"gsap-timeline-new": notImported,
+	"gsap-ease": always,
+	"gsap-ease-linear": always,
+	"swiper-watch-visibility": (text) => !text.includes("watchSlidesProgress"),
+	"swiper-modules-import": always,
+	"swiper-scss-import": always,
+	"lenis-wheel-events-target": always,
+	"lenis-naive-dimensions": always,
+	"jquery-bind": onlyJquery,
+	"jquery-unbind": onlyJquery,
+	"jquery-and-self": onlyJquery,
+	"jquery-size": onlyJquery,
+	"jquery-load-shorthand": onlyJquery,
+	"jquery-event-shorthand": onlyJquery,
+	"jquery-is-array": always,
+	"jquery-parse-json": always,
+	"jquery-now": always,
+	"jquery-unique": always,
+	"react-default-props": always,
+	"sass-map-get": withSassMap,
+	"sass-map-merge": withSassMap,
+	"sass-map-has-key": withSassMap
+};
+/** 문제 하나를 고치는 자리들 */
+var editsOf = (f) => f.fix ? f.fix.edits ?? [{
+	start: f.start,
+	end: f.end,
+	text: f.fix.text
+}] : [];
+/** 한꺼번에 고칠 수 있는 문제만, 겹치지 않게 앞에서부터 */
+function fixable(text, findings) {
+	const out = [];
+	const taken = [];
+	for (const f of [...findings].sort((a, b) => a.start - b.start)) {
+		const edits = editsOf(f);
+		if (!edits.length || !SAFE[f.code]?.(text, f) || edits.some((e) => taken.some((t) => e.start < t.end && t.start < e.end))) continue;
+		taken.push(...edits);
+		out.push(f);
+	}
+	return out;
+}
+var fixEdits = (text, findings) => fixable(text, findings).flatMap(editsOf).sort((a, b) => a.start - b.start);
+function applyEdits(text, edits) {
+	let out = "";
+	let at = 0;
+	for (const e of edits) {
+		out += text.slice(at, e.start) + e.text;
+		at = e.end;
+	}
+	return out + text.slice(at);
+}
+/** 고친 자리에서 새로 고칠 게 나올 수 있어서 몇 번 되풀이 */
+function fixText(text, check) {
+	let count = 0;
+	for (let pass = 0; pass < 5; pass++) {
+		const found = fixable(text, check(text));
+		if (!found.length) break;
+		text = applyEdits(text, fixEdits(text, found));
+		count += found.length;
+	}
+	return {
+		text,
+		count
+	};
+}
 // src/hook.ts
 /** 고친 글자가 파일 어디에 들어갔는지. 같은 글자가 여러 번 있으면 전부 (어느 쪽인지 몰라서 덜 놓치는 쪽) */
 function editedRanges(input, text) {
@@ -8050,6 +8252,7 @@ var HELP = `keydocs: AI가 쓴 프론트엔드 코드 검수 (옛 문법 · 버�
 사용법
   keydocs check [경로...]          파일 · 폴더 검사 (기본: 지금 폴더)
   keydocs check src --json         JSON 출력 (에이전트 · CI용)
+  keydocs check --fix              확실한 것만 자동으로 고치기 (오타 추측은 제외)
   keydocs check --all              같은 내용 10곳 이상도 묶지 않고 전부
   keydocs check --format github    GitHub Actions: PR 화면 해당 줄에 경고 표시
   keydocs check --fail-on info     정보도 실패로 (기본 warning, none이면 항상 성공)
@@ -8182,6 +8385,7 @@ function parseCheck(rest) {
 		paths: [],
 		format: "text",
 		all: false,
+		fix: false,
 		changed: false,
 		failOn: "warning"
 	};
@@ -8193,6 +8397,7 @@ function parseCheck(rest) {
 			if (v !== "text" && v !== "json" && v !== "github") return `--format은 text · json · github 중 하나\n\n${HELP}`;
 			args.format = v;
 		} else if (a === "--all") args.all = true;
+		else if (a === "--fix") args.fix = true;
 		else if (a === "--changed") args.changed = true;
 		else if (a === "--base") {
 			const v = rest[++i];
@@ -8225,13 +8430,19 @@ async function runCheck(rest) {
 	const used = /* @__PURE__ */ new Map();
 	const configErrors = /* @__PURE__ */ new Map();
 	const results = [];
+	const fixed = {
+		files: 0,
+		count: 0,
+		skipped: []
+	};
 	const changed = args.changed || args.base ? changedFiles(cwd, args.base) : void 0;
 	if (changed === null) {
 		process.stderr.write(args.base ? `--base: git 저장소가 아니거나 ${args.base}를 못 찾음 (CI에서는 checkout에 fetch-depth: 0)\n` : "--changed: git 저장소가 아니거나 git을 실행할 수 없음\n");
 		process.exitCode = 2;
 		return;
 	}
-	for (const [file, text] of texts) {
+	for (const [file, original] of texts) {
+		let text = original;
 		if (changed && !changed.has((0, node_path.resolve)(file).toLowerCase())) continue;
 		const project = await projectOf(file);
 		const config = await configOf(file);
@@ -8249,14 +8460,29 @@ async function runCheck(rest) {
 			...project.installed
 		};
 		const included = await includedTexts(nodeFs, (0, node_path.dirname)(file), text);
-		results.push(...checkText(shownPath(cwd, file), text, {
+		const info = {
 			...project,
 			installed
-		}, {
+		};
+		const opts = {
 			resolveSrc: versions.resolveSrc,
 			config,
 			included
-		}));
+		};
+		if (args.fix) {
+			const kind = langOf(file);
+			const bom = original.startsWith("﻿") ? "﻿" : "";
+			const next = fixText(original.slice(bom.length), (t) => analyze(t, kind, info, opts));
+			if (next.count) {
+				if (!original.includes("�")) {
+					text = bom + next.text;
+					await (0, node_fs_promises.writeFile)(file, text);
+					fixed.files++;
+					fixed.count += next.count;
+				} else fixed.skipped.push(shownPath(cwd, file));
+			}
+		}
+		results.push(...checkText(shownPath(cwd, file), text, info, opts));
 	}
 	const sum = summarize(results, changed ? [...texts.keys()].filter((f) => changed.has((0, node_path.resolve)(f).toLowerCase())).length : texts.size, skipped.map((f) => shownPath(cwd, f)));
 	const configs = [...used.values()];
@@ -8266,6 +8492,10 @@ async function runCheck(rest) {
 		github: formatGithub
 	}[args.format];
 	process.stdout.write(format(results, sum, versions.fallback, configs, { all: args.all }));
+	if (args.fix) {
+		process.stderr.write(`고침: 파일 ${fixed.files}개 · ${fixed.count}곳\n`);
+		if (fixed.skipped.length) process.stderr.write(`UTF-8이 아니라 고치지 않음: ${fixed.skipped.join(", ")}\n`);
+	}
 	const failed = args.failOn === "warning" ? sum.warnings > 0 : args.failOn === "info" ? results.length > 0 : false;
 	process.exitCode = failed ? 1 : 0;
 	for (const [file, errors] of configErrors) {

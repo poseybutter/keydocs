@@ -9,7 +9,7 @@ import { isVendorCandidate, versionsFromIndex, type ProjectIndex, type ProjectVe
 const FILES = "**/*.{html,htm,jsp,php,js}";
 const SKIPPED = `**/{${[...SKIP_DIRS].join(",")},.*}/**`;
 const EMPTY: ProjectIndex = { pages: [], scripts: [], vendors: [], roots: [] };
-/** 저장이 몰릴 때 한 번만 다시 검사 */
+/** 저장이 몰릴 때 한 번만 알림 */
 const CHANGE_DELAY_MS = 300;
 
 type Entry = { index: ProjectIndex; versions: ProjectVersions };
@@ -23,12 +23,17 @@ export class PageVersions implements vscode.Disposable {
   /** 처음 훑는 중인 작업 폴더 */
   private readonly building = new Set<string>();
   private readonly single = entryOf(EMPTY);
+  /** 다 만든 색인 (기다리지 않고 바로 쓰는 화면용) */
+  private readonly done = new Map<string, Entry>();
+  private readonly changes = new vscode.EventEmitter<void>();
+  private readonly readies = new vscode.EventEmitter<void>();
+  /** 파일이 바뀌어 버전이 달라졌을 수 있음 */
+  readonly onDidChange = this.changes.event;
+  /** 처음 훑기 끝 */
+  readonly onReady = this.readies.event;
   private timer: ReturnType<typeof setTimeout> | undefined;
 
-  constructor(
-    private readonly fs: ProjectFs<vscode.Uri>,
-    private readonly onChange: () => void
-  ) {
+  constructor(private readonly fs: ProjectFs<vscode.Uri>) {
     this.watcher.onDidCreate((uri) => this.refresh(uri, true));
     this.watcher.onDidChange((uri) => this.refresh(uri, true));
     this.watcher.onDidDelete((uri) => this.refresh(uri, false));
@@ -46,8 +51,20 @@ export class PageVersions implements vscode.Disposable {
         .catch(() => this.single)
         .finally(() => this.building.delete(key));
       this.folders.set(key, entry);
+      void entry.then((e) => {
+        this.done.set(key, e);
+        this.readies.fire();
+      });
     }
     return (await entry).versions;
+  }
+
+  /** 지금 바로 쓸 수 있으면 돌려주고, 아니면 훑기만 시작 (사이드바 · 자동완성이 몇 초 멈추지 않게) */
+  peek(uri: vscode.Uri): ProjectVersions | undefined {
+    const folder = vscode.workspace.getWorkspaceFolder(uri);
+    if (!folder) return this.single.versions;
+    void this.of(uri);
+    return this.done.get(folder.uri.toString())?.versions;
   }
 
   /** 처음 훑는 중인지 (큰 프로젝트는 몇 초). 그동안은 틀린 버전으로 지적하지 않게 결과를 기다려요 */
@@ -74,6 +91,7 @@ export class PageVersions implements vscode.Disposable {
         // 팀 스크립트는 경로만 쓰니까 내용이 바뀐 건 상관없음
         if (exists && now.index.scripts.includes(uri.path) && !isVendorCandidate(uri.path)) return now;
         const next = entryOf(await updateIndex(now.index, uri.path, exists, () => this.fs.readText(uri)));
+        this.done.set(key, next);
         this.changed();
         return next;
       })
@@ -82,11 +100,13 @@ export class PageVersions implements vscode.Disposable {
 
   private changed() {
     clearTimeout(this.timer);
-    this.timer = setTimeout(this.onChange, CHANGE_DELAY_MS);
+    this.timer = setTimeout(() => this.changes.fire(), CHANGE_DELAY_MS);
   }
 
   dispose() {
     clearTimeout(this.timer);
     this.watcher.dispose();
+    this.changes.dispose();
+    this.readies.dispose();
   }
 }

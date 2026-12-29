@@ -1,14 +1,18 @@
 // AI 코드 검사를 VS Code 화면에: 밑줄(진단) · 빠른 수정. 판단은 lint.ts, 설치 버전 · .d.ts 읽기는 project.ts, 설정은 config.ts
 import * as vscode from "vscode";
 import type { Library } from "../../src/types/item";
+import { applyRuleOff } from "./baseline";
 import { analyze, langOf, type FileKind } from "./check";
-import { findConfig, mergeConfig, parseConfig, type KeydocsConfig, type LoadedConfig } from "./config";
+import { disableComment } from "./disable";
+import { editsOf, fixable, fixEdits } from "./fix";
+import type { FixEdit } from "./reactFix";
+import { baselineVersions, CONFIG_FILE, findConfig, mergeConfig, parseConfig, type KeydocsConfig, type LoadedConfig } from "./config";
 import { includedTexts } from "./include";
 import { tr } from "./messages";
-import { LIB_LABEL, type Finding } from "./lint";
-import { PageVersions } from "./pageVersions";
+import { LIB_LABEL, usesLibrary, type Finding } from "./lint";
+import type { PageVersions } from "./pageVersions";
 import { installedVersions as installedIn, loadProject, type Project, type ProjectFs } from "./project";
-import { isExternalCode, isLibraryFile, scriptSrcs, shownVersion, VENDOR_LIBS, type VendorLib } from "./vendor";
+import { isExternalCode, isLibraryFile, scriptSrcs, shownVersion } from "./vendor";
 
 const DEBOUNCE_MS = 500;
 
@@ -108,27 +112,53 @@ function warnConfig(cfg: LoadedConfig<vscode.Uri>) {
 
 const enabled = () => vscode.workspace.getConfiguration("keydocs").get<boolean>("lint.enable", true);
 
-/** 페이지에서 찾아 검사에 쓴 버전 (node_modules에서 찾은 건 빼고: 이미 아는 것) */
-type PageLibs = Partial<Record<VendorLib, string>>;
+type Versions = Partial<Record<Library, string>>;
+
+/** 다른 도구의 source.fixAll과 같이 도는 종류 */
+const FIX_ALL = vscode.CodeActionKind.SourceFixAll.append("keydocs");
+/** 빠른 수정에서만 부르는 내부 명령 */
+const RULE_OFF = "keydocs.turnRuleOff";
+
+/** 이 파일이 실제로 쓰는 라이브러리만: 코드에 흔적이 있거나, 페이지가 <script>로 불러오는 것 */
+function usedIn(text: string, kind: FileKind, versions: Versions): Versions {
+  const loads = kind.markup ? scriptSrcs(text).join(" ").toLowerCase() : "";
+  const used = ([lib]: [string, string | undefined]) => usesLibrary(lib as Library, text, { lang: kind.lang, installed: versions }) || loads.includes(lib);
+  return Object.fromEntries(Object.entries(versions).filter(used));
+}
 
 type Stored = { range: vscode.Range; code: string; finding: Finding };
 
-export function registerLint(context: vscode.ExtensionContext) {
+/** keydocs.json + 에디터 설정 */
+async function configOf(doc: vscode.TextDocument): Promise<KeydocsConfig> {
+  const file = await fileConfigOf(doc);
+  return file ? mergeConfig(editorConfig(), file) : editorConfig();
+}
+
+/**
+ * 이 파일이 쓰는 라이브러리 버전 (사이드바 · 자동완성 · 검색용). 코드 검사와 같은 우선순위: node_modules > 페이지 > keydocs.json · 설정.
+ * 프로젝트를 처음 훑는 중이면 기다리지 않고 아는 것만
+ */
+export async function versionsFor(doc: vscode.TextDocument, pages: PageVersions): Promise<Partial<Record<Library, string>>> {
+  const [project, config] = await Promise.all([projectOf(doc), configOf(doc)]);
+  const byPage = pages.peek(doc.uri)?.versionsOf(doc.uri.path, kindOf(doc)?.markup ? scriptSrcs(doc.getText()) : undefined);
+  return { ...baselineVersions(config.baseline), ...byPage, ...project.installed };
+}
+
+export function registerLint(context: vscode.ExtensionContext, pageVersions: PageVersions) {
   const collection = vscode.languages.createDiagnosticCollection("keydocs");
   /** 빠른 수정용: 문서 → 진단 자리 · 수정 (VS Code가 넘겨주는 진단은 복사본이라 자리로 찾아요) */
   const stored = new Map<string, Stored[]>();
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
-  const pageVersions = new PageVersions(vsFs, () => rerunAll());
 
-  /** 상태 표시줄: 지금 파일을 어느 버전 기준으로 검사하는지 (npm 없는 프로젝트에서만) */
+  /** 상태 표시줄: 지금 파일이 쓰는 라이브러리와, 검사 기준으로 삼은 버전 */
   const status = vscode.window.createStatusBarItem("keydocs.versions", vscode.StatusBarAlignment.Right, 50);
   status.name = "keydocs";
   status.command = "keydocs.syncConfig";
-  const pageLibs = new Map<string, PageLibs>();
+  const usedLibs = new Map<string, Versions>();
   function showStatus() {
     const doc = vscode.window.activeTextEditor?.document;
-    const libs = (doc && pageLibs.get(doc.uri.toString())) || {};
-    const names = VENDOR_LIBS.flatMap((lib) => (libs[lib] ? [`${LIB_LABEL[lib]} ${shownVersion(libs[lib])}`] : []));
+    const libs = (doc && usedLibs.get(doc.uri.toString())) || {};
+    const names = (Object.keys(LIB_LABEL) as Library[]).flatMap((lib) => (libs[lib] ? [`${LIB_LABEL[lib]} ${shownVersion(libs[lib])}`] : []));
     const building = !!doc && pageVersions.isBuilding(doc.uri);
     if (!names.length && !building) return status.hide();
     if (building) {
@@ -138,8 +168,8 @@ export function registerLint(context: vscode.ExtensionContext) {
     }
     status.text = names.join(" · ");
     status.tooltip = tr(
-      "keydocs가 이 파일을 검사하는 버전 (<script src> · 라이브러리 파일에서 찾음). 누르면 keydocs.json에 맞추기",
-      "Versions keydocs checks this file against (found in <script src> and library files). Click to sync keydocs.json"
+      "keydocs가 이 파일을 검사할 때 기준으로 삼는 버전. 누르면 keydocs.json에 저장할 수 있음",
+      "Versions keydocs checks this file against. Click to save them in keydocs.json"
     );
     status.show();
   }
@@ -167,7 +197,7 @@ export function registerLint(context: vscode.ExtensionContext) {
   function clear(doc: vscode.TextDocument) {
     collection.delete(doc.uri);
     stored.delete(doc.uri.toString());
-    pageLibs.delete(doc.uri.toString());
+    usedLibs.delete(doc.uri.toString());
     paintDoc(doc);
     showStatus();
   }
@@ -193,10 +223,10 @@ export function registerLint(context: vscode.ExtensionContext) {
     const config = fileConfig ? mergeConfig(editorConfig(), fileConfig) : editorConfig();
     const text = doc.getText();
     // 편집 중인 페이지는 저장 전 글자의 <script>로. 우선순위: node_modules > 페이지 > keydocs.json · 설정 (analyze에서)
-    const byPage: PageLibs = pages?.versionsOf(path, kind.markup ? scriptSrcs(text) : undefined) ?? {};
+    const byPage: Versions = pages?.versionsOf(path, kind.markup ? scriptSrcs(text) : undefined) ?? {};
     const installed = { ...byPage, ...project.installed };
     const findings = analyze(text, kind, { ...project, installed }, { resolveSrc: pages?.resolveSrc, config, included, ownBaselineOnly: true });
-    pageLibs.set(key, Object.fromEntries(Object.entries(byPage).filter(([lib]) => !project.installed?.[lib as VendorLib])));
+    usedLibs.set(key, usedIn(text, kind, installed));
     const list: Stored[] = [];
     const diags = findings.map((f) => {
       const range = new vscode.Range(doc.positionAt(f.start), doc.positionAt(f.end));
@@ -237,21 +267,91 @@ export function registerLint(context: vscode.ExtensionContext) {
   const actions: vscode.CodeActionProvider = {
     provideCodeActions(doc, _range, ctx) {
       const list = stored.get(doc.uri.toString()) ?? [];
+      const editOf = (edits: FixEdit[]) => {
+        const edit = new vscode.WorkspaceEdit();
+        for (const e of edits) edit.replace(doc.uri, new vscode.Range(doc.positionAt(e.start), doc.positionAt(e.end)), e.text);
+        return edit;
+      };
+      const all = list.map((s) => s.finding);
+      // 저장할 때 자동 수정: editor.codeActionsOnSave의 source.fixAll · source.fixAll.keydocs
+      if (ctx.only && FIX_ALL.intersects(ctx.only)) {
+        const edits = fixEdits(doc.getText(), all);
+        if (!edits.length) return [];
+        const action = new vscode.CodeAction(tr("keydocs: 모두 고치기", "keydocs: Fix all"), FIX_ALL);
+        action.edit = editOf(edits);
+        return [action];
+      }
       return ctx.diagnostics
         .filter((d) => d.source === "keydocs")
         .flatMap((d) => {
           const hit = list.find((s) => s.range.isEqual(d.range) && s.code === codeOf(d));
-          const fix = hit?.finding.fix;
-          if (!fix) return [];
-          const action = new vscode.CodeAction(`keydocs: ${fix.title}`, vscode.CodeActionKind.QuickFix);
-          action.edit = new vscode.WorkspaceEdit();
-          action.edit.replace(doc.uri, d.range, fix.text);
-          action.diagnostics = [d];
-          action.isPreferred = true;
-          return [action];
+          if (!hit) return [];
+          const quick = (title: string) => {
+            const action = new vscode.CodeAction(`keydocs: ${title}`, vscode.CodeActionKind.QuickFix);
+            action.diagnostics = [d];
+            return action;
+          };
+          const out: vscode.CodeAction[] = [];
+          const { fix, code, start } = hit.finding;
+          if (fix) {
+            const one = quick(fix.title);
+            one.edit = editOf(editsOf(hit.finding));
+            one.isPreferred = true;
+            out.push(one);
+          }
+          const same = all.filter((f) => f.code === code);
+          const count = fixable(doc.getText(), same).length;
+          if (count > 1) {
+            const every = quick(tr(`이 파일의 같은 문제 ${count}곳 모두 고치기`, `Fix all ${count} of these in this file`));
+            every.edit = editOf(fixEdits(doc.getText(), same));
+            out.push(every);
+          }
+          const kind = kindOf(doc);
+          if (kind) {
+            const line = quick(tr("이 줄에서 무시", "Ignore on this line"));
+            const comment = disableComment(doc.getText(), start, code, kind);
+            line.edit = new vscode.WorkspaceEdit();
+            line.edit.insert(doc.uri, doc.positionAt(comment.at), comment.text);
+            out.push(line);
+          }
+          if (!doc.isUntitled) {
+            const off = quick(tr(`이 프로젝트에서 규칙 끄기 (${code})`, `Turn off ${code} in this project`));
+            off.command = { command: RULE_OFF, title: off.title, arguments: [doc.uri, code] };
+            out.push(off);
+          }
+          return out;
         });
     },
   };
+
+  /** keydocs.json(가장 가까운 것, 없으면 작업 폴더 맨 위에 새로)에 "규칙": "off" */
+  async function turnRuleOff(uri: vscode.Uri, rule: string) {
+    const near = await findConfig(vsFs, vscode.Uri.joinPath(uri, ".."));
+    const root = vscode.workspace.getWorkspaceFolder(uri)?.uri ?? vscode.Uri.joinPath(uri, "..");
+    const at = near.at ?? vscode.Uri.joinPath(root, CONFIG_FILE);
+    try {
+      await vscode.workspace.fs.writeFile(at, new TextEncoder().encode(applyRuleOff(near.at && (await vsFs.readText(at)), rule)));
+    } catch {
+      void vscode.window.showErrorMessage(tr(`keydocs: ${CONFIG_FILE}을 고칠 수 없음. JSON 형식 확인 필요`, `keydocs: could not update ${CONFIG_FILE}. Check that it is valid JSON`));
+      return;
+    }
+    const open = tr("열기", "Open");
+    const done = tr(`keydocs: ${rule} 규칙을 끔 (${CONFIG_FILE})`, `keydocs: turned off ${rule} (${CONFIG_FILE})`);
+    if ((await vscode.window.showInformationMessage(done, open)) === open) await vscode.window.showTextDocument(at);
+  }
+
+  /** 명령 "이 파일에서 모두 고치기" */
+  async function fixActive() {
+    const editor = vscode.window.activeTextEditor;
+    const edits = editor ? fixEdits(editor.document.getText(), (stored.get(editor.document.uri.toString()) ?? []).map((s) => s.finding)) : [];
+    if (!editor || !edits.length) {
+      void vscode.window.showInformationMessage(tr("keydocs: 자동으로 고칠 것 없음", "keydocs: nothing to fix automatically"));
+      return;
+    }
+    const doc = editor.document;
+    await editor.edit((b) => edits.forEach((e) => b.replace(new vscode.Range(doc.positionAt(e.start), doc.positionAt(e.end)), e.text)));
+    vscode.window.setStatusBarMessage(tr(`keydocs: ${edits.length}곳 고침`, `keydocs: fixed ${edits.length}`), 4000);
+  }
 
   const watcher = vscode.workspace.createFileSystemWatcher("**/package.json");
   const clearProjects = () => {
@@ -268,7 +368,7 @@ export function registerLint(context: vscode.ExtensionContext) {
     collection,
     highlights.warning,
     highlights.info,
-    pageVersions,
+    pageVersions.onDidChange(() => rerunAll()),
     status,
     vscode.window.onDidChangeActiveTextEditor(showStatus),
     vscode.window.onDidChangeVisibleTextEditors((editors) => editors.forEach(paint)),
@@ -283,15 +383,17 @@ export function registerLint(context: vscode.ExtensionContext) {
     vscode.languages.registerCodeActionsProvider(
       [...Object.keys(BY_LANGUAGE).map((language) => ({ language })), SERVER_PAGES],
       actions,
-      { providedCodeActionKinds: [vscode.CodeActionKind.QuickFix] }
+      { providedCodeActionKinds: [vscode.CodeActionKind.QuickFix, FIX_ALL] }
     ),
+    vscode.commands.registerCommand(RULE_OFF, turnRuleOff),
+    vscode.commands.registerCommand("keydocs.fixAll", fixActive),
     vscode.workspace.onDidOpenTextDocument((d) => schedule(d, 0)),
     vscode.workspace.onDidChangeTextDocument((e) => schedule(e.document)),
     vscode.workspace.onDidCloseTextDocument((d) => {
       clearTimeout(timers.get(d.uri.toString()));
       collection.delete(d.uri);
       stored.delete(d.uri.toString());
-      pageLibs.delete(d.uri.toString());
+      usedLibs.delete(d.uri.toString());
     }),
     vscode.workspace.onDidChangeConfiguration((e) => {
       if (["keydocs.language", "keydocs.lint.enable", "keydocs.highlight", "keydocs.baseline", "keydocs.rules"].some((k) => e.affectsConfiguration(k))) rerunAll();

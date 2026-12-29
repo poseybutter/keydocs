@@ -76,4 +76,11 @@ export function applyBaseline(text: string | undefined, rows: Pick<BaselineRow, 
   return JSON.stringify({ ...json, baseline }, null, 2) + "\n";
 }
 
+/** 규칙 하나 끄기: 지금 keydocs.json 글자(없으면 undefined) → 새 글자. 나머지는 그대로 */
+export function applyRuleOff(text: string | undefined, rule: string): string {
+  const json = text === undefined ? {} : (JSON.parse(text.charCodeAt(0) === 0xfeff ? text.slice(1) : text) as Record<string, unknown>);
+  const rules = { ...((json.rules as Record<string, string>) ?? {}), [rule]: "off" };
+  return JSON.stringify({ ...json, rules }, null, 2) + "\n";
+}
+
 export { CONFIG_FILE };

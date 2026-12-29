@@ -10,7 +10,8 @@ import { resolveForTool, targetOf, type Resolved } from "../lib/resolve";
 import { detectOs, load, save } from "../lib/storage";
 import { hostFocusEditor, hostInsert, hostReady, onHostMessage, type EditorContext } from "../lib/host";
 import { getLang, catLabel, t } from "../lib/i18n";
-import { availability } from "../lib/version";
+import { shownVersion } from "../lib/version";
+import { optionAvailability, presenceOf } from "../lib/versionDiff";
 import { plainCode } from "../lib/snippet";
 import { Hl } from "../components/Highlight";
 import { RichText } from "../components/RichText";
@@ -299,7 +300,7 @@ export default function SidebarApp() {
                     <Icon name="arrow" size={14} />
                   </span>
                   <span className="sb-sec__name">{sectionTitle(s)}</span>
-                  {installed && <span className="sb-sec__meta">{t().sbInstalled(installed)}</span>}
+                  {installed && <span className="sb-sec__meta">{t().sbVersion(shownVersion(installed))}</span>}
                 </button>
               </h2>
               {open && (
@@ -356,8 +357,8 @@ function SbRow(props: {
   const canInsert = insertable(i);
   const detail = hasDetail(i);
   const detailId = `sbd-${i.id}`;
-  const since = "since" in i ? i.since : undefined;
-  const missing = availability(since, installed) === "missing";
+  const missing = i.kind === "option" && optionAvailability(i, installed) === "missing";
+  const from = missing ? presenceOf(i)?.from : undefined;
   const name = i.kind === "option" ? i.name : i.title;
   const desc = i.kind === "option" ? i.title : i.kind === "snippet" ? (i.prefix ?? "") : "";
 
@@ -371,10 +372,10 @@ function SbRow(props: {
           <Hl text={desc} q={q} />
         </span>
       )}
-      {missing && (
+      {from && (
         <span className="sb-badge">
-          <span aria-hidden="true">v{since}+</span>
-          <span className="blind">{t().missingOf(since!)}</span>
+          <span aria-hidden="true">v{from}+</span>
+          <span className="blind">{t().missingOf(from)}</span>
         </span>
       )}
       {showCat && <span className="sb-row__cat">{nameOf(i.category)}</span>}

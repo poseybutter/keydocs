@@ -2,10 +2,12 @@
 // <script src="…/swiper@11/…"> CDN 주소. JSP · eGov · 정적 HTML 프로젝트용 (node_modules가 없어서 최신 기준으로 보면 소음이 90%)
 // 근거는 파일 이름 · 라이브러리 자체 주석 · 주소에 적힌 숫자뿐 (추측 금지). vscode · Node 없이 글자만 다뤄요 (vitest)
 import type { Library } from "../../src/types/item";
-import { compareVersions } from "../../src/lib/version";
+import { compareVersions, shownVersion } from "../../src/lib/version";
 import { includePaths } from "./include";
 
 /** 주석 · 이름으로 버전을 알 수 있는 라이브러리 (React · Sass는 파일로 넣어 쓰는 경우가 드물어서 제외) */
+export { shownVersion };
+
 export type VendorLib = Extract<Library, "jquery" | "gsap" | "swiper" | "lenis">;
 
 /** 메이저만 적힌 주소(swiper@11)는 그 메이저의 마지막으로 봐요 → 11.x 중간에 들어온 옵션을 "없음"으로 잘못 띄우지 않게 */
@@ -194,9 +196,6 @@ export function pickVersions(evidence: Evidence[]): Detected {
   }
   return out;
 }
-
-/** 화면용: "11.999.999" → "11.x" */
-export const shownVersion = (v: string) => v.replace(/\.999\.999$/, ".x");
 
 export type VersionInput = {
   /** 검사하는 파일 경로 → 글자 (마크업 · 스크립트) */

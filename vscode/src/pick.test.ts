@@ -96,3 +96,13 @@ describe("에디터 · 파일 종류", () => {
     expect(findPicks("", "win", { tool: "vscode" }).some((p) => p.id === cursorOnly.id)).toBe(false);
   });
 });
+
+describe("파일 버전에 없는 옵션", () => {
+  const pick = (name: string, versions: Record<string, string>) => findPicks(name, "win", { languageId: "javascript", versions }).find((p) => p.label === name)!;
+
+  it("검색에는 나오되 없는 버전이라고 표시, 있거나 버전을 모르면 표시 없음", () => {
+    expect(pick("rewind", { swiper: "6.4.0" }).detail).toMatch(/^\$\(warning\) Swiper 6\.4\.0에 없음 · Swiper v14/);
+    expect(pick("rewind", { swiper: "14.999.999" }).detail).not.toContain("없음");
+    expect(pick("rewind", {}).detail).not.toContain("없음");
+  });
+});

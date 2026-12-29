@@ -3,6 +3,7 @@ import type { CategoryId, Os } from "../types/item";
 import type { Resolved } from "../lib/resolve";
 import type { EditorContext } from "../lib/host";
 import { searchItems } from "../lib/search";
+import { optionAvailability } from "../lib/versionDiff";
 
 /** "auto" = 지금 파일에 맞춰, "fav" = 즐겨찾기, 그 밖은 카테고리 하나 */
 export type SbView = "auto" | "fav" | CategoryId;
@@ -68,7 +69,10 @@ export function buildSections(opts: {
   if (ctx?.scope && ctx.scopeIds.length) {
     // 바로 위 "커서 위치"에 이미 펼쳐 둔 항목은 다시 안 보여요
     const items = ctx.scopeIds.map((id) => resolved.find((i) => i.id === id)).filter((i): i is Resolved => !!i && i !== focus);
-    if (items.length) out.push({ key: `here:${ctx.scope}`, kind: "here", scope: ctx.scope, items });
+    // 이 파일 버전에 없는 옵션은 맨 아래로 (넣으면 바로 지적되는 걸 먼저 권하지 않게)
+    const missing = (i: Resolved) => i.kind === "option" && !!i.library && optionAvailability(i, ctx.versions[i.library.name]) === "missing";
+    const ordered = [...items.filter((i) => !missing(i)), ...items.filter(missing)];
+    if (items.length) out.push({ key: `here:${ctx.scope}`, kind: "here", scope: ctx.scope, items: ordered });
   }
   const fav = favItems();
   if (fav.length) out.push({ key: "fav", kind: "fav", items: fav });

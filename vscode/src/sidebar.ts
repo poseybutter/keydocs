@@ -27,6 +27,8 @@ export function registerSidebar(
     insert: (id: string, text: string) => Promise<boolean>;
     /** 지금 편집기 상황 */
     editorContext: () => Promise<EditorContext>;
+    /** 이 일이 생기면 편집기 상황을 다시 보냄 (버전을 새로 알게 됐을 때) */
+    refreshOn: vscode.Event<void>[];
     /** 넣을 대상 편집기에 포커스 */
     focusEditor: () => void;
     /** 화면 언어 (설정 · VS Code 표시 언어) */
@@ -93,6 +95,7 @@ export function registerSidebar(
       if (view && e.affectsConfiguration("keydocs.language")) void render(view.webview);
     }),
     vscode.window.onDidChangeActiveTextEditor(pushContext),
+    ...opts.refreshOn.map((event) => event(pushContext)),
     vscode.window.onDidChangeTextEditorSelection((e) => {
       if (e.textEditor === vscode.window.activeTextEditor) pushContext();
     })

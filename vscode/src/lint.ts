@@ -9,10 +9,12 @@ import type { TypedLib, TypeKeys } from "./types";
 import type { TypeNote } from "./builtin";
 import { LEGACY_EN } from "../../src/data/legacy-en";
 import { isEnglish, tr } from "./messages";
+import { defaultPropsEdits, type FixEdit } from "./reactFix";
 import { shownVersion } from "./vendor";
 
 export type Severity = "warning" | "info";
-export type Fix = { title: string; text: string };
+/** edits: 여러 곳을 같이 바꿔야 하는 수정 (없으면 밑줄 자리를 text로) */
+export type Fix = { title: string; text: string; edits?: FixEdit[] };
 
 export type Finding = {
   start: number;
@@ -52,6 +54,12 @@ const USES: Record<Library, RegExp> = {
   sass: /[\s\S]/,
 };
 
+/** 새 JSX 방식(React 17+)은 import 없이도 React라서, React를 설치한 프로젝트의 .jsx · .tsx는 전부 */
+export function usesLibrary(lib: Library, text: string, { lang, installed }: LintEnv): boolean {
+  if (lib === "sass") return lang === "scss";
+  return USES[lib].test(text) || (lib === "react" && lang === "jsx" && installed?.react !== undefined);
+}
+
 export const STATUS_TEXT: Record<LegacyStatus, string> = { removed: "에서 삭제", deprecated: "부터 deprecated", legacy: "부터 옛 문법" };
 
 const STATUS_EN: Record<LegacyStatus, string> = { removed: "Removed in", deprecated: "Deprecated since", legacy: "Legacy syntax since" };
@@ -64,7 +72,7 @@ function applies(rule: LegacyRule, env: LintEnv, text: string): boolean {
   const scss = rule.library === "sass";
   if (scss !== (env.lang === "scss")) return false;
   if (rule.jsxOnly && env.lang !== "jsx") return false;
-  if (!USES[rule.library].test(text)) return false;
+  if (!usesLibrary(rule.library, text, env)) return false;
   const v = env.installed?.[rule.library];
   return v === undefined || compareVersions(v, rule.since) >= 0;
 }
@@ -100,7 +108,13 @@ function ruleMatches(rule: CodeRule, src: string, text: string, env: LintEnv, co
     .map((m) => {
       const [start, end] = m.indices?.groups?.hit ?? [m.index, m.index + m[0].length];
       const fix = typeof rule.fix === "function" ? rule.fix(m, text) : rule.fix;
-      return ruleFinding(rule, start, end, fix, env);
+      const found = ruleFinding(rule, start, end, fix, env);
+      const edits = rule.id === "react-default-props" ? defaultPropsEdits(text, m.groups!.name) : undefined;
+      if (edits) {
+        const moved = edits.flatMap((e) => (e.text ? [text.slice(0, e.start).match(/[\w$]+$/)![0] + e.text] : []));
+        found.fix = { title: tr("매개변수 기본값으로 옮기기", "Move to default parameters"), text: `{ ${moved.join(", ")} }`, edits };
+      }
+      return found;
     });
 }
 

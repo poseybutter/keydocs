@@ -44,7 +44,7 @@ export function hostInsert(id: string, text: string): void {
  * 지금 편집기 상황 (확장 → 사이드바). 파일 · 커서가 바뀔 때마다 보내요. 계산은 vscode/src/editorContext.ts
  * - scope · scopeIds: 커서가 옵션 객체의 키 자리면 그 객체("swiper.autoplay")와 아직 안 적은 옵션 id
  * - cats: 이 파일에 맞는 카테고리 (import · new Swiper 같은 흔적 → 없으면 파일 종류)
- * - versions: 이 파일 기준 node_modules 설치 버전 ("11.2.6")
+ * - versions: 이 파일이 쓰는 버전: node_modules · 페이지 <script> · keydocs.json ("11.2.6", 메이저만 알면 "11.999.999")
  */
 export type EditorContext = {
   hasEditor: boolean;

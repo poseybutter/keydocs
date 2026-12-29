@@ -15,11 +15,12 @@ import { versionLabel } from "../../src/lib/version";
 import { entryDetail, entryDocs, entrySnippet, itemTitle, objectStops, prefixSnippets } from "./complete";
 import { optionAt, optionCompletions } from "./options";
 import { openBrackets } from "./context";
-import { installedVersions, registerLint, SERVER_PAGES } from "./diagnostics";
+import { registerLint, SERVER_PAGES, versionsFor, vsFs } from "./diagnostics";
+import { PageVersions } from "./pageVersions";
 import { cursorOptions, fileCategories } from "./editorContext";
 import { itemAtCursor } from "./cursorItem";
 import type { EditorContext } from "../../src/lib/host";
-import { findPicks, snippetCode, toPick, type EditorTool, type Pick } from "./pick";
+import { findPicks, isMissing, snippetCode, toPick, type EditorTool, type Pick } from "./pick";
 import { registerSidebar } from "./sidebar";
 import { diagLang, setDiagLang, tr } from "./messages";
 import { syncConfig } from "./configCommand";
@@ -84,15 +85,18 @@ function snippetItems(doc: vscode.TextDocument, pos: vscode.Position, lang: "js"
 }
 
 const completionProvider: vscode.CompletionItemProvider = {
-  provideCompletionItems(doc, pos) {
+  async provideCompletionItems(doc, pos) {
     if (doc.languageId === "scss") return snippetItems(doc, pos, "scss");
     const text = textBefore(doc, pos);
     if (text === undefined) return snippetItems(doc, pos, "html");
-    const options = optionCompletions(text);
-    if (options.length === 0) {
+    const all = optionCompletions(text);
+    if (all.length === 0) {
       // 문자열 · 주석 안이면 아무것도 안 줘요
       return openBrackets(text) ? snippetItems(doc, pos, "js") : undefined;
     }
+    // 이 페이지 버전에 없는 옵션은 추천하지 않아요 (넣자마자 "없는 옵션"으로 지적됨)
+    const versions = await versionsOf(doc);
+    const options = all.filter((e) => !isMissing(e.item, versions));
     return options.map((e, i) => {
       const item = new vscode.CompletionItem({ label: e.key, description: itemTitle(e.item) }, vscode.CompletionItemKind.Property);
       // 빈 키 자리({ │ })에선 VS Code가 sortText(없으면 label) 순으로 섞어서 TS 전역 이름(AbortController …)이 앞에 와요.
@@ -166,18 +170,9 @@ async function insertFromSidebar(id: string, text: string): Promise<boolean> {
 const targetEditor = () =>
   vscode.window.activeTextEditor ?? (lastEditor && vscode.window.visibleTextEditors.includes(lastEditor) ? lastEditor : undefined);
 
-/** 폴더별 설치 버전 캐시 (사이드바는 커서가 움직일 때마다 물어서) */
-const versionCache = new Map<string, Promise<Partial<Record<Library, string>>>>();
-function versionsOf(doc: vscode.TextDocument) {
-  if (doc.isUntitled || doc.uri.scheme !== "file") return Promise.resolve({});
-  const dir = vscode.Uri.joinPath(doc.uri, "..");
-  let p = versionCache.get(dir.toString());
-  if (!p) {
-    p = installedVersions(dir).catch(() => ({}));
-    versionCache.set(dir.toString(), p);
-  }
-  return p;
-}
+/** 파일이 쓰는 라이브러리 버전. 코드 검사 · 사이드바 · 자동완성 · 검색이 같은 색인을 봐요 */
+let pageVersions: PageVersions;
+const versionsOf = (doc: vscode.TextDocument) => versionsFor(doc, pageVersions).catch((): Partial<Record<Library, string>> => ({}));
 
 async function sidebarContext(): Promise<EditorContext> {
   const editor = targetEditor();
@@ -223,8 +218,8 @@ export function activate(context: vscode.ExtensionContext) {
       if (e.affectsConfiguration("keydocs.language")) setDiagLang(displayLang());
     })
   );
-  registerLint(context);
-  const pkgWatcher = vscode.workspace.createFileSystemWatcher("**/package.json");
+  pageVersions = new PageVersions(vsFs);
+  registerLint(context, pageVersions);
   lastEditor = vscode.window.activeTextEditor;
   registerSidebar(context, {
     // 에디터 기준 탭은 처음에 지금 에디터(VS Code / Cursor)로
@@ -232,6 +227,7 @@ export function activate(context: vscode.ExtensionContext) {
     insert: insertFromSidebar,
     lang: displayLang,
     editorContext: sidebarContext,
+    refreshOn: [pageVersions.onReady, pageVersions.onDidChange],
     focusEditor: () => {
       const e = targetEditor();
       if (e) vscode.window.showTextDocument(e.document, e.viewColumn);
@@ -241,9 +237,7 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.languages.registerCompletionItemProvider(SELECTOR, completionProvider),
     vscode.languages.registerHoverProvider(SELECTOR, hoverProvider),
     vscode.commands.registerCommand(SUGGEST_OPTIONS, suggestOptions),
-    // package.json이 바뀌면 설치 버전 다시 읽기
-    pkgWatcher,
-    pkgWatcher.onDidChange(() => versionCache.clear()),
+    pageVersions,
     vscode.commands.registerCommand("keydocs.agentRules", makeAgentRules),
     vscode.commands.registerCommand("keydocs.syncConfig", syncConfig),
     vscode.window.onDidChangeActiveTextEditor((e) => {
@@ -261,9 +255,10 @@ export function activate(context: vscode.ExtensionContext) {
       // 타입에 없는 속성이라(정식 API 아님) 없는 버전에서는 아무 일도 안 하고 예전처럼 정렬돼요
       (qp as typeof qp & { sortByLabel?: boolean }).sortByLabel = false;
 
+      let versions: Partial<Record<Library, string>> = {};
       const update = (q: string) => {
         // VS Code 기본 거르기는 label(영어) 기준이라 한국어 입력이면 다 숨어요 → 우리가 거른 건 alwaysShow
-        qp.items = findPicks(q, OS, { tool: TOOL, languageId: editor?.document.languageId }).map((pick) => ({
+        qp.items = findPicks(q, OS, { tool: TOOL, languageId: editor?.document.languageId, versions }).map((pick) => ({
           label: pick.label,
           description: pick.description,
           detail: pick.detail,
@@ -272,6 +267,11 @@ export function activate(context: vscode.ExtensionContext) {
         }));
       };
       update("");
+      if (editor)
+        void versionsOf(editor.document).then((v) => {
+          versions = v;
+          update(qp.value);
+        });
       qp.onDidChangeValue(update);
       qp.onDidAccept(() => {
         const picked = qp.selectedItems[0];

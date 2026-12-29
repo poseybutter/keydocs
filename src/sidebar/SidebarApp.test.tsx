@@ -128,7 +128,7 @@ describe("사이드바", () => {
 
   it("설치 버전보다 나중에 들어온 옵션은 배지", () => {
     send({ cats: ["swiper"], versions: { swiper: "3.0.0" } });
-    expect(host.querySelector(".sb-sec__meta")?.textContent).toBe("설치 v3.0.0 기준");
+    expect(host.querySelector(".sb-sec__meta")?.textContent).toBe("v3.0.0 기준");
     expect(host.querySelectorAll(".sb-row.is-missing").length).toBeGreaterThan(0);
   });
 });
@@ -242,5 +242,21 @@ describe("Mac | Win 버튼", () => {
     expect(osButtons()).toBe(1);
     click(editorHead());
     expect(osButtons()).toBe(0);
+  });
+});
+
+describe("파일 버전에 없는 옵션", () => {
+  it("커서 위치 목록에서 맨 아래로 가고 배지가 붙음. 메이저만 아는 버전은 6.x로 표시", async () => {
+    await mount();
+    send({ scope: "swiper", scopeIds: ["swiper-rewind", "swiper-speed"], cats: ["swiper"], versions: { swiper: "6.4.0" } });
+    const rows = () => [...host.querySelectorAll(".sb-row")].map((r) => [r.querySelector(".sb-row__name")?.textContent, r.classList.contains("is-missing")]);
+    expect(rows()).toEqual([
+      ["speed", false],
+      ["rewind", true],
+    ]);
+    expect(host.querySelector(".sb-badge")?.textContent).toMatch(/^v[\d.]+\+/);
+    send({ scope: "swiper", scopeIds: ["swiper-rewind", "swiper-speed"], cats: ["swiper"], versions: { swiper: "14.999.999" } });
+    expect(rows().map(([n]) => n)).toEqual(["rewind", "speed"]);
+    expect(host.querySelector(".sb-sec__meta")?.textContent).toBe("v14.x 기준");
   });
 });
