@@ -11,6 +11,7 @@ generated
 *.vsix
 vscode/webview
 vscode/dist-cli
+vscode/dist-engine
 npm/keydocs.cjs
 npm/LICENSE
 

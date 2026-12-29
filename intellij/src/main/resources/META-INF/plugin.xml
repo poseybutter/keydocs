@@ -1,18 +1,30 @@
 <idea-plugin>
-  <id>dev.keydocs.intellij</id>
+  <id>io.github.poseybutter.keydocs</id>
   <name>keydocs</name>
-  <vendor>poseybutter</vendor>
+  <vendor url="https://github.com/poseybutter/keydocs">poseybutter</vendor>
   <description><![CDATA[
-    Search shortcuts, library options and snippets for front-end work, and insert them at the caret.
-    (시험판) VS Code 확장 사이드바와 같은 화면을 툴 창에 띄워요.
+    <p>keydocs checks front-end code against the library versions your pages load. It finds removed functions, options your version does not have, misspelled options, and moving content with no pause button.</p>
+    <ul>
+      <li>Checks React, Sass, jQuery, GSAP, Swiper and Lenis in JavaScript, TypeScript, JSX, TSX, HTML, JSP, PHP, Vue, Svelte and SCSS files</li>
+      <li>Reads versions from <code>node_modules</code>, or from <code>&lt;script src&gt;</code> addresses and library files, so projects without npm work too</li>
+      <li>Fixes one problem or every match in a file with Alt+Enter</li>
+      <li>Searches options, snippets and shortcuts in a tool window and inserts them at the caret</li>
+      <li>Shows the shortcut when you run an action with the mouse</li>
+    </ul>
+    <p>Every check runs on your computer. keydocs does not collect code or usage data.</p>
+    <p><a href="https://keydocs.netlify.app/help/">Help</a> · <a href="https://keydocs.netlify.app/ko/help/">한국어 도움말</a> · <a href="https://github.com/poseybutter/keydocs/issues">Issues</a></p>
   ]]></description>
+  <change-notes><![CDATA[<p>First release: code check, quick fixes, library versions in the status bar, search tool window and shortcut tips.</p>]]></change-notes>
 
   <depends>com.intellij.modules.platform</depends>
+  <depends>com.intellij.modules.lang</depends>
   <depends>com.intellij.modules.jcef</depends>
 
   <extensions defaultExtensionNs="com.intellij">
     <toolWindow id="keydocs" anchor="right" icon="/icons/keydocs.svg"
                 factoryClass="dev.keydocs.intellij.KeydocsToolWindowFactory"/>
+    <externalAnnotator language="" implementationClass="dev.keydocs.intellij.KeydocsAnnotator"/>
+    <statusBarWidgetFactory id="keydocs.versions" implementation="dev.keydocs.intellij.VersionsWidgetFactory"/>
     <notificationGroup id="keydocs.keyTips" displayType="BALLOON" toolWindowId="keydocs"/>
   </extensions>
 
@@ -22,6 +34,12 @@
   </applicationListeners>
 
   <actions>
+    <action id="keydocs.FixAll" class="dev.keydocs.intellij.FixAllAction" text="keydocs: Fix All in This File">
+      <add-to-group group-id="ToolsMenu" anchor="last"/>
+    </action>
+    <action id="keydocs.ToggleLint" class="dev.keydocs.intellij.ToggleLintAction" text="keydocs: Code Check">
+      <add-to-group group-id="ToolsMenu" anchor="last"/>
+    </action>
     <action id="keydocs.ToggleKeyTips" class="dev.keydocs.intellij.ToggleKeyTipsAction"
             text="keydocs: 단축키 알림" description="마우스로 실행한 기능의 단축키 알려 주기 켜기 · 끄기">
       <add-to-group group-id="ToolsMenu" anchor="last"/>
