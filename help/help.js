@@ -9,6 +9,10 @@ import completeEn from "./img/complete-en.gif";
 import completeKo from "./img/complete-ko.gif";
 import sidebarEn from "./img/sidebar-en.gif";
 import sidebarKo from "./img/sidebar-ko.gif";
+import retroEn from "./img/retro-en.gif";
+import retroKo from "./img/retro-ko.gif";
+import fixEn from "./img/fix-en.gif";
+import fixKo from "./img/fix-ko.gif";
 
 const LANG = document.documentElement.lang === "ko" ? "ko" : "en";
 const TEXT = {
@@ -18,11 +22,13 @@ const TEXT = {
 
 /** data-demo 이름 → GIF · 한 번 길이(ms) */
 const DEMOS = {
-  intro: { en: demoEn, ko: demoKo, ms: 14500 },
+  intro: { en: demoEn, ko: demoKo, ms: 23000 },
   jsp: { en: jspEn, ko: jspKo, ms: 10500 },
+  fix: { en: fixEn, ko: fixKo, ms: 13000 },
   search: { en: searchEn, ko: searchKo, ms: 6500 },
   complete: { en: completeEn, ko: completeKo, ms: 7800 },
   sidebar: { en: sidebarEn, ko: sidebarKo, ms: 9500 },
+  retro: { en: retroEn, ko: retroKo, ms: 9100 },
 };
 
 /** 자동 재생 없이 버튼으로만 시작 · 정지 (keydocs가 지적하는 규칙을 우리도 지키기) */

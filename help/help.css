@@ -50,9 +50,8 @@ h1 { font-size: clamp(36px, 5vw, 60px); line-height: 1.1; letter-spacing: -0.035
 .toc ul { list-style: none; margin: 0; padding: 0; }
 .toc a { display: block; color: var(--sub); font-size: 15px; padding: 5px 0; text-decoration: none; }
 .toc a:hover { color: var(--link); }
-/* 지금 읽는 곳: 색 + 굵기 + 목차 선 위의 막대 (색만으로 구분하지 않게) */
-.toc a[aria-current] { color: var(--link); font-weight: 700; position: relative; }
-.toc a[aria-current]::before { content: ""; position: absolute; left: -23px; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: var(--accent); }
+/* 지금 읽는 곳: 색 + 굵기 (색만으로 구분하지 않게) */
+.toc a[aria-current] { color: var(--link); font-weight: 700; }
 section { scroll-margin-top: 92px; }
 section + section { border-top: 1px solid var(--line); margin-top: 64px; padding-top: 64px; }
 .eyebrow { color: var(--accent); font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 8px; }
@@ -103,7 +102,6 @@ footer .wrap { padding-top: 28px; padding-bottom: 36px; }
   .toc ul { columns: 2; }
   /* 위에 고정되지 않아서 지금 위치 표시가 필요 없음 */
   .toc a[aria-current] { color: var(--sub); font-weight: inherit; }
-  .toc a[aria-current]::before { display: none; }
 }
 @media (max-width: 560px) {
   .wrap { padding: 0 20px; }
