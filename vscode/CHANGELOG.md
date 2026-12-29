@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.4
 
 - Fewer false positives: `console.error(x)`-style calls and custom `.unbind()` methods are no longer reported as jQuery; more bundled and minified third-party files are skipped
 - New command **keydocs: Sync Project Settings**: detects library versions (`node_modules`, `<script src>`, library headers) and updates `keydocs.json` after you confirm
