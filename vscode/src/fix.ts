@@ -32,6 +32,9 @@ const SAFE: Record<string, Safe> = {
   "jquery-size": onlyJquery,
   "jquery-load-shorthand": onlyJquery,
   "jquery-event-shorthand": onlyJquery,
+  "jquery-ajax-success": always,
+  "jquery-remove-attr-checked": onlyJquery,
+  "jquery-hover-event": always,
   "jquery-is-array": always,
   "jquery-parse-json": always,
   "jquery-now": always,
@@ -40,6 +43,9 @@ const SAFE: Record<string, Safe> = {
   "sass-map-get": withSassMap,
   "sass-map-merge": withSassMap,
   "sass-map-has-key": withSassMap,
+  "sass-map-keys": withSassMap,
+  "sass-map-values": withSassMap,
+  "sass-map-remove": withSassMap,
 };
 
 /** 문제 하나를 고치는 자리들 */

@@ -141,7 +141,7 @@ describe("App 흐름", () => {
     expect(row("autoplay.pauseOnMouseEnter").classList).not.toContain("is-missing");
     expect(row("autoplay.pauseOnMouseEnter").querySelector(".badge--since")).not.toBeNull();
     // v6 → 최신 바뀐 것: 공식 마이그레이션 문서 규칙 (오래된 것부터, 줄마다 문서로)
-    expect(q(".vdiff__title")?.textContent).toBe("v6 → v14 바뀐 것 7개");
+    expect(q(".vdiff__title")?.textContent).toBe("v6 → v14 바뀐 것 8개");
     const changes = all(".vdiff__item").map((a) => a.textContent);
     expect(changes[0]).toContain("v7.0");
     const joined = changes.join(" | ");

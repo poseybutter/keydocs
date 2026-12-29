@@ -5,7 +5,7 @@ type Bridge = {
   /** 여기 → Kotlin (KeydocsEngine이 페이지에 넣어 줌) */
   keydocsSend(json: string): void;
   keydocsReply(answers: [number, unknown][]): void;
-  keydocsCall(id: number, method: "check" | "changed" | "ruleOff", args: unknown[]): void;
+  keydocsCall(id: number, method: "check" | "changed" | "ruleOff" | "upgrade", args: unknown[]): void;
   keydocsStart(roots: string[], lang: "ko" | "en"): void;
 };
 const w = globalThis as unknown as Bridge;
@@ -36,7 +36,7 @@ w.keydocsReply = (answers) => {
 
 w.keydocsStart = (roots, lang) => {
   const engine = createEngine(
-    { readText: (p) => ask("read", p), readDir: (p) => ask("dir", p), listFiles: async (root) => (await ask<string[]>("list", root)) ?? [] },
+    { readText: (p) => ask("read", p), readDir: (p) => ask("dir", p), listFiles: async (root) => (await ask<string[]>("list", root)) ?? [], listAll: async (root) => (await ask<string[]>("listAll", root)) ?? [] },
     roots,
     lang
   );

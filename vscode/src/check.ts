@@ -7,6 +7,7 @@ import { withBuiltinTypes } from "./builtin";
 import { applyRules, baselineVersions, type KeydocsConfig } from "./config";
 import { withoutDisabled } from "./disable";
 import { tr } from "./messages";
+import { checkMixed, type Mixed } from "./mixed";
 import { LIB_LABEL, lint, markupFindings, scriptOnly, type Finding, type LintLang } from "./lint";
 import type { Project } from "./project";
 import { scriptSrcsAt, shownVersion, VENDOR_LIBS, type Detected, type Found, type VendorLib } from "./vendor";
@@ -94,6 +95,8 @@ export type CheckOptions = {
   included?: string[];
   /** 낮은 버전 알림을 사용자가 baseline을 정했을 때만 (에디터: 옛 버전 프로젝트의 모든 페이지가 칠해지지 않게) */
   ownBaselineOnly?: boolean;
+  /** 버전이 다른 페이지들이 같이 쓰는 파일 (vendor.ts mixedOf): 그 버전 전부로 검사 */
+  mixed?: Mixed;
 };
 
 export type FileKind = { lang: LintLang; markup?: boolean };
@@ -128,10 +131,14 @@ function behindFindings(text: string, resolveSrc: (src: string) => Found | undef
 export function analyze(text: string, kind: FileKind, project: Project = {}, opts: CheckOptions = {}): Finding[] {
   // 기준 버전은 맨 아래: 페이지 · node_modules에서 실제로 찾은 버전이 우선
   const installed = { ...baselineVersions(opts.config?.baseline ?? {}), ...project.installed };
-  // 설치된 .d.ts가 없으면 내장 공식 타입 (그 버전 메이저, 버전 모르면 전부 합친 것)
   const script = kind.markup ? scriptOnly(text) : text;
-  const findings = lint(script, withBuiltinTypes({ lang: kind.lang, ...project, installed }));
-  if (kind.markup) findings.push(...markupFindings(text, { lang: kind.lang, installed }));
+  /** 버전에 따라 달라지는 검사 */
+  const lintWith = (versions: typeof installed) => [
+    // 설치된 .d.ts가 없으면 내장 공식 타입 (그 버전 메이저, 버전 모르면 전부 합친 것)
+    ...lint(script, withBuiltinTypes({ lang: kind.lang, ...project, installed: versions })),
+    ...(kind.markup ? markupFindings(text, { lang: kind.lang, installed: versions }) : []),
+  ];
+  const findings = checkMixed(lintWith(installed), opts.mixed ?? {}, (lib, version) => lintWith({ ...installed, [lib]: version }));
   if (kind.lang !== "scss") findings.push(...a11yFindings(text, script, opts.included));
   if (kind.markup && opts.resolveSrc) findings.push(...behindFindings(text, opts.resolveSrc, opts.config, opts.ownBaselineOnly));
   return withoutDisabled(text, applyRules(findings, opts.config?.rules ?? {}));

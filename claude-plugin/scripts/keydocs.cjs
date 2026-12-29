@@ -5398,6 +5398,62 @@ function scanObjects(masked, known) {
 // ../src/data/legacy.ts
 /** 핸들러 함수가 바로 오는 인자: function · async · (a) => · a => · 함수 이름 하나 */
 var HANDLER = String.raw`(?=function\b|async\b|\([^()]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>|[A-Za-z_$][\w$.]*\s*\))`;
+/** DOM 요소에는 없고 jQuery 객체에만 있는 이동 메서드 */
+var TRAVERSE = /\.(?:find|children|filter|parent|parents|siblings|closest|eq|not|next|prev|first|last|end)\([^()]*(?:\([^()]*\)[^()]*)*\)\s*$/;
+/**
+* jQuery 객체로 볼 근거가 있는지: $(…) 체인 · $이름 · .find(…) 같은 이동 메서드 뒤 · 같은 파일에서 $(…)를 넣은 변수.
+* Map · 자바 코드 · d3처럼 같은 이름(.size())을 쓰는 다른 객체가 많아서
+*/
+function likelyJquery(text, dot) {
+	if (onJquery(text, dot)) return true;
+	const before = text.slice(Math.max(0, dot - 300), dot);
+	if (TRAVERSE.test(before)) return true;
+	const name = /(?:^|[^\w$.])([A-Za-z_][\w$]*)\s*$/.exec(before)?.[1];
+	return !!name && new RegExp(String.raw`(?:^|[^\w$.])${name}\s*=\s*(?:\$|jQuery)\s*\(`).test(text);
+}
+/** 닫는 괄호 자리 → 짝인 여는 괄호 자리 */
+function openingOf(text, close) {
+	let depth = 0;
+	for (let i = close; i >= 0; i--) if (text[i] === ")") depth++;
+	else if (text[i] === "(" && --depth === 0) return i;
+	return -1;
+}
+/** 점 앞이 $.ajax(…) · $.get(…) 같은 요청인지 (.success(…).error(…)처럼 이어 붙인 것도) */
+function onAjax(text, dot) {
+	let i = dot;
+	for (;;) {
+		const before = text.slice(0, i).trimEnd();
+		if (!before.endsWith(")")) return false;
+		const open = openingOf(before, before.length - 1);
+		if (open < 0) return false;
+		const call = /(?:(\$|\bjQuery)\s*\.\s*(?:ajax|get|post|getJSON|getScript)|\.\s*(?:success|error|complete|done|fail|always))\s*$/.exec(before.slice(0, open));
+		if (!call) return false;
+		if (call[1]) return true;
+		i = call.index;
+	}
+}
+/** Sass의 / 가 나누기인지: 그 줄에서 calc() 같은 CSS 계산 · 주석 주소 · 이미 math.div인 곳은 빼요 */
+function dividesInSass(m, text) {
+	const at = m.index + m[0].lastIndexOf("/");
+	const start = Math.max(text.lastIndexOf(";", at), text.lastIndexOf("{", at), text.lastIndexOf("}", at)) + 1;
+	const before = text.slice(start, at);
+	if (m.groups.left === ")" && !/\$[\w-]+[^()]*\)\s*$/.test(before)) return false;
+	let depth = 0;
+	for (let i = before.length - 1; i >= 0; i--) if (before[i] === ")") depth++;
+	else if (before[i] === "(" && depth-- === 0) {
+		if (/(?:calc|min|max|clamp|url|var|rgba?|hsla?|color|oklch|lab|lch)$/i.test(before.slice(0, i))) return false;
+		depth = 0;
+	}
+	return true;
+}
+/** 여는 괄호 다음 인자 둘이 다 함수인지: .toggle(function(){…}, function(){…}) */
+function twoFunctions(text, open) {
+	let depth = 0;
+	for (let i = open; i < text.length; i++) if ("([{".includes(text[i])) depth++;
+	else if (")]}".includes(text[i]) && --depth === 0) return false;
+	else if (text[i] === "," && depth === 1) return /^\s*(?:function\b|\([^()]*\)\s*=>|\w+\s*=>)/.test(text.slice(i + 1, i + 200));
+	return false;
+}
 /** jQuery 객체가 아닌 것을 돌려주는 메서드: $(x).data("plugin").select(fn) · $(x).get(0).click(fn) */
 var NOT_CHAINED = /* @__PURE__ */ new Set([
 	"get",
@@ -5715,6 +5771,19 @@ var legacyRules = [
 		docsUrl: `${SWIPER_CHANGELOG}#700-2021-08-25`
 	},
 	{
+		id: "swiper-framework-import",
+		old: "swiper/angular · swiper/svelte · swiper/solid",
+		library: "swiper",
+		status: "removed",
+		since: "9.0",
+		find: {
+			code: /["'](?<hit>swiper\/(?:angular|svelte|solid))["']/,
+			strings: true
+		},
+		message: "Angular · Svelte · Solid 컴포넌트 삭제. Swiper Element(swiper/element) 사용",
+		docsUrl: "https://swiperjs.com/migration-guide-v9"
+	},
+	{
 		id: "swiper-scss-import",
 		old: "swiper/scss",
 		library: "swiper",
@@ -5847,6 +5916,7 @@ var legacyRules = [
 		status: "removed",
 		since: "3.0",
 		find: { code: /\.(?<hit>size\(\s*\))/ },
+		test: (m, text) => likelyJquery(text, m.index),
 		message: ".size() 대신 .length",
 		fix: "length",
 		docsUrl: jq("size")
@@ -5858,10 +5928,102 @@ var legacyRules = [
 		status: "removed",
 		since: "3.0",
 		find: { code: new RegExp(String.raw`\.(?<hit>(?<ev>load|unload|error)\(\s*)${HANDLER}`) },
-		test: isHandlerCall,
+		test: (m, text) => m.groups.ev === "error" ? onJquery(text, m.index) : isHandlerCall(m, text),
 		message: "이벤트 단축 메서드 삭제 → .on(\"load\", 핸들러)",
 		fix: (m) => `on("${m.groups.ev}", `,
 		docsUrl: jq("load-shorthand")
+	},
+	{
+		id: "jquery-ajax-success",
+		old: "$.ajax().success() · .error() · .complete()",
+		library: "jquery",
+		status: "removed",
+		since: "3.0",
+		find: { code: /\.\s*(?<hit>success|error|complete)\s*\(/ },
+		test: (m, text) => onAjax(text, m.index),
+		message: "$.ajax() 뒤의 .success() · .error() · .complete() 대신 .done() · .fail() · .always() (옵션 객체의 success는 그대로)",
+		fix: (m) => ({
+			success: "done",
+			error: "fail",
+			complete: "always"
+		})[m.groups.hit],
+		docsUrl: "https://jquery.com/upgrade-guide/3.0/#breaking-change-special-case-deferred-methods-removed-from-jquery-ajax"
+	},
+	{
+		id: "jquery-remove-attr-checked",
+		old: ".removeAttr(\"checked\")",
+		library: "jquery",
+		status: "removed",
+		since: "3.0",
+		find: {
+			code: /\.(?<hit>removeAttr\(\s*["'](?<name>checked|selected)["']\s*\))/,
+			strings: true
+		},
+		message: "체크 · 선택이 안 풀림 (오류 없이 무시). .prop(\"checked\", false) 사용",
+		fix: (m) => `prop("${m.groups.name}", false)`,
+		docsUrl: "https://jquery.com/upgrade-guide/3.0/#breaking-change-removeattr-no-longer-sets-properties-to-false"
+	},
+	{
+		id: "jquery-ready-event",
+		old: "$(document).on(\"ready\", 핸들러)",
+		library: "jquery",
+		status: "removed",
+		since: "3.0",
+		find: {
+			code: /\(\s*document\s*\)\s*\.\s*(?<hit>(?:on|bind)\(\s*["']ready["'])/,
+			strings: true
+		},
+		message: "\"ready\" 이벤트 삭제 (오류 없이 실행 안 됨). $(핸들러) 사용",
+		docsUrl: "https://jquery.com/upgrade-guide/3.0/#breaking-change-on-quot-ready-quot-fn-removed"
+	},
+	{
+		id: "jquery-hash-selector",
+		old: "$(\"#\")",
+		library: "jquery",
+		status: "removed",
+		since: "3.0",
+		find: {
+			code: /(?:\$|\bjQuery|\.find)\(\s*(?<hit>["']#["'])\s*\)/,
+			strings: true
+		},
+		message: "$(\"#\")는 문법 오류로 스크립트가 멈춤. 빈 결과가 필요하면 $()",
+		docsUrl: "https://jquery.com/upgrade-guide/3.0/#breaking-change-jquery-quot-quot-and-find-quot-quot-are-invalid-syntax"
+	},
+	{
+		id: "jquery-browser",
+		old: "$.browser",
+		library: "jquery",
+		status: "removed",
+		since: "1.9",
+		find: { code: /(?:\$|\bjQuery)\s*\.\s*(?<hit>browser)\b/ },
+		test: (_, text) => !/(?:\$|\bjQuery)\s*\.\s*browser\s*=[^=]/.test(text),
+		message: "$.browser 대신 기능이 있는지 직접 확인 (예: \"IntersectionObserver\" in window)",
+		docsUrl: "https://jquery.com/upgrade-guide/1.9/#jquery-browser-removed"
+	},
+	{
+		id: "jquery-toggle-functions",
+		old: ".toggle(함수, 함수)",
+		library: "jquery",
+		status: "removed",
+		since: "1.9",
+		find: { code: /\.(?<hit>toggle)\(\s*(?:function\b|\([^()]*\)\s*=>)/ },
+		test: (m, text) => twoFunctions(text, text.indexOf("(", m.index)),
+		message: "누를 때마다 번갈아 실행하는 .toggle(함수, 함수) 대신 .on(\"click\")에서 상태로 나누기",
+		docsUrl: "https://jquery.com/upgrade-guide/1.9/#toggle-function-function-removed"
+	},
+	{
+		id: "jquery-hover-event",
+		old: ".on(\"hover\", 핸들러)",
+		library: "jquery",
+		status: "removed",
+		since: "1.9",
+		find: {
+			code: /\.(?:on|off|bind|unbind|live|delegate)\(\s*(?:["'][^"'\n]*["']\s*,\s*)?(?<hit>["']hover["'])/,
+			strings: true
+		},
+		message: "\"hover\" 이벤트 이름 대신 \"mouseenter mouseleave\"",
+		fix: () => "\"mouseenter mouseleave\"",
+		docsUrl: "https://jquery.com/upgrade-guide/1.9/#quot-hover-quot-pseudo-event"
 	},
 	{
 		id: "jquery-event-shorthand",
@@ -6059,8 +6221,9 @@ var legacyRules = [
 		id: "react-dom-render",
 		old: "ReactDOM.render()",
 		library: "react",
-		status: "removed",
-		since: "19.0",
+		status: "deprecated",
+		since: "18.0",
+		removedIn: "19.0",
 		find: { code: /\bReactDOM\s*\.\s*(?<hit>render)\s*\(/ },
 		message: "createRoot(el).render(<App />) 사용 (react-dom/client)",
 		docsUrl: `${R19}#removed-reactdom-render`
@@ -6068,8 +6231,9 @@ var legacyRules = [
 	{
 		id: "react-dom-render-import",
 		library: "react",
-		status: "removed",
-		since: "19.0",
+		status: "deprecated",
+		since: "18.0",
+		removedIn: "19.0",
 		find: {
 			code: /\bimport\s*\{[^}]*\b(?<hit>render|hydrate)\b[^}]*\}\s*from\s*["']react-dom["']/,
 			strings: true
@@ -6081,8 +6245,9 @@ var legacyRules = [
 		id: "react-dom-hydrate",
 		old: "ReactDOM.hydrate()",
 		library: "react",
-		status: "removed",
-		since: "19.0",
+		status: "deprecated",
+		since: "18.0",
+		removedIn: "19.0",
 		find: { code: /\bReactDOM\s*\.\s*(?<hit>hydrate)\s*\(/ },
 		message: "hydrateRoot() 사용 (react-dom/client)",
 		docsUrl: `${R19}#removed-reactdom-hydrate`
@@ -6091,8 +6256,9 @@ var legacyRules = [
 		id: "react-unmount",
 		old: "unmountComponentAtNode()",
 		library: "react",
-		status: "removed",
-		since: "19.0",
+		status: "deprecated",
+		since: "18.0",
+		removedIn: "19.0",
 		find: { code: /\b(?<hit>unmountComponentAtNode)\s*\(/ },
 		message: "root.unmount() 사용",
 		docsUrl: `${R19}#removed-unmountcomponentatnode`
@@ -6173,6 +6339,29 @@ var legacyRules = [
 		docsUrl: `${R19}#removed-react-dom-test-utils`
 	},
 	{
+		id: "react-node-stream",
+		old: "renderToNodeStream()",
+		library: "react",
+		status: "deprecated",
+		since: "18.0",
+		find: { code: /\b(?<hit>renderToNodeStream)\s*\(/ },
+		message: "renderToPipeableStream() 사용 (react-dom/server)",
+		docsUrl: "https://react.dev/blog/2022/03/08/react-18-upgrade-guide"
+	},
+	{
+		id: "react-shallow-renderer",
+		old: "react-test-renderer/shallow",
+		library: "react",
+		status: "removed",
+		since: "19.0",
+		find: {
+			code: /["'](?<hit>react-test-renderer\/shallow)["']/,
+			strings: true
+		},
+		message: "react-shallow-renderer 패키지에서 불러오기 (React Testing Library로 옮기는 걸 권장)",
+		docsUrl: `${R19}#removed-react-test-renderer-shallow`
+	},
+	{
 		id: "react-forward-ref",
 		library: "react",
 		status: "legacy",
@@ -6196,7 +6385,10 @@ var legacyRules = [
 	...[
 		"get",
 		"merge",
-		"has-key"
+		"has-key",
+		"keys",
+		"values",
+		"remove"
 	].map((fn) => ({
 		id: `sass-map-${fn}`,
 		library: "sass",
@@ -6208,13 +6400,46 @@ var legacyRules = [
 		docsUrl: "https://sass-lang.com/documentation/breaking-changes/import/"
 	})),
 	{
+		id: "sass-slash-div",
+		old: "$a / 2",
+		library: "sass",
+		status: "deprecated",
+		since: "1.33.0",
+		removedIn: "2.0.0",
+		find: { code: /(?<left>\$[\w-]+|\))\s*(?<hit>\/)\s*(?=\$?[\w.(])/ },
+		test: (m, text) => dividesInSass(m, text),
+		message: "나누기로 쓴 / 대신 math.div() (@use \"sass:math\" 필요). 2.0부터는 오류 없이 / 글자 그대로 출력",
+		docsUrl: "https://sass-lang.com/documentation/breaking-changes/slash-div/"
+	},
+	{
+		id: "sass-if-function",
+		old: "if($조건, a, b)",
+		library: "sass",
+		status: "deprecated",
+		since: "1.95.0",
+		find: { code: /(?<![\w.$@-])(?<!else\s)(?<hit>if)\((?=[^;{}:]*,[^;{}:]*,)/ },
+		message: "Sass if() 함수 대신 CSS if() 문법 if(sass($조건): a; else: b) 또는 @if",
+		docsUrl: "https://sass-lang.com/documentation/breaking-changes/if-function/"
+	},
+	{
+		id: "sass-feature-exists",
+		old: "feature-exists()",
+		library: "sass",
+		status: "deprecated",
+		since: "1.78.0",
+		removedIn: "2.0.0",
+		find: { code: /(?<hit>(?:\bmeta\.)?\bfeature-exists)\s*\(/ },
+		message: "feature-exists() 삭제. 조건 없이 새 기능 바로 사용",
+		docsUrl: "https://sass-lang.com/documentation/breaking-changes/feature-exists/"
+	},
+	{
 		id: "sass-color-functions",
-		old: "darken() · lighten() · adjust-hue()",
+		old: "darken() · lighten() · transparentize()",
 		library: "sass",
 		status: "deprecated",
 		since: "1.79.0",
 		removedIn: "2.0.0",
-		find: { code: /(?<![\w.$-])(?<hit>darken|lighten|adjust-hue)\s*\(/ },
+		find: { code: /(?<![\w.$-])(?<hit>darken|lighten|adjust-hue|desaturate|transparentize|fade-out|fade-in|opacify)\s*\(/ },
 		message: "color.scale() · color.adjust() 사용 (@use \"sass:color\")",
 		docsUrl: "https://sass-lang.com/documentation/breaking-changes/color-functions/#single-channel-adjustment-functions"
 	}
@@ -6317,6 +6542,22 @@ var LEGACY_EN = {
 	"jquery-live": "Use .on() and .off() instead of .live() and .die()",
 	"jquery-and-self": "Use .addBack() instead of .andSelf()",
 	"jquery-size": "Use .length instead of .size()",
+	"jquery-ajax-success": "Use .done(), .fail() and .always() instead of .success(), .error() and .complete() after $.ajax() (the success option still works)",
+	"jquery-remove-attr-checked": "Does not uncheck or unselect anymore, and no error is shown. Use .prop(\"checked\", false)",
+	"jquery-ready-event": "The \"ready\" event was removed, so the handler never runs and no error is shown. Use $(handler)",
+	"jquery-hash-selector": "$(\"#\") is a syntax error and stops the script. Use $() for an empty set",
+	"jquery-browser": "Check for the feature itself instead of $.browser (e.g. \"IntersectionObserver\" in window)",
+	"jquery-toggle-functions": "Use .on(\"click\") and keep your own state instead of .toggle(fn, fn)",
+	"jquery-hover-event": "Use \"mouseenter mouseleave\" instead of the \"hover\" event name",
+	"react-node-stream": "Use renderToPipeableStream() from react-dom/server",
+	"react-shallow-renderer": "Import from the react-shallow-renderer package (React recommends moving to React Testing Library)",
+	"sass-map-keys": "Use map.keys() instead of the global map-keys() (needs @use \"sass:map\")",
+	"sass-map-values": "Use map.values() instead of the global map-values() (needs @use \"sass:map\")",
+	"sass-map-remove": "Use map.remove() instead of the global map-remove() (needs @use \"sass:map\")",
+	"sass-slash-div": "Use math.div() for division (needs @use \"sass:math\"). From 2.0 the / is printed as is, with no error",
+	"sass-if-function": "Use the CSS if() syntax, if(sass($condition): a; else: b), or @if instead of the Sass if() function",
+	"sass-feature-exists": "feature-exists() was removed. Use the new feature directly",
+	"swiper-framework-import": "The Angular, Svelte and Solid components were removed. Use Swiper Element (swiper/element)",
 	"jquery-load-shorthand": "Use .on(\"load\", handler); the event shorthand is gone",
 	"jquery-event-shorthand": "Use .on(\"click\", handler) instead of shorthands such as .click(handler)",
 	"jquery-hover": "Use .on(\"mouseenter\", …).on(\"mouseleave\", …) instead of .hover()",
@@ -6622,7 +6863,7 @@ function pickVersions(evidence) {
 	}
 	return out;
 }
-var keyOf = (path) => "/" + path.replace(/\\/g, "/").toLowerCase();
+var keyOf$2 = (path) => "/" + path.replace(/\\/g, "/").toLowerCase();
 function indexOf(input) {
 	const pages = [];
 	const includes = [];
@@ -6649,11 +6890,11 @@ function versionsFromIndex(ix) {
 	const pages = new Map(ix.pages);
 	const vendorKeys = [...vendors.keys()].map((path) => ({
 		path,
-		key: keyOf(path)
+		key: keyOf$2(path)
 	}));
 	const fileKeys = ix.scripts.map((path) => ({
 		path,
-		key: keyOf(path)
+		key: keyOf$2(path)
 	}));
 	/** 주소 끝 경로가 맞는 파일들 (앞의 컨텍스트 경로 /app 같은 건 한 칸씩 떼며 다시, 최소 2칸) */
 	const hitsByTail = (src, keys) => {
@@ -6711,16 +6952,16 @@ function versionsFromIndex(ix) {
 	const fallback = pickVersions(evidence);
 	const base = Object.fromEntries(Object.values(fallback).map((e) => [e.lib, e.version]));
 	const asMap = (found) => Object.fromEntries(Object.values(lowestPerLib(found)).map((f) => [f.lib, f.version]));
-	const roots = ix.roots.map((r) => keyOf(r).replace(/\/$/, ""));
+	const roots = ix.roots.map((r) => keyOf$2(r).replace(/\/$/, ""));
 	const dirOf = (key) => key.slice(0, key.lastIndexOf("/"));
 	const isRootOrAbove = (dir) => dir === "" || roots.some((r) => r === dir || r.startsWith(dir + "/"));
 	const underDir = /* @__PURE__ */ new Map();
 	for (const [path, found] of vendors) {
 		if (!found) continue;
-		for (let d = dirOf(keyOf(path)); !isRootOrAbove(d); d = dirOf(d)) underDir.set(d, [...underDir.get(d) ?? [], found]);
+		for (let d = dirOf(keyOf$2(path)); !isRootOrAbove(d); d = dirOf(d)) underDir.set(d, [...underDir.get(d) ?? [], found]);
 	}
 	const loadedUnder = /* @__PURE__ */ new Map();
-	for (const [path, own] of pageOwn) for (let d = dirOf(keyOf(path)); own.length && !isRootOrAbove(d); d = dirOf(d)) {
+	for (const [path, own] of pageOwn) for (let d = dirOf(keyOf$2(path)); own.length && !isRootOrAbove(d); d = dirOf(d)) {
 		const libs = loadedUnder.get(d) ?? /* @__PURE__ */ new Map();
 		loadedUnder.set(d, libs);
 		for (const { lib, version } of own) {
@@ -6732,7 +6973,7 @@ function versionsFromIndex(ix) {
 	const mostUsed = (count) => [...count].reduce((x, y) => y[1] > x[1] || y[1] === x[1] && compareVersions(y[0], x[0]) < 0 ? y : x)[0];
 	/** 스크립트: 가장 가까운 상위 폴더에 있는 라이브러리 파일 (crosseditor/js/a.js → crosseditor/lib/jquery-1.7.2) */
 	const nearestFiles = (path) => {
-		for (let d = dirOf(keyOf(path)); !isRootOrAbove(d); d = dirOf(d)) {
+		for (let d = dirOf(keyOf$2(path)); !isRootOrAbove(d); d = dirOf(d)) {
 			const hit = underDir.get(d);
 			if (hit) return asMap(hit);
 		}
@@ -6744,7 +6985,7 @@ function versionsFromIndex(ix) {
 	*/
 	const nearestPages = (path) => {
 		const out = {};
-		for (let d = dirOf(keyOf(path)); !isRootOrAbove(d); d = dirOf(d)) {
+		for (let d = dirOf(keyOf$2(path)); !isRootOrAbove(d); d = dirOf(d)) {
 			const files = asMap(underDir.get(d) ?? []);
 			const loaded = loadedUnder.get(d);
 			for (const lib of VENDOR_LIBS) {
@@ -6756,10 +6997,10 @@ function versionsFromIndex(ix) {
 	};
 	const pageKeys = [...pages.keys()].map((path) => ({
 		path,
-		key: keyOf(path)
+		key: keyOf$2(path)
 	}));
 	const sharedDirs = (x, y) => {
-		const [p, q] = [keyOf(x).split("/"), keyOf(y).split("/")];
+		const [p, q] = [keyOf$2(x).split("/"), keyOf$2(y).split("/")];
 		let i = 0;
 		while (i < p.length && p[i] === q[i]) i++;
 		return i;
@@ -6767,7 +7008,7 @@ function versionsFromIndex(ix) {
 	const parts = /* @__PURE__ */ new Map();
 	const includers = /* @__PURE__ */ new Map();
 	for (const [path, targets] of ix.includes ?? []) for (const target of targets) {
-		const hits = hitsByTail(target.includes("/") ? target : `${dirOf(keyOf(path)).split("/").pop()}/${target}`, pageKeys).filter((h) => h !== path);
+		const hits = hitsByTail(target.includes("/") ? target : `${dirOf(keyOf$2(path)).split("/").pop()}/${target}`, pageKeys).filter((h) => h !== path);
 		if (!hits.length) continue;
 		const hit = hits.reduce((x, y) => sharedDirs(path, y) > sharedDirs(path, x) ? y : x);
 		parts.set(path, [...parts.get(path) ?? [], hit]);
@@ -6785,9 +7026,58 @@ function versionsFromIndex(ix) {
 		seen.add(path);
 		return (includers.get(path) ?? []).flatMap((p) => [...loadedBy(p), ...loadedAround(p, seen)]);
 	};
+	/** 파일을 결국 쓰는 완성된 페이지들: 조각이면 끼워 넣는 쪽으로 끝까지 올라가요 */
+	const finalPages = (path) => {
+		const out = /* @__PURE__ */ new Set();
+		const seen = /* @__PURE__ */ new Set();
+		const todo = pages.has(path) ? [path] : [...consumers.get(path) ?? []];
+		for (let p = todo.pop(); p !== void 0; p = todo.pop()) {
+			if (seen.has(p)) continue;
+			seen.add(p);
+			const up = includers.get(p);
+			if (up?.length) todo.push(...up);
+			else out.add(p);
+		}
+		return out;
+	};
+	/** 완성된 페이지 → 라이브러리 버전. 공통 JS는 수천 페이지가 같이 써서 한 번만 계산 */
+	const finals = /* @__PURE__ */ new Map();
+	const finalOf = (page) => {
+		let found = finals.get(page);
+		if (!found) finals.set(page, found = asMap(loadedBy(page)));
+		return found;
+	};
+	const mixedCache = /* @__PURE__ */ new Map();
+	const mixedFor = (path) => {
+		const byLib = /* @__PURE__ */ new Map();
+		for (const page of finalPages(path)) for (const [lib, version] of Object.entries(finalOf(page))) {
+			const uses = byLib.get(lib) ?? /* @__PURE__ */ new Map();
+			byLib.set(lib, uses);
+			const example = page.replace(/\\/g, "/");
+			const use = uses.get(version);
+			if (use) {
+				use.pages++;
+				if (example < use.example) use.example = example;
+			} else uses.set(version, {
+				version,
+				pages: 1,
+				example
+			});
+		}
+		return Object.fromEntries([...byLib].filter(([, uses]) => uses.size > 1).map(([lib, uses]) => [lib, [...uses.values()].sort((a, b) => compareVersions(a.version, b.version))]));
+	};
 	return {
 		fallback,
 		resolveSrc,
+		pagesOf: (path) => [...finalPages(path)].map((page) => ({
+			page,
+			versions: finalOf(page)
+		})),
+		mixedOf(path) {
+			let found = mixedCache.get(path);
+			if (!found) mixedCache.set(path, found = mixedFor(path));
+			return found;
+		},
 		versionsOf(path, liveSrcs) {
 			const isPage = !!liveSrcs || pages.has(path);
 			const users = isPage ? [] : consumers.get(path) ?? [];
@@ -7342,7 +7632,7 @@ function applyRules(list, rules) {
 // src/disable.ts
 /** 주석 기호 바로 뒤에 온 것만 (문자열 속 글자에 안 걸리게) */
 var DIRECTIVE = /(?:\/\/|\/\*|<!--|<%--)[ \t]*keydocs-disable(-next-line|-line)?(?![\w-])([^\n]*)/g;
-function lineOf(starts, offset) {
+function lineOf$1(starts, offset) {
 	let lo = 0;
 	let hi = starts.length - 1;
 	while (lo < hi) {
@@ -7358,15 +7648,112 @@ function withoutDisabled(text, findings) {
 	const starts = [0];
 	for (let i = 0; i < text.length; i++) if (text[i] === "\n") starts.push(i + 1);
 	const directives = [...text.matchAll(DIRECTIVE)].map((m) => {
-		const line = lineOf(starts, m.index);
+		const line = lineOf$1(starts, m.index);
 		const rules = m[2].split("--")[0].replace(/\*\/.*$/, "").split(/[\s,]+/).filter((r) => /^[a-z][\w-]*$/i.test(r));
 		return {
 			scope: m[1] === "-next-line" ? line + 1 : m[1] === "-line" ? line : "file",
 			rules
 		};
 	});
-	const covers = (d, f) => (d.scope === "file" || d.scope === lineOf(starts, f.start)) && (!d.rules.length || d.rules.includes(f.code));
+	const covers = (d, f) => (d.scope === "file" || d.scope === lineOf$1(starts, f.start)) && (!d.rules.length || d.rules.includes(f.code));
 	return findings.filter((f) => !directives.some((d) => covers(d, f)));
+}
+// src/mixed.ts
+/** 버전마다 한 번씩 더 검사하니까 너무 많으면 많이 쓰는 쪽만 */
+var MAX_VERSIONS = 6;
+/**
+* 메시지에서 권하는 새 코드가 언제부터 되는지 (api.jquery.com "version added" · 업그레이드 가이드 · React CHANGELOG, 2026-12-29 확인).
+* 쓰는 버전이 여럿이거나 버전을 올리기 전이면, 지금 버전에서도 되는 수정인지 여기서 판단. 없는 규칙은 "모름" = 안 되는 걸로
+*/
+var REPLACEMENT_SINCE = {
+	"jquery-bind": "1.7",
+	"jquery-unbind": "1.7",
+	"jquery-delegate": "1.7",
+	"jquery-undelegate": "1.7",
+	"jquery-live": "1.7",
+	"jquery-event-shorthand": "1.7",
+	"jquery-load-shorthand": "1.7",
+	"jquery-hover": "1.7",
+	"jquery-toggle-functions": "1.7",
+	"jquery-and-self": "1.8",
+	"jquery-remove-attr-checked": "1.6",
+	"jquery-ajax-success": "1.6",
+	"jquery-size": "1.0",
+	"jquery-ready-event": "1.0",
+	"jquery-hash-selector": "1.4",
+	"jquery-hover-event": "1.7",
+	"jquery-browser": "1.0",
+	"jquery-is-array": "1.0",
+	"jquery-parse-json": "1.0",
+	"jquery-now": "1.0",
+	"jquery-trim": "1.0",
+	"jquery-is-function": "1.0",
+	"react-default-props": "0.14",
+	"react-prop-types": "0.14",
+	"react-dom-render": "18.0",
+	"react-dom-render-import": "18.0",
+	"react-dom-hydrate": "18.0",
+	"react-unmount": "18.0",
+	"react-string-ref": "16.8",
+	"react-find-dom-node": "16.8",
+	"react-legacy-context": "16.3",
+	"react-create-factory": "0.14",
+	"react-test-utils": "18.3.1",
+	"react-shallow-renderer": "18.0",
+	"react-node-stream": "18.0",
+	"sass-import": "1.23.0",
+	"sass-map-get": "1.23.0",
+	"sass-map-merge": "1.23.0",
+	"sass-map-has-key": "1.23.0",
+	"sass-map-keys": "1.23.0",
+	"sass-map-values": "1.23.0",
+	"sass-map-remove": "1.23.0",
+	"sass-color-functions": "1.23.0",
+	"sass-slash-div": "1.33.0",
+	"sass-feature-exists": "1.0.0"
+};
+var LIB_OF = new Map(legacyRules.map((r) => [r.id, r.library]));
+var keyOf$1 = (f) => `${f.code}@${f.start}`;
+/** node_modules에 깔린 라이브러리는 그 버전 하나로 확실해서 빼요 */
+var mixedWithout = (mixed, installed = {}) => Object.fromEntries(Object.entries(mixed).filter(([lib]) => !installed[lib]));
+/** 어느 페이지 얘기인지 뒤에 붙이는 글자 */
+function whereText(lib, hit, all) {
+	const sum = (list) => list.reduce((n, u) => n + u.pages, 0);
+	const versions = `${LIB_LABEL[lib]} ${hit.map((u) => shownVersion(u.version)).join(", ")}`;
+	const file = hit[0].example.split("/").pop();
+	return tr(` · ${versions} 페이지 ${sum(hit)}곳에서 문제 (이 파일을 쓰는 ${sum(all)}곳 중, 예: ${file})`, ` · On ${sum(hit)} of ${sum(all)} pages that use this file, with ${versions} (e.g. ${file})`);
+}
+/**
+* 라이브러리마다 버전을 바꿔 가며 검사한 결과를 합치기. run(lib, version): 그 라이브러리만 그 버전으로 본 결과.
+* 모든 버전에서 같으면 그대로, 일부 버전에서만 나오는 건 고장(warning)만 어느 페이지인지 붙여서:
+* 새 버전에서만 deprecated인 건 낮은 버전 때문에 못 바꾸는 경우가 많아 알려도 할 일이 없어요
+*/
+function checkMixed(base, mixed, run) {
+	const out = new Map(base.map((f) => [keyOf$1(f), f]));
+	for (const [lib, every] of Object.entries(mixed)) {
+		const uses = [...every].sort((a, b) => b.pages - a.pages).slice(0, MAX_VERSIONS).sort((a, b) => compareVersions(a.version, b.version));
+		const found = /* @__PURE__ */ new Map();
+		for (const use of uses) for (const finding of run(lib, use.version)) {
+			const seen = found.get(keyOf$1(finding));
+			if (!seen || finding.severity === "warning" && seen.finding.severity !== "warning") found.set(keyOf$1(finding), {
+				finding,
+				hit: [use]
+			});
+			else if (finding.severity === seen.finding.severity) seen.hit.push(use);
+		}
+		for (const [key, { finding, hit }] of found) {
+			const partly = hit.length < uses.length;
+			if (partly ? finding.severity !== "warning" : LIB_OF.get(finding.code) !== lib) continue;
+			const since = REPLACEMENT_SINCE[finding.code];
+			const safe = since !== void 0 && compareVersions(uses[0].version, since) >= 0;
+			out.set(key, {
+				...finding,
+				message: finding.message + (partly ? whereText(lib, hit, uses) : ""),
+				fix: safe ? finding.fix : void 0
+			});
+		}
+	}
+	return [...out.values()].sort((a, b) => a.start - b.start);
 }
 // src/check.ts
 /** 확장자 → 검사 언어. markup은 <script> 안만 (JSP · PHP 같은 서버 템플릿도 HTML처럼) */
@@ -7472,14 +7859,18 @@ function analyze(text, kind, project = {}, opts = {}) {
 		...project.installed
 	};
 	const script = kind.markup ? scriptOnly(text) : text;
-	const findings = lint(script, withBuiltinTypes({
+	/** 버전에 따라 달라지는 검사 */
+	const lintWith = (versions) => [...lint(script, withBuiltinTypes({
 		lang: kind.lang,
 		...project,
-		installed
-	}));
-	if (kind.markup) findings.push(...markupFindings(text, {
+		installed: versions
+	})), ...kind.markup ? markupFindings(text, {
 		lang: kind.lang,
-		installed
+		installed: versions
+	}) : []];
+	const findings = checkMixed(lintWith(installed), opts.mixed ?? {}, (lib, version) => lintWith({
+		...installed,
+		[lib]: version
 	}));
 	if (kind.lang !== "scss") findings.push(...a11yFindings(text, script, opts.included));
 	if (kind.markup && opts.resolveSrc) findings.push(...behindFindings(text, opts.resolveSrc, opts.config, opts.ownBaselineOnly));
@@ -7998,7 +8389,7 @@ var MAX_CHARS = 1e6;
 var PARALLEL = 32;
 var isPage = (path) => /\.(?:html?|jsp|php)$/i.test(path);
 var isScript = (path) => {
-	const kind = langOf(path);
+	const kind = langOf(path.replace(/\.min\.js$/i, ".js"));
 	return !!kind && !kind.markup && kind.lang !== "scss";
 };
 var nameOf = (path) => path.slice(path.lastIndexOf("/") + 1);
@@ -8143,6 +8534,9 @@ var SAFE = {
 	"jquery-size": onlyJquery,
 	"jquery-load-shorthand": onlyJquery,
 	"jquery-event-shorthand": onlyJquery,
+	"jquery-ajax-success": always,
+	"jquery-remove-attr-checked": onlyJquery,
+	"jquery-hover-event": always,
 	"jquery-is-array": always,
 	"jquery-parse-json": always,
 	"jquery-now": always,
@@ -8150,7 +8544,10 @@ var SAFE = {
 	"react-default-props": always,
 	"sass-map-get": withSassMap,
 	"sass-map-merge": withSassMap,
-	"sass-map-has-key": withSassMap
+	"sass-map-has-key": withSassMap,
+	"sass-map-keys": withSassMap,
+	"sass-map-values": withSassMap,
+	"sass-map-remove": withSassMap
 };
 /** 문제 하나를 고치는 자리들 */
 var editsOf = (f) => f.fix ? f.fix.edits ?? [{
@@ -8240,6 +8637,395 @@ function hookMessage(file, results) {
 		"해당 줄만 고치기 (다른 줄의 옛 코드는 건드리지 않기). 의도한 것이면 그대로 둬도 됨"
 	].join("\n");
 }
+// src/minified.ts
+var RULES$1 = [
+	{
+		code: "jquery-and-self",
+		find: /\.andSelf\(/
+	},
+	{
+		code: "jquery-browser",
+		find: /(?<![.\w$])(?:\$|jQuery|[A-Za-z])\.browser\.(?:msie|mozilla|webkit|opera)\b/,
+		unless: /\.browser\s*=[^=]/
+	},
+	{
+		code: "jquery-live",
+		find: /\)\.(?:live|die)\(["']/
+	},
+	{
+		code: "jquery-load-shorthand",
+		find: /\)\.(?:load|unload|error)\(function\b/
+	},
+	{
+		code: "jquery-size",
+		find: /\)\.size\(\)/,
+		unless: /\bsize\s*[:=]\s*function/
+	}
+];
+/** jQuery 플러그인인지 ($.fn에 더하는 파일). jQuery Migrate는 옛 이름을 일부러 갖고 있어서 빼요 */
+var isMinifiedPlugin = (path, text) => /\.min\.js$/i.test(path) && /\.fn\b/.test(text) && !/migrate/i.test(path.split(/[\\/]/).pop());
+/**
+* 맨 위 주석의 버전: "Owl Carousel v2.3.4". 여러 파일을 합친 플러그인은 남의 주석이 먼저 나와서(customSelect 안의 jQuery UI),
+* 버전 앞 글자에 파일 이름이 들어 있을 때만
+*/
+function pluginVersion(path, text) {
+	const [, before, version] = /^\s*\/\*([^]{0,200}?)\bv?(\d+\.\d+(?:\.\d+)?)/i.exec(text) ?? [];
+	const letters = (s) => s.toLowerCase().replace(/[^a-z]/g, "");
+	const name = letters(path.split(/[\\/]/).pop().replace(/\.js$/i, "").replace(/\b(?:jquery|min|concat|pkgd|custom)\b/gi, ""));
+	return version && name && letters(before).includes(name) ? version : void 0;
+}
+/** from보다 높고 to 이하에서 없어지는 것. from이 없으면 to에서 이미 없는 것 전부 */
+function minifiedFindings(text, from, to, english) {
+	return RULES$1.flatMap(({ code, find, unless }) => {
+		const rule = legacyRules.find((r) => r.id === code);
+		if (from !== void 0 && compareVersions(rule.since, from) <= 0 || compareVersions(rule.since, to) > 0 || !find.test(text) || unless?.test(text)) return [];
+		return [{
+			code,
+			message: `jQuery ${rule.since}: ${english ? english[code] : rule.message}`,
+			docsUrl: rule.docsUrl
+		}];
+	});
+}
+// src/upgrade.ts
+var RULES = new Map(legacyRules.map((r) => [r.id, r]));
+var keyOf = (f) => `${f.code}@${f.start}`;
+function lineOf(text, offset) {
+	let n = 1;
+	for (let i = text.indexOf("\n"); i >= 0 && i < offset; i = text.indexOf("\n", i + 1)) n++;
+	return n;
+}
+/** 바꿀 코드가 지금 쓰는 가장 낮은 버전에서도 되는지 */
+var worksNow = (code, lowest) => {
+	const since = REPLACEMENT_SINCE[code];
+	return since !== void 0 && compareVersions(lowest, since) >= 0;
+};
+var lowestOf = (versions) => versions.reduce((a, b) => compareVersions(b, a) < 0 ? b : a);
+/** 파일 하나에서 새로 생기는 문제 */
+function diff(f, lib, to) {
+	const kind = langOf(f.file);
+	const at = (version) => analyze(f.text, kind, {
+		...f.project,
+		installed: {
+			...f.project.installed,
+			[lib]: version
+		},
+		types: void 0
+	}, {
+		...f.opts,
+		mixed: void 0
+	});
+	const now = new Map(at(lowestOf(f.current)).map((x) => [keyOf(x), x]));
+	const next = at(to);
+	return {
+		fresh: next.filter((x) => {
+			const before = now.get(keyOf(x));
+			return x.code !== "version-behind" && (!before || before.severity !== "warning" && x.severity === "warning");
+		}),
+		brokenNow: next.filter((x) => now.get(keyOf(x))?.severity === "warning" && x.severity === "warning" && RULES.get(x.code)?.library === lib).length
+	};
+}
+function planUpgrade(files, lib, to) {
+	const items = [];
+	const from = /* @__PURE__ */ new Map();
+	const brokenPlugins = [];
+	let brokenNow = 0;
+	let looked = 0;
+	for (const f of files) {
+		const kind = langOf(f.file);
+		const current = f.current.filter((v) => compareVersions(v, to) < 0);
+		if (f.minified) {
+			if (lib !== "jquery") continue;
+			const version = pluginVersion(f.file, f.text);
+			const english = isEnglish() ? LEGACY_EN : void 0;
+			const gone = current.length ? minifiedFindings(f.text, lowestOf(current), to, english) : [];
+			if (f.current.length) {
+				const highest = f.current.reduce((x, y) => compareVersions(y, x) > 0 ? y : x);
+				for (const x of minifiedFindings(f.text, void 0, highest, english)) brokenPlugins.push({
+					file: f.file,
+					version,
+					message: x.message
+				});
+			}
+			if (!gone.length) continue;
+			looked++;
+			for (const v of current) from.set(v, (from.get(v) ?? 0) + 1);
+			for (const x of gone) items.push({
+				file: f.file,
+				line: 1,
+				...x,
+				phase: "together",
+				auto: false,
+				shared: !!f.shared,
+				external: true,
+				version
+			});
+			continue;
+		}
+		if (!kind || !current.length || !usesLibrary(lib, f.text, {
+			lang: kind.lang,
+			installed: f.project.installed
+		})) continue;
+		looked++;
+		for (const v of current) from.set(v, (from.get(v) ?? 0) + 1);
+		const { fresh, brokenNow: broken } = diff({
+			...f,
+			current
+		}, lib, to);
+		brokenNow += broken;
+		const auto = new Set(f.external ? [] : fixable(f.text, fresh).map(keyOf));
+		for (const x of fresh) items.push({
+			file: f.file,
+			line: lineOf(f.text, x.start),
+			code: x.code,
+			message: x.message,
+			phase: x.severity !== "warning" ? "later" : worksNow(x.code, lowestOf([...current, ...f.keep ?? []])) ? "before" : "together",
+			auto: auto.has(keyOf(x)),
+			docsUrl: x.docsUrl,
+			shared: !!f.shared,
+			external: !!f.external
+		});
+	}
+	return {
+		lib,
+		to,
+		from: [...from].sort((a, b) => compareVersions(a[0], b[0])),
+		files: looked,
+		items,
+		brokenNow,
+		brokenPlugins
+	};
+}
+/** 1단계만 고친 글자: 지금 버전에서도 되는 자동 수정. 고칠 게 없으면 count 0 */
+function prepare(f, lib, to) {
+	const current = f.current.filter((v) => compareVersions(v, to) < 0);
+	if (f.external || f.minified || !langOf(f.file) || !current.length) return {
+		text: f.text,
+		count: 0
+	};
+	let text = f.text;
+	let count = 0;
+	for (let pass = 0; pass < 5; pass++) {
+		const { fresh } = diff({
+			...f,
+			text,
+			current
+		}, lib, to);
+		const ready = fixable(text, fresh.filter((x) => x.severity === "warning" && worksNow(x.code, lowestOf([...current, ...f.keep ?? []]))));
+		if (!ready.length) break;
+		text = applyEdits(text, fixEdits(text, ready));
+		count += ready.length;
+	}
+	return {
+		text,
+		count
+	};
+}
+/** 글자만 봐서는 알 수 없는 것. 공식 가이드의 해당 절 */
+var BY_HAND = {
+	jquery: [
+		{
+			from: "1.9",
+			ko: "`.attr(\"checked\")` · `.attr(\"value\")`로 지금 상태를 읽는 곳: `.prop()` · `.val()`이어야 함",
+			en: "Code that reads the current state with `.attr(\"checked\")` or `.attr(\"value\")` needs `.prop()` or `.val()`",
+			url: "https://jquery.com/upgrade-guide/1.9/#attr-versus-prop-"
+		},
+		{
+			from: "3.0",
+			ko: "`$(함수)` 안의 코드가 항상 나중에 실행됨: 바로 실행된다고 믿은 순서가 있는지",
+			en: "Code in `$(handler)` always runs later: check for code that relied on it running immediately",
+			url: "https://jquery.com/upgrade-guide/3.0/#breaking-change-document-ready-handlers-are-now-asynchronous"
+		},
+		{
+			from: "3.0",
+			ko: "`.width()` · `.height()`가 소수를 돌려줄 수 있음: 정수로 계산하는 레이아웃",
+			en: "`.width()` and `.height()` can return decimals: check layout maths that expects integers",
+			url: "https://jquery.com/upgrade-guide/3.0/#breaking-change-width-height-css-quot-width-quot-and-css-quot-height-quot-can-return-non-integer-values"
+		},
+		{
+			from: "3.0",
+			ko: "아무것도 안 고른 여러 개 선택 상자의 `.val()`이 `null` 대신 `[]`",
+			en: "`.val()` on an empty multiple select returns `[]` instead of `null`",
+			url: "https://jquery.com/upgrade-guide/3.0/#breaking-change-select-multiple-with-nothing-selected-returns-an-empty-array"
+		},
+		{
+			from: "3.5",
+			ko: "`<div/>`처럼 닫은 태그를 넣는 HTML 글자: `<div></div>`로",
+			en: "HTML strings with self-closed tags such as `<div/>` need `<div></div>`",
+			url: "https://jquery.com/upgrade-guide/3.5/"
+		}
+	],
+	react: [
+		{
+			from: "18.0",
+			ko: "같은 순간의 setState 여러 번이 한 번에 처리됨 (자동 배칭): 중간 상태를 바로 읽는 코드",
+			en: "Multiple setState calls are batched automatically: check code that reads state in between",
+			url: "https://react.dev/blog/2022/03/08/react-18-upgrade-guide#automatic-batching"
+		},
+		{
+			from: "18.0",
+			ko: "개발 중 StrictMode에서 effect가 두 번 실행됨: 정리 함수가 빠진 useEffect",
+			en: "Effects run twice in development with StrictMode: look for useEffect without a cleanup function",
+			url: "https://react.dev/blog/2022/03/08/react-18-upgrade-guide#updates-to-strict-mode"
+		},
+		{
+			from: "19.0",
+			ko: "`<script>`로 불러오는 UMD 파일이 없어짐: CDN으로 쓰는 페이지는 ESM 주소로",
+			en: "UMD builds are gone: pages that load React with a script tag need an ESM CDN",
+			url: "https://react.dev/blog/2024/04/25/react-19-upgrade-guide#umd-builds-removed"
+		},
+		{
+			from: "19.0",
+			ko: "TypeScript 타입 변화 (useRef 인자 필수 등): `npx types-react-codemod@latest preset-19 ./src`",
+			en: "TypeScript type changes, such as the required useRef argument: `npx types-react-codemod@latest preset-19 ./src`",
+			url: "https://react.dev/blog/2024/04/25/react-19-upgrade-guide#typescript-changes"
+		}
+	],
+	swiper: [
+		{
+			from: "9.0",
+			ko: "`loop`가 슬라이드를 복제하지 않고 순서를 바꿈: 복제된 슬라이드를 직접 다루는 코드, 슬라이드 수가 적은 곳",
+			en: "`loop` rearranges slides instead of duplicating them: check code that touches duplicates and sliders with few slides",
+			url: "https://swiperjs.com/migration-guide-v9"
+		},
+		{
+			from: "12.0",
+			ko: "이전 · 다음 화살표가 글꼴에서 SVG로 바뀜: `.swiper-button-next::after`로 모양을 바꾼 CSS",
+			en: "Navigation arrows are now SVG instead of a font: check CSS that styles `.swiper-button-next::after`",
+			url: "https://github.com/nolimits4web/swiper/blob/master/CHANGELOG.md"
+		},
+		{
+			from: "14.0",
+			ko: "Chrome · Edge 110, Safari 16.4, Firefox 110 이상만 지원",
+			en: "Requires Chrome or Edge 110, Safari 16.4 or Firefox 110",
+			url: "https://github.com/nolimits4web/swiper/blob/master/CHANGELOG.md"
+		}
+	],
+	sass: [{
+		from: "1.92.0",
+		ko: "중첩 규칙 뒤에 쓴 속성이 앞으로 당겨지지 않고 쓴 순서대로 나옴: 덮어쓰는 순서가 달라질 수 있음",
+		en: "Declarations after nested rules stay in the order you wrote them, so what overrides what can change",
+		url: "https://sass-lang.com/documentation/breaking-changes/mixed-decls/"
+	}, {
+		from: "2.0.0",
+		ko: "`15px -$size`처럼 붙여 쓴 - · +의 뜻이 달라짐: 양쪽을 띄우거나 괄호로",
+		en: "Unary - and + such as `15px -$size` are read differently: add spaces on both sides or use parentheses",
+		url: "https://sass-lang.com/documentation/breaking-changes/strict-unary/"
+	}]
+};
+var GUIDE = {
+	jquery: "https://jquery.com/upgrade-guide/",
+	react: "https://react.dev/blog/2024/04/25/react-19-upgrade-guide",
+	gsap: "https://gsap.com/resources/3-migration/",
+	swiper: "https://swiperjs.com/changelog",
+	sass: "https://sass-lang.com/documentation/breaking-changes/"
+};
+var MAX_PLACES = 5;
+var plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+/** 같은 규칙끼리 묶어서 많은 순 */
+function section(items, { all, linkOf }) {
+	const groups = /* @__PURE__ */ new Map();
+	for (const i of items) groups.set(i.message, [...groups.get(i.message) ?? [], i]);
+	return [...groups.values()].sort((a, b) => b.length - a.length).flatMap((g) => {
+		const files = new Set(g.map((i) => i.file)).size;
+		const auto = g.filter((i) => i.auto).length;
+		const how = auto && g[0].phase === "together" ? tr("버전을 올린 뒤 자동 수정 가능", "auto-fix after the upgrade") : auto === g.length ? tr("자동 수정", "auto-fix") : auto ? tr(`자동 수정 ${auto}곳`, `${auto} auto-fix`) : tr("직접 수정", "by hand");
+		const link = g[0].docsUrl ? ` ([${tr("공식 문서", "docs")}](${g[0].docsUrl}))` : "";
+		const places = all ? g : g.slice(0, MAX_PLACES);
+		const where = (i) => linkOf ? `[${i.file}:${i.line}](${linkOf(i.file, i.line)})` : `${i.file}:${i.line}`;
+		return [
+			`- **${tr(`${g.length}곳 · 파일 ${files}개`, `${plural(g.length, "place")} in ${plural(files, "file")}`)}** · ${how} · ${g[0].message}${link}`,
+			...places.map((i) => `  - ${where(i)}${i.version ? tr(` (지금 v${i.version})`, ` (now v${i.version})`) : ""}${i.shared ? tr(" (안 올리는 페이지도 같이 씀)", " (also used by pages you are not upgrading)") : ""}`),
+			...places.length < g.length ? [`  - ${tr(`외 ${g.length - places.length}곳`, `and ${g.length - places.length} more`)}`] : []
+		];
+	});
+}
+function formatPlan(plan, options = {}) {
+	const { lib, to, items } = plan;
+	const name = LIB_LABEL[lib];
+	const from = plan.from.map(([v, n]) => `${shownVersion(v)} (${tr(`파일 ${n}개`, plural(n, "file"))})`).join(", ");
+	const own = items.filter((i) => !i.external);
+	const external = items.filter((i) => i.external && i.phase !== "later");
+	const by = (phase) => own.filter((i) => i.phase === phase);
+	const [before, together, later] = [
+		by("before"),
+		by("together"),
+		by("later")
+	];
+	const split = together.filter((i) => i.shared);
+	const lines = [`# ${tr(`${name} ${shownVersion(to)}로 올리기 계획`, `Upgrade plan: ${name} ${shownVersion(to)}`)}`, ""];
+	if (!plan.files) return [
+		...lines,
+		tr(`${shownVersion(to)}보다 낮은 ${name}를 쓰는 파일 없음`, `No files use ${name} below ${shownVersion(to)}`),
+		""
+	].join("\n");
+	const lowest = plan.from[0][0];
+	lines.push(`- ${tr("지금 버전", "Current versions")}: ${from}`, `- ${tr(`새로 고장 나는 곳 ${before.length + together.length + external.length}`, `New breakages: ${before.length + together.length + external.length}`)} (${tr(`미리 고칠 수 있음 ${before.length} · 같이 바꿔야 함 ${together.length} · 외부 코드 ${external.length}`, `${before.length} can be fixed first, ${together.length} must change together, ${external.length} in third-party code`)})`, ...plan.brokenNow ? [`- ${tr(`올리기와 상관없이 지금도 고장 난 곳 ${plan.brokenNow}: \`keydocs check\`로 확인`, `Already broken today: ${plan.brokenNow}. See \`keydocs check\``)}`] : [], ...plan.brokenPlugins.slice(0, options.all ? void 0 : MAX_PLACES).map((p) => `- ${tr("지금도 고장이 의심되는 플러그인", "Plugin that may be broken today")}: ${p.file}${p.version ? ` v${p.version}` : ""} (${p.message})`), "");
+	const add = (title, intro, list) => lines.push(`## ${title}`, "", ...list.length ? [
+		intro,
+		"",
+		...section(list, options)
+	] : [tr("없음", "Nothing to do")], "");
+	add(tr("1. 먼저 고치고 배포", "1. Fix and ship first"), tr(`지금 쓰는 ${shownVersion(lowest)}에서도 동작하는 코드로 바꾸는 것. 버전을 올리기 전에 따로 배포하고 확인 가능`, `The new code also works on ${shownVersion(lowest)}, so you can ship and test it before the upgrade`), before);
+	add(tr("2. 버전과 같이 바꾸기", "2. Change together with the version"), tr("새 버전에서만 되거나, 지금 버전에서도 되는지 확인하지 못한 것", "The new code only works on the new version, or keydocs cannot confirm that it works today"), together);
+	if (split.length) lines.push(tr(`> 안 올리는 페이지도 같이 쓰는 곳 ${split.length}: 한 파일로 두 버전을 맞출 수 없으면 올리는 페이지용 파일을 따로 두기`, `> ${plural(split.length, "place")} above ${split.length === 1 ? "is" : "are"} in files that pages you are not upgrading also use. If one file cannot support both versions, give the upgraded pages their own copy`), "");
+	if (external.length) add(tr("3. 외부 플러그인 새 버전으로", "3. Update third-party plugins"), tr("직접 고치지 말고 새 버전이 있는지 확인", "Do not edit these. Look for a newer release"), external);
+	const passed = (v) => compareVersions(lowest, v) < 0 && compareVersions(to, v) >= 0;
+	const hand = (BY_HAND[lib] ?? []).filter((h) => passed(h.from));
+	lines.push(`## ${tr("직접 확인할 것", "Check by hand")}`, "", tr("코드만 읽어서는 알 수 없는 변화", "Changes that cannot be found by reading code"), "");
+	for (const h of hand) lines.push(`- ${tr(h.ko, h.en)} ([${h.from}](${h.url}))`);
+	lines.push(`- ${tr("압축된 파일(.min.js)은 확실한 것만 찾음: 새 버전 지원 여부를 각 플러그인 문서에서 확인", "Minified files (.min.js) are only checked for clear cases. See each plugin's docs for supported versions")}`);
+	if (lib === "jquery") lines.push(`- ${tr("함수 인자로 받은 변수처럼 jQuery 객체인지 알 수 없는 `.size()`는 빠졌을 수 있음: 한 번 더 검색", "`.size()` on values that keydocs cannot tell are jQuery objects, such as function parameters, may be missing. Search for it once more")}`);
+	if (GUIDE[lib]) lines.push(`- ${tr("공식 업그레이드 가이드", "Official upgrade guide")}: ${GUIDE[lib]}`);
+	if (lib === "jquery") lines.push(`- ${tr("jQuery Migrate를 같이 불러와 테스트하면 실행 중에 쓰인 옛 기능을 콘솔에 알려 줌", "Load jQuery Migrate while testing. It logs removed features to the console as they run")}: https://github.com/jquery/jquery-migrate`);
+	if (later.length) lines.push("", `## ${tr("나중에", "Later")}`, "", tr(`새 버전에서도 아직 동작하는 옛 문법 ${later.length}곳. 버전 올리기와 따로 정리`, `${plural(later.length, "place")} with deprecated syntax that still works. Clean up separately`), "", ...section(later, options));
+	return lines.join("\n") + "\n";
+}
+// src/upgradeFiles.ts
+/** jquery.이름.js로 $.fn에 기능을 더하는 파일: 라이선스 주석이 없어도 받아 온 플러그인으로 봐요 (고치지 말고 새 버전으로) */
+var isPlugin = (path, text) => /(?:^|[\\/])jquery\.[^\\/]+\.js$/i.test(path) && /\.fn\b/.test(text);
+/** 올리는 라이브러리 자신: 통째로 바뀌는 파일이라 볼 게 없어요. 그 위에서 도는 것(jquery-ui · owl.carousel)은 봐야 해요 */
+var isOwnSource = (lib, path) => new RegExp(String.raw`(?:^|[\\/])${lib}(?:-bundle)?(?:[.-]\d[\d.]*)?(?:\.slim)?(?:\.min)?\.js$`, "i").test(path);
+async function upgradeFiles(lib, src) {
+	const out = [];
+	const libOf = (v) => v[lib];
+	for (const [path, raw] of [
+		...src.texts,
+		...src.external,
+		...src.minified
+	]) {
+		if (isOwnSource(lib, path)) continue;
+		const users = src.versions.pagesOf(path);
+		if (users.length ? !users.some((u) => src.inScope(u.page)) : !src.inScope(path)) continue;
+		const project = await src.projectOf(path);
+		const byPage = src.versions.versionsOf(path);
+		const npm = project.installed?.[lib];
+		const versionsIn = (inside) => [...new Set(users.filter((u) => src.inScope(u.page) === inside).flatMap((u) => libOf(u.versions) ?? []))];
+		const loaded = versionsIn(true);
+		const guess = libOf(byPage);
+		const text = raw.charCodeAt(0) === 65279 ? raw.slice(1) : raw;
+		out.push({
+			path,
+			file: {
+				file: src.shown(path),
+				text,
+				current: npm ? [npm] : loaded.length ? loaded : guess ? [guess] : [],
+				keep: npm ? [] : versionsIn(false),
+				project: {
+					...project,
+					installed: {
+						...byPage,
+						...project.installed
+					}
+				},
+				opts: { config: await src.configOf(path) },
+				shared: users.some((u) => !src.inScope(u.page)),
+				external: src.external.has(path) || src.minified.has(path) || isLibraryFile(path) || isPlugin(path, text),
+				minified: src.minified.has(path)
+			}
+		});
+	}
+	return out;
+}
 // src/cli.ts
 /** 안 들어가는 폴더: 설치물 · 빌드 결과 · 테스트 샘플(SKIP_DIRS, baseline.ts). 점(.)으로 시작하는 폴더(.git · .metadata)도. 검사 경로로 직접 주면 검사 */
 var skipDir = (name) => SKIP_DIRS.has(name) || name.startsWith(".");
@@ -8258,6 +9044,9 @@ var HELP = `keydocs: AI가 쓴 프론트엔드 코드 검수 (옛 문법 · 버�
   keydocs check --fail-on info     정보도 실패로 (기본 warning, none이면 항상 성공)
   keydocs check --changed          git에서 바뀐 파일만 보고 (버전은 프로젝트 전체에서 찾음)
   keydocs check --base origin/main PR · CI: 기준 브랜치와 갈라진 뒤 바뀐 파일만
+  keydocs upgrade jquery@3.7 [폴더]  버전을 올리면 깨지는 곳과 고치는 순서 (올리기 전에 확인)
+    --only <폴더>                  이 폴더 페이지만 올릴 때 (다른 페이지와 같이 쓰는 파일 표시)
+    --write                        1단계만 자동으로 고치기 (지금 버전에서도 되는 것)
   keydocs hook                     Claude Code 훅: stdin JSON의 파일에서 방금 고친 부분만 검사
   keydocs session                  Claude Code 세션 시작 훅: 프로젝트 라이브러리 버전을 에이전트에게 미리 알려 줌
   keydocs init [폴더]              AGENTS.md에 프로젝트 버전 · 쓰지 말 옛 문법 (Cursor · Copilot · Codex용)
@@ -8338,14 +9127,18 @@ async function scan(roots) {
 		vendorFound.set(path, versionFromName(path) ?? (head === void 0 ? void 0 : versionFromBanner(head)));
 	}
 	const skipped = [];
+	/** 건너뛴 외부 코드의 글자 (버전 올리기 계획에서 플러그인 확인용) */
+	const external = /* @__PURE__ */ new Map();
 	const vendorDirs = vendorDirsOf(vendors);
 	for (const [file, text] of texts) if (isThirdParty(file, text, !!langOf(file)?.markup, vendorDirs)) {
 		skipped.push(file);
+		external.set(file, text);
 		texts.delete(file);
 	}
 	return {
 		texts,
 		skipped,
+		external,
 		index: indexOf({
 			texts,
 			isMarkup: (p) => !!langOf(p)?.markup,
@@ -8467,7 +9260,8 @@ async function runCheck(rest) {
 		const opts = {
 			resolveSrc: versions.resolveSrc,
 			config,
-			included
+			included,
+			mixed: mixedWithout(versions.mixedOf(file), project.installed)
 		};
 		if (args.fix) {
 			const kind = langOf(file);
@@ -8502,6 +9296,81 @@ async function runCheck(rest) {
 		process.stderr.write(errors.map((e) => `${file}: ${e}`).join("\n") + "\n");
 		process.exitCode = 2;
 	}
+}
+/** 폴더 안 압축된 jQuery 플러그인들 (경로 → 글자) */
+async function minifiedPlugins(root) {
+	const out = /* @__PURE__ */ new Map();
+	const walk = async (dir) => {
+		for (const [name, isDir] of await nodeFs.readDir(dir) ?? []) {
+			const path = (0, node_path.join)(dir, name);
+			if (isDir) {
+				if (!skipDir(name)) await walk(path);
+			} else if (/\.min\.js$/i.test(name) && (await (0, node_fs_promises.stat)(path)).size <= MAX_BYTES) {
+				const text = await nodeFs.readText(path);
+				if (text !== void 0 && isMinifiedPlugin(path, text)) out.set(path, text);
+			}
+		}
+	};
+	await walk(root);
+	return out;
+}
+/** 버전 올리기 미리 보기. 종료 코드 0 새로 깨지는 곳 없음 · 1 있음 · 2 사용법 */
+async function runUpgrade(rest) {
+	const flags = {
+		write: false,
+		json: false,
+		all: false
+	};
+	const words = [];
+	let only;
+	for (let i = 0; i < rest.length; i++) {
+		const a = rest[i];
+		if (a === "--only") only = rest[++i];
+		else if (a === "--write" || a === "--json" || a === "--all") flags[a.slice(2)] = true;
+		else words.push(a);
+	}
+	const [, name, to] = /^([a-z]+)@(\d+(?:\.\d+){0,2})$/i.exec(words[0] ?? "") ?? [];
+	const lib = name?.toLowerCase();
+	if (!lib || !(lib in LIB_LABEL) || words.length > 2 || words.slice(1).some((w) => w.startsWith("-")) || rest.includes("--only") && !only) {
+		process.stdout.write(`사용법: keydocs upgrade <라이브러리>@<버전> [폴더] [--only 폴더] [--write] [--json] [--all]
+예: keydocs upgrade jquery@3.7.1 · keydocs upgrade react@19
+라이브러리: ${Object.keys(LIB_LABEL).join(" · ")}\n`);
+		process.exitCode = 2;
+		return;
+	}
+	const root = (0, node_path.resolve)(words[1] ?? ".");
+	const scope = only === void 0 ? void 0 : (0, node_path.resolve)(root, only);
+	const inScope = (file) => !scope || !(0, node_path.relative)(scope, file).startsWith("..");
+	const target = asVersion(to);
+	const { texts, external, index } = await scan([root]);
+	const minified = await minifiedPlugins(root);
+	index.scripts.push(...minified.keys());
+	const files = await upgradeFiles(lib, {
+		texts,
+		external,
+		minified,
+		versions: versionsFromIndex(index),
+		projectOf: projectReader(),
+		configOf: configReader(),
+		inScope,
+		shown: (p) => shownPath(root, p)
+	});
+	if (flags.write) {
+		let changed = 0;
+		let count = 0;
+		for (const { path, file } of files) {
+			const next = prepare(file, lib, target);
+			if (!next.count || file.text.includes("�")) continue;
+			await (0, node_fs_promises.writeFile)(path, (texts.get(path)?.startsWith("﻿") ? "﻿" : "") + next.text);
+			file.text = next.text;
+			changed++;
+			count += next.count;
+		}
+		process.stderr.write(`1단계 고침: 파일 ${changed}개 · ${count}곳. 지금 버전에서 확인 후 먼저 배포\n`);
+	}
+	const plan = planUpgrade(files.map((f) => f.file), lib, target);
+	process.stdout.write(flags.json ? JSON.stringify(plan, null, 2) + "\n" : formatPlan(plan, { all: flags.all }));
+	process.exitCode = plan.items.some((i) => i.phase !== "later") ? 1 : 0;
 }
 /**
 * git에서 바뀐 파일 (커밋 안 한 수정 · 스테이징 · 새 파일). base가 있으면 base 브랜치와 갈라진 뒤 바뀐 것도 (PR · CI용: 체크아웃한 상태라 커밋 안 한 변경이 없음).
@@ -8600,7 +9469,8 @@ async function runHook() {
 	}, {
 		resolveSrc: versions.resolveSrc,
 		config,
-		included
+		included,
+		mixed: mixedWithout(versions.mixedOf(file), project.installed)
 	}), text, editedRanges(input, text));
 	if (results.length === 0) return;
 	process.stderr.write(hookMessage(shown, results) + "\n");
@@ -8700,6 +9570,7 @@ async function main() {
 	if (cmd === "check") return runCheck(rest);
 	if (cmd === "hook") return runHook();
 	if (cmd === "session") return runSession();
+	if (cmd === "upgrade") return runUpgrade(rest);
 	if (cmd === "init") return runInit(rest);
 	if (cmd === "config") return runConfig(rest);
 	process.stdout.write(HELP);

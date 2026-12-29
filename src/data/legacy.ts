@@ -53,6 +53,75 @@ export type LegacyRule = {
 /** 핸들러 함수가 바로 오는 인자: function · async · (a) => · a => · 함수 이름 하나 */
 const HANDLER = String.raw`(?=function\b|async\b|\([^()]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>|[A-Za-z_$][\w$.]*\s*\))`;
 
+/** DOM 요소에는 없고 jQuery 객체에만 있는 이동 메서드 */
+const TRAVERSE = /\.(?:find|children|filter|parent|parents|siblings|closest|eq|not|next|prev|first|last|end)\([^()]*(?:\([^()]*\)[^()]*)*\)\s*$/;
+
+/**
+ * jQuery 객체로 볼 근거가 있는지: $(…) 체인 · $이름 · .find(…) 같은 이동 메서드 뒤 · 같은 파일에서 $(…)를 넣은 변수.
+ * Map · 자바 코드 · d3처럼 같은 이름(.size())을 쓰는 다른 객체가 많아서
+ */
+function likelyJquery(text: string, dot: number): boolean {
+  if (onJquery(text, dot)) return true;
+  const before = text.slice(Math.max(0, dot - 300), dot);
+  if (TRAVERSE.test(before)) return true;
+  const name = /(?:^|[^\w$.])([A-Za-z_][\w$]*)\s*$/.exec(before)?.[1];
+  return !!name && new RegExp(String.raw`(?:^|[^\w$.])${name}\s*=\s*(?:\$|jQuery)\s*\(`).test(text);
+}
+
+/** 닫는 괄호 자리 → 짝인 여는 괄호 자리 */
+function openingOf(text: string, close: number): number {
+  let depth = 0;
+  for (let i = close; i >= 0; i--) {
+    if (text[i] === ")") depth++;
+    else if (text[i] === "(" && --depth === 0) return i;
+  }
+  return -1;
+}
+
+/** 점 앞이 $.ajax(…) · $.get(…) 같은 요청인지 (.success(…).error(…)처럼 이어 붙인 것도) */
+function onAjax(text: string, dot: number): boolean {
+  let i = dot;
+  for (;;) {
+    const before = text.slice(0, i).trimEnd();
+    if (!before.endsWith(")")) return false;
+    const open = openingOf(before, before.length - 1);
+    if (open < 0) return false;
+    const call = /(?:(\$|\bjQuery)\s*\.\s*(?:ajax|get|post|getJSON|getScript)|\.\s*(?:success|error|complete|done|fail|always))\s*$/.exec(before.slice(0, open));
+    if (!call) return false;
+    if (call[1]) return true;
+    i = call.index;
+  }
+}
+
+/** Sass의 / 가 나누기인지: 그 줄에서 calc() 같은 CSS 계산 · 주석 주소 · 이미 math.div인 곳은 빼요 */
+function dividesInSass(m: RegExpMatchArray, text: string): boolean {
+  const at = m.index! + m[0].lastIndexOf("/");
+  const start = Math.max(text.lastIndexOf(";", at), text.lastIndexOf("{", at), text.lastIndexOf("}", at)) + 1;
+  const before = text.slice(start, at);
+  // 닫는 괄호 뒤는 앞쪽에 변수가 있어야 ((a + $b) / 2). url(…)/ · var(…) / 는 아님
+  if (m.groups!.left === ")" && !/\$[\w-]+[^()]*\)\s*$/.test(before)) return false;
+  let depth = 0;
+  for (let i = before.length - 1; i >= 0; i--) {
+    if (before[i] === ")") depth++;
+    else if (before[i] === "(" && depth-- === 0) {
+      if (/(?:calc|min|max|clamp|url|var|rgba?|hsla?|color|oklch|lab|lch)$/i.test(before.slice(0, i))) return false;
+      depth = 0;
+    }
+  }
+  return true;
+}
+
+/** 여는 괄호 다음 인자 둘이 다 함수인지: .toggle(function(){…}, function(){…}) */
+function twoFunctions(text: string, open: number): boolean {
+  let depth = 0;
+  for (let i = open; i < text.length; i++) {
+    if ("([{".includes(text[i])) depth++;
+    else if (")]}".includes(text[i]) && --depth === 0) return false;
+    else if (text[i] === "," && depth === 1) return /^\s*(?:function\b|\([^()]*\)\s*=>|\w+\s*=>)/.test(text.slice(i + 1, i + 200));
+  }
+  return false;
+}
+
 /** jQuery 객체가 아닌 것을 돌려주는 메서드: $(x).data("plugin").select(fn) · $(x).get(0).click(fn) */
 const NOT_CHAINED = new Set(["get", "data", "toArray"]);
 
@@ -340,6 +409,16 @@ export const legacyRules: LegacyRule[] = [
     docsUrl: `${SWIPER_CHANGELOG}#700-2021-08-25`,
   },
   {
+    id: "swiper-framework-import",
+    old: "swiper/angular · swiper/svelte · swiper/solid",
+    library: "swiper",
+    status: "removed",
+    since: "9.0",
+    find: { code: /["'](?<hit>swiper\/(?:angular|svelte|solid))["']/, strings: true },
+    message: "Angular · Svelte · Solid 컴포넌트 삭제. Swiper Element(swiper/element) 사용",
+    docsUrl: "https://swiperjs.com/migration-guide-v9",
+  },
+  {
     id: "swiper-scss-import",
     old: "swiper/scss",
     library: "swiper",
@@ -463,6 +542,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "3.0",
     find: { code: /\.(?<hit>size\(\s*\))/ },
+    test: (m, text) => likelyJquery(text, m.index!),
     message: ".size() 대신 .length",
     fix: "length",
     docsUrl: jq("size"),
@@ -475,10 +555,89 @@ export const legacyRules: LegacyRule[] = [
     since: "3.0",
     // .load(url)는 Ajax 메서드라 그대로 있어요. 핸들러를 넘기는 것만
     find: { code: new RegExp(String.raw`\.(?<hit>(?<ev>load|unload|error)\(\s*)${HANDLER}`) },
-    test: isHandlerCall,
+    // .error(함수)는 toast.error · $.ajax().error처럼 다른 것도 많아서 jQuery 객체일 때만
+    test: (m, text) => (m.groups!.ev === "error" ? onJquery(text, m.index!) : isHandlerCall(m, text)),
     message: '이벤트 단축 메서드 삭제 → .on("load", 핸들러)',
     fix: (m) => `on("${m.groups!.ev}", `,
     docsUrl: jq("load-shorthand"),
+  },
+  {
+    id: "jquery-ajax-success",
+    old: "$.ajax().success() · .error() · .complete()",
+    library: "jquery",
+    status: "removed",
+    since: "3.0",
+    find: { code: /\.\s*(?<hit>success|error|complete)\s*\(/ },
+    test: (m, text) => onAjax(text, m.index!),
+    message: "$.ajax() 뒤의 .success() · .error() · .complete() 대신 .done() · .fail() · .always() (옵션 객체의 success는 그대로)",
+    fix: (m) => ({ success: "done", error: "fail", complete: "always" })[m.groups!.hit],
+    docsUrl: "https://jquery.com/upgrade-guide/3.0/#breaking-change-special-case-deferred-methods-removed-from-jquery-ajax",
+  },
+  {
+    id: "jquery-remove-attr-checked",
+    old: '.removeAttr("checked")',
+    library: "jquery",
+    status: "removed",
+    since: "3.0",
+    // disabled · readonly는 속성을 지우면 상태도 같이 바뀌어서 그대로 돼요
+    find: { code: /\.(?<hit>removeAttr\(\s*["'](?<name>checked|selected)["']\s*\))/, strings: true },
+    message: '체크 · 선택이 안 풀림 (오류 없이 무시). .prop("checked", false) 사용',
+    fix: (m) => `prop("${m.groups!.name}", false)`,
+    docsUrl: "https://jquery.com/upgrade-guide/3.0/#breaking-change-removeattr-no-longer-sets-properties-to-false",
+  },
+  {
+    id: "jquery-ready-event",
+    old: '$(document).on("ready", 핸들러)',
+    library: "jquery",
+    status: "removed",
+    since: "3.0",
+    find: { code: /\(\s*document\s*\)\s*\.\s*(?<hit>(?:on|bind)\(\s*["']ready["'])/, strings: true },
+    message: '"ready" 이벤트 삭제 (오류 없이 실행 안 됨). $(핸들러) 사용',
+    docsUrl: "https://jquery.com/upgrade-guide/3.0/#breaking-change-on-quot-ready-quot-fn-removed",
+  },
+  {
+    id: "jquery-hash-selector",
+    old: '$("#")',
+    library: "jquery",
+    status: "removed",
+    since: "3.0",
+    find: { code: /(?:\$|\bjQuery|\.find)\(\s*(?<hit>["']#["'])\s*\)/, strings: true },
+    message: '$("#")는 문법 오류로 스크립트가 멈춤. 빈 결과가 필요하면 $()',
+    docsUrl: "https://jquery.com/upgrade-guide/3.0/#breaking-change-jquery-quot-quot-and-find-quot-quot-are-invalid-syntax",
+  },
+  {
+    id: "jquery-browser",
+    old: "$.browser",
+    library: "jquery",
+    status: "removed",
+    since: "1.9",
+    find: { code: /(?:\$|\bjQuery)\s*\.\s*(?<hit>browser)\b/ },
+    // 빠진 $.browser를 직접 만들어 넣은 파일은 그대로 돼요
+    test: (_, text) => !/(?:\$|\bjQuery)\s*\.\s*browser\s*=[^=]/.test(text),
+    message: "$.browser 대신 기능이 있는지 직접 확인 (예: \"IntersectionObserver\" in window)",
+    docsUrl: "https://jquery.com/upgrade-guide/1.9/#jquery-browser-removed",
+  },
+  {
+    id: "jquery-toggle-functions",
+    old: ".toggle(함수, 함수)",
+    library: "jquery",
+    status: "removed",
+    since: "1.9",
+    find: { code: /\.(?<hit>toggle)\(\s*(?:function\b|\([^()]*\)\s*=>)/ },
+    test: (m, text) => twoFunctions(text, text.indexOf("(", m.index!)),
+    message: "누를 때마다 번갈아 실행하는 .toggle(함수, 함수) 대신 .on(\"click\")에서 상태로 나누기",
+    docsUrl: "https://jquery.com/upgrade-guide/1.9/#toggle-function-function-removed",
+  },
+  {
+    id: "jquery-hover-event",
+    old: '.on("hover", 핸들러)',
+    library: "jquery",
+    status: "removed",
+    since: "1.9",
+    find: { code: /\.(?:on|off|bind|unbind|live|delegate)\(\s*(?:["'][^"'\n]*["']\s*,\s*)?(?<hit>["']hover["'])/, strings: true },
+    message: '"hover" 이벤트 이름 대신 "mouseenter mouseleave"',
+    fix: () => '"mouseenter mouseleave"',
+    docsUrl: "https://jquery.com/upgrade-guide/1.9/#quot-hover-quot-pseudo-event",
   },
   {
     id: "jquery-event-shorthand",
@@ -683,8 +842,9 @@ export const legacyRules: LegacyRule[] = [
     id: "react-dom-render",
     old: "ReactDOM.render()",
     library: "react",
-    status: "removed",
-    since: "19.0",
+    status: "deprecated",
+    since: "18.0",
+    removedIn: "19.0",
     find: { code: /\bReactDOM\s*\.\s*(?<hit>render)\s*\(/ },
     message: "createRoot(el).render(<App />) 사용 (react-dom/client)",
     docsUrl: `${R19}#removed-reactdom-render`,
@@ -692,8 +852,9 @@ export const legacyRules: LegacyRule[] = [
   {
     id: "react-dom-render-import",
     library: "react",
-    status: "removed",
-    since: "19.0",
+    status: "deprecated",
+    since: "18.0",
+    removedIn: "19.0",
     find: { code: /\bimport\s*\{[^}]*\b(?<hit>render|hydrate)\b[^}]*\}\s*from\s*["']react-dom["']/, strings: true },
     message: "render · hydrate 대신 react-dom/client의 createRoot · hydrateRoot",
     docsUrl: `${R19}#removed-reactdom-render`,
@@ -702,8 +863,9 @@ export const legacyRules: LegacyRule[] = [
     id: "react-dom-hydrate",
     old: "ReactDOM.hydrate()",
     library: "react",
-    status: "removed",
-    since: "19.0",
+    status: "deprecated",
+    since: "18.0",
+    removedIn: "19.0",
     find: { code: /\bReactDOM\s*\.\s*(?<hit>hydrate)\s*\(/ },
     message: "hydrateRoot() 사용 (react-dom/client)",
     docsUrl: `${R19}#removed-reactdom-hydrate`,
@@ -712,8 +874,9 @@ export const legacyRules: LegacyRule[] = [
     id: "react-unmount",
     old: "unmountComponentAtNode()",
     library: "react",
-    status: "removed",
-    since: "19.0",
+    status: "deprecated",
+    since: "18.0",
+    removedIn: "19.0",
     find: { code: /\b(?<hit>unmountComponentAtNode)\s*\(/ },
     message: "root.unmount() 사용",
     docsUrl: `${R19}#removed-unmountcomponentatnode`,
@@ -789,6 +952,26 @@ export const legacyRules: LegacyRule[] = [
     docsUrl: `${R19}#removed-react-dom-test-utils`,
   },
   {
+    id: "react-node-stream",
+    old: "renderToNodeStream()",
+    library: "react",
+    status: "deprecated",
+    since: "18.0",
+    find: { code: /\b(?<hit>renderToNodeStream)\s*\(/ },
+    message: "renderToPipeableStream() 사용 (react-dom/server)",
+    docsUrl: "https://react.dev/blog/2022/03/08/react-18-upgrade-guide",
+  },
+  {
+    id: "react-shallow-renderer",
+    old: "react-test-renderer/shallow",
+    library: "react",
+    status: "removed",
+    since: "19.0",
+    find: { code: /["'](?<hit>react-test-renderer\/shallow)["']/, strings: true },
+    message: "react-shallow-renderer 패키지에서 불러오기 (React Testing Library로 옮기는 걸 권장)",
+    docsUrl: `${R19}#removed-react-test-renderer-shallow`,
+  },
+  {
     id: "react-forward-ref",
     library: "react",
     status: "legacy",
@@ -809,7 +992,7 @@ export const legacyRules: LegacyRule[] = [
     message: "@import 대신 @use · @forward (Dart Sass 3.0에서 삭제 예정)",
     docsUrl: "https://sass-lang.com/documentation/breaking-changes/import/",
   },
-  ...(["get", "merge", "has-key"] as const).map(
+  ...(["get", "merge", "has-key", "keys", "values", "remove"] as const).map(
     (fn): LegacyRule => ({
       id: `sass-map-${fn}`,
       library: "sass",
@@ -822,13 +1005,48 @@ export const legacyRules: LegacyRule[] = [
     })
   ),
   {
+    id: "sass-slash-div",
+    old: "$a / 2",
+    library: "sass",
+    status: "deprecated",
+    since: "1.33.0",
+    removedIn: "2.0.0",
+    // 변수가 낀 나누기만: 12px/1.5 같은 CSS 구분 기호와 헷갈리지 않게. calc() 안은 그대로 계산돼요
+    find: { code: /(?<left>\$[\w-]+|\))\s*(?<hit>\/)\s*(?=\$?[\w.(])/ },
+    test: (m, text) => dividesInSass(m, text),
+    message: "나누기로 쓴 / 대신 math.div() (@use \"sass:math\" 필요). 2.0부터는 오류 없이 / 글자 그대로 출력",
+    docsUrl: "https://sass-lang.com/documentation/breaking-changes/slash-div/",
+  },
+  {
+    id: "sass-if-function",
+    old: "if($조건, a, b)",
+    library: "sass",
+    status: "deprecated",
+    since: "1.95.0",
+    // @if · @else if( 는 그대로. CSS if()는 콜론을 써서(if(sass($a): 1; else: 2)) 안 걸려요
+    find: { code: /(?<![\w.$@-])(?<!else\s)(?<hit>if)\((?=[^;{}:]*,[^;{}:]*,)/ },
+    message: "Sass if() 함수 대신 CSS if() 문법 if(sass($조건): a; else: b) 또는 @if",
+    docsUrl: "https://sass-lang.com/documentation/breaking-changes/if-function/",
+  },
+  {
+    id: "sass-feature-exists",
+    old: "feature-exists()",
+    library: "sass",
+    status: "deprecated",
+    since: "1.78.0",
+    removedIn: "2.0.0",
+    find: { code: /(?<hit>(?:\bmeta\.)?\bfeature-exists)\s*\(/ },
+    message: "feature-exists() 삭제. 조건 없이 새 기능 바로 사용",
+    docsUrl: "https://sass-lang.com/documentation/breaking-changes/feature-exists/",
+  },
+  {
     id: "sass-color-functions",
-    old: "darken() · lighten() · adjust-hue()",
+    old: "darken() · lighten() · transparentize()",
     library: "sass",
     status: "deprecated",
     since: "1.79.0",
     removedIn: "2.0.0",
-    find: { code: /(?<![\w.$-])(?<hit>darken|lighten|adjust-hue)\s*\(/ },
+    find: { code: /(?<![\w.$-])(?<hit>darken|lighten|adjust-hue|desaturate|transparentize|fade-out|fade-in|opacify)\s*\(/ },
     message: "color.scale() · color.adjust() 사용 (@use \"sass:color\")",
     docsUrl: "https://sass-lang.com/documentation/breaking-changes/color-functions/#single-channel-adjustment-functions",
   },

@@ -330,6 +330,118 @@
             "warning"
           ]
         },
+        "jquery-ajax-success": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "jquery-remove-attr-checked": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "jquery-ready-event": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "jquery-hash-selector": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "jquery-browser": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "jquery-toggle-functions": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "jquery-hover-event": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "react-node-stream": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "react-shallow-renderer": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "sass-map-keys": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "sass-map-values": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "sass-map-remove": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "sass-slash-div": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "sass-if-function": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "sass-feature-exists": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "swiper-framework-import": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
         "jquery-load-shorthand": {
           "enum": [
             "off",

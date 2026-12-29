@@ -8,11 +8,16 @@ import { basename, dirname, join, relative, resolve } from "node:path";
 import { analyze, checkText, formatGithub, formatJson, formatText, langOf, summarize, type CheckResult, type UsedConfig } from "./check";
 import { applyBaseline, compareBaseline, detectLibs, readBaseline, SKIP_DIRS } from "./baseline";
 import { fixText } from "./fix";
-import { CONFIG_FILE, findConfig, type LoadedConfig } from "./config";
+import { asVersion, CONFIG_FILE, findConfig, type LoadedConfig } from "./config";
 import { editedRanges, hookMessage, onlyEdited, type HookInput } from "./hook";
 import { includedTexts } from "./include";
+import { isMinifiedPlugin } from "./minified";
+import { mixedWithout } from "./mixed";
 import { installedVersions, loadProject, type Project, type ProjectFs } from "./project";
 import { LIB_LABEL } from "./lint";
+import { formatPlan, planUpgrade, prepare } from "./upgrade";
+import { upgradeFiles } from "./upgradeFiles";
+import type { Library } from "../../src/types/item";
 import { previousChoices, rulesBlock, upsertBlock } from "./rules";
 import { projectLibs, sessionContext } from "./session";
 import {
@@ -49,6 +54,9 @@ const HELP = `keydocs: AI가 쓴 프론트엔드 코드 검수 (옛 문법 · �
   keydocs check --fail-on info     정보도 실패로 (기본 warning, none이면 항상 성공)
   keydocs check --changed          git에서 바뀐 파일만 보고 (버전은 프로젝트 전체에서 찾음)
   keydocs check --base origin/main PR · CI: 기준 브랜치와 갈라진 뒤 바뀐 파일만
+  keydocs upgrade jquery@3.7 [폴더]  버전을 올리면 깨지는 곳과 고치는 순서 (올리기 전에 확인)
+    --only <폴더>                  이 폴더 페이지만 올릴 때 (다른 페이지와 같이 쓰는 파일 표시)
+    --write                        1단계만 자동으로 고치기 (지금 버전에서도 되는 것)
   keydocs hook                     Claude Code 훅: stdin JSON의 파일에서 방금 고친 부분만 검사
   keydocs session                  Claude Code 세션 시작 훅: 프로젝트 라이브러리 버전을 에이전트에게 미리 알려 줌
   keydocs init [폴더]              AGENTS.md에 프로젝트 버전 · 쓰지 말 옛 문법 (Cursor · Copilot · Codex용)
@@ -119,7 +127,7 @@ async function collect(roots: string[]): Promise<{ files: string[]; vendors: str
  * 프로젝트 읽기: 검사할 글자들 + 버전 색인.
  * 복사해 넣은 외부 라이브러리 · SDK(맨 위 라이선스 주석)와 라이브러리 예제 · 데모 페이지는 팀 코드 검사 · 버전 근거에서 빼요
  */
-async function scan(roots: string[]): Promise<{ texts: Map<string, string>; skipped: string[]; index: ProjectIndex }> {
+async function scan(roots: string[]): Promise<{ texts: Map<string, string>; skipped: string[]; external: Map<string, string>; index: ProjectIndex }> {
   const { files, vendors } = await collect(roots);
   const texts = new Map<string, string>();
   for (const file of files) {
@@ -132,14 +140,17 @@ async function scan(roots: string[]): Promise<{ texts: Map<string, string>; skip
     vendorFound.set(path, versionFromName(path) ?? (head === undefined ? undefined : versionFromBanner(head)));
   }
   const skipped: string[] = [];
+  /** 건너뛴 외부 코드의 글자 (버전 올리기 계획에서 플러그인 확인용) */
+  const external = new Map<string, string>();
   const vendorDirs = vendorDirsOf(vendors);
   for (const [file, text] of texts) {
     if (isThirdParty(file, text, !!langOf(file)?.markup, vendorDirs)) {
       skipped.push(file);
+      external.set(file, text);
       texts.delete(file);
     }
   }
-  return { texts, skipped, index: indexOf({ texts, isMarkup: (p) => !!langOf(p)?.markup, vendors: vendorFound, roots }) };
+  return { texts, skipped, external, index: indexOf({ texts, isMarkup: (p) => !!langOf(p)?.markup, vendors: vendorFound, roots }) };
 }
 
 /** 폴더마다 node_modules 설치 버전 · 타입 한 번만 읽기 */
@@ -241,7 +252,7 @@ async function runCheck(rest: string[]) {
     const installed = { ...versions.versionsOf(file), ...project.installed };
     const included = await includedTexts(nodeFs, dirname(file), text);
     const info = { ...project, installed };
-    const opts = { resolveSrc: versions.resolveSrc, config, included };
+    const opts = { resolveSrc: versions.resolveSrc, config, included, mixed: mixedWithout(versions.mixedOf(file), project.installed) };
     if (args.fix) {
       const kind = langOf(file)!;
       const bom = original.startsWith("\uFEFF") ? "\uFEFF" : "";
@@ -274,6 +285,79 @@ async function runCheck(rest: string[]) {
     process.stderr.write(errors.map((e) => `${file}: ${e}`).join("\n") + "\n");
     process.exitCode = 2;
   }
+}
+
+/* ── upgrade ─────────────────────────────────────────── */
+
+const UPGRADE_USAGE = "사용법: keydocs upgrade <라이브러리>@<버전> [폴더] [--only 폴더] [--write] [--json] [--all]\n예: keydocs upgrade jquery@3.7.1 · keydocs upgrade react@19\n";
+
+/** 폴더 안 압축된 jQuery 플러그인들 (경로 → 글자) */
+async function minifiedPlugins(root: string): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  const walk = async (dir: string) => {
+    for (const [name, isDir] of (await nodeFs.readDir(dir)) ?? []) {
+      const path = join(dir, name);
+      if (isDir) {
+        if (!skipDir(name)) await walk(path);
+      } else if (/\.min\.js$/i.test(name) && (await stat(path)).size <= MAX_BYTES) {
+        const text = await nodeFs.readText(path);
+        if (text !== undefined && isMinifiedPlugin(path, text)) out.set(path, text);
+      }
+    }
+  };
+  await walk(root);
+  return out;
+}
+
+/** 버전 올리기 미리 보기. 종료 코드 0 새로 깨지는 곳 없음 · 1 있음 · 2 사용법 */
+async function runUpgrade(rest: string[]) {
+  const flags = { write: false, json: false, all: false };
+  const words: string[] = [];
+  let only: string | undefined;
+  for (let i = 0; i < rest.length; i++) {
+    const a = rest[i];
+    if (a === "--only") only = rest[++i];
+    else if (a === "--write" || a === "--json" || a === "--all") flags[a.slice(2) as keyof typeof flags] = true;
+    else words.push(a);
+  }
+  const [, name, to] = /^([a-z]+)@(\d+(?:\.\d+){0,2})$/i.exec(words[0] ?? "") ?? [];
+  const lib = name?.toLowerCase() as Library | undefined;
+  if (!lib || !(lib in LIB_LABEL) || words.length > 2 || words.slice(1).some((w) => w.startsWith("-")) || (rest.includes("--only") && !only)) {
+    process.stdout.write(UPGRADE_USAGE + `라이브러리: ${Object.keys(LIB_LABEL).join(" · ")}\n`);
+    process.exitCode = 2;
+    return;
+  }
+  const root = resolve(words[1] ?? ".");
+  const scope = only === undefined ? undefined : resolve(root, only);
+  const inScope = (file: string) => !scope || !relative(scope, file).startsWith("..");
+  const target = asVersion(to);
+  const { texts, external, index } = await scan([root]);
+  const minified = await minifiedPlugins(root);
+  // 어느 페이지가 불러오는지 알 수 있게 색인에도
+  index.scripts.push(...minified.keys());
+  const versions = versionsFromIndex(index);
+  const projectOf = projectReader();
+  const configOf = configReader();
+
+  const files = await upgradeFiles(lib, { texts, external, minified, versions, projectOf, configOf, inScope, shown: (p) => shownPath(root, p) });
+
+  if (flags.write) {
+    let changed = 0;
+    let count = 0;
+    for (const { path, file } of files) {
+      const next = prepare(file, lib, target);
+      // UTF-8이 아닌 파일(EUC-KR 등)은 다시 쓰면 글자가 깨져서 안 건드려요
+      if (!next.count || file.text.includes("\uFFFD")) continue;
+      await writeFile(path, (texts.get(path)?.startsWith("\uFEFF") ? "\uFEFF" : "") + next.text);
+      file.text = next.text;
+      changed++;
+      count += next.count;
+    }
+    process.stderr.write(`1단계 고침: 파일 ${changed}개 · ${count}곳. 지금 버전에서 확인 후 먼저 배포\n`);
+  }
+  const plan = planUpgrade(files.map((f) => f.file), lib, target);
+  process.stdout.write(flags.json ? JSON.stringify(plan, null, 2) + "\n" : formatPlan(plan, { all: flags.all }));
+  process.exitCode = plan.items.some((i) => i.phase !== "later") ? 1 : 0;
 }
 
 /**
@@ -358,7 +442,7 @@ async function runHook() {
   // keydocs.json을 잘못 쓴 부분은 빼고 적용 (훅에서는 에이전트 작업을 막지 않게 오류로 안 멈춤)
   const config = await findConfig(nodeFs, dirname(file));
   const included = await includedTexts(nodeFs, dirname(file), text);
-  const all = checkText(shown, text, { ...project, installed }, { resolveSrc: versions.resolveSrc, config, included });
+  const all = checkText(shown, text, { ...project, installed }, { resolveSrc: versions.resolveSrc, config, included, mixed: mixedWithout(versions.mixedOf(file), project.installed) });
   const results = onlyEdited(all, text, editedRanges(input, text));
   if (results.length === 0) return;
   process.stderr.write(hookMessage(shown, results) + "\n");
@@ -457,6 +541,7 @@ async function main() {
   if (cmd === "check") return runCheck(rest);
   if (cmd === "hook") return runHook();
   if (cmd === "session") return runSession();
+  if (cmd === "upgrade") return runUpgrade(rest);
   if (cmd === "init") return runInit(rest);
   if (cmd === "config") return runConfig(rest);
   process.stdout.write(HELP);

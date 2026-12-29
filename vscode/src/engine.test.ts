@@ -15,6 +15,7 @@ const host: EngineHost = {
     for (const f of Object.keys(files)) if (f.startsWith(p + "/")) names.set(f.slice(p.length + 1).split("/")[0], f.slice(p.length + 1).includes("/"));
     return names.size ? [...names] : undefined;
   },
+  listAll: async (root) => Object.keys(files).filter((f) => f.startsWith(root + "/") && !f.includes("node_modules")),
   listFiles: async (root) => Object.keys(files).filter((f) => f.startsWith(root + "/") && !f.includes("node_modules") && /\.(html|jsp|js)$/.test(f)),
 };
 const start = () => createEngine(host, [ROOT], "en");
@@ -80,6 +81,18 @@ describe("검사 엔진 (IntelliJ)", () => {
     files[off.path] = off.text;
     expect(await e.changed(off.path, true)).toBe(true);
     expect(await codes(e, `${ROOT}/a.js`)).toEqual([]);
+  });
+
+  it("버전 올리기 계획: 폴더만, 먼저 고칠 글자까지", async () => {
+    files = {
+      [`${ROOT}/shop/a.jsp`]: `${JQ}<script>\r\n$(".a").size();\r\n</script>`,
+      [`${ROOT}/intro/b.jsp`]: `${JQ}<script>$(".b").size();</script>`,
+    };
+    const all = await start().upgrade("jquery", "3.7.1", ROOT);
+    expect(all.ready.map((r) => r.path)).toEqual([`${ROOT}/shop/a.jsp`, `${ROOT}/intro/b.jsp`]);
+    const shop = await start().upgrade("jquery", "3.7.1", ROOT, `${ROOT}/shop`);
+    expect(shop.markdown).toContain("# Upgrade plan: jQuery 3.7.1");
+    expect(shop.ready).toEqual([{ path: `${ROOT}/shop/a.jsp`, before: `${JQ}<script>\n$(".a").size();\n</script>`, after: `${JQ}<script>\n$(".a").length;\n</script>`, count: 1 }]);
   });
 
   it("검사 안 하는 파일 · 상관없는 변경은 조용히, 색인은 한 번만", async () => {

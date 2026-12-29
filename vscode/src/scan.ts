@@ -12,7 +12,8 @@ const PARALLEL = 32;
 
 const isPage = (path: string) => /\.(?:html?|jsp|php)$/i.test(path);
 const isScript = (path: string) => {
-  const kind = langOf(path);
+  // .min.js는 검사는 안 해도, 어느 페이지가 불러오는지는 알아야 해요 (압축된 플러그인)
+  const kind = langOf(path.replace(/\.min\.js$/i, ".js"));
   return !!kind && !kind.markup && kind.lang !== "scss";
 };
 const nameOf = (path: string) => path.slice(path.lastIndexOf("/") + 1);

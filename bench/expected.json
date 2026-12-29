@@ -20,6 +20,9 @@
     "49 jquery-proxy",
     "50 jquery-proxy"
   ],
+  "ai-45/opus/t12.scss": [
+    "89 sass-if-function"
+  ],
   "ai-45/opus/t14.html": [
     "41 version-behind"
   ],

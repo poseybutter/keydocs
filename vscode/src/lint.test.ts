@@ -283,3 +283,84 @@ describe("jQuery 메서드: 다른 객체의 같은 이름은 제외 (점검에�
     ["$(window).unbind();", "jquery-unbind"],
   ])("잡음: %s", (code, id) => expect(found(code)).toContain(id));
 });
+
+describe("jQuery 1.9 · 3.0 업그레이드 가이드 규칙", () => {
+  const codes = (text: string, jquery = "3.7.1") => lint(text, { lang: "js", installed: { jquery } }).map((f) => f.code);
+
+  it.each([
+    ['$.ajax(o).success(function () {});', "jquery-ajax-success"],
+    ['$.getJSON(url, { a: (1) })\n  .done(f)\n  .error(g);', "jquery-ajax-success"],
+    ['$("#a").removeAttr("checked");', "jquery-remove-attr-checked"],
+    ['$(document).on("ready", init);', "jquery-ready-event"],
+    ['$(document).bind("ready", function () {});', "jquery-ready-event"],
+    ['var none = $("#");', "jquery-hash-selector"],
+    ["if ($.browser.msie) {}", "jquery-browser"],
+    ['$(".a").toggle(function () { a(1, 2); }, function () {});', "jquery-toggle-functions"],
+    ['$(".a").on("hover", f);', "jquery-hover-event"],
+    ['$(".list").on("hover", "li", f);', "jquery-hover-event"],
+  ])("잡기: %s", (text, code) => expect(codes(text)).toContain(code));
+
+  it.each([
+    "$.ajax({ url: u, success: function () {}, error: f });",
+    "$.validator.success(f); toast.success(msg); $(x); toast.error(function () {});",
+    '$("#a").removeAttr("disabled");',
+    '$(".w").on("ready", f); player.on("ready", f); $(x);',
+    '$("#top"); $("#" + id); $(".a").find("#b");',
+    "$(x); navigator.browser; $.browserSync;",
+    "jQuery.browser = {};\njQuery.browser.msie = false;",
+    "$(x); const n = map.size(); channel.size(); d3.min(a.sankey.size()); this.items.size();",
+    '$(".a").toggle(function () {}); $(".a").toggle("slow", function () {}); $(".a").toggle(on);',
+    '$(".a").addClass("hover"); $(".a").on("mouseenter hover-in", f);',
+  ])("안 잡기: %s", (text) => expect(codes(text)).toEqual([]));
+
+  it(".size(): 이동 메서드 뒤 · $()를 넣은 변수는 jQuery로", () => {
+    expect(codes("$(x); box.children('table').size(); var rows = $('tr'); rows.size();")).toEqual(["jquery-size", "jquery-size"]);
+  });
+
+  it("요청 뒤의 .error(함수)를 이벤트로 잘못 보지 않음", () => {
+    expect(codes("$.ajax(o).error(function () {});")).toEqual(["jquery-ajax-success"]);
+    expect(codes("$.ajax(o).error(function () {});", "2.2.4")).toEqual([]);
+    expect(codes('$("img").error(function () {});')).toEqual(["jquery-load-shorthand"]);
+  });
+});
+
+describe("Sass 2 · React 18 · Swiper 9 규칙", () => {
+  const scss = (text: string, sass = "2.3.0") => lint(text, { lang: "scss", installed: { sass } }).map((f) => `${f.severity} ${f.code}`);
+  const react = (text: string, v: string) => lint(text, { lang: "jsx", installed: { react: v } }).map((f) => `${f.severity} ${f.code}`);
+
+  it.each([
+    [".a { width: $w / 2; }", "sass-slash-div"],
+    [".a { margin: -$gap/2; }", "sass-slash-div"],
+    [".a { width: ($a + $b) / 2; }", "sass-slash-div"],
+    [".a { width: percentage($a / $b); }", "sass-slash-div"],
+    [".a { color: transparentize($c, 0.5); }", "sass-color-functions"],
+    ["@if feature-exists(at-error) { a { b: c; } }", "sass-feature-exists"],
+  ])("Sass 2에서 고장: %s", (text, code) => expect(scss(text)).toContain(`warning ${code}`));
+
+  it.each([
+    ".a { font: 12px/1.5 $font; grid-area: 1 / 2 / 3; }",
+    ".a { width: calc($w / 2); height: calc((100% - #{$h}) / 2); }",
+    ".a { width: math.div($a, 2); color: rgb($r $g $b / 50%); }",
+    ".a { background: url($path) center / cover; }",
+    ".a { filter: saturate(1.2); }",
+    "// $a / 2\n/* $b / 2 */ .a { color: red; }",
+    "@if $a == 1 { a { b: c; } } @else if ($a == 2) { a { b: d; } }",
+    '.a { width: if(sass($a): 1px; else: 2px); }',
+  ])("안 잡기: %s", (text) => expect(scss(text)).toEqual([]));
+
+  it("Sass 1.x에서는 아직 동작해서 정보", () => {
+    expect(scss(".a { width: $w / 2; }", "1.90.0")).toEqual(["info sass-slash-div"]);
+    expect(scss(".a { width: if($a, 1px, 2px); }", "1.95.0")).toEqual(["info sass-if-function"]);
+    expect(scss(".a { width: if($a, 1px, 2px); }", "1.94.0")).toEqual([]);
+  });
+
+  it("ReactDOM.render: 17 정상 · 18 정보 · 19 고장", () => {
+    const code = 'import ReactDOM from "react-dom";\nReactDOM.render(<A />, el);';
+    expect(["17.0.2", "18.3.1", "19.0.0"].map((v) => react(code, v))).toEqual([[], ["info react-dom-render"], ["warning react-dom-render"]]);
+  });
+
+  it("Swiper 9에서 없어진 프레임워크 컴포넌트", () => {
+    const at = (swiper: string) => lint('import { Swiper } from "swiper/svelte";', { lang: "js", installed: { swiper } }).map((f) => f.code);
+    expect([at("8.4.7"), at("9.0.0")]).toEqual([[], ["swiper-framework-import"]]);
+  });
+});

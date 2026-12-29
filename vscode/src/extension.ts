@@ -24,6 +24,7 @@ import { findPicks, isMissing, snippetCode, toPick, type EditorTool, type Pick }
 import { registerSidebar } from "./sidebar";
 import { diagLang, setDiagLang, tr } from "./messages";
 import { syncConfig } from "./configCommand";
+import { previewUpgrade } from "./upgradeCommand";
 
 // @types/node 없이 OS만 알면 돼서 필요한 것만 선언 (확장은 Node에서 돌아요)
 declare const process: { platform: string };
@@ -240,6 +241,7 @@ export function activate(context: vscode.ExtensionContext) {
     pageVersions,
     vscode.commands.registerCommand("keydocs.agentRules", makeAgentRules),
     vscode.commands.registerCommand("keydocs.syncConfig", syncConfig),
+    vscode.commands.registerCommand("keydocs.previewUpgrade", (uri?: vscode.Uri) => previewUpgrade(pageVersions, uri)),
     vscode.window.onDidChangeActiveTextEditor((e) => {
       if (e) lastEditor = e;
     }),

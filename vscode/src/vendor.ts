@@ -4,6 +4,7 @@
 import type { Library } from "../../src/types/item";
 import { compareVersions, shownVersion } from "../../src/lib/version";
 import { includePaths } from "./include";
+import type { Mixed, Use } from "./mixed";
 
 /** 주석 · 이름으로 버전을 알 수 있는 라이브러리 (React · Sass는 파일로 넣어 쓰는 경우가 드물어서 제외) */
 export { shownVersion };
@@ -217,6 +218,10 @@ export type ProjectVersions = {
    * 마크업은 자기 <script> → 끼워 넣은 파일의 <script> → 자기를 끼워 넣는 페이지(liveSrcs: 저장 전 편집 중인 글자의 주소) / 스크립트는 그 파일을 불러오는 페이지들(가장 낮은 쪽) → 가장 가까운 상위 폴더(페이지들이 많이 쓰는 버전 → 라이브러리 파일) → 프로젝트 기본값
    */
   versionsOf(path: string, liveSrcs?: string[]): Partial<Record<VendorLib, string>>;
+  /** 버전이 다른 페이지들이 같이 쓰는 파일이면 라이브러리마다 그 버전들 (공통 JS · 끼워 넣는 조각). 하나로 같으면 빠짐 */
+  mixedOf(path: string): Mixed;
+  /** 이 파일을 쓰는 완성된 페이지마다 실제로 불러오는 버전 (아무도 안 쓰면 빈 배열) */
+  pagesOf(path: string): { page: string; versions: Partial<Record<VendorLib, string>> }[];
 };
 
 const keyOf = (path: string) => "/" + path.replace(/\\/g, "/").toLowerCase();
@@ -395,9 +400,54 @@ export function versionsFromIndex(ix: ProjectIndex): ProjectVersions {
     return (includers.get(path) ?? []).flatMap((p) => [...loadedBy(p), ...loadedAround(p, seen)]);
   };
 
+  /** 파일을 결국 쓰는 완성된 페이지들: 조각이면 끼워 넣는 쪽으로 끝까지 올라가요 */
+  const finalPages = (path: string): Set<string> => {
+    const out = new Set<string>();
+    const seen = new Set<string>();
+    const todo = pages.has(path) ? [path] : [...(consumers.get(path) ?? [])];
+    for (let p = todo.pop(); p !== undefined; p = todo.pop()) {
+      if (seen.has(p)) continue;
+      seen.add(p);
+      const up = includers.get(p);
+      if (up?.length) todo.push(...up);
+      else out.add(p);
+    }
+    return out;
+  };
+  /** 완성된 페이지 → 라이브러리 버전. 공통 JS는 수천 페이지가 같이 써서 한 번만 계산 */
+  const finals = new Map<string, Partial<Record<VendorLib, string>>>();
+  const finalOf = (page: string) => {
+    let found = finals.get(page);
+    if (!found) finals.set(page, (found = asMap(loadedBy(page))));
+    return found;
+  };
+  const mixedCache = new Map<string, Mixed>();
+  const mixedFor = (path: string): Mixed => {
+    const byLib = new Map<VendorLib, Map<string, Use>>();
+    for (const page of finalPages(path)) {
+      for (const [lib, version] of Object.entries(finalOf(page)) as [VendorLib, string][]) {
+        const uses = byLib.get(lib) ?? new Map<string, Use>();
+        byLib.set(lib, uses);
+        const example = page.replace(/\\/g, "/");
+        const use = uses.get(version);
+        if (use) {
+          use.pages++;
+          if (example < use.example) use.example = example;
+        } else uses.set(version, { version, pages: 1, example });
+      }
+    }
+    return Object.fromEntries([...byLib].filter(([, uses]) => uses.size > 1).map(([lib, uses]) => [lib, [...uses.values()].sort((a, b) => compareVersions(a.version, b.version))]));
+  };
+
   return {
     fallback,
     resolveSrc,
+    pagesOf: (path) => [...finalPages(path)].map((page) => ({ page, versions: finalOf(page) })),
+    mixedOf(path) {
+      let found = mixedCache.get(path);
+      if (!found) mixedCache.set(path, (found = mixedFor(path)));
+      return found;
+    },
     versionsOf(path, liveSrcs) {
       const isPage = !!liveSrcs || pages.has(path);
       const users = isPage ? [] : (consumers.get(path) ?? []);

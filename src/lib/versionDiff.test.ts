@@ -43,7 +43,7 @@ describe("고른 버전에서 (optionAvailability)", () => {
 describe("바뀐 것 (changesAfter)", () => {
   it("고른 메이저 다음 것만, 오래된 순", () => {
     const v8 = changesAfter("swiper", { value: "8", min: "8" });
-    expect(v8.map((c) => c.since)).toEqual(["9.0", "10.0", "11.0", "12.0"]);
+    expect(v8.map((c) => c.since)).toEqual(["9.0", "9.0", "10.0", "11.0", "12.0"]);
     expect(v8[0]).toMatchObject({ old: "lazy", status: "removed" });
     expect(changesAfter("swiper", { value: "12", min: "12" }).map((c) => c.since)).toEqual([]);
   });

@@ -3,15 +3,18 @@
 import type { Library } from "../../src/types/item";
 import { applyRuleOff, CONFIG_FILE } from "./baseline";
 import { analyze, langOf, type FileKind } from "./check";
-import { findConfig, type LoadedConfig } from "./config";
+import { asVersion, findConfig, type LoadedConfig } from "./config";
 import { disableComment } from "./disable";
 import { editsOf, fixable, fixEdits } from "./fix";
 import { includedTexts } from "./include";
 import { LIB_LABEL, usesLibrary, type Finding } from "./lint";
 import { setDiagLang, tr, type DiagLang } from "./messages";
+import { mixedWithout, usesLabel, type Mixed } from "./mixed";
 import { loadProject, type Project, type ProjectFs } from "./project";
 import type { FixEdit } from "./reactFix";
 import { indexFiles, updateIndex } from "./scan";
+import { formatPlan, planUpgrade, prepare } from "./upgrade";
+import { sortSources, upgradeFiles } from "./upgradeFiles";
 import { isExternalCode, isLibraryFile, isVendorCandidate, scriptSrcs, shownVersion, versionsFromIndex, type ProjectIndex, type ProjectVersions } from "./vendor";
 
 /** 에디터가 넘겨주는 파일 창구. 경로는 전부 "/"로 나눈 절대 경로 */
@@ -20,6 +23,8 @@ export type EngineHost = {
   readDir(path: string): Promise<[string, boolean][] | undefined>;
   /** 버전 색인에 쓸 파일(html · htm · jsp · php · js) 경로. node_modules 같은 폴더는 빼고 */
   listFiles(root: string): Promise<string[]>;
+  /** 검사할 수 있는 파일 전부 + .min.js (버전 올리기 계획용) */
+  listAll(root: string): Promise<string[]>;
 };
 
 export type EngineFix = { title: string; edits: FixEdit[] };
@@ -36,6 +41,11 @@ const parentOf = (path: string): string | undefined => {
   const at = path.lastIndexOf("/");
   return at > 0 ? path.slice(0, at) : undefined;
 };
+
+export type EngineUpgrade = { markdown: string; ready: { path: string; before: string; after: string; count: number }[] };
+
+const READ_AT_ONCE = 200;
+const MAX_CHARS = 1_000_000;
 
 /** 여러 라이브러리 버전에 영향을 주는 파일. 잠금 파일은 npm install이 끝날 때 쓰여서 새 버전을 다시 읽을 신호 */
 const PACKAGE_FILE = /\/(?:package\.json|package-lock\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?)$/;
@@ -68,10 +78,10 @@ export function createEngine(host: EngineHost, roots: string[], lang: DiagLang) 
     return (await cached(indexes, root, () => build().catch(() => EMPTY))).versions;
   }
 
-  const usedVersions = (text: string, kind: FileKind, installed: Partial<Record<Library, string>>) => {
+  const usedVersions = (text: string, kind: FileKind, installed: Partial<Record<Library, string>>, mixed: Mixed) => {
     const loads = kind.markup ? scriptSrcs(text).join(" ").toLowerCase() : "";
     return (Object.keys(LIB_LABEL) as Library[]).flatMap((lib) =>
-      installed[lib] && (usesLibrary(lib, text, { lang: kind.lang, installed }) || loads.includes(lib)) ? [`${LIB_LABEL[lib]} ${shownVersion(installed[lib])}`] : []
+      installed[lib] && (usesLibrary(lib, text, { lang: kind.lang, installed }) || loads.includes(lib)) ? [`${LIB_LABEL[lib]} ${mixed[lib] ? usesLabel(mixed[lib]) : shownVersion(installed[lib])}`] : []
     );
   };
 
@@ -99,9 +109,10 @@ export function createEngine(host: EngineHost, roots: string[], lang: DiagLang) 
       ]);
       // 편집 중인 페이지는 저장 전 글자의 <script>로. 우선순위: node_modules > 페이지 > keydocs.json (analyze에서)
       const installed = { ...pages?.versionsOf(path, kind.markup ? scriptSrcs(text) : undefined), ...project.installed };
-      const found = analyze(text, kind, { ...project, installed }, { resolveSrc: pages?.resolveSrc, config, included, ownBaselineOnly: true });
+      const mixed = mixedWithout(pages?.mixedOf(path) ?? {}, project.installed);
+      const found = analyze(text, kind, { ...project, installed }, { resolveSrc: pages?.resolveSrc, config, included, ownBaselineOnly: true, mixed });
       return {
-        versions: usedVersions(text, kind, installed),
+        versions: usedVersions(text, kind, installed, mixed),
         findings: found.map((f) => ({
           start: f.start,
           end: f.end,
@@ -134,6 +145,34 @@ export function createEngine(host: EngineHost, roots: string[], lang: DiagLang) 
       if (exists && index.scripts.includes(path) && !isVendorCandidate(path)) return false;
       indexes.set(root, indexes.get(root)!.then(async (e) => entryOf(await updateIndex(e.index, path, exists, host.readText))));
       return true;
+    },
+
+    /**
+     * 버전 올리기 계획. scope: 이 폴더 페이지만 (없으면 프로젝트 전체). 마크다운과, 1단계로 먼저 고칠 수 있는 파일들
+     */
+    async upgrade(lib: Library, to: string, root: string, scope?: string): Promise<EngineUpgrade> {
+      const target = asVersion(to);
+      const all = new Map<string, string>();
+      const paths = (await host.listAll(root)).filter((p) => langOf(p) || /\.min\.js$/i.test(p));
+      for (let i = 0; i < paths.length; i += READ_AT_ONCE)
+        await Promise.all(paths.slice(i, i + READ_AT_ONCE).map(async (p) => {
+          const text = await host.readText(p);
+          if (text !== undefined && text.length <= MAX_CHARS) all.set(p, text.replace(/\r\n/g, "\n"));
+        }));
+      const files = await upgradeFiles(lib, {
+        ...sortSources(all),
+        versions: await versionsOf(root + "/index.html"),
+        projectOf: (p) => cached(projects, parentOf(p) ?? "", () => loadProject(fs, parentOf(p) ?? "").catch((): Project => ({}))),
+        configOf: (p) => cached(configs, parentOf(p) ?? "", () => findConfig(fs, parentOf(p) ?? "")),
+        inScope: (p) => !scope || p.startsWith(scope + "/"),
+        shown: (p) => p.slice(root.length + 1),
+      });
+      const ready = files.flatMap(({ path, file }) => {
+        const next = prepare(file, lib, target);
+        // UTF-8이 아닌 파일은 여기서 읽은 글자가 깨져 있어서 빼요
+        return next.count && !file.text.includes("\uFFFD") ? [{ path, before: file.text, after: next.text, count: next.count }] : [];
+      });
+      return { markdown: formatPlan(planUpgrade(files.map((f) => f.file), lib, target)), ready };
     },
 
     /** 규칙 끄기: 고칠 keydocs.json 경로 · 새 글자 (가장 가까운 것, 없으면 프로젝트 맨 위에 새로). JSON이 깨졌으면 오류 */

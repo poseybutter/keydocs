@@ -9,6 +9,7 @@ import type { FixEdit } from "./reactFix";
 import { baselineVersions, CONFIG_FILE, findConfig, mergeConfig, parseConfig, type KeydocsConfig, type LoadedConfig } from "./config";
 import { includedTexts } from "./include";
 import { tr } from "./messages";
+import { mixedWithout, usesLabel } from "./mixed";
 import { LIB_LABEL, usesLibrary, type Finding } from "./lint";
 import type { PageVersions } from "./pageVersions";
 import { installedVersions as installedIn, loadProject, type Project, type ProjectFs } from "./project";
@@ -154,11 +155,12 @@ export function registerLint(context: vscode.ExtensionContext, pageVersions: Pag
   const status = vscode.window.createStatusBarItem("keydocs.versions", vscode.StatusBarAlignment.Right, 50);
   status.name = "keydocs";
   status.command = "keydocs.syncConfig";
+  /** 문서 → 라이브러리마다 보여 줄 버전 글자 (페이지마다 다르면 "1.12.4 / 3.7.1") */
   const usedLibs = new Map<string, Versions>();
   function showStatus() {
     const doc = vscode.window.activeTextEditor?.document;
     const libs = (doc && usedLibs.get(doc.uri.toString())) || {};
-    const names = (Object.keys(LIB_LABEL) as Library[]).flatMap((lib) => (libs[lib] ? [`${LIB_LABEL[lib]} ${shownVersion(libs[lib])}`] : []));
+    const names = (Object.keys(LIB_LABEL) as Library[]).flatMap((lib) => (libs[lib] ? [`${LIB_LABEL[lib]} ${libs[lib]}`] : []));
     const building = !!doc && pageVersions.isBuilding(doc.uri);
     if (!names.length && !building) return status.hide();
     if (building) {
@@ -225,8 +227,10 @@ export function registerLint(context: vscode.ExtensionContext, pageVersions: Pag
     // 편집 중인 페이지는 저장 전 글자의 <script>로. 우선순위: node_modules > 페이지 > keydocs.json · 설정 (analyze에서)
     const byPage: Versions = pages?.versionsOf(path, kind.markup ? scriptSrcs(text) : undefined) ?? {};
     const installed = { ...byPage, ...project.installed };
-    const findings = analyze(text, kind, { ...project, installed }, { resolveSrc: pages?.resolveSrc, config, included, ownBaselineOnly: true });
-    usedLibs.set(key, usedIn(text, kind, installed));
+    const mixed = mixedWithout(pages?.mixedOf(path) ?? {}, project.installed);
+    const findings = analyze(text, kind, { ...project, installed }, { resolveSrc: pages?.resolveSrc, config, included, ownBaselineOnly: true, mixed });
+    const shown = Object.entries(usedIn(text, kind, installed)).map(([lib, v]) => [lib, mixed[lib as Library] ? usesLabel(mixed[lib as Library]!) : shownVersion(v!)]);
+    usedLibs.set(key, Object.fromEntries(shown));
     const list: Stored[] = [];
     const diags = findings.map((f) => {
       const range = new vscode.Range(doc.positionAt(f.start), doc.positionAt(f.end));
