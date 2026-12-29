@@ -24,7 +24,9 @@ export function startsCollapsed(s: Section, all: Section[]): boolean {
 /** 검색 결과는 이만큼만 (사이드바는 좁아서 길면 못 찾음) */
 export const RESULT_LIMIT = 60;
 
-const BONUS = 10;
+/** pick.ts와 같은 값: 지금 파일 카테고리는 위로, 에디터 밖 프로그램 단축키는 아래로 */
+const FILE_BONUS = 14;
+const OTHER_APP_PENALTY = 10;
 
 /** 카테고리 안 소제목(group)별로 나눠요. 소제목이 하나뿐이면 한 섹션 */
 function byGroup(cat: CategoryId, items: Resolved[]): Section[] {
@@ -53,7 +55,7 @@ export function buildSections(opts: {
     const pool = view === "auto" ? resolved : view === "fav" ? favItems() : inCat(view);
     const cats = ctx?.cats ?? [];
     // 지금 파일에 맞는 카테고리는 조금 위로, 에디터 밖 프로그램(Excel·한글 …) 단축키는 조금 아래로
-    const bonus = (i: Resolved) => (cats.includes(i.category) ? BONUS : i.kind === "shortcut" && i.category !== "editor" ? -BONUS : 0);
+    const bonus = (i: Resolved) => (cats.includes(i.category) ? FILE_BONUS : i.kind === "shortcut" && i.category !== "editor" ? -OTHER_APP_PENALTY : 0);
     return [{ key: "results", kind: "results", items: searchItems(pool, query, os, bonus) }];
   }
 
@@ -64,7 +66,8 @@ export function buildSections(opts: {
   const focus = ctx?.focusId && resolved.find((i) => i.id === ctx.focusId);
   if (focus) out.push({ key: "at", kind: "at", items: [focus] });
   if (ctx?.scope && ctx.scopeIds.length) {
-    const items = ctx.scopeIds.map((id) => resolved.find((i) => i.id === id)).filter((i): i is Resolved => !!i);
+    // 바로 위 "커서 위치"에 이미 펼쳐 둔 항목은 다시 안 보여요
+    const items = ctx.scopeIds.map((id) => resolved.find((i) => i.id === id)).filter((i): i is Resolved => !!i && i !== focus);
     if (items.length) out.push({ key: `here:${ctx.scope}`, kind: "here", scope: ctx.scope, items });
   }
   const fav = favItems();

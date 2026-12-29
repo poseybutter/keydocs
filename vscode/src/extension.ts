@@ -257,6 +257,9 @@ export function activate(context: vscode.ExtensionContext) {
       const qp = vscode.window.createQuickPick<Item>();
       qp.placeholder = tr("한국어로 검색 (예: 자동재생, 간격, 줄 복제)", "Search options and shortcuts (try autoplay, stagger, duplicate line)");
       qp.matchOnDetail = false;
+      // VS Code는 이름에 검색어가 든 항목을 맨 위로 다시 정렬해요 ("gap" → calc(100% - $gap)). 우리가 매긴 순서 그대로 두기.
+      // 타입에 없는 속성이라(정식 API 아님) 없는 버전에서는 아무 일도 안 하고 예전처럼 정렬돼요
+      (qp as typeof qp & { sortByLabel?: boolean }).sortByLabel = false;
 
       const update = (q: string) => {
         // VS Code 기본 거르기는 label(영어) 기준이라 한국어 입력이면 다 숨어요 → 우리가 거른 건 alwaysShow

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.7
+
+- Search and Insert keeps the most relevant result on top. Searching “gap” in a JavaScript file now starts with `spaceBetween` instead of unrelated shortcuts
+- English search no longer matches letters across unrelated words
+- The sidebar no longer lists the item under the cursor twice
+
 ## 0.0.6
 
 - Library versions are detected without npm, from the `<script src>` addresses and library files each page loads. The status bar shows the versions in use

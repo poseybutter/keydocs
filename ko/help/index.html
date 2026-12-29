@@ -33,7 +33,7 @@
     </div>
     <figure class="demo">
       <img class="shot" src="../../help/img/demo-ko.png" alt="고친 Swiper · jQuery 코드와, 자동재생 슬라이드에 정지 버튼이 없다는 설명 창" width="1260" height="588">
-      <button type="button" class="button" data-demo>데모 재생</button>
+      <button type="button" class="button" data-demo="intro">데모 재생</button>
     </figure>
   </div>
 </div>
@@ -103,6 +103,11 @@
     <p>경고는 노랑, 정보는 파랑 배경. 근거는 공식 마이그레이션 가이드 · 타입 정의 · 문서뿐이고, 근거가 없으면 표시하지 않음</p>
     <h3>기준이 되는 버전</h3>
     <p><code>node_modules</code>에 설치된 버전 우선. npm이 없으면 페이지마다 불러오는 <code>&lt;script src&gt;</code> 주소와 라이브러리 파일에서 찾고, 못 찾으면 <code>keydocs.json</code>이나 설정의 <code>baseline</code>. 지금 기준 버전은 상태 표시줄에 표시. 큰 프로젝트는 처음 한 번 몇 초 걸릴 수 있음. Swiper 6~14 공식 타입이 내장돼 <code>node_modules</code> 없이도 없는 옵션 검사</p>
+    <figure class="demo">
+      <img src="../../help/img/jsp-ko.png" alt="상태 표시줄에 jQuery 1.12.4와 Swiper 14.x가 보이는 JSP 페이지. .live()만 표시됨" width="1378" height="780" loading="lazy">
+      <figcaption>npm 없는 JSP 프로젝트. 상태 표시줄에서 버전 확인, 페이지의 Swiper 버전을 바꾸면 지적도 바로 바뀜</figcaption>
+      <button type="button" class="button" data-demo="jsp">데모 재생</button>
+    </figure>
     <h3>빠른 수정</h3>
     <p>바꿀 글자가 확실한 항목은 <code>Ctrl+.</code> (Mac <code>⌘.</code>)</p>
 
@@ -130,9 +135,17 @@
     <p class="eyebrow">검색해서 넣기</p>
     <h2>옵션을 찾아 바로 넣기</h2>
     <p><code>Ctrl+Alt+/</code> (Mac <code>⌘⌥/</code>) → <code>자동재생</code>, <code>간격</code>처럼 검색 → Enter. 옵션은 기본값까지 입력, 메서드는 괄호 안에 커서</p>
-    <img src="../../help/img/editor-quickpick.png" alt="자동재생을 검색한 결과 목록">
+    <figure class="demo">
+      <img src="../../help/img/search-ko.png" alt="Swiper 옵션 객체에 spaceBetween: 0이 들어가고 값이 선택된 화면" width="1378" height="780" loading="lazy">
+      <figcaption>“간격”을 검색하고 Enter를 누르면 <code>spaceBetween</code> 입력</figcaption>
+      <button type="button" class="button" data-demo="search">데모 재생</button>
+    </figure>
     <p>Swiper · GSAP · Lenis 옵션 객체 안에서는 그 위치에 쓸 수 있는 옵션만 추천</p>
-    <img src="../../help/img/editor-completion.png" alt="autoplay 객체 안에서 뜬 옵션 목록과 설명">
+    <figure class="demo">
+      <img src="../../help/img/complete-ko.png" alt="autoplay 객체 안에 delay: 3000이 들어가고 값이 선택된 화면" width="1378" height="780" loading="lazy">
+      <figcaption><code>autoplay</code> 안의 추천 목록. 설명 · 타입 · 기본값 표시</figcaption>
+      <button type="button" class="button" data-demo="complete">데모 재생</button>
+    </figure>
     <p>접두어를 입력하면 뼈대 코드 입력</p>
     <div class="table"><table>
       <thead><tr><th>라이브러리</th><th>접두어</th></tr></thead>
@@ -154,7 +167,11 @@
       <li>화살표: 설명 펼치기</li>
       <li>별: 즐겨찾기</li>
     </ul>
-    <img src="../../help/img/sidebar-cursor.png" alt="커서가 autoplay 객체 안일 때 관련 옵션을 보여 주는 사이드바">
+    <figure class="demo">
+      <img src="../../help/img/sidebar-ko.png" alt="커서가 놓인 autoplay 옵션을 설명하는 keydocs 사이드바" width="1378" height="780" loading="lazy">
+      <figcaption>커서를 옮기면 맨 위 설명도 따라 바뀜</figcaption>
+      <button type="button" class="button" data-demo="sidebar">데모 재생</button>
+    </figure>
 
     </section>
 
@@ -238,6 +255,6 @@ node vscode/dist-cli/keydocs.cjs check 프로젝트경로</code></pre>
   </main>
 </div>
 <footer><div class="wrap">MIT License · <a href="https://github.com/poseybutter/keydocs">GitHub 소스</a></div></footer>
-<script type="module" src="../../help/demo.js"></script>
+<script type="module" src="../../help/help.js"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { allItems } from "../data";
 import { resolveForTool, type Resolved } from "./resolve";
 import type { Target } from "../types/item";
-import { searchItems, suggest } from "./search";
+import { scoreItem, searchItems, suggest } from "./search";
 
 const items = (tool: Target = "vscode") =>
   allItems.map((i) => resolveForTool(i, tool)).filter((i): i is Resolved => i !== null);
@@ -131,5 +131,20 @@ describe("영어 추천 검색어", () => {
     for (const p of t().popular) expect(searchItems(items(), p, "mac").length, p).toBeGreaterThan(0);
     setLang("ko");
     for (const p of t().popular) expect(searchItems(items(), p, "mac").length, p).toBeGreaterThan(0);
+  });
+});
+
+describe("영어 검색: 띄어쓰기를 건너뛴 우연한 일치 제외", () => {
+  const item = (title: string, note?: string) => ({ id: title, kind: "option", category: "swiper", name: "x", title, note, keywords: [], verified: true }) as unknown as Parameters<typeof scoreItem>[0];
+
+  it("단어 가운데서 시작해 다음 단어로 넘어가는 건 안 맞음", () => {
+    expect(scoreItem(item("Call it once before using a plugin"), "gap", "win")).toBe(0);
+    expect(scoreItem(item("x", "fixing a position"), "gap", "win")).toBe(0);
+  });
+
+  it("단어 안 · 단어 처음부터 이어 쓴 것은 맞음", () => {
+    expect(scoreItem(item("Set the gap"), "gap", "win")).toBeGreaterThan(0);
+    expect(scoreItem(item("Set the line height"), "lineheight", "win")).toBeGreaterThan(0);
+    expect(scoreItem(item("Set the line height"), "line height", "win")).toBeGreaterThan(0);
   });
 });

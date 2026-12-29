@@ -12,11 +12,29 @@ const norm = (s: string) => s.toLowerCase().replace(/\s+/g, "");
  * at: 처음 맞는 위치(-1이면 없음), full: 글자 전체가 맞는지
  */
 type Matcher = { at(text: string): number; full(text: string): boolean };
-function matcher(q: string): Matcher {
+function matcher(query: string): Matcher {
+  const q = norm(query);
   const cq = chosungQuery(q);
-  if (!cq) return { at: (t) => t.indexOf(q), full: (t) => t === q };
+  if (!cq) return { at: (t) => (LATIN.test(q) ? latinIndex(t, q) : norm(t).indexOf(q)), full: (t) => norm(t) === q };
   const len = [...cq].length;
-  return { at: (t) => chosungIndex(t, cq), full: (t) => [...t].length === len && chosungIndex(t, cq) === 0 };
+  return { at: (t) => chosungIndex(norm(t), cq), full: (t) => [...norm(t)].length === len && chosungIndex(norm(t), cq) === 0 };
+}
+
+const LATIN = /^[\x21-\x7e]+$/;
+/**
+ * 영어 검색어: 단어 안에 있거나, 띄어쓰기를 건너뛸 때는 단어 처음부터 맞아야 해요 ("lineheight" → "line height").
+ * 띄어쓰기를 그냥 지우면 "gap"이 "using a plugin"에 걸려요. 돌려주는 위치는 띄어쓰기 뺀 글자 기준
+ */
+function latinIndex(text: string, q: string): number {
+  let before = 0;
+  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
+  for (let i = 0; i < words.length; i++) {
+    const inside = words[i].indexOf(q);
+    if (inside >= 0) return before + inside;
+    if (q.startsWith(words[i]) && words.slice(i).join("").startsWith(q)) return before;
+    before += words[i].length;
+  }
+  return -1;
 }
 
 /** 같으면 eq, 앞에서부터 맞으면 start, 가운데 있으면 inside 점수 */
@@ -31,11 +49,11 @@ function scoreTerm(item: Resolved, term: string, os: Os): number {
   if (!q) return 0;
   const m = matcher(q);
   // 옵션은 코드에 쓰는 이름이 제일 중요해요
-  const name = item.kind === "option" ? rank(m, norm(item.name), 100, 85, 65) : 0;
+  const name = item.kind === "option" ? rank(m, item.name, 100, 85, 65) : 0;
   if (name) return name;
-  const title = rank(m, norm(item.title), 100, 80, 60);
+  const title = rank(m, item.title, 100, 80, 60);
   if (title) return title;
-  const kw = Math.max(0, ...item.keywords.map((k) => rank(m, norm(k), 55, 40, 40)));
+  const kw = Math.max(0, ...item.keywords.map((k) => rank(m, k, 55, 40, 40)));
   if (kw) return kw;
 
   const meta = [
@@ -46,7 +64,7 @@ function scoreTerm(item: Resolved, term: string, os: Os): number {
     item.kind === "shortcut" ? (item.resolvedNote ?? "") : (item.note ?? ""),
     item.tip ?? "",
   ].join(" ");
-  if (m.at(norm(meta)) >= 0) return 25;
+  if (m.at(meta) >= 0) return 25;
 
   if (item.kind === "shortcut") {
     const k = item.resolvedKeys ?? item.keys;
@@ -119,7 +137,7 @@ export function suggest(items: Resolved[], query: string, limit = 8): string[] {
     const words = [i.title, ...(i.kind === "option" ? [i.name] : []), ...i.keywords];
     for (const w of words) {
       const n = norm(w);
-      const at = m.at(n);
+      const at = m.at(w);
       if (at < 0 || n === q || seen.has(n)) continue;
       seen.add(n);
       (at === 0 ? head : mid).push(w);

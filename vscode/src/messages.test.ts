@@ -88,3 +88,15 @@ describe("항목 설명 언어: Hover · 자동완성 · 검색 선택창", () =
     expect(actions("en")).toEqual(actions("ko"));
   });
 });
+
+describe("예시 단어의 첫 결과 (JS 파일)", () => {
+  it.each([
+    ["en", "gap", "spaceBetween"],
+    ["ko", "간격", "spaceBetween"],
+    ["en", "autoplay", "autoplay"],
+    ["ko", "자동재생", "autoplay"],
+  ] as const)("%s: %s → %s", (lang, query, label) => {
+    setDiagLang(lang);
+    expect(findPicks(query, "win", { languageId: "javascript" })[0].label).toBe(label);
+  });
+});

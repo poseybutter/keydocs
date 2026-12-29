@@ -33,7 +33,7 @@
     </div>
     <figure class="demo">
       <img class="shot" src="img/demo-en.png" alt="Fixed Swiper and jQuery code, with a hover explaining that the autoplaying slider has no pause control" width="1260" height="588">
-      <button type="button" class="button" data-demo>Play demo</button>
+      <button type="button" class="button" data-demo="intro">Play demo</button>
     </figure>
   </div>
 </div>
@@ -104,6 +104,11 @@
     <h3>Which version is checked</h3>
     <p>The extension reads the installed version from <code>node_modules</code>. Without npm, it looks at the <code>&lt;script src&gt;</code> addresses and library files each page loads, and uses <code>baseline</code> from <code>keydocs.json</code> or your settings when nothing is found. The status bar shows the versions in use.</p>
     <p>In a large project the first scan can take a few seconds.</p>
+    <figure class="demo">
+      <img src="img/jsp-en.png" alt="A JSP page with jQuery 1.12.4 and Swiper 14.x shown in the status bar. Only .live() is highlighted" width="1378" height="780" loading="lazy">
+      <figcaption>A JSP project without npm. Hover over the versions in the status bar, then change the Swiper version in the page: the findings follow.</figcaption>
+      <button type="button" class="button" data-demo="jsp">Play demo</button>
+    </figure>
     <p> Official Swiper 6 to 14 option types are built in, so unknown options are caught without <code>node_modules</code>.</p>
     <h3>Quick fixes</h3>
     <p>Where the replacement is unambiguous, press <code>Ctrl+.</code> (Mac <code>⌘.</code>).</p>
@@ -133,7 +138,17 @@
     <p class="eyebrow">Search and insert</p>
     <h2>Find an option and insert it</h2>
     <p>Press <code>Ctrl+Alt+/</code> (Mac <code>⌘⌥/</code>), type, and press Enter. Options are inserted with their default values, and methods leave the cursor inside the parentheses. Both English and Korean keywords work.</p>
+    <figure class="demo">
+      <img src="img/search-en.png" alt="spaceBetween: 0 inserted into a Swiper options object, with the value selected" width="1378" height="780" loading="lazy">
+      <figcaption>Search for what you need, such as “gap”, and press Enter to insert <code>spaceBetween</code>.</figcaption>
+      <button type="button" class="button" data-demo="search">Play demo</button>
+    </figure>
     <p>Inside Swiper, GSAP and Lenis option objects, completion suggests only the options valid at that position.</p>
+    <figure class="demo">
+      <img src="img/complete-en.png" alt="delay: 3000 inserted inside the autoplay object, with the value selected" width="1378" height="780" loading="lazy">
+      <figcaption>Suggestions inside <code>autoplay</code>, each with a description, type and default value.</figcaption>
+      <button type="button" class="button" data-demo="complete">Play demo</button>
+    </figure>
     <p>Type a prefix for a starter snippet:</p>
     <div class="table"><table>
       <thead><tr><th>Library</th><th>Prefixes</th></tr></thead>
@@ -155,6 +170,11 @@
       <li>Use the arrow to read the description.</li>
       <li>Star an item to keep it at the top.</li>
     </ul>
+    <figure class="demo">
+      <img src="img/sidebar-en.png" alt="The keydocs sidebar describing autoplay, the option under the cursor" width="1378" height="780" loading="lazy">
+      <figcaption>Move the cursor and the description at the top follows.</figcaption>
+      <button type="button" class="button" data-demo="sidebar">Play demo</button>
+    </figure>
 
     </section>
 
@@ -238,6 +258,6 @@ node vscode/dist-cli/keydocs.cjs check path/to/project</code></pre>
   </main>
 </div>
 <footer><div class="wrap">MIT License · <a href="https://github.com/poseybutter/keydocs">Source on GitHub</a></div></footer>
-<script type="module" src="demo.js"></script>
+<script type="module" src="help.js"></script>
 </body>
 </html>

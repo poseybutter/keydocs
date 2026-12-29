@@ -50,6 +50,9 @@ h1 { font-size: clamp(36px, 5vw, 60px); line-height: 1.1; letter-spacing: -0.035
 .toc ul { list-style: none; margin: 0; padding: 0; }
 .toc a { display: block; color: var(--sub); font-size: 15px; padding: 5px 0; text-decoration: none; }
 .toc a:hover { color: var(--link); }
+/* 지금 읽는 곳: 색 + 굵기 + 목차 선 위의 막대 (색만으로 구분하지 않게) */
+.toc a[aria-current] { color: var(--link); font-weight: 700; position: relative; }
+.toc a[aria-current]::before { content: ""; position: absolute; left: -23px; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: var(--accent); }
 section { scroll-margin-top: 92px; }
 section + section { border-top: 1px solid var(--line); margin-top: 64px; padding-top: 64px; }
 .eyebrow { color: var(--accent); font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 8px; }
@@ -61,6 +64,8 @@ img { display: block; max-width: 100%; height: auto; }
 section img { border: 1px solid var(--line); border-radius: 12px; margin: 24px 0 8px; }
 figure { margin: 0; }
 figcaption { color: var(--sub); font-size: 14px; }
+section .demo { margin: 24px 0 32px; gap: 12px; }
+section .demo img { margin: 0; }
 
 /* 카드 · 단계 · 강조 상자 */
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 24px 0; }
@@ -96,6 +101,9 @@ footer .wrap { padding-top: 28px; padding-bottom: 36px; }
   .layout { grid-template-columns: minmax(0, 1fr); gap: 40px; padding-top: 40px; }
   .toc { position: static; max-height: none; }
   .toc ul { columns: 2; }
+  /* 위에 고정되지 않아서 지금 위치 표시가 필요 없음 */
+  .toc a[aria-current] { color: var(--sub); font-weight: inherit; }
+  .toc a[aria-current]::before { display: none; }
 }
 @media (max-width: 560px) {
   .wrap { padding: 0 20px; }

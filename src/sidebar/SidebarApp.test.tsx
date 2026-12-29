@@ -219,3 +219,13 @@ describe("사이드바 영어 화면", () => {
     expect(host.textContent).not.toContain("무한 루프");
   });
 });
+
+describe("커서 위치 항목", () => {
+  it("펼쳐 둔 항목은 아래 옵션 목록에 또 나오지 않음", async () => {
+    await mount();
+    send({ focusId: "swiper-loop", scope: "swiper", scopeIds: ["swiper-loop", "swiper-speed"], cats: ["swiper"] });
+    const names = [...host.querySelectorAll(".sb-row__name")].map((e) => e.textContent);
+    expect(names.filter((n) => n === "loop")).toHaveLength(1);
+    expect(names).toContain("speed");
+  });
+});

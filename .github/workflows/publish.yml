@@ -46,7 +46,7 @@ jobs:
         with:
           node-version: 22
       # 게시 권한이 있는 job이라 버전 고정 (올릴 때는 확인 후)
-      - run: npx --yes ovsx@1.5.0 publish *.vsix --trusted-publishing
+      - run: npx --yes ovsx@1.5.0 publish *.vsix --trusted-publishing --skip-duplicate
 
   # 한쪽이 실패해도 다른 쪽은 게시되게 job을 나눔 (실패한 job만 다시 실행)
   marketplace:

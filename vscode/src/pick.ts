@@ -131,17 +131,19 @@ const LANG_FIRST: Record<string, CategoryId[]> = {
 };
 /**
  * 지금 파일에 맞는 카테고리에 더하는 점수. 이름이 정확히 맞는 것(100)은 못 넘고,
- * "키워드에 들어감"(40) 정도를 "키워드와 같음"(55) 바로 아래까지 올려요
+ * "키워드에 들어감"(40)은 "키워드와 같음"(55) 바로 아래까지, "키워드와 같음"은 다른 언어 이름 속 글자(65) 위로 올려요
+ * (JS에서 "gap" → calc(100% - $gap)보다 spaceBetween 먼저)
  */
-const LANG_BONUS = 10;
-/** 에디터 밖 프로그램(Figma·Excel·한글 …) 단축키는 같은 만큼 내려요. 빠지진 않고 순서만 뒤로 */
+const LANG_BONUS = 14;
+/** 에디터 밖 프로그램(Figma·Excel·한글 …) 단축키는 내려요. 빠지진 않고 순서만 뒤로 */
+const OTHER_APP_PENALTY = 10;
 const otherApp = (i: Resolved) => i.kind === "shortcut" && i.category !== "editor";
 
 export function findPicks(query: string, os: Os, ctx: { tool?: EditorTool; languageId?: string } = {}): Pick[] {
   const items = itemsFor(ctx.tool ?? "vscode");
   const first = (ctx.languageId && LANG_FIRST[ctx.languageId]) || [];
   const hits = query.trim()
-    ? searchItems(items, query, os, (i) => (first.includes(i.category) ? LANG_BONUS : otherApp(i) ? -LANG_BONUS : 0))
+    ? searchItems(items, query, os, (i) => (first.includes(i.category) ? LANG_BONUS : otherApp(i) ? -OTHER_APP_PENALTY : 0))
     : emptyOrder(items, first);
   return hits.map((i) => toPick(i, os));
 }
