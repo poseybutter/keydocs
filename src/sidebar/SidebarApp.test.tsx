@@ -229,3 +229,18 @@ describe("커서 위치 항목", () => {
     expect(names).toContain("speed");
   });
 });
+
+describe("Mac | Win 버튼", () => {
+  const osButtons = () => host.querySelectorAll('.sb-os__btn[aria-label="Mac"]').length;
+  const editorHead = () => [...host.querySelectorAll(".sb-sec__head")].find((e) => e.textContent?.includes("에디터 단축키"));
+
+  it("옵션만 보일 때는 없고, 단축키를 펼치면 나오고, 접으면 사라짐", async () => {
+    await mount();
+    send({ scope: "swiper", scopeIds: ["swiper-loop"], cats: ["swiper"] });
+    expect(osButtons()).toBe(0);
+    click(editorHead());
+    expect(osButtons()).toBe(1);
+    click(editorHead());
+    expect(osButtons()).toBe(0);
+  });
+});

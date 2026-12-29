@@ -146,6 +146,11 @@ export default function SidebarApp() {
   const sections = useMemo(() => buildSections({ resolved, ctx, view, favs, query, os }), [resolved, ctx, view, favs, query, os]);
 
   const isOpen = (s: Section) => toggled[s.key] ?? !startsCollapsed(s, sections);
+  const limitOf = (s: Section) => (s.kind === "results" && !showAll ? RESULT_LIMIT : Infinity);
+  // Mac | Win · 키맵 버튼은 펼쳐져 보이는 단축키가 있을 때만 (옵션만 보일 때는 눌러도 바뀌는 게 없어서)
+  const shortcuts = sections.filter(isOpen).flatMap((s) => s.items.slice(0, limitOf(s)).filter((i) => i.kind === "shortcut"));
+  const showOs = shortcuts.length > 0;
+  const showKeymap = tool === "intellij" && shortcuts.some((i) => i.category === "editor");
   const toggleSection = (s: Section) => setToggled((m) => ({ ...m, [s.key]: !isOpen(s) }));
 
   const insert = useCallback((i: Resolved) => {
@@ -244,7 +249,7 @@ export default function SidebarApp() {
             ))}
           </select>
         </label>
-        {tool === "intellij" && (
+        {showKeymap && (
           <div className="sb-os" role="group" aria-label={t().keymapLabel}>
             {(["vscode", "default"] as const).map((k) => (
               <button key={k} type="button" className="sb-os__btn" aria-pressed={keymap === k} aria-label={k === "vscode" ? t().keymapVscode : t().keymapDefault} onClick={() => pickKeymap(k)}>
@@ -253,27 +258,29 @@ export default function SidebarApp() {
             ))}
           </div>
         )}
-        <div className="sb-os" role="group" aria-label={t().sbOs}>
-          {OS_ORDER.map((o) => (
-            // 좁은 사이드바라 "Win"으로 줄이고, 스크린리더는 "Windows"
-            <button key={o} type="button" className="sb-os__btn" aria-pressed={os === o} aria-label={OS_LABEL[o]} onClick={() => pickOs(o)}>
-              {o === "mac" ? "Mac" : "Win"}
-            </button>
-          ))}
-        </div>
+        {showOs && (
+          <div className="sb-os" role="group" aria-label={t().sbOs}>
+            {OS_ORDER.map((o) => (
+              // 좁은 사이드바라 "Win"으로 줄이고, 스크린리더는 "Windows"
+              <button key={o} type="button" className="sb-os__btn" aria-pressed={os === o} aria-label={OS_LABEL[o]} onClick={() => pickOs(o)}>
+                {o === "mac" ? "Mac" : "Win"}
+              </button>
+            ))}
+          </div>
+        )}
         </div>
       </div>
 
       <div className="sb__list" ref={listRef} onKeyDown={onListKey}>
         {hint && <p className="sb__hint">{hint}</p>}
-        {ctx?.keymap === "other" && !keymapPick && <p className="sb__hint">{t().sbKeymapOther(ctx.keymapName ?? "?")}</p>}
+        {showKeymap && ctx?.keymap === "other" && !keymapPick && <p className="sb__hint">{t().sbKeymapOther(ctx.keymapName ?? "?")}</p>}
         {isRetroHint(query) && <p className="sb__hint">{t().sbRetroHint}</p>}
         {empty && !isRetroHint(query) && (query.trim() || view !== "auto") && <p className="sb__hint">{view === "fav" && !query.trim() ? t().emptyFav : t().noResult}</p>}
         {sections.map((s) => {
           if (!s.items.length) return null;
           const open = isOpen(s);
           const bodyId = `sb-${s.key}`;
-          const limit = s.kind === "results" && !showAll ? RESULT_LIMIT : Infinity;
+          const limit = limitOf(s);
           const lib = s.kind === "cat" || s.kind === "here" ? s.items.find((i): i is OptionItem | SnippetItem => "library" in i && !!i.library)?.library : undefined;
           const installed = lib && ctx?.versions[lib.name];
           return (
