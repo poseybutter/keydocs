@@ -244,3 +244,28 @@ describe("Dart Sass 2.0에서 삭제된 색 함수", () => {
     expect(at("1.99.0")).toContain("부터 deprecated");
   });
 });
+
+describe("jQuery 메서드: 다른 객체의 같은 이름은 제외 (회사 프로젝트 점검에서 나온 오탐)", () => {
+  // jQuery 파일로 보이게 $( 한 줄을 같이
+  const found = (code: string) => lint(`$(init);\n${code}`, { lang: "js", installed: {} }).map((f) => f.code);
+
+  it.each([
+    "console.error(y);",
+    "return n ? s : t.error(e);",
+    "ak.error(aj.error);",
+    "list.select(digit);",
+    "this.select(digit);",
+    "globalEmitter.unbind();",
+    "$box.load(listUrl);",
+  ])("안 잡음: %s", (code) => expect(found(code)).toEqual([]));
+
+  it.each([
+    ["base.context.load(function () {});", "jquery-load-shorthand"],
+    ["$(img).load(onLoad);", "jquery-load-shorthand"],
+    ["$('a').find('b').first().click(onClick);", "jquery-event-shorthand"],
+    ["this.$el.change(onChange);", "jquery-event-shorthand"],
+    ["parent.scroll(function () {});", "jquery-event-shorthand"],
+    ["el.unbind('click');", "jquery-unbind"],
+    ["$(window).unbind();", "jquery-unbind"],
+  ])("잡음: %s", (code, id) => expect(found(code)).toContain(id));
+});

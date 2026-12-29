@@ -53,6 +53,41 @@ export type LegacyRule = {
 /** 핸들러 함수가 바로 오는 인자: function · async · (a) => · a => · 함수 이름 하나 */
 const HANDLER = String.raw`(?=function\b|async\b|\([^()]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>|[A-Za-z_$][\w$.]*\s*\))`;
 
+/** `.메서드(`의 앞이 jQuery 객체인지: 점 앞 체인을 거슬러 올라가며 $( · $이름 · jQuery가 있으면 */
+function onJquery(text: string, dot: number): boolean {
+  let i = dot - 1;
+  for (;;) {
+    while (/\s/.test(text[i] ?? "")) i--;
+    while (text[i] === ")" || text[i] === "]") {
+      let depth = 0;
+      do {
+        if (text[i] === ")" || text[i] === "]") depth++;
+        else if (text[i] === "(" || text[i] === "[") depth--;
+        i--;
+      } while (depth > 0 && i >= 0);
+      while (/\s/.test(text[i] ?? "")) i--;
+    }
+    const end = i + 1;
+    while (/[\w$]/.test(text[i] ?? "")) i--;
+    const name = text.slice(i + 1, end);
+    if (name.startsWith("$") || name === "jQuery") return true;
+    while (/\s/.test(text[i] ?? "")) i--;
+    if (!name || text[i] !== ".") return false;
+    i--;
+  }
+}
+
+/**
+ * 단축 메서드: 함수를 바로 적었으면 그대로, 변수 이름만 넘기면 jQuery 객체일 때만
+ * (console.error(y) · list.select(digit) 같은 다른 객체의 메서드). .load(url)은 Ajax라서 주소 같은 이름은 제외
+ */
+function isHandlerCall(m: RegExpMatchArray, text: string): boolean {
+  const arg = text.slice(m.index! + m[0].length);
+  if (/^(?:function\b|async\b|\([^()]*\)\s*=>|[\w$]+\s*=>)/.test(arg)) return true;
+  if (m.groups?.ev === "load" && /^[\w$.]*(?:url|path|href|src|page)\b/i.test(arg)) return false;
+  return onJquery(text, m.index!);
+}
+
 const GSAP3 = "https://gsap.com/resources/3-migration/";
 const SWIPER_CHANGELOG = "https://github.com/nolimits4web/swiper/blob/master/CHANGELOG.md";
 const R19 = "https://react.dev/blog/2024/04/25/react-19-upgrade-guide";
@@ -358,7 +393,9 @@ export const legacyRules: LegacyRule[] = [
     library: "jquery",
     status: "deprecated",
     since: "3.0",
+    // 자체 .unbind()를 가진 객체가 있어서: 이벤트 이름 문자열이 있거나 jQuery 객체일 때만
     find: { code: /\.(?<hit>unbind)\s*\(/ },
+    test: (m, text) => /^\s*["'`]/.test(text.slice(m.index! + m[0].length)) || onJquery(text, m.index!),
     message: ".unbind() 대신 .off()",
     fix: "off",
     docsUrl: jq("unbind"),
@@ -418,6 +455,7 @@ export const legacyRules: LegacyRule[] = [
     since: "3.0",
     // .load(url)는 Ajax 메서드라 그대로 있어요. 핸들러를 넘기는 것만
     find: { code: new RegExp(String.raw`\.(?<hit>(?<ev>load|unload|error)\(\s*)${HANDLER}`) },
+    test: isHandlerCall,
     message: '이벤트 단축 메서드 삭제 → .on("load", 핸들러)',
     fix: (m) => `on("${m.groups!.ev}", `,
     docsUrl: jq("load-shorthand"),
@@ -433,6 +471,7 @@ export const legacyRules: LegacyRule[] = [
         String.raw`\.(?!(?:focus|scroll)\(\s*[A-Za-z_$][\w$.]*\s*\))(?<hit>(?<ev>click|dblclick|contextmenu|blur|focus|focusin|focusout|change|select|submit|keydown|keypress|keyup|mousedown|mouseup|mouseenter|mouseleave|mousemove|mouseout|mouseover|resize|scroll)\(\s*)${HANDLER}`
       ),
     },
+    test: isHandlerCall,
     message: '.click(핸들러) 같은 단축 메서드 대신 .on("click", 핸들러)',
     fix: (m) => `on("${m.groups!.ev}", `,
     docsUrl: jq("click-shorthand"),

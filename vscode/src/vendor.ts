@@ -82,13 +82,23 @@ export function scriptSrcsAt(markup: string): { src: string; start: number; end:
 export const scriptSrcs = (markup: string): string[] => scriptSrcsAt(markup).map((s) => s.src);
 
 /**
+ * 압축 · 번들 결과: 줄 평균이 아주 긴 스크립트 (머리말 없는 뷰어 · 에디터 플러그인).
+ * "<"로 시작하는 마크업은 제외: 본문을 한 줄로 붙여 넣은 팀 JSP가 흔해요
+ */
+const isMinified = (text: string) => !/^﻿?\s*</.test(text) && text.length > 5000 && text.length / text.split("\n").length > 500;
+
+/**
  * 복사해 넣은 외부 라이브러리 · SDK인지 (맨 위 주석의 라이선스 문구). 팀 코드로 검사하지 않아요.
  * "Copyright 회사명"만 있는 팀 파일은 안 걸리게 라이선스 이름 · SDK 표기만 봐요
  */
 export function isExternalCode(text: string): boolean {
-  const comment = /^﻿?\s*\/\*[\s\S]*?\*\//.exec(text.slice(0, 3000))?.[0];
+  if (isMinified(text)) return true;
+  // Apache 전문처럼 긴 머리말도 있어서 넉넉히 (Kakao SDK는 3,000자를 넘어요)
+  const comment = /^﻿?\s*\/\*[\s\S]*?\*\//.exec(text.slice(0, 8000))?.[0];
   if (!comment) return false;
-  if (/@license|Licensed under|MIT License|Apache License|BSD License|SPDX-License-Identifier|\bSDK\b/i.test(comment)) return true;
+  // 압축해도 남기는 /*! 배너 + 버전 + 저작권 · 주소 (FullCalendar)
+  if (/^﻿?\s*\/\*!/.test(comment) && /\bv?\d+\.\d+\.\d+/.test(comment) && /https?:\/\/|\(c\)|Copyright/i.test(comment)) return true;
+  if (/@license|Licensed under|MIT License|Apache License|BSD License|SPDX-License-Identifier|opensource\.org\/licenses|sheetjs\.com|\bSDK\b/i.test(comment)) return true;
   // 라이선스 문구 없이 이름 · 버전만 적힌 라이브러리 머리말 (Slick 1.8.1은 아스키아트 + Author: Ken Wheeler)
   return /Ken Wheeler|bxSlider v\d|jQuery UI - v\d|Owl Carousel v\d|jQuery JavaScript Library v\d/i.test(comment);
 }

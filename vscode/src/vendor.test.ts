@@ -260,3 +260,18 @@ describe("라이브러리 원본 파일 건너뛰기", () => {
     expect(isExternalCode("/* 메인 비주얼 스크립트 · 작성: 퍼블리싱팀 */")).toBe(false);
   });
 });
+
+describe("isExternalCode: 긴 머리말 · 배너 · 압축 파일", () => {
+  it("외부", () => {
+    expect(isExternalCode("/**\n * Lib\n" + " * 설명\n".repeat(600) + " * Licensed under the Apache License\n */\n")).toBe(true);
+    expect(isExternalCode("/*!\n * FullCalendar v3.10.0\n * Docs & License: https://fullcalendar.io/\n */")).toBe(true);
+    expect(isExternalCode("/* xlsx.js (C) 2013-2015 SheetJS -- http://sheetjs.com */")).toBe(true);
+    expect(isExternalCode('define("a",function(){var b=1;});'.repeat(300))).toBe(true);
+  });
+
+  it("팀 파일은 그대로 검사", () => {
+    expect(isExternalCode("/*! 메인 스크립트 v1.0.2 */\n$(function(){});")).toBe(false);
+    expect(isExternalCode("var a = 1;\n".repeat(2000))).toBe(false);
+    expect(isExternalCode('<%@ page contentType="text/html" %>\n<p>' + "본문 ".repeat(3000) + "</p>")).toBe(false);
+  });
+});

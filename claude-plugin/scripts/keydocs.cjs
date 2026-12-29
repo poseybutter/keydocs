@@ -5396,6 +5396,39 @@ function scanObjects(masked, known) {
 // ../src/data/legacy.ts
 /** 핸들러 함수가 바로 오는 인자: function · async · (a) => · a => · 함수 이름 하나 */
 var HANDLER = String.raw`(?=function\b|async\b|\([^()]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>|[A-Za-z_$][\w$.]*\s*\))`;
+/** `.메서드(`의 앞이 jQuery 객체인지: 점 앞 체인을 거슬러 올라가며 $( · $이름 · jQuery가 있으면 */
+function onJquery(text, dot) {
+	let i = dot - 1;
+	for (;;) {
+		while (/\s/.test(text[i] ?? "")) i--;
+		while (text[i] === ")" || text[i] === "]") {
+			let depth = 0;
+			do {
+				if (text[i] === ")" || text[i] === "]") depth++;
+				else if (text[i] === "(" || text[i] === "[") depth--;
+				i--;
+			} while (depth > 0 && i >= 0);
+			while (/\s/.test(text[i] ?? "")) i--;
+		}
+		const end = i + 1;
+		while (/[\w$]/.test(text[i] ?? "")) i--;
+		const name = text.slice(i + 1, end);
+		if (name.startsWith("$") || name === "jQuery") return true;
+		while (/\s/.test(text[i] ?? "")) i--;
+		if (!name || text[i] !== ".") return false;
+		i--;
+	}
+}
+/**
+* 단축 메서드: 함수를 바로 적었으면 그대로, 변수 이름만 넘기면 jQuery 객체일 때만
+* (console.error(y) · list.select(digit) 같은 다른 객체의 메서드). .load(url)은 Ajax라서 주소 같은 이름은 제외
+*/
+function isHandlerCall(m, text) {
+	const arg = text.slice(m.index + m[0].length);
+	if (/^(?:function\b|async\b|\([^()]*\)\s*=>|[\w$]+\s*=>)/.test(arg)) return true;
+	if (m.groups?.ev === "load" && /^[\w$.]*(?:url|path|href|src|page)\b/i.test(arg)) return false;
+	return onJquery(text, m.index);
+}
 var GSAP3 = "https://gsap.com/resources/3-migration/";
 var SWIPER_CHANGELOG = "https://github.com/nolimits4web/swiper/blob/master/CHANGELOG.md";
 var R19 = "https://react.dev/blog/2024/04/25/react-19-upgrade-guide";
@@ -5743,6 +5776,7 @@ var legacyRules = [
 		status: "deprecated",
 		since: "3.0",
 		find: { code: /\.(?<hit>unbind)\s*\(/ },
+		test: (m, text) => /^\s*["'`]/.test(text.slice(m.index + m[0].length)) || onJquery(text, m.index),
 		message: ".unbind() 대신 .off()",
 		fix: "off",
 		docsUrl: jq("unbind")
@@ -5801,6 +5835,7 @@ var legacyRules = [
 		status: "removed",
 		since: "3.0",
 		find: { code: new RegExp(String.raw`\.(?<hit>(?<ev>load|unload|error)\(\s*)${HANDLER}`) },
+		test: isHandlerCall,
 		message: "이벤트 단축 메서드 삭제 → .on(\"load\", 핸들러)",
 		fix: (m) => `on("${m.groups.ev}", `,
 		docsUrl: jq("load-shorthand")
@@ -5811,6 +5846,7 @@ var legacyRules = [
 		status: "deprecated",
 		since: "3.3",
 		find: { code: new RegExp(String.raw`\.(?!(?:focus|scroll)\(\s*[A-Za-z_$][\w$.]*\s*\))(?<hit>(?<ev>click|dblclick|contextmenu|blur|focus|focusin|focusout|change|select|submit|keydown|keypress|keyup|mousedown|mouseup|mouseenter|mouseleave|mousemove|mouseout|mouseover|resize|scroll)\(\s*)${HANDLER}`) },
+		test: isHandlerCall,
 		message: ".click(핸들러) 같은 단축 메서드 대신 .on(\"click\", 핸들러)",
 		fix: (m) => `on("${m.groups.ev}", `,
 		docsUrl: jq("click-shorthand")
@@ -6905,13 +6941,20 @@ function scriptSrcsAt(markup) {
 }
 var scriptSrcs = (markup) => scriptSrcsAt(markup).map((s) => s.src);
 /**
+* 압축 · 번들 결과: 줄 평균이 아주 긴 스크립트 (머리말 없는 뷰어 · 에디터 플러그인).
+* "<"로 시작하는 마크업은 제외: 본문을 한 줄로 붙여 넣은 팀 JSP가 흔해요
+*/
+var isMinified = (text) => !/^﻿?\s*</.test(text) && text.length > 5e3 && text.length / text.split("\n").length > 500;
+/**
 * 복사해 넣은 외부 라이브러리 · SDK인지 (맨 위 주석의 라이선스 문구). 팀 코드로 검사하지 않아요.
 * "Copyright 회사명"만 있는 팀 파일은 안 걸리게 라이선스 이름 · SDK 표기만 봐요
 */
 function isExternalCode(text) {
-	const comment = /^﻿?\s*\/\*[\s\S]*?\*\//.exec(text.slice(0, 3e3))?.[0];
+	if (isMinified(text)) return true;
+	const comment = /^﻿?\s*\/\*[\s\S]*?\*\//.exec(text.slice(0, 8e3))?.[0];
 	if (!comment) return false;
-	if (/@license|Licensed under|MIT License|Apache License|BSD License|SPDX-License-Identifier|\bSDK\b/i.test(comment)) return true;
+	if (/^﻿?\s*\/\*!/.test(comment) && /\bv?\d+\.\d+\.\d+/.test(comment) && /https?:\/\/|\(c\)|Copyright/i.test(comment)) return true;
+	if (/@license|Licensed under|MIT License|Apache License|BSD License|SPDX-License-Identifier|opensource\.org\/licenses|sheetjs\.com|\bSDK\b/i.test(comment)) return true;
 	return /Ken Wheeler|bxSlider v\d|jQuery UI - v\d|Owl Carousel v\d|jQuery JavaScript Library v\d/i.test(comment);
 }
 /**

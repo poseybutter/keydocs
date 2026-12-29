@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fewer false positives: `console.error(x)`-style calls and custom `.unbind()` methods are no longer reported as jQuery; more bundled and minified third-party files are skipped
 - New command **keydocs: Sync Project Settings**: detects library versions (`node_modules`, `<script src>`, library headers) and updates `keydocs.json` after you confirm
 
 ## 0.0.3
@@ -12,6 +13,7 @@
 
 - Accessibility check covers Slick and bxSlider autoplay
 - Pause controls in included JSP files are recognized
+- Fewer false positives: menu timers, commented-out videos, image pause buttons
 - Commands and settings are localized (English · Korean); listing rewritten in English
 
 ## 0.0.2
