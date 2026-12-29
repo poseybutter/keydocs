@@ -39,6 +39,8 @@ h1 { font-size: clamp(36px, 5vw, 60px); line-height: 1.1; letter-spacing: -0.035
 .button:hover { border-color: var(--accent); color: var(--link); }
 .button.primary { background: #0066ff; border-color: #0066ff; color: #fff; }
 .button.primary:hover { background: #0053d1; }
+.demo { margin: 0; display: grid; gap: 14px; justify-items: start; }
+.demo img { width: 100%; height: auto; }
 .shot { border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
 
 /* 목차 + 본문 */

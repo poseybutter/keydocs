@@ -24,14 +24,17 @@
     <div>
       <div class="badge-row"><img src="../favicon.svg" alt=""><span class="badge">Free · Open source</span></div>
       <h1>keydocs for<br>VS Code help</h1>
-      <p class="lead">keydocs points out outdated APIs, options your library version does not have, and motion that users cannot pause, right where you write the code.</p>
+      <p class="lead"><strong>Your code runs. That doesn't mean it's right.</strong> keydocs points out outdated APIs, options your library version does not have, and motion that users cannot pause, right where you write the code.</p>
       <p class="aside">Install it from the VS Code Marketplace or Open VSX. The screenshots use a sample project, so your results will differ.</p>
       <div class="actions">
         <a class="button primary" href="https://marketplace.visualstudio.com/items?itemName=poseybutter.keydocs-vscode">VS Code Marketplace</a>
         <a class="button" href="https://open-vsx.org/extension/poseybutter/keydocs-vscode">Open VSX</a>
       </div>
     </div>
-    <img class="shot" src="img/en-hover.png" alt="Hover explaining that an autoplaying slider has no pause control">
+    <figure class="demo">
+      <img class="shot" src="img/demo-en.png" alt="Fixed Swiper and jQuery code, with a hover explaining that the autoplaying slider has no pause control" width="1260" height="588">
+      <button type="button" class="button" data-demo>Play demo</button>
+    </figure>
   </div>
 </div>
 <div class="wrap layout">
@@ -233,5 +236,6 @@ node vscode/dist-cli/keydocs.cjs check path/to/project</code></pre>
   </main>
 </div>
 <footer><div class="wrap">MIT License · <a href="https://github.com/poseybutter/keydocs">Source on GitHub</a></div></footer>
+<script type="module" src="demo.js"></script>
 </body>
 </html>

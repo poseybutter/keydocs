@@ -3,6 +3,7 @@
 ## 0.0.5
 
 - Item titles, notes and tips are now in English for Swiper, GSAP, Lenis, SCSS, JavaScript, jQuery, React, Emmet and editor shortcuts, in hover, completion, search and the sidebar
+- New store page with a short demo
 - Corrected the Swiper loop, rewind and realIndex notes (slides are rearranged, not duplicated, since v9)
 
 ## 0.0.4

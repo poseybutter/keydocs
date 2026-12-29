@@ -24,14 +24,17 @@
     <div>
       <div class="badge-row"><img src="../../favicon.svg" alt=""><span class="badge">무료 · 오픈소스</span></div>
       <h1>keydocs<br>VS Code 도움말</h1>
-      <p class="lead">옛 API, 지금 버전에 없는 옵션, 사용자가 멈출 수 없는 움직임을 코드를 쓰는 자리에서 바로 표시</p>
+      <p class="lead"><strong>돌아가는 코드가 꼭 맞는 코드는 아님.</strong> 옛 API, 지금 버전에 없는 옵션, 사용자가 멈출 수 없는 움직임을 코드를 쓰는 자리에서 바로 표시</p>
       <p class="aside">VS Code Marketplace 또는 Open VSX에서 설치. 화면은 예제 프로젝트라 실제 결과와 다를 수 있음</p>
       <div class="actions">
         <a class="button primary" href="https://marketplace.visualstudio.com/items?itemName=poseybutter.keydocs-vscode">VS Code Marketplace</a>
         <a class="button" href="https://open-vsx.org/extension/poseybutter/keydocs-vscode">Open VSX</a>
       </div>
     </div>
-    <img class="shot" src="../../help/img/ko-hover.png" alt="자동재생 슬라이드에 정지 버튼이 없다는 설명 창">
+    <figure class="demo">
+      <img class="shot" src="../../help/img/demo-ko.png" alt="고친 Swiper · jQuery 코드와, 자동재생 슬라이드에 정지 버튼이 없다는 설명 창" width="1260" height="588">
+      <button type="button" class="button" data-demo>데모 재생</button>
+    </figure>
   </div>
 </div>
 <div class="wrap layout">
@@ -235,5 +238,6 @@ node vscode/dist-cli/keydocs.cjs check 프로젝트경로</code></pre>
   </main>
 </div>
 <footer><div class="wrap">MIT License · <a href="https://github.com/poseybutter/keydocs">GitHub 소스</a></div></footer>
+<script type="module" src="../../help/demo.js"></script>
 </body>
 </html>
