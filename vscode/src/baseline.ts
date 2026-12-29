@@ -5,7 +5,7 @@ import { langOf } from "./check";
 import { CONFIG_FILE, parseConfigText, type Baseline } from "./config";
 import { installedVersions, type ProjectFs } from "./project";
 import { projectLibs, type LibInfo } from "./session";
-import { indexOf, isExternalCode, isLibraryFile, isLibraryPage, isVendorCandidate, shownVersion, vendorDirsOf, versionFromBanner, versionFromName, type Found } from "./vendor";
+import { indexOf, isThirdParty, isVendorCandidate, shownVersion, vendorDirsOf, versionFromBanner, versionFromName, type Found } from "./vendor";
 
 /** 안 들어가는 폴더 (cli.ts의 SKIP_DIRS와 같은 목록). 점(.)으로 시작하는 폴더도 */
 export const SKIP_DIRS = new Set(["node_modules", "dist", "build", "out", "coverage", "vendor", "target", "fixtures", "__fixtures__"]);
@@ -38,7 +38,7 @@ export async function detectLibs<D>(fs: ProjectFs<D>, root: D, path: (at: D) => 
   await walk(root);
   const vendorDirs = vendorDirsOf(vendors.keys());
   for (const [file, text] of texts) {
-    if (isExternalCode(text) || isLibraryFile(file) || (langOf(file)?.markup && isLibraryPage(file, vendorDirs))) texts.delete(file);
+    if (isThirdParty(file, text, !!langOf(file)?.markup, vendorDirs)) texts.delete(file);
   }
   const index = indexOf({ texts, isMarkup: (p) => !!langOf(p)?.markup, vendors, roots: [path(root)] });
   // node_modules는 프로젝트 폴더에 package.json이 있을 때만 (바깥 폴더의 것을 잘못 읽지 않게)

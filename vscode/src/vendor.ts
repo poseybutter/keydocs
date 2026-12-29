@@ -110,6 +110,10 @@ export function isExternalCode(text: string): boolean {
 export const isLibraryFile = (path: string): boolean =>
   /(?:^|[\\/])(?:jquery(?:-\d[\d.]*)?|jquery-ui|jquery\.bxslider|owl\.carousel|swiper-bundle)(?:\.min)?\.js$/i.test(path);
 
+/** 팀 코드 검사 · 버전 근거에서 뺄 파일: 외부 코드 · 라이브러리 원본 · 라이브러리 예제 페이지 */
+export const isThirdParty = (path: string, text: string, markup: boolean, vendorDirs: Set<string>): boolean =>
+  isExternalCode(text) || isLibraryFile(path) || (markup && isLibraryPage(path, vendorDirs));
+
 /** 주소 끝 경로 → 실제 파일 찾기용: ${contextPath}/resources/js/a.js · ../../resources/js/a.js → "resources/js/a.js" */
 export function srcTail(src: string): string {
   return src

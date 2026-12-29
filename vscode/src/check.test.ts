@@ -112,3 +112,21 @@ describe("--format github (GitHub Actions)", () => {
     expect(formatGithub([], summarize([], 2))).toBe("✓ 파일 2개 검사, 문제 없음\n");
   });
 });
+
+describe("사람용 출력: 같은 내용 묶기", () => {
+  const code = 'import { TweenMax } from "gsap";\n';
+  const results = Array.from({ length: 12 }, (_, i) => checkText(`f${i}.js`, code)).flat();
+  const sum = summarize(results, 12);
+
+  it("10곳 이상이면 곳 수 · 파일 수 · 예시 3곳", () => {
+    const out = formatText(results, sum);
+    expect(out).toMatch(/\[gsap-[\w-]+\] {2}12곳 · 파일 12개\n {4}f0\.js:1:\d+\n {4}f1\.js:1:\d+\n {4}f2\.js:1:\d+\n {4}외 9곳/);
+    expect(out).toContain("--all");
+    expect(out).not.toContain("f11.js");
+  });
+
+  it("--all이면 전부, 10곳 미만은 그대로", () => {
+    expect(formatText(results, sum, {}, [], { all: true })).toContain("f11.js:1:");
+    expect(formatText(results.slice(0, 9), sum)).not.toContain("곳 · 파일");
+  });
+});

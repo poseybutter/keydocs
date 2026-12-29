@@ -18,7 +18,7 @@ import {
   indexOf,
   isExternalCode,
   isLibraryFile,
-  isLibraryPage,
+  isThirdParty,
   isVendorCandidate,
   scriptSrcs,
   shownVersion,
@@ -42,6 +42,7 @@ const HELP = `keydocs: AI가 쓴 프론트엔드 코드 검수 (옛 문법 · �
 사용법
   keydocs check [경로...]          파일 · 폴더 검사 (기본: 지금 폴더)
   keydocs check src --json         JSON 출력 (에이전트 · CI용)
+  keydocs check --all              같은 내용 10곳 이상도 묶지 않고 전부
   keydocs check --format github    GitHub Actions: PR 화면 해당 줄에 경고 표시
   keydocs check --fail-on info     정보도 실패로 (기본 warning, none이면 항상 성공)
   keydocs check --changed          git에서 바뀐 파일만 보고 (버전은 프로젝트 전체에서 찾음)
@@ -131,7 +132,7 @@ async function scan(roots: string[]): Promise<{ texts: Map<string, string>; skip
   const skipped: string[] = [];
   const vendorDirs = vendorDirsOf(vendors);
   for (const [file, text] of texts) {
-    if (isExternalCode(text) || isLibraryFile(file) || (langOf(file)?.markup && isLibraryPage(file, vendorDirs))) {
+    if (isThirdParty(file, text, !!langOf(file)?.markup, vendorDirs)) {
       skipped.push(file);
       texts.delete(file);
     }
@@ -170,10 +171,10 @@ function configReader() {
 /* ── check ───────────────────────────────────────────── */
 
 type Format = "text" | "json" | "github";
-type Args = { paths: string[]; format: Format; changed: boolean; base?: string; failOn: "warning" | "info" | "none" };
+type Args = { paths: string[]; format: Format; all: boolean; changed: boolean; base?: string; failOn: "warning" | "info" | "none" };
 
 function parseCheck(rest: string[]): Args | string {
-  const args: Args = { paths: [], format: "text", changed: false, failOn: "warning" };
+  const args: Args = { paths: [], format: "text", all: false, changed: false, failOn: "warning" };
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i];
     if (a === "--json") args.format = "json";
@@ -181,7 +182,8 @@ function parseCheck(rest: string[]): Args | string {
       const v = rest[++i];
       if (v !== "text" && v !== "json" && v !== "github") return `--format은 text · json · github 중 하나\n\n${HELP}`;
       args.format = v;
-    } else if (a === "--changed") args.changed = true;
+    } else if (a === "--all") args.all = true;
+    else if (a === "--changed") args.changed = true;
     else if (a === "--base") {
       const v = rest[++i];
       if (!v || v.startsWith("-")) return `--base에는 브랜치 이름 (예: --base origin/main)\n\n${HELP}`;
@@ -239,7 +241,7 @@ async function runCheck(rest: string[]) {
   const sum = summarize(results, checked, skipped.map((f) => shownPath(cwd, f)));
   const configs = [...used.values()];
   const format = { text: formatText, json: formatJson, github: formatGithub }[args.format];
-  process.stdout.write(format(results, sum, versions.fallback, configs));
+  process.stdout.write(format(results, sum, versions.fallback, configs, { all: args.all }));
   const failed = args.failOn === "warning" ? sum.warnings > 0 : args.failOn === "info" ? results.length > 0 : false;
   process.exitCode = failed ? 1 : 0;
   // 설정을 잘못 쓰면 그 부분은 빼고 검사했지만, 모르고 넘어가지 않게 실패(2)

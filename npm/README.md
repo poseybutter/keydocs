@@ -36,6 +36,7 @@ Node 18 이상
 | 옵션 | 내용 |
 |---|---|
 | `--json` · `--format text\|json\|github` | 출력 형식. `github`는 PR 화면 해당 줄에 경고 표시 |
+| `--all` | 터미널 출력에서 같은 내용 10곳 이상도 묶지 않고 전부 |
 | `--changed` | git에서 바뀐 파일만 (커밋 안 한 것) |
 | `--base origin/main` | 기준 브랜치와 갈라진 뒤 바뀐 파일만 (PR · CI) |
 | `--fail-on warning\|info\|none` | 실패 기준 (기본 warning) |

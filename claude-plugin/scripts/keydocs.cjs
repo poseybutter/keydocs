@@ -5429,6 +5429,8 @@ function isHandlerCall(m, text) {
 	if (m.groups?.ev === "load" && /^[\w$.]*(?:url|path|href|src|page)\b/i.test(arg)) return false;
 	return onJquery(text, m.index);
 }
+/** $.이름( · jQuery.이름( 찾기. property면 호출이 아닌 속성 ($.cssProps) */
+var jqStatic = (name, kind = "call") => new RegExp(String.raw`(?<hit>(?:\$|\bjQuery)\.` + name.replace(/\./g, "\\.") + ")" + (kind === "call" ? String.raw`\s*\(` : String.raw`\b`));
 var GSAP3 = "https://gsap.com/resources/3-migration/";
 var SWIPER_CHANGELOG = "https://github.com/nolimits4web/swiper/blob/master/CHANGELOG.md";
 var R19 = "https://react.dev/blog/2024/04/25/react-19-upgrade-guide";
@@ -5867,7 +5869,7 @@ var legacyRules = [
 		status: "deprecated",
 		since: "3.2",
 		removedIn: "4.0",
-		find: { code: /(?<hit>(?:\$|\bjQuery)\.isArray)\s*\(/ },
+		find: { code: jqStatic("isArray") },
 		message: "Array.isArray() 사용",
 		fix: "Array.isArray",
 		docsUrl: jq("jQuery.isArray")
@@ -5879,7 +5881,7 @@ var legacyRules = [
 		status: "deprecated",
 		since: "3.0",
 		removedIn: "4.0",
-		find: { code: /(?<hit>(?:\$|\bjQuery)\.parseJSON)\s*\(/ },
+		find: { code: jqStatic("parseJSON") },
 		message: "JSON.parse() 사용",
 		fix: "JSON.parse",
 		docsUrl: jq("jQuery.parseJSON")
@@ -5891,7 +5893,7 @@ var legacyRules = [
 		status: "deprecated",
 		since: "3.3",
 		removedIn: "4.0",
-		find: { code: /(?<hit>(?:\$|\bjQuery)\.now)\s*\(/ },
+		find: { code: jqStatic("now") },
 		message: "Date.now() 사용",
 		fix: "Date.now",
 		docsUrl: jq("jQuery.now")
@@ -5903,7 +5905,7 @@ var legacyRules = [
 		status: "deprecated",
 		since: "3.5",
 		removedIn: "4.0",
-		find: { code: /(?<hit>(?:\$|\bjQuery)\.trim)\s*\(/ },
+		find: { code: jqStatic("trim") },
 		message: "문자열.trim() 사용",
 		docsUrl: jq("jQuery.trim")
 	},
@@ -5914,7 +5916,7 @@ var legacyRules = [
 		status: "deprecated",
 		since: "3.3",
 		removedIn: "4.0",
-		find: { code: /(?<hit>(?:\$|\bjQuery)\.isFunction)\s*\(/ },
+		find: { code: jqStatic("isFunction") },
 		message: "typeof x === \"function\" 사용",
 		docsUrl: jq("jQuery.isFunction")
 	},
@@ -5924,7 +5926,7 @@ var legacyRules = [
 		library: "jquery",
 		status: "deprecated",
 		since: "3.3",
-		find: { code: /(?<hit>(?:\$|\bjQuery)\.proxy)\s*\(/ },
+		find: { code: jqStatic("proxy") },
 		message: "함수.bind() 사용",
 		docsUrl: jq("jQuery.proxy")
 	},
@@ -5946,7 +5948,7 @@ var legacyRules = [
 		library: "jquery",
 		status: "removed",
 		since: "4.0",
-		find: { code: /(?<hit>(?:\$|\bjQuery)\.isNumeric)\s*\(/ },
+		find: { code: jqStatic("isNumeric") },
 		message: "Number.isFinite() 또는 직접 구현",
 		docsUrl: JQ4_REMOVED
 	},
@@ -5956,7 +5958,7 @@ var legacyRules = [
 		library: "jquery",
 		status: "removed",
 		since: "4.0",
-		find: { code: /(?<hit>(?:\$|\bjQuery)\.isWindow)\s*\(/ },
+		find: { code: jqStatic("isWindow") },
 		message: "obj != null && obj === obj.window",
 		docsUrl: JQ4_REMOVED
 	},
@@ -5966,7 +5968,7 @@ var legacyRules = [
 		library: "jquery",
 		status: "removed",
 		since: "4.0",
-		find: { code: /(?<hit>(?:\$|\bjQuery)\.type)\s*\(/ },
+		find: { code: jqStatic("type") },
 		message: "원시 값은 typeof, 배열은 Array.isArray(), 객체는 instanceof",
 		docsUrl: JQ4_REMOVED
 	},
@@ -5976,7 +5978,7 @@ var legacyRules = [
 		library: "jquery",
 		status: "removed",
 		since: "4.0",
-		find: { code: /(?<hit>(?:\$|\bjQuery)\.nodeName)\s*\(/ },
+		find: { code: jqStatic("nodeName") },
 		message: "element.nodeName.toLowerCase() 사용",
 		docsUrl: JQ4_REMOVED
 	},
@@ -5986,7 +5988,7 @@ var legacyRules = [
 		library: "jquery",
 		status: "removed",
 		since: "4.0",
-		find: { code: /(?<hit>(?:\$|\bjQuery)\.camelCase)\s*\(/ },
+		find: { code: jqStatic("camelCase") },
 		message: "대체 없음 (문서에 없던 내부용)",
 		docsUrl: JQ4_REMOVED
 	},
@@ -5996,7 +5998,7 @@ var legacyRules = [
 		library: "jquery",
 		status: "removed",
 		since: "4.0",
-		find: { code: /(?<hit>(?:\$|\bjQuery)\.cssProps)\b/ },
+		find: { code: jqStatic("cssProps", "property") },
 		message: "대체 없음 (지원 브라우저에서 접두사 불필요)",
 		docsUrl: JQ4_REMOVED
 	},
@@ -6006,7 +6008,7 @@ var legacyRules = [
 		library: "jquery",
 		status: "removed",
 		since: "4.0",
-		find: { code: /(?<hit>(?:\$|\bjQuery)\.fx\.interval)\b/ },
+		find: { code: jqStatic("fx.interval", "property") },
 		message: "대체 없음 (더 이상 필요 없음)",
 		docsUrl: JQ4_REMOVED
 	},
@@ -6390,23 +6392,21 @@ function ruleFinding(rule, start, end, fixText, env) {
 		}
 	};
 }
+var isCodeRule = (rule) => "code" in rule.find;
+/** 글자 규칙 하나를 src에서 찾기. text는 원래 글자 (test · fix가 봄), context는 라이브러리 흔적을 볼 글자 */
+function ruleMatches(rule, src, text, env, context) {
+	if (!applies(rule, env, context)) return [];
+	const re = new RegExp(rule.find.code.source, rule.find.code.flags.replace(/[gd]/g, "") + "gd");
+	return [...src.matchAll(re)].filter((m) => !rule.test || rule.test(m, text)).map((m) => {
+		const [start, end] = m.indices?.groups?.hit ?? [m.index, m.index + m[0].length];
+		return ruleFinding(rule, start, end, typeof rule.fix === "function" ? rule.fix(m, text) : rule.fix, env);
+	});
+}
 /** 코드 글자 규칙 */
 function codeFindings(text, env) {
 	const masked = mask(text);
 	const withStrings = mask(text, true);
-	const out = [];
-	for (const rule of legacyRules) {
-		if (!("code" in rule.find) || !applies(rule, env, withStrings)) continue;
-		const src = rule.find.strings ? withStrings : masked;
-		const re = new RegExp(rule.find.code.source, rule.find.code.flags.replace(/[gd]/g, "") + "gd");
-		for (const m of src.matchAll(re)) {
-			if (rule.test && !rule.test(m, text)) continue;
-			const [start, end] = m.indices?.groups?.hit ?? [m.index, m.index + m[0].length];
-			const fix = typeof rule.fix === "function" ? rule.fix(m, text) : rule.fix;
-			out.push(ruleFinding(rule, start, end, fix, env));
-		}
-	}
-	return out;
+	return legacyRules.filter(isCodeRule).flatMap((rule) => ruleMatches(rule, rule.find.strings ? withStrings : masked, text, env, withStrings));
 }
 /**
 * 마크업 규칙(find.markup): HTML · JSP의 <script> · <style> · <!-- --> 밖 글자에서 (class 속성 같은 것).
@@ -6415,18 +6415,7 @@ function codeFindings(text, env) {
 function markupFindings(text, env) {
 	const blank = (s) => s.replace(/[^\n]/g, " ");
 	const src = text.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>|<!--[\s\S]*?-->/gi, blank);
-	const out = [];
-	for (const rule of legacyRules) {
-		if (!("code" in rule.find) || !rule.find.markup || !applies(rule, env, src)) continue;
-		const re = new RegExp(rule.find.code.source, rule.find.code.flags.replace(/[gd]/g, "") + "gd");
-		for (const m of src.matchAll(re)) {
-			if (rule.test && !rule.test(m, text)) continue;
-			const [start, end] = m.indices?.groups?.hit ?? [m.index, m.index + m[0].length];
-			const fix = typeof rule.fix === "function" ? rule.fix(m, text) : rule.fix;
-			out.push(ruleFinding(rule, start, end, fix, env));
-		}
-	}
-	return out;
+	return legacyRules.filter(isCodeRule).filter((rule) => rule.find.markup).flatMap((rule) => ruleMatches(rule, src, text, env, src));
 }
 /** 두 글자 거리 (편집 거리 + 이웃 글자 순서 바뀜도 1: dealy → delay) */
 function distance(a, b) {
@@ -6962,6 +6951,8 @@ function isExternalCode(text) {
 * swiper.js · gsap.js · slick.js · aos.js 같은 이름은 팀 초기화 코드에도 흔해서 이름으로 안 빼요 (원본이면 머리말 주석으로 isExternalCode가 뺌)
 */
 var isLibraryFile = (path) => /(?:^|[\\/])(?:jquery(?:-\d[\d.]*)?|jquery-ui|jquery\.bxslider|owl\.carousel|swiper-bundle)(?:\.min)?\.js$/i.test(path);
+/** 팀 코드 검사 · 버전 근거에서 뺄 파일: 외부 코드 · 라이브러리 원본 · 라이브러리 예제 페이지 */
+var isThirdParty = (path, text, markup, vendorDirs) => isExternalCode(text) || isLibraryFile(path) || markup && isLibraryPage(path, vendorDirs);
 /** 주소 끝 경로 → 실제 파일 찾기용: ${contextPath}/resources/js/a.js · ../../resources/js/a.js → "resources/js/a.js" */
 function srcTail(src) {
 	return src.split(/[?#]/)[0].replace(/\\/g, "/").replace(/<%[\s\S]*?%>|<[^>]*>|\$\{[^}]*\}|\{\{[^}]*\}\}/g, "").replace(/^[a-z]+:\/\/[^/]+/i, "").split("/").filter((p) => p && p !== "." && p !== "..").join("/").toLowerCase();
@@ -7297,12 +7288,41 @@ function tailLines(sum) {
 	}
 	return out;
 }
+/** 같은 내용이 이만큼이면 사람용 출력에서 묶음 (version-behind · Sass @import가 결과를 덮어서) */
+var GROUP_MIN = 10;
+var GROUP_EXAMPLES = 3;
+var severityText = (r) => r.severity === "warning" ? "경고" : "정보";
+var position = (r) => `${r.file}:${r.line}:${r.column}`;
+var fixText = (r) => r.fix !== void 0 ? ` → ${r.fix}` : "";
+/** 같은 규칙 · 메시지끼리 묶기: 적은 건 한 줄씩, 많은 건 곳 수 · 파일 수 · 예시 위치 */
+function textLines(results, all) {
+	const groups = /* @__PURE__ */ new Map();
+	for (const r of results) {
+		const key = `${r.severity}|${r.code}|${r.message}`;
+		const list = groups.get(key);
+		if (list) list.push(r);
+		else groups.set(key, [r]);
+	}
+	const many = all ? [] : [...groups.values()].filter((g) => g.length >= GROUP_MIN);
+	const grouped = new Set(many.flat());
+	const lines = results.filter((r) => !grouped.has(r)).map((r) => `${position(r)}  ${severityText(r)}  ${r.message}${fixText(r)}  [${r.code}]`);
+	many.sort((a, b) => Number(b[0].severity === "warning") - Number(a[0].severity === "warning") || b.length - a.length);
+	for (const g of many) {
+		const first = g[0];
+		const byFile = /* @__PURE__ */ new Map();
+		for (const r of g) if (!byFile.has(r.file)) byFile.set(r.file, r);
+		const fix = g.every((r) => r.fix === first.fix) ? fixText(first) : "";
+		const examples = [...byFile.values()].slice(0, GROUP_EXAMPLES);
+		lines.push(`${severityText(first)}  ${first.message}${fix}  [${first.code}]  ${g.length}곳 · 파일 ${byFile.size}개`);
+		lines.push(...examples.map((r) => `    ${position(r)}`));
+		lines.push(`    외 ${g.length - examples.length}곳`);
+	}
+	if (many.length) lines.push(`같은 내용 ${GROUP_MIN}곳 이상은 묶음 (전부 보기: --all)`);
+	return lines;
+}
 /** 사람용 출력: 파일:줄:칸  경고  메시지  [규칙] (터미널 · 에디터가 파일 위치로 바로 이동) */
-function formatText(results, sum, detected = {}, configs = []) {
-	const lines = results.map((r) => {
-		const fix = r.fix !== void 0 ? ` → ${r.fix}` : "";
-		return `${r.file}:${r.line}:${r.column}  ${r.severity === "warning" ? "경고" : "정보"}  ${r.message}${fix}  [${r.code}]`;
-	});
+function formatText(results, sum, detected = {}, configs = [], { all = false } = {}) {
+	const lines = textLines(results, all);
 	return [
 		...headLines(detected, configs),
 		...lines,
@@ -7753,7 +7773,7 @@ async function detectLibs(fs, root, path) {
 	};
 	await walk(root);
 	const vendorDirs = vendorDirsOf(vendors.keys());
-	for (const [file, text] of texts) if (isExternalCode(text) || isLibraryFile(file) || langOf(file)?.markup && isLibraryPage(file, vendorDirs)) texts.delete(file);
+	for (const [file, text] of texts) if (isThirdParty(file, text, !!langOf(file)?.markup, vendorDirs)) texts.delete(file);
 	return projectLibs(indexOf({
 		texts,
 		isMarkup: (p) => !!langOf(p)?.markup,
@@ -7906,6 +7926,7 @@ var HELP = `keydocs: AI가 쓴 프론트엔드 코드 검수 (옛 문법 · 버�
 사용법
   keydocs check [경로...]          파일 · 폴더 검사 (기본: 지금 폴더)
   keydocs check src --json         JSON 출력 (에이전트 · CI용)
+  keydocs check --all              같은 내용 10곳 이상도 묶지 않고 전부
   keydocs check --format github    GitHub Actions: PR 화면 해당 줄에 경고 표시
   keydocs check --fail-on info     정보도 실패로 (기본 warning, none이면 항상 성공)
   keydocs check --changed          git에서 바뀐 파일만 보고 (버전은 프로젝트 전체에서 찾음)
@@ -7991,7 +8012,7 @@ async function scan(roots) {
 	}
 	const skipped = [];
 	const vendorDirs = vendorDirsOf(vendors);
-	for (const [file, text] of texts) if (isExternalCode(text) || isLibraryFile(file) || langOf(file)?.markup && isLibraryPage(file, vendorDirs)) {
+	for (const [file, text] of texts) if (isThirdParty(file, text, !!langOf(file)?.markup, vendorDirs)) {
 		skipped.push(file);
 		texts.delete(file);
 	}
@@ -8036,6 +8057,7 @@ function parseCheck(rest) {
 	const args = {
 		paths: [],
 		format: "text",
+		all: false,
 		changed: false,
 		failOn: "warning"
 	};
@@ -8046,7 +8068,8 @@ function parseCheck(rest) {
 			const v = rest[++i];
 			if (v !== "text" && v !== "json" && v !== "github") return `--format은 text · json · github 중 하나\n\n${HELP}`;
 			args.format = v;
-		} else if (a === "--changed") args.changed = true;
+		} else if (a === "--all") args.all = true;
+		else if (a === "--changed") args.changed = true;
 		else if (a === "--base") {
 			const v = rest[++i];
 			if (!v || v.startsWith("-")) return `--base에는 브랜치 이름 (예: --base origin/main)\n\n${HELP}`;
@@ -8118,7 +8141,7 @@ async function runCheck(rest) {
 		json: formatJson,
 		github: formatGithub
 	}[args.format];
-	process.stdout.write(format(results, sum, versions.fallback, configs));
+	process.stdout.write(format(results, sum, versions.fallback, configs, { all: args.all }));
 	const failed = args.failOn === "warning" ? sum.warnings > 0 : args.failOn === "info" ? results.length > 0 : false;
 	process.exitCode = failed ? 1 : 0;
 	for (const [file, errors] of configErrors) {

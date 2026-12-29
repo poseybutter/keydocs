@@ -245,7 +245,7 @@ describe("Dart Sass 2.0에서 삭제된 색 함수", () => {
   });
 });
 
-describe("jQuery 메서드: 다른 객체의 같은 이름은 제외 (회사 프로젝트 점검에서 나온 오탐)", () => {
+describe("jQuery 메서드: 다른 객체의 같은 이름은 제외 (점검에서 나온 오탐)", () => {
   // jQuery 파일로 보이게 $( 한 줄을 같이
   const found = (code: string) => lint(`$(init);\n${code}`, { lang: "js", installed: {} }).map((f) => f.code);
 

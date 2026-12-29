@@ -207,12 +207,46 @@ function tailLines(sum: Summary): string[] {
   return out;
 }
 
+/** 같은 내용이 이만큼이면 사람용 출력에서 묶음 (version-behind · Sass @import가 결과를 덮어서) */
+const GROUP_MIN = 10;
+const GROUP_EXAMPLES = 3;
+
+const severityText = (r: CheckResult) => (r.severity === "warning" ? "경고" : "정보");
+const position = (r: CheckResult) => `${r.file}:${r.line}:${r.column}`;
+const fixText = (r: CheckResult) => (r.fix !== undefined ? ` → ${r.fix}` : "");
+
+/** 같은 규칙 · 메시지끼리 묶기: 적은 건 한 줄씩, 많은 건 곳 수 · 파일 수 · 예시 위치 */
+function textLines(results: CheckResult[], all: boolean): string[] {
+  const groups = new Map<string, CheckResult[]>();
+  for (const r of results) {
+    const key = `${r.severity}|${r.code}|${r.message}`;
+    const list = groups.get(key);
+    if (list) list.push(r);
+    else groups.set(key, [r]);
+  }
+  const many = all ? [] : [...groups.values()].filter((g) => g.length >= GROUP_MIN);
+  const grouped = new Set(many.flat());
+  const lines = results.filter((r) => !grouped.has(r)).map((r) => `${position(r)}  ${severityText(r)}  ${r.message}${fixText(r)}  [${r.code}]`);
+  // 경고 먼저, 같으면 많은 것 먼저
+  many.sort((a, b) => Number(b[0].severity === "warning") - Number(a[0].severity === "warning") || b.length - a.length);
+  for (const g of many) {
+    const first = g[0];
+    const byFile = new Map<string, CheckResult>();
+    for (const r of g) if (!byFile.has(r.file)) byFile.set(r.file, r);
+    // 바꿀 글자가 곳마다 다르면 적지 않음
+    const fix = g.every((r) => r.fix === first.fix) ? fixText(first) : "";
+    const examples = [...byFile.values()].slice(0, GROUP_EXAMPLES);
+    lines.push(`${severityText(first)}  ${first.message}${fix}  [${first.code}]  ${g.length}곳 · 파일 ${byFile.size}개`);
+    lines.push(...examples.map((r) => `    ${position(r)}`));
+    lines.push(`    외 ${g.length - examples.length}곳`);
+  }
+  if (many.length) lines.push(`같은 내용 ${GROUP_MIN}곳 이상은 묶음 (전부 보기: --all)`);
+  return lines;
+}
+
 /** 사람용 출력: 파일:줄:칸  경고  메시지  [규칙] (터미널 · 에디터가 파일 위치로 바로 이동) */
-export function formatText(results: CheckResult[], sum: Summary, detected: Detected = {}, configs: UsedConfig[] = []): string {
-  const lines = results.map((r) => {
-    const fix = r.fix !== undefined ? ` → ${r.fix}` : "";
-    return `${r.file}:${r.line}:${r.column}  ${r.severity === "warning" ? "경고" : "정보"}  ${r.message}${fix}  [${r.code}]`;
-  });
+export function formatText(results: CheckResult[], sum: Summary, detected: Detected = {}, configs: UsedConfig[] = [], { all = false } = {}): string {
+  const lines = textLines(results, all);
   return [...headLines(detected, configs), ...lines, ...tailLines(sum)].join("\n") + "\n";
 }
 

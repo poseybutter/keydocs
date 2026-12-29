@@ -85,24 +85,28 @@ function ruleFinding(rule: LegacyRule, start: number, end: number, fixText: stri
   };
 }
 
+type CodeRule = LegacyRule & { find: Extract<LegacyRule["find"], { code: RegExp }> };
+const isCodeRule = (rule: LegacyRule): rule is CodeRule => "code" in rule.find;
+
+/** 글자 규칙 하나를 src에서 찾기. text는 원래 글자 (test · fix가 봄), context는 라이브러리 흔적을 볼 글자 */
+function ruleMatches(rule: CodeRule, src: string, text: string, env: LintEnv, context: string): Finding[] {
+  if (!applies(rule, env, context)) return [];
+  // d: 그룹 위치(indices)까지 → hit만 밑줄
+  const re = new RegExp(rule.find.code.source, rule.find.code.flags.replace(/[gd]/g, "") + "gd");
+  return [...src.matchAll(re)]
+    .filter((m) => !rule.test || rule.test(m, text))
+    .map((m) => {
+      const [start, end] = m.indices?.groups?.hit ?? [m.index, m.index + m[0].length];
+      const fix = typeof rule.fix === "function" ? rule.fix(m, text) : rule.fix;
+      return ruleFinding(rule, start, end, fix, env);
+    });
+}
+
 /** 코드 글자 규칙 */
 function codeFindings(text: string, env: LintEnv): Finding[] {
   const masked = mask(text);
   const withStrings = mask(text, true);
-  const out: Finding[] = [];
-  for (const rule of legacyRules) {
-    if (!("code" in rule.find) || !applies(rule, env, withStrings)) continue;
-    const src = rule.find.strings ? withStrings : masked;
-    // d: 그룹 위치(indices)까지 → hit만 밑줄
-    const re = new RegExp(rule.find.code.source, rule.find.code.flags.replace(/[gd]/g, "") + "gd");
-    for (const m of src.matchAll(re)) {
-      if (rule.test && !rule.test(m, text)) continue;
-      const [start, end] = m.indices?.groups?.hit ?? [m.index, m.index + m[0].length];
-      const fix = typeof rule.fix === "function" ? rule.fix(m, text) : rule.fix;
-      out.push(ruleFinding(rule, start, end, fix, env));
-    }
-  }
-  return out;
+  return legacyRules.filter(isCodeRule).flatMap((rule) => ruleMatches(rule, rule.find.strings ? withStrings : masked, text, env, withStrings));
 }
 
 /**
@@ -112,18 +116,7 @@ function codeFindings(text: string, env: LintEnv): Finding[] {
 export function markupFindings(text: string, env: LintEnv): Finding[] {
   const blank = (s: string) => s.replace(/[^\n]/g, " ");
   const src = text.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>|<!--[\s\S]*?-->/gi, blank);
-  const out: Finding[] = [];
-  for (const rule of legacyRules) {
-    if (!("code" in rule.find) || !rule.find.markup || !applies(rule, env, src)) continue;
-    const re = new RegExp(rule.find.code.source, rule.find.code.flags.replace(/[gd]/g, "") + "gd");
-    for (const m of src.matchAll(re)) {
-      if (rule.test && !rule.test(m, text)) continue;
-      const [start, end] = m.indices?.groups?.hit ?? [m.index, m.index + m[0].length];
-      const fix = typeof rule.fix === "function" ? rule.fix(m, text) : rule.fix;
-      out.push(ruleFinding(rule, start, end, fix, env));
-    }
-  }
-  return out;
+  return legacyRules.filter(isCodeRule).filter((rule) => rule.find.markup).flatMap((rule) => ruleMatches(rule, src, text, env, src));
 }
 
 /** 두 글자 거리 (편집 거리 + 이웃 글자 순서 바뀜도 1: dealy → delay) */
