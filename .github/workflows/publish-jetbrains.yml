@@ -1,0 +1,70 @@
+# IntelliJ 플러그인을 JetBrains Marketplace에 게시 (Actions 탭에서 직접 실행할 때만, main에서만).
+# 첫 등록은 사람이 직접 해야 해서 끝냄 (플러그인 io.github.poseybutter.keydocs). 버전은 intellij/build.gradle.kts
+# JetBrains는 토큰 없는 게시(OIDC)가 없어서 release 환경의 비밀값 JETBRAINS_TOKEN을 씀
+# https://plugins.jetbrains.com/docs/marketplace/plugin-upload.html
+# 빌드와 게시를 나눠서, 의존성을 설치 · 실행하는 job은 토큰을 볼 수 없음
+name: 플러그인 게시 (JetBrains)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: gradle
+      - run: npm ci
+      - run: npx vitest run
+      # 플러그인에 들어가는 화면 · 검사 엔진
+      - run: npm run build:webview -w vscode
+      - run: npm run build:engine -w vscode
+      - run: ./gradlew buildPlugin verifyPluginProjectConfiguration verifyPluginStructure --console=plain
+        working-directory: intellij
+      - uses: actions/upload-artifact@v7
+        with:
+          name: plugin
+          path: intellij/build/distributions/*.zip
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: release # 승인해야 실행
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: plugin
+      # 외부 도구 없이 공식 업로드 주소로 파일만 보냄. 이미 올린 버전이면 JetBrains가 거절해서 실패
+      - name: JetBrains Marketplace에 올리기
+        env:
+          TOKEN: ${{ secrets.JETBRAINS_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::error::release 환경에 JETBRAINS_TOKEN 비밀값이 없음"
+            exit 1
+          fi
+          files=(*.zip)
+          if [ "${#files[@]}" -ne 1 ]; then
+            echo "::error::올릴 zip이 하나가 아님: ${files[*]}"
+            exit 1
+          fi
+          echo "올리는 파일: ${files[0]}"
+          curl --fail-with-body --silent --show-error \
+            --header "Authorization: Bearer $TOKEN" \
+            --form-string "xmlId=io.github.poseybutter.keydocs" \
+            --form "file=@${files[0]}" \
+            https://plugins.jetbrains.com/api/updates/upload
