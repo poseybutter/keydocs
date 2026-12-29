@@ -78,7 +78,7 @@ export const react: OptionItem[] = [
 
   ef("use-effect", "useEffect", "그린 뒤에 실행 (구독 · 타이머 · 외부 라이브러리)", {
     note: "빈 배열이면 처음 한 번, 값을 넣으면 그 값이 바뀔 때마다 실행. 정리는 return 함수에서",
-    tip: "Swiper·GSAP는 여기서 만들고 return에서 destroy()·kill(). 개발 모드에서는 두 번 실행돼서 정리 안 하면 두 개 생김",
+    tip: "Swiper·GSAP는 여기서 만들고 return에서 destroy()·kill(). StrictMode면 개발 중에 두 번 실행돼서 정리 안 하면 두 개 생김",
     kw: ["effect", "마운트", "mount", "cleanup", "정리", "의존성 배열", "hook"],
   }),
   ef("use-layout-effect", "useLayoutEffect", "화면에 그리기 전에 실행", {

@@ -1,9 +1,10 @@
 // 옵션 객체 안 자동완성 · 마우스 올리면 설명(Hover)의 보이는 글. 어느 옵션인지는 options.ts, 여기선 옵션 → 넣을 코드 · 설명 글
-import { isEnglish } from "./messages";
+import { diagLang, tr } from "./messages";
 import type { Os, SnippetItem } from "../../src/types/item";
 import { allItems } from "../../src/data";
 import { categories } from "../../src/data/categories";
 import { OS_LABEL } from "../../src/lib/keys";
+import { localizeItem } from "../../src/lib/localize";
 import { codeParts } from "../../src/lib/richtext";
 import { versionLabel } from "../../src/lib/version";
 import { valueSlot } from "./insert";
@@ -34,21 +35,11 @@ function markdownText(text: string, os: Os): string {
 
 /** 설명 글 (마크다운). 자동완성 옆 설명 칸과 Hover에 같이 써요 */
 export function entryDocs(e: OptionEntry, os: Os): string {
-  const { item } = e;
-  // 영어 화면: 제목 · 메모 · 팁은 한국어뿐이라 빼고 타입 · 기본값 · 공식 문서만
-  if (isEnglish()) {
-    return [
-      `**\`${item.name}\`**`,
-      [e.type && `\`${e.type}\``, e.def !== undefined && `Default \`${e.def}\``, item.since && `Since ${item.since}`, libName(e)].filter(Boolean).join(" · "),
-      item.docsUrl && `[Official docs](${item.docsUrl})`,
-    ]
-      .filter(Boolean)
-      .join("\n\n");
-  }
+  const item = localizeItem(e.item, diagLang());
   const meta = [
     e.type && `\`${e.type}\``,
-    e.def !== undefined && `기본값 \`${e.def}\``,
-    item.since && `${item.since}부터`,
+    e.def !== undefined && `${tr("기본값", "Default")} \`${e.def}\``,
+    item.since && tr(`${item.since}부터`, `Since ${item.since}`),
     libName(e),
   ].filter(Boolean);
   const name = item.name === e.key ? "" : ` (\`${item.name}\`)`;
@@ -57,11 +48,14 @@ export function entryDocs(e: OptionEntry, os: Os): string {
     meta.join(" · "),
     item.note && markdownText(item.note, os),
     item.tip && `💡 ${markdownText(item.tip, os)}`,
-    item.docsUrl && `[공식 문서](${item.docsUrl})`,
+    item.docsUrl && `[${tr("공식 문서", "Official docs")}](${item.docsUrl})`,
   ]
     .filter(Boolean)
     .join("\n\n");
 }
+
+/** 자동완성 목록 오른쪽 짧은 설명 */
+export const itemTitle = (item: OptionEntry["item"] | SnippetItem) => localizeItem(item, diagLang()).title;
 
 /** 접두어로 넣는 스니펫 (sw-init · gs-to · ln-init …) */
 const PREFIX_SNIPPETS = allItems.filter((i): i is SnippetItem => i.kind === "snippet" && i.prefix !== undefined);

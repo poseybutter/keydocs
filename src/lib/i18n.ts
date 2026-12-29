@@ -6,7 +6,7 @@ import type { LegacyStatus } from "../data/legacy";
 /**
  * 화면 문구 ko / en. 브라우저 언어가 한국어면 ko, 아니면 en (토글은 일부러 안 둬요: 덜 보여주기).
  * VS Code 사이드바는 확장이 정한 언어(<meta name="keydocs-lang">: 설정 keydocs.language · VS Code 표시 언어)를 따라요.
- * 데이터(제목·메모)는 아직 한국어만이라 여기 없어요
+ * 데이터(제목·메모)의 영어는 data/en/, 끼우는 곳은 localize.ts
  */
 export type Lang = "ko" | "en";
 
@@ -116,7 +116,7 @@ const ko = {
   noKey: "키 없음",
 
   // VS Code · Cursor 사이드바 (src/sidebar)
-  sbSearch: "검색 (예: 자동재생, 간격, 말줄임)",
+  sbSearch: "검색 (예: 자동재생, 간격, 줄 복제)",
   sbView: "보기",
   sbOs: "단축키 OS",
   sbAuto: "지금 파일에 맞춰",
@@ -211,10 +211,10 @@ const en: Strings = {
   versionChoice: (c) =>
     c.below ? `Below v${c.min}` : c.top ? `v${c.min}+` : c.max ? `v${c.min} – ${c.max}` : `v${c.min}`,
   presence: "Available in",
-  presenceText: (p) => `${p.fromBefore ? `before v${p.from}` : `v${p.from}`} – ${p.to ? `v${p.to}` : "latest"}`,
-  changesTitle: (from, to, n) => `${n} changes from ${from} to v${to}`,
+  presenceText: (p) => `${p.fromBefore ? `v${p.from} or earlier` : `v${p.from}`} – ${p.to ? `v${p.to}` : "latest"}`,
+  changesTitle: (from, to, n) => `${n} ${n === 1 ? "change" : "changes"} from ${from} to v${to}`,
   noChanges: (from, to) => `No changes from ${from} to v${to} (per official migration guides)`,
-  newOptions: (n) => `${n} newer options are dimmed below`,
+  newOptions: (n) => `${n} newer ${n === 1 ? "option is" : "options are"} dimmed below`,
   changeStatus: { removed: "Removed", deprecated: "Deprecated", legacy: "Old syntax" },
   docs: "Docs",
   newWindow: "(opens in new window)",
@@ -224,7 +224,7 @@ const en: Strings = {
   then: "then",
   noKey: "No key",
 
-  sbSearch: "Search (e.g. autoplay, gap, ellipsis)",
+  sbSearch: "Search (e.g. autoplay, gap, duplicate line)",
   sbView: "View",
   sbOs: "Shortcut OS",
   sbAuto: "Match current file",

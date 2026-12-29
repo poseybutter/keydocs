@@ -5,9 +5,11 @@ import { categories } from "../../src/data/categories";
 import { labelOf, steps, OS_LABEL } from "../../src/lib/keys";
 import { codeParts } from "../../src/lib/richtext";
 import { resolveForTool, type Resolved } from "../../src/lib/resolve";
+import { localizeItem } from "../../src/lib/localize";
 import { searchItems } from "../../src/lib/search";
 import { versionLabel } from "../../src/lib/version";
 import { insertCode } from "./insert";
+import { diagLang, tr } from "./messages";
 
 /**
  * Enter를 눌렀을 때 할 일
@@ -22,13 +24,16 @@ export type PickAction =
 
 export type Pick = { id: string; kind: Resolved["kind"]; label: string; description: string; detail: string; action: PickAction };
 
-const catName = (id: Resolved["category"]) => categories.find((c) => c.id === id)?.label ?? id;
+const catName = (id: Resolved["category"]) => {
+  const c = categories.find((x) => x.id === id);
+  return c ? tr(c.label, c.en?.label ?? c.label) : id;
+};
 
 /** ["meta", "shift", "P"] → Mac "⌘⇧P", Windows "Ctrl+Shift+P". 차례로 누르는 키는 "다음"으로 이어요 */
 export function keyLabel(tokens: string[], os: Os): string {
   return steps(tokens)
     .map((step) => step.map((t) => labelOf(t, os)).join(os === "mac" ? "" : "+"))
-    .join(" 다음 ");
+    .join(tr(" 다음 ", " then "));
 }
 
 /** 메모·팁의 [[키]] · `백틱` 표기를 알림용 글자로: "[[mod+S]] 저장" → Mac "⌘S 저장" */
@@ -70,8 +75,8 @@ export function toPick(item: Resolved, os: Os): Pick {
     const meta = [
       item.library ? `${base.description} v${versionLabel(item.library.versionRange)}` : base.description,
       item.type === "method" ? undefined : item.type, // 웹 화면처럼 "method"는 안 보여줘요
-      item.default !== undefined ? `기본값 ${item.default}` : undefined,
-      item.since ? `${item.since}부터` : undefined,
+      item.default !== undefined ? `${tr("기본값", "Default")} ${item.default}` : undefined,
+      item.since ? tr(`${item.since}부터`, `Since ${item.since}`) : undefined,
     ].filter(Boolean);
     return {
       ...base,
@@ -99,13 +104,15 @@ export function toPick(item: Resolved, os: Os): Pick {
 /** 확장이 도는 에디터. vscode.env.appName이 "Cursor"면 cursor (Cursor product.json의 nameLong) */
 export type EditorTool = Extract<Tool, "vscode" | "cursor">;
 
-/** 에디터 기준으로 푼 전체 데이터. Cursor 전용 단축키는 Cursor에서만 나와요 */
-const cache = new Map<EditorTool, Resolved[]>();
+/** 에디터 · 언어 기준으로 푼 전체 데이터. Cursor 전용 단축키는 Cursor에서만 나와요 */
+const cache = new Map<string, Resolved[]>();
 function itemsFor(tool: EditorTool): Resolved[] {
-  let items = cache.get(tool);
+  const lang = diagLang();
+  const key = `${tool}:${lang}`;
+  let items = cache.get(key);
   if (!items) {
-    items = allItems.map((i) => resolveForTool(i, tool)).filter((i): i is Resolved => i !== null);
-    cache.set(tool, items);
+    items = allItems.map((i) => resolveForTool(localizeItem(i, lang), tool)).filter((i): i is Resolved => i !== null);
+    cache.set(key, items);
   }
   return items;
 }

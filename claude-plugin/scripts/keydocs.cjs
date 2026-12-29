@@ -1855,7 +1855,7 @@ var options$2 = [
 	base("loop", "loop", "무한 루프", {
 		type: "boolean",
 		def: "false",
-		note: "슬라이드 수가 slidesPerView보다 넉넉해야 자연스러움. v9부터 루프 방식이 바뀜",
+		note: "슬라이드 수는 slidesPerView + slidesPerGroup 이상 (centeredSlides면 하나 더). v9부터 복제 대신 순서를 재배치하는 방식",
 		kw: [
 			"무한",
 			"반복",
@@ -1865,7 +1865,7 @@ var options$2 = [
 	base("rewind", "rewind", "끝에서 다음 누르면 처음으로 되감기", {
 		type: "boolean",
 		def: "false",
-		note: "loop처럼 슬라이드를 복제하지 않아서 가벼움",
+		note: "loop와 달리 슬라이드를 재배치하지 않음",
 		kw: ["되감기", "처음으로"]
 	}),
 	base("centered", "centeredSlides", "활성 슬라이드를 가운데에 두기", {
@@ -2193,7 +2193,7 @@ var options$2 = [
 	}),
 	etc("real-index", "swiper.realIndex", "loop여도 실제 슬라이드 순서 (속성)", {
 		type: "number",
-		note: "activeIndex는 loop에서 복제 슬라이드까지 셈",
+		note: "loop는 슬라이드 순서를 계속 재배치해서 activeIndex가 원래 순서와 다름",
 		kw: [
 			"순서",
 			"인덱스",
@@ -4914,7 +4914,7 @@ var react = [
 	}),
 	ef("use-effect", "useEffect", "그린 뒤에 실행 (구독 · 타이머 · 외부 라이브러리)", {
 		note: "빈 배열이면 처음 한 번, 값을 넣으면 그 값이 바뀔 때마다 실행. 정리는 return 함수에서",
-		tip: "Swiper·GSAP는 여기서 만들고 return에서 destroy()·kill(). 개발 모드에서는 두 번 실행돼서 정리 안 하면 두 개 생김",
+		tip: "Swiper·GSAP는 여기서 만들고 return에서 destroy()·kill(). StrictMode면 개발 중에 두 번 실행돼서 정리 안 하면 두 개 생김",
 		kw: [
 			"effect",
 			"마운트",

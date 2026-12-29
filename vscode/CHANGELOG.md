@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Item titles, notes and tips are now in English for Swiper, GSAP, Lenis, SCSS, JavaScript, jQuery, React, Emmet and editor shortcuts, in hover, completion, search and the sidebar
+
 ## 0.0.4
 
 - Fewer false positives: `console.error(x)`-style calls and custom `.unbind()` methods are no longer reported as jQuery; more bundled and minified third-party files are skipped

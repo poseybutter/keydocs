@@ -2,12 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Category, CategoryId, Keymap, Library, OptionItem, Os, Tool } from "./types/item";
 import { allItems } from "./data";
 import { categories } from "./data/categories";
+import { localizeItem } from "./lib/localize";
 import { resolveForTool, targetOf, type Resolved } from "./lib/resolve";
 import { searchItems, suggest } from "./lib/search";
 import { OS_LABEL, OS_ORDER, matchesCombo } from "./lib/keys";
 import { detectOs, isExtension, load, save } from "./lib/storage";
 import { currentSection } from "./lib/scroll";
-import { catDesc, catLabel, t } from "./lib/i18n";
+import { getLang, catDesc, catLabel, t } from "./lib/i18n";
 import { UNRELEASED_MAJORS, versionChoices, versionLabel, type VersionChoice } from "./lib/version";
 import { optionAvailability } from "./lib/versionDiff";
 import { Header } from "./components/Header";
@@ -154,7 +155,7 @@ export default function App() {
     setFavs((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]));
 
   const resolved = useMemo(
-    () => allItems.map((i) => resolveForTool(i, targetOf(tool, keymap))).filter((i): i is Resolved => i !== null),
+    () => allItems.map((i) => resolveForTool(localizeItem(i, getLang()), targetOf(tool, keymap))).filter((i): i is Resolved => i !== null),
     [tool, keymap]
   );
 

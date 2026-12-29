@@ -204,3 +204,18 @@ describe("즐겨찾기 저장", () => {
     expect(posted).toContainEqual({ type: "save", key: "keydocs:favs", value: [] });
   });
 });
+
+describe("사이드바 영어 화면", () => {
+  it("커서 위치 옵션과 펼친 설명이 영어", async () => {
+    await mount();
+    (await import("../lib/i18n")).setLang("en");
+    act(() => root.unmount());
+    const { default: SidebarApp } = await import("./SidebarApp");
+    root = createRoot(host);
+    act(() => root.render(<SidebarApp />));
+    send({ focusId: "swiper-loop", cats: ["swiper"] });
+    expect(host.textContent).toContain("Infinite loop");
+    expect(host.textContent).toContain("Since v9, slides are rearranged");
+    expect(host.textContent).not.toContain("무한 루프");
+  });
+});

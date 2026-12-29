@@ -6,6 +6,7 @@ let lang: DiagLang = "ko";
 export const setDiagLang = (next: DiagLang) => {
   lang = next;
 };
+export const diagLang = () => lang;
 export const isEnglish = () => lang === "en";
 
 /** 지금 언어 쪽 글자 */

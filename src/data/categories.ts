@@ -10,11 +10,11 @@ export const categories: Category[] = [
   { id: "hangul", type: "shortcut", label: "한글", desc: "한컴오피스 한글 · Mac은 2014 for Mac 기준", en: { label: "Hangul", desc: "Hancom Office Hangul · Mac keys from Hangul 2014 for Mac" } },
   { id: "swiper", type: "option", label: "Swiper", desc: "v14 기준 자주 쓰는 옵션", en: { desc: "Common options for v14" } },
   { id: "gsap", type: "option", label: "GSAP", desc: "GSAP 3 · ScrollTrigger 옵션", en: { desc: "GSAP 3 · ScrollTrigger options" } },
-  { id: "lenis", type: "option", label: "Lenis", desc: "v1 기준 스무스 스크롤 (GSAP과 별개 라이브러리)", en: { desc: "Smooth scroll for v1 (separate from GSAP)" } },
+  { id: "lenis", type: "option", label: "Lenis", desc: "v1 기준 스무스 스크롤 (GSAP과 별개 라이브러리)", en: { desc: "Smooth scrolling, v1 (a separate library from GSAP)" } },
   { id: "javascript", type: "option", label: "JavaScript", desc: "브라우저 DOM · 이벤트 · 배열 자주 쓰는 API", en: { desc: "Common DOM, event and array APIs" } },
   { id: "jquery", type: "option", label: "jQuery", desc: "v3.7 기준 자주 쓰는 메서드", en: { desc: "Common methods for v3.7" } },
   { id: "react", type: "option", label: "React", desc: "React 19 Hooks · JSX 문법", en: { desc: "React 19 hooks · JSX syntax" } },
-  { id: "scss", type: "option", label: "SCSS", desc: "Dart Sass 문법 · 용어", en: { desc: "Dart Sass syntax · terms" } },
+  { id: "scss", type: "option", label: "SCSS", desc: "Dart Sass 문법 · 용어", en: { desc: "Dart Sass syntax and terminology" } },
   { id: "emmet", type: "snippet", label: "Emmet", desc: "약어 → 마크업", en: { desc: "Abbreviation → markup" } },
 ];
 

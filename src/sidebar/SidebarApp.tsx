@@ -5,10 +5,11 @@ import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent }
 import type { CategoryId, Keymap, OptionItem, Os, SnippetItem, Tool } from "../types/item";
 import { allItems } from "../data";
 import { categories } from "../data/categories";
+import { localizeItem } from "../lib/localize";
 import { resolveForTool, targetOf, type Resolved } from "../lib/resolve";
 import { detectOs, load, save } from "../lib/storage";
 import { hostFocusEditor, hostInsert, hostReady, onHostMessage, type EditorContext } from "../lib/host";
-import { catLabel, t } from "../lib/i18n";
+import { getLang, catLabel, t } from "../lib/i18n";
 import { availability } from "../lib/version";
 import { plainCode } from "../lib/snippet";
 import { Hl } from "../components/Highlight";
@@ -139,7 +140,7 @@ export default function SidebarApp() {
   };
 
   const resolved = useMemo(
-    () => allItems.map((i) => resolveForTool(i, targetOf(tool, keymap))).filter((i): i is Resolved => i !== null),
+    () => allItems.map((i) => resolveForTool(localizeItem(i, getLang()), targetOf(tool, keymap))).filter((i): i is Resolved => i !== null),
     [tool, keymap]
   );
   const sections = useMemo(() => buildSections({ resolved, ctx, view, favs, query, os }), [resolved, ctx, view, favs, query, os]);

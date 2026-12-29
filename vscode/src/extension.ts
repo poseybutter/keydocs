@@ -8,10 +8,11 @@ import { makeAgentRules } from "./agents";
 import type { Library, Os, SnippetItem } from "../../src/types/item";
 import { allItems } from "../../src/data";
 import { categories } from "../../src/data/categories";
+import { localizeItem } from "../../src/lib/localize";
 import { resolveForTool } from "../../src/lib/resolve";
 import { plainCode } from "../../src/lib/snippet";
 import { versionLabel } from "../../src/lib/version";
-import { entryDetail, entryDocs, entrySnippet, objectStops, prefixSnippets } from "./complete";
+import { entryDetail, entryDocs, entrySnippet, itemTitle, objectStops, prefixSnippets } from "./complete";
 import { optionAt, optionCompletions } from "./options";
 import { openBrackets } from "./context";
 import { installedVersions, registerLint } from "./diagnostics";
@@ -20,7 +21,7 @@ import { itemAtCursor } from "./cursorItem";
 import type { EditorContext } from "../../src/lib/host";
 import { findPicks, snippetCode, toPick, type EditorTool, type Pick } from "./pick";
 import { registerSidebar } from "./sidebar";
-import { setDiagLang } from "./messages";
+import { diagLang, setDiagLang, tr } from "./messages";
 import { syncConfig } from "./configCommand";
 
 // @types/node 없이 OS만 알면 돼서 필요한 것만 선언 (확장은 Node에서 돌아요)
@@ -34,7 +35,7 @@ type Item = vscode.QuickPickItem & { pick: Pick };
 async function run(editor: vscode.TextEditor | undefined, pick: Pick) {
   const { action } = pick;
   if (action.type === "info") {
-    const DOCS = "공식 문서";
+    const DOCS = tr("공식 문서", "Official docs");
     const choice = await vscode.window.showInformationMessage(action.message, ...(action.url ? [DOCS] : []));
     if (choice === DOCS && action.url) vscode.env.openExternal(vscode.Uri.parse(action.url));
     return;
@@ -68,7 +69,7 @@ function snippetItems(doc: vscode.TextDocument, pos: vscode.Position, lang: "js"
   const typed = /[\w-]*$/.exec(doc.lineAt(pos.line).text.slice(0, pos.character))?.[0] ?? "";
   const range = new vscode.Range(pos.translate(0, -typed.length), pos);
   return prefixSnippets(lang).map((s) => {
-    const item = new vscode.CompletionItem({ label: s.prefix!, description: s.title }, vscode.CompletionItemKind.Snippet);
+    const item = new vscode.CompletionItem({ label: s.prefix!, description: itemTitle(s) }, vscode.CompletionItemKind.Snippet);
     item.insertText = new vscode.SnippetString(snippetCode(s.code));
     item.range = range;
     item.detail = libLabel(s);
@@ -91,7 +92,7 @@ const completionProvider: vscode.CompletionItemProvider = {
       return openBrackets(text) ? snippetItems(doc, pos, "js") : undefined;
     }
     return options.map((e, i) => {
-      const item = new vscode.CompletionItem({ label: e.key, description: e.item.title }, vscode.CompletionItemKind.Property);
+      const item = new vscode.CompletionItem({ label: e.key, description: itemTitle(e.item) }, vscode.CompletionItemKind.Property);
       // 빈 키 자리({ │ })에선 VS Code가 sortText(없으면 label) 순으로 섞어서 TS 전역 이름(AbortController …)이 앞에 와요.
       // TS는 sortText "11" · "15" 같은 숫자 문자열이라 "0"으로 시작하면 우리 옵션이 데이터 순서 그대로 맨 위
       item.sortText = `0${String(i).padStart(3, "0")}`;
@@ -152,7 +153,7 @@ async function insertFromSidebar(id: string, text: string): Promise<boolean> {
   // 넣은 뒤 바로 이어서 칠 수 있게 편집기로 포커스
   const editor = await vscode.window.showTextDocument(target.document, target.viewColumn);
   const item = allItems.find((i) => i.id === id);
-  const resolved = item && resolveForTool(item, TOOL);
+  const resolved = item && resolveForTool(localizeItem(item, diagLang()), TOOL);
   const pick = resolved ? toPick(resolved, OS) : undefined;
   if (pick && pick.action.type !== "info") await run(editor, pick);
   else await editor.insertSnippet(new vscode.SnippetString().appendText(text));
@@ -252,7 +253,7 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.commands.registerCommand("keydocs.search", () => {
       const editor = vscode.window.activeTextEditor;
       const qp = vscode.window.createQuickPick<Item>();
-      qp.placeholder = "한국어로 검색 (예: 자동재생, 간격, 말줄임)";
+      qp.placeholder = tr("한국어로 검색 (예: 자동재생, 간격, 줄 복제)", "Search options and shortcuts (try autoplay, stagger, duplicate line)");
       qp.matchOnDetail = false;
 
       const update = (q: string) => {

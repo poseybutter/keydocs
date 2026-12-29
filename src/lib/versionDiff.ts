@@ -2,7 +2,9 @@
 // 근거는 두 가지뿐: 공식 타입에서 뽑은 메이저별 옵션 목록(builtin-types.json, Swiper 6~14) · 공식 마이그레이션 문서 규칙(legacy.ts)
 import types from "../data/builtin-types.json";
 import { legacyRules, type LegacyRule, type LegacyStatus } from "../data/legacy";
+import { LEGACY_EN } from "../data/legacy-en";
 import type { Library, OptionItem } from "../types/item";
+import { getLang } from "./i18n";
 import { availability, compareVersions, type VersionChoice } from "./version";
 
 type Table = Record<string, Record<string, { version: string; scopes: Record<string, string[]> }>>;
@@ -56,6 +58,12 @@ export type Change = { id: string; old: string; message: string; since: string; 
 /** 빈 자리는 그 안의 마지막: "8" → 8.999.999 */
 const upper = (v: string) => [...v.split("."), "999", "999"].slice(0, 3).join(".");
 
+/** 옛 이름. 영어 화면은 코드 속 한국어 자리 이름도 영어로 */
+function oldName(r: LegacyRule): string {
+  const old = r.old ?? ("key" in r.find ? r.find.key : "");
+  return getLang() === "en" ? old.replace("핸들러", "handler").replace("문자열", "string") : old;
+}
+
 /** 고른 버전 다음 ~ 데이터 기준 버전(latest)까지 바뀐 것 (공식 마이그레이션 문서 규칙). 오래된 것부터. latest 뒤 규칙(jQuery 4.0 등)은 빼요 */
 export function changesAfter(lib: Library, choice: VersionChoice, latest?: string): Change[] {
   const after = (since: string) => (choice.below ? compareVersions(since, choice.min) >= 0 : compareVersions(since, upper(choice.max ?? choice.min)) > 0);
@@ -64,8 +72,8 @@ export function changesAfter(lib: Library, choice: VersionChoice, latest?: strin
     .sort((a, b) => compareVersions(a.since, b.since))
     .map((r: LegacyRule) => ({
       id: r.id,
-      old: r.old ?? ("key" in r.find ? r.find.key : ""),
-      message: r.message,
+      old: oldName(r),
+      message: getLang() === "en" ? LEGACY_EN[r.id] : r.message,
       since: r.since,
       status: r.status,
       docsUrl: r.docsUrl,

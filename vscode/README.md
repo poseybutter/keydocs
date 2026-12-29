@@ -25,7 +25,7 @@ Open a JavaScript, TypeScript, HTML, Vue, Svelte or SCSS file and hover over a h
 - **Sync Project Settings**: fills `keydocs.json` with the library versions found in your project, after you confirm
 - **AI rules file**: writes your library versions to `AGENTS.md` for coding agents
 
-Messages, commands and settings are available in English and Korean. Reference item descriptions and pickers are currently in **Korean** only.
+Available in English and Korean, including item descriptions, hover text and search. Shortcuts for other apps (Excel, Figma and others) and the AI rules file are currently in Korean only.
 
 ## Settings
 
