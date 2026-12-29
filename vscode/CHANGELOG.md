@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.0.9
+
+- **Preview Upgrade**: see what breaks before you change a library version, split into what you can fix and ship first, what must change together, and what to check by hand. Right-click a folder to plan only that folder
+- Scripts and fragments shared by pages with different library versions are checked against every version in use, and messages say which pages are affected
+- New jQuery rules from the 1.9 and 3.0 upgrade guides: `$.ajax().success()`, `.removeAttr("checked")`, `.on("ready")`, `$("#")`, `$.browser`, `.toggle(fn, fn)` and the `hover` event name
+- New rules from official guides: Sass division, `if()` and `feature-exists()`, more Sass color and map functions, React 18 deprecations, React's shallow renderer, and Swiper's Angular, Svelte and Solid components
+- Upgrade plans look inside minified jQuery plugins for clear uses of removed features
+- `.size()` and `.error()` on objects that are not jQuery are no longer reported
+
 ## 0.0.8
 
 - React rules now work in `.jsx` and `.tsx` files that do not import React (the JSX transform used since React 17)

@@ -35,6 +35,7 @@ VS Code 1.74 or later, or Cursor. No account and no setup.
 
 - **Version-aware checks**: warnings follow the library version each page loads, shown in the status bar
 - **Fixes**: one at a time, every match in a file, or [on save](https://keydocs.netlify.app/help/#fix)
+- **[Preview Upgrade](https://keydocs.netlify.app/help/#upgrade)**: see what a new library version breaks, and what you can fix and ship before upgrading
 - **Ignore comments**: `// keydocs-disable-next-line`, or turn a rule off for the project
 - **Accessibility check**: finds autoplay and looping motion without a pause control ([WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html))
 - **Search and insert**: press **Ctrl+Alt+/** (Mac **⌘⌥/**) and describe what you need, such as "gap" or "duplicate line"
