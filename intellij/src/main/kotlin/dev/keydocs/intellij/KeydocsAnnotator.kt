@@ -115,7 +115,7 @@ class KeydocsAnnotator : ExternalAnnotator<KeydocsAnnotator.Input, KeydocsAnnota
     }
 }
 
-private fun applyEdits(project: Project, doc: Document, edits: List<Edit>) {
+internal fun applyEdits(project: Project, doc: Document, edits: List<Edit>) {
     if (edits.isEmpty() || !FileDocumentManager.getInstance().requestWriting(doc, project)) return
     // 뒤에서부터 바꿔야 앞 자리가 안 밀려요
     WriteCommandAction.runWriteCommandAction(project, "keydocs", null, {
@@ -155,7 +155,7 @@ private class RuleOffFix(private val rule: String) : KeydocsFix(tr("이 프로�
     }
 }
 
-private fun notify(project: Project, text: String) =
+internal fun notify(project: Project, text: String) =
     NotificationGroupManager.getInstance().getNotificationGroup("keydocs.keyTips").createNotification("keydocs", text, NotificationType.INFORMATION).notify(project)
 
 /** 도구 메뉴 · Find Action "이 파일에서 모두 고치기" */

@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "dev.keydocs"
-version = "0.1.0"
+version = "0.2.0"
 
 // local.properties(gitignore)의 ideaPath: 이 PC에 깔린 IntelliJ로 개발 (IDE를 새로 안 받아요)
 val local = Properties().apply {

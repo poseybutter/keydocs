@@ -41,6 +41,8 @@ data class Finding(
     val message: String = "", val docsUrl: String? = null, val fixes: List<Fix> = emptyList(),
 )
 data class CheckResult(val versions: List<String> = emptyList(), val findings: List<Finding> = emptyList(), val fixAll: List<Edit> = emptyList())
+data class ReadyFile(val path: String = "", val before: String = "", val after: String = "", val count: Int = 0)
+data class UpgradeResult(val markdown: String = "", val ready: List<ReadyFile> = emptyList())
 data class RuleOff(val path: String = "", val text: String = "")
 
 /**
@@ -63,6 +65,10 @@ class KeydocsEngine(private val project: Project) : Disposable {
 
     fun ruleOff(path: String, rule: String): CompletableFuture<RuleOff> =
         call("ruleOff", path, rule).thenApply { gson.fromJson(it, RuleOff::class.java) }
+
+    /** 버전 올리기 계획. scope: 이 폴더 페이지만 */
+    fun upgrade(lib: String, to: String, root: String, scope: String?): CompletableFuture<UpgradeResult> =
+        call("upgrade", lib, to, root, *listOfNotNull(scope).toTypedArray()).thenApply { gson.fromJson(it, UpgradeResult::class.java) }
 
     private fun call(method: String, vararg args: Any): CompletableFuture<JsonElement?> {
         val id = ids.incrementAndGet()
@@ -136,7 +142,8 @@ class KeydocsEngine(private val project: Project) : Disposable {
     private fun answer(op: String, path: String): Any? = when (op) {
         "read" -> readText(path)
         "dir" -> readDir(path)
-        "list" -> listFiles(path)
+        "list" -> listFiles(path, INDEXED)
+        "listAll" -> listFiles(path, CHECKED)
         else -> null
     }
 
@@ -160,6 +167,8 @@ class KeydocsEngine(private val project: Project) : Disposable {
         private val LOG = logger<KeydocsEngine>()
         private val WATCHED = Regex("""\.(?:html?|jsp|php|js)$|/(?:package\.json|package-lock\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|keydocs\.json)$""", RegexOption.IGNORE_CASE)
         private val INDEXED = Regex("""\.(?:html?|jsp|php|js)$""", RegexOption.IGNORE_CASE)
+        // vscode/src/check.ts의 EXT와 같게
+        private val CHECKED = Regex("""\.(?:[cm]?[jt]s|[jt]sx|scss|html?|vue|svelte|jsp|php)$""", RegexOption.IGNORE_CASE)
         // vscode/src/baseline.ts의 SKIP_DIRS · MAX_FILES와 같게
         private val SKIP_DIRS = setOf("node_modules", "dist", "build", "out", "coverage", "vendor", "target", "fixtures", "__fixtures__")
         private const val MAX_FILES = 30_000
@@ -185,7 +194,7 @@ class KeydocsEngine(private val project: Project) : Disposable {
             null
         }
 
-        private fun listFiles(root: String): List<String> {
+        private fun listFiles(root: String, wanted: Regex): List<String> {
             val out = mutableListOf<String>()
             try {
                 val top = Path.of(root)
@@ -196,7 +205,7 @@ class KeydocsEngine(private val project: Project) : Disposable {
                     }
 
                     override fun visitFile(file: Path, attrs: BasicFileAttributes): FileVisitResult {
-                        if (INDEXED.containsMatchIn(file.fileName.toString())) out += file.toString().replace('\\', '/')
+                        if (wanted.containsMatchIn(file.fileName.toString())) out += file.toString().replace('\\', '/')
                         return if (out.size >= MAX_FILES) FileVisitResult.TERMINATE else FileVisitResult.CONTINUE
                     }
 

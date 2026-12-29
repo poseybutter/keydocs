@@ -8,13 +8,14 @@
       <li>Checks React, Sass, jQuery, GSAP, Swiper and Lenis in JavaScript, TypeScript, JSX, TSX, HTML, JSP, PHP, Vue, Svelte and SCSS files</li>
       <li>Reads versions from <code>node_modules</code>, or from <code>&lt;script src&gt;</code> addresses and library files, so projects without npm work too</li>
       <li>Fixes one problem or every match in a file with Alt+Enter</li>
+      <li>Previews a library upgrade: what breaks, and what you can fix and ship before changing the version</li>
       <li>Searches options, snippets and shortcuts in a tool window and inserts them at the caret</li>
       <li>Shows the shortcut when you run an action with the mouse</li>
     </ul>
     <p>Every check runs on your computer. keydocs does not collect code or usage data.</p>
     <p><a href="https://keydocs.netlify.app/help/">Help</a> · <a href="https://keydocs.netlify.app/ko/help/">한국어 도움말</a> · <a href="https://github.com/poseybutter/keydocs/issues">Issues</a></p>
   ]]></description>
-  <change-notes><![CDATA[<p>First release: code check, quick fixes, library versions in the status bar, search tool window and shortcut tips.</p>]]></change-notes>
+  <change-notes><![CDATA[<p>0.2.0: preview a library upgrade, check scripts shared by pages with different library versions against every version, and new rules for jQuery 1.9 and 3.0, Sass 2, React 18 and Swiper 9.</p><p>0.1.0: code check, quick fixes, library versions in the status bar, search tool window and shortcut tips.</p>]]></change-notes>
 
   <depends>com.intellij.modules.platform</depends>
   <depends>com.intellij.modules.lang</depends>
@@ -34,6 +35,10 @@
   </applicationListeners>
 
   <actions>
+    <action id="keydocs.PreviewUpgrade" class="dev.keydocs.intellij.PreviewUpgradeAction" text="keydocs: Preview Upgrade...">
+      <add-to-group group-id="ToolsMenu" anchor="last"/>
+      <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
+    </action>
     <action id="keydocs.FixAll" class="dev.keydocs.intellij.FixAllAction" text="keydocs: Fix All in This File">
       <add-to-group group-id="ToolsMenu" anchor="last"/>
     </action>
