@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Library versions are detected without npm, from the `<script src>` addresses and library files each page loads. The status bar shows the versions in use
+- PHP files are checked, and JSP pages are checked against the versions they load
+- Versions are followed through JSP and PHP includes, so shared fragments such as headers and footers use the right version
+- Third-party library files are no longer checked
+
 ## 0.0.5
 
 - Item titles, notes and tips are now in English for Swiper, GSAP, Lenis, SCSS, JavaScript, jQuery, React, Emmet and editor shortcuts, in hover, completion, search and the sidebar

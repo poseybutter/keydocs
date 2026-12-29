@@ -256,6 +256,7 @@ describe("jQuery 메서드: 다른 객체의 같은 이름은 제외 (점검에�
     "list.select(digit);",
     "this.select(digit);",
     "globalEmitter.unbind();",
+    'uploader.bind("PostInit FilesAdded", fn);',
     "$box.load(listUrl);",
   ])("안 잡음: %s", (code) => expect(found(code)).toEqual([]));
 
@@ -266,6 +267,7 @@ describe("jQuery 메서드: 다른 객체의 같은 이름은 제외 (점검에�
     ["this.$el.change(onChange);", "jquery-event-shorthand"],
     ["parent.scroll(function () {});", "jquery-event-shorthand"],
     ["el.unbind('click');", "jquery-unbind"],
+    ["el.bind('click', fn);", "jquery-bind"],
     ["$(window).unbind();", "jquery-unbind"],
   ])("잡음: %s", (code, id) => expect(found(code)).toContain(id));
 });

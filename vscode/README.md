@@ -16,6 +16,8 @@ keydocs catches outdated APIs, options your library version doesn't have, and mo
 | `$(".menu").bind("click", openMenu)` | Deprecated since jQuery 3.0. Use `.on()` instead |
 | `autoplay: { delay: 3000 }` | The slider has no pause/play control (WCAG 2.2.2) |
 
+**No npm? No problem.** keydocs reads library versions from `<script src>` addresses and library files, page by page, so CDN, JSP and PHP projects are checked against the versions they really load.
+
 It checks jQuery, Swiper, GSAP, Lenis, React and Sass against official migration guides, type definitions and documentation. Without a source to back it up, nothing is reported.
 
 **Useful for reviewing AI-written code.** In [our benchmark](https://github.com/poseybutter/keydocs/tree/main/bench) of 90 AI-written files, 15 had content that moves on its own, and 10 of those had no way to pause it.
@@ -26,13 +28,13 @@ VS Code 1.74 or later, or Cursor. No account and no setup.
 
 ## Getting started
 
-1. Open a JavaScript, TypeScript, HTML, Vue, Svelte or SCSS file. Findings are highlighted as you type.
+1. Open a JavaScript, TypeScript, HTML, JSP, PHP, Vue, Svelte or SCSS file. Findings are highlighted as you type.
 2. Hover over a highlighted word to see the reason.
 3. Press **Ctrl+.** (Mac **⌘.**) to apply a quick fix when one is available.
 
 ## Features
 
-- **Version-aware checks**: warnings follow the library version your project actually uses
+- **Version-aware checks**: warnings follow the library version each page loads, shown in the status bar
 - **Quick fixes**: replace outdated names and typos with **Ctrl+.** (Mac **⌘.**)
 - **Accessibility check**: finds autoplay and looping motion without a pause control ([WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html))
 - **Search and insert**: press **Ctrl+Alt+/** (Mac **⌘⌥/**) and describe what you need, such as "gap" or "duplicate line"

@@ -70,7 +70,7 @@
     <h2>Requirements and installation</h2>
     <div class="cards">
       <div class="card"><h3>VS Code 1.74 or later</h3><p>Cursor works too. No account and no setup.</p></div>
-      <div class="card"><h3>Supported files</h3><p>JavaScript, TypeScript, JSX, HTML, Vue, Svelte and SCSS.</p></div>
+      <div class="card"><h3>Supported files</h3><p>JavaScript, TypeScript, JSX, HTML, JSP, PHP, Vue, Svelte and SCSS.</p></div>
     </div>
     <h3>Install and try it</h3>
     <ol class="steps">
@@ -101,7 +101,9 @@
     </table></div>
     <p>Highlighting uses yellow for warnings and blue for information. Findings come from official migration guides, type definitions and documentation. When there is no such basis, nothing is reported.</p>
     <h3>Which version is checked</h3>
-    <p>The extension reads the installed version from <code>node_modules</code>. Without it, it uses <code>baseline</code> from <code>keydocs.json</code> or your settings. Official Swiper 6 to 14 option types are built in, so unknown options are caught without <code>node_modules</code>.</p>
+    <p>The extension reads the installed version from <code>node_modules</code>. Without npm, it looks at the <code>&lt;script src&gt;</code> addresses and library files each page loads, and uses <code>baseline</code> from <code>keydocs.json</code> or your settings when nothing is found. The status bar shows the versions in use.</p>
+    <p>In a large project the first scan can take a few seconds.</p>
+    <p> Official Swiper 6 to 14 option types are built in, so unknown options are caught without <code>node_modules</code>.</p>
     <h3>Quick fixes</h3>
     <p>Where the replacement is unambiguous, press <code>Ctrl+.</code> (Mac <code>⌘.</code>).</p>
     <img src="img/en-quickfix.png" alt="Quick Fix menu offering to replace bind with on">
@@ -225,8 +227,7 @@ node vscode/dist-cli/keydocs.cjs check path/to/project</code></pre>
     <div class="table"><table>
       <thead><tr><th>Problem</th><th>What to check</th></tr></thead>
       <tbody>
-        <tr><td>Nothing is highlighted in <code>.jsp</code> or <code>.php</code></td><td>The extension does not check these file types. Use the CLI or the Claude Code plugin.</td></tr>
-        <tr><td>Version options are not reported</td><td>No version was detected. Add <code>baseline</code> to <code>keydocs.json</code>.</td></tr>
+        <tr><td>Version options are not reported</td><td>No version is shown in the status bar, so none was detected. Add <code>baseline</code> to <code>keydocs.json</code>.</td></tr>
         <tr><td>A pause button exists but motion is still reported</td><td>The control is probably in another file. Turn the rule off for that project: <code>"a11y-motion-stop": "off"</code>.</td></tr>
         <tr><td>Wrong language</td><td>Set <code>keydocs.language</code>. Command names follow the VS Code display language.</td></tr>
         <tr><td>A finding looks wrong</td><td><a href="https://github.com/poseybutter/keydocs/issues">Report it</a> with a short code sample and the library version.</td></tr>

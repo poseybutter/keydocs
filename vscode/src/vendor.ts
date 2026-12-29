@@ -3,6 +3,7 @@
 // 근거는 파일 이름 · 라이브러리 자체 주석 · 주소에 적힌 숫자뿐 (추측 금지). vscode · Node 없이 글자만 다뤄요 (vitest)
 import type { Library } from "../../src/types/item";
 import { compareVersions } from "../../src/lib/version";
+import { includePaths } from "./include";
 
 /** 주석 · 이름으로 버전을 알 수 있는 라이브러리 (React · Sass는 파일로 넣어 쓰는 경우가 드물어서 제외) */
 export type VendorLib = Extract<Library, "jquery" | "gsap" | "swiper" | "lenis">;
@@ -214,27 +215,33 @@ export type ProjectVersions = {
   resolveSrc(src: string): Found | undefined;
   /**
    * 파일 하나의 기준 버전. 앞에서 찾으면 그걸로:
-   * 마크업은 자기 <script> / 스크립트는 그 파일을 불러오는 페이지들(가장 낮은 쪽) → 가장 가까운 상위 폴더의 라이브러리 파일 → 프로젝트 기본값
+   * 마크업은 자기 <script> → 끼워 넣은 파일의 <script> → 자기를 끼워 넣는 페이지(liveSrcs: 저장 전 편집 중인 글자의 주소) / 스크립트는 그 파일을 불러오는 페이지들(가장 낮은 쪽) → 가장 가까운 상위 폴더(페이지들이 많이 쓰는 버전 → 라이브러리 파일) → 프로젝트 기본값
    */
-  versionsOf(path: string): Partial<Record<VendorLib, string>>;
+  versionsOf(path: string, liveSrcs?: string[]): Partial<Record<VendorLib, string>>;
 };
 
 const keyOf = (path: string) => "/" + path.replace(/\\/g, "/").toLowerCase();
 
 /**
  * 버전 계산에 필요한 것만 뽑은 프로젝트 색인 (JSON으로 저장 가능 → 에이전트 훅이 파일 고칠 때마다 프로젝트 전체를 다시 안 읽게).
- * pages: 마크업 경로 → <script src> 주소들 · scripts: 스크립트 파일 경로 · vendors: 라이브러리 파일 → 버전
+ * pages: 마크업 경로 → <script src> 주소들 · includes: 마크업 경로 → 끼워 넣는 파일들 · scripts: 스크립트 파일 경로 · vendors: 라이브러리 파일 → 버전
  */
-export type ProjectIndex = { pages: [string, string[]][]; scripts: string[]; vendors: [string, Found | null][]; roots: string[] };
+export type ProjectIndex = { pages: [string, string[]][]; scripts: string[]; vendors: [string, Found | null][]; roots: string[]; includes?: [string, string[]][] };
 
 export function indexOf(input: VersionInput): ProjectIndex {
   const pages: [string, string[]][] = [];
+  const includes: [string, string[]][] = [];
   const scripts: string[] = [];
   for (const [path, text] of input.texts) {
-    if (input.isMarkup(path)) pages.push([path, scriptSrcs(text)]);
-    else scripts.push(path);
+    if (!input.isMarkup(path)) {
+      scripts.push(path);
+      continue;
+    }
+    pages.push([path, scriptSrcs(text)]);
+    const paths = includePaths(text);
+    if (paths.length) includes.push([path, paths]);
   }
-  return { pages, scripts, vendors: [...input.vendors].map(([p, f]) => [p, f ?? null]), roots: input.roots ?? [] };
+  return { pages, includes, scripts, vendors: [...input.vendors].map(([p, f]) => [p, f ?? null]), roots: input.roots ?? [] };
 }
 
 /**
@@ -271,6 +278,14 @@ export function versionsFromIndex(ix: ProjectIndex): ProjectVersions {
     return resolved.get(src);
   };
 
+  /** 주소 → 가리키는 스크립트 파일. 페이지마다 같은 주소가 반복돼서 한 번만 찾아요 */
+  const targets = new Map<string, string[]>();
+  const targetsOf = (src: string) => {
+    let hits = targets.get(src);
+    if (!hits) targets.set(src, (hits = hitsByTail(src, fileKeys)));
+    return hits;
+  };
+
   const evidence: Evidence[] = [];
   const pageOwn = new Map<string, Found[]>();
   const consumers = new Map<string, string[]>();
@@ -282,7 +297,11 @@ export function versionsFromIndex(ix: ProjectIndex): ProjectVersions {
         own.push(found);
         evidence.push({ ...found, via: "script", source: src });
       }
-      for (const hit of hitsByTail(src, fileKeys)) consumers.set(hit, [...(consumers.get(hit) ?? []), path]);
+      for (const hit of targetsOf(src)) {
+        const pagesOf = consumers.get(hit);
+        if (pagesOf) pagesOf.push(path);
+        else consumers.set(hit, [path]);
+      }
     }
     pageOwn.set(path, own);
   }
@@ -301,22 +320,93 @@ export function versionsFromIndex(ix: ProjectIndex): ProjectVersions {
     if (!found) continue;
     for (let d = dirOf(keyOf(path)); !isRootOrAbove(d); d = dirOf(d)) underDir.set(d, [...(underDir.get(d) ?? []), found]);
   }
-  /** 가장 가까운 상위 폴더에 있는 라이브러리 (crosseditor/js/a.js → crosseditor/lib/jquery-1.7.2) */
-  const nearest = (path: string): Found[] => {
+  // 폴더 → 그 아래 페이지들이 불러오는 버전 (라이브러리마다 버전 → 페이지 수)
+  const loadedUnder = new Map<string, Map<VendorLib, Map<string, number>>>();
+  for (const [path, own] of pageOwn) {
+    for (let d = dirOf(keyOf(path)); own.length && !isRootOrAbove(d); d = dirOf(d)) {
+      const libs = loadedUnder.get(d) ?? new Map<VendorLib, Map<string, number>>();
+      loadedUnder.set(d, libs);
+      for (const { lib, version } of own) {
+        const count = libs.get(lib) ?? new Map<string, number>();
+        libs.set(lib, count.set(version, (count.get(version) ?? 0) + 1));
+      }
+    }
+  }
+  /** 많이 쓰는 버전, 같으면 낮은 쪽 */
+  const mostUsed = (count: Map<string, number>) =>
+    [...count].reduce((x, y) => (y[1] > x[1] || (y[1] === x[1] && compareVersions(y[0], x[0]) < 0) ? y : x))[0];
+
+  /** 스크립트: 가장 가까운 상위 폴더에 있는 라이브러리 파일 (crosseditor/js/a.js → crosseditor/lib/jquery-1.7.2) */
+  const nearestFiles = (path: string): Partial<Record<VendorLib, string>> => {
     for (let d = dirOf(keyOf(path)); !isRootOrAbove(d); d = dirOf(d)) {
       const hit = underDir.get(d);
-      if (hit) return hit;
+      if (hit) return asMap(hit);
     }
-    return [];
+    return {};
+  };
+
+  /**
+   * <script>가 없는 조각 페이지: 라이브러리마다 가장 가까운 상위 폴더에서, 그 아래 페이지들이 실제로 불러오는 버전 → 없으면 라이브러리 파일.
+   * (파일만 보면 공통 폴더에 같이 있는 외부 에디터의 jQuery 1.7을 집어요)
+   */
+  const nearestPages = (path: string): Partial<Record<VendorLib, string>> => {
+    const out: Partial<Record<VendorLib, string>> = {};
+    for (let d = dirOf(keyOf(path)); !isRootOrAbove(d); d = dirOf(d)) {
+      const files = asMap(underDir.get(d) ?? []) as Partial<Record<VendorLib, string>>;
+      const loaded = loadedUnder.get(d);
+      for (const lib of VENDOR_LIBS) {
+        const count = loaded?.get(lib);
+        out[lib] ??= count ? mostUsed(count) : files[lib];
+      }
+    }
+    return Object.fromEntries(Object.entries(out).filter(([, v]) => v));
+  };
+
+  // 끼워 넣기: 페이지 → 조각들, 조각 → 끼워 넣는 페이지들. 같은 이름(inc/footer.jsp)이 여러 폴더에 있으면 가장 가까운 것
+  const pageKeys = [...pages.keys()].map((path) => ({ path, key: keyOf(path) }));
+  const sharedDirs = (x: string, y: string) => {
+    const [p, q] = [keyOf(x).split("/"), keyOf(y).split("/")];
+    let i = 0;
+    while (i < p.length && p[i] === q[i]) i++;
+    return i;
+  };
+  const parts = new Map<string, string[]>();
+  const includers = new Map<string, string[]>();
+  for (const [path, targets] of ix.includes ?? []) {
+    for (const target of targets) {
+      // 같은 폴더의 "footer.jsp"도 있어서 폴더 이름을 하나 붙여요
+      const tail = target.includes("/") ? target : `${dirOf(keyOf(path)).split("/").pop()}/${target}`;
+      const hits = hitsByTail(tail, pageKeys).filter((h) => h !== path);
+      if (!hits.length) continue;
+      const hit = hits.reduce((x, y) => (sharedDirs(path, y) > sharedDirs(path, x) ? y : x));
+      parts.set(path, [...(parts.get(path) ?? []), hit]);
+      includers.set(hit, [...(includers.get(hit) ?? []), path]);
+    }
+  }
+  /** 페이지가 실제로 갖게 되는 것: 자기 <script> + 끼워 넣은 조각들의 <script> (안에서 또 끼워 넣은 것까지) */
+  const loadedBy = (path: string, seen = new Set<string>()): Found[] => {
+    if (seen.has(path)) return [];
+    seen.add(path);
+    return [...(pageOwn.get(path) ?? []), ...(parts.get(path) ?? []).flatMap((p) => loadedBy(p, seen))];
+  };
+  /** 조각을 끼워 넣는 페이지들이 가진 것 (조각이 또 조각 안에 있으면 위로) */
+  const loadedAround = (path: string, seen = new Set<string>()): Found[] => {
+    if (seen.has(path)) return [];
+    seen.add(path);
+    return (includers.get(path) ?? []).flatMap((p) => [...loadedBy(p), ...loadedAround(p, seen)]);
   };
 
   return {
     fallback,
     resolveSrc,
-    versionsOf(path) {
-      const own = pages.has(path) ? (pageOwn.get(path) ?? []) : (consumers.get(path) ?? []).flatMap((p) => pageOwn.get(p) ?? []);
-      // 라이브러리마다 따로: 페이지에서 찾은 것 > 가까운 폴더 > 기본값
-      return { ...base, ...asMap(nearest(path)), ...asMap(own) };
+    versionsOf(path, liveSrcs) {
+      const isPage = !!liveSrcs || pages.has(path);
+      const users = isPage ? [] : (consumers.get(path) ?? []);
+      const own = isPage ? (liveSrcs ? liveSrcs.flatMap((src) => resolveSrc(src) ?? []) : (pageOwn.get(path) ?? [])) : users.flatMap((p) => pageOwn.get(p) ?? []);
+      const inside = isPage ? (parts.get(path) ?? []).flatMap((p) => loadedBy(p)) : users.flatMap((p) => loadedBy(p));
+      const around = (isPage ? [path] : users).flatMap((p) => loadedAround(p));
+      // 뒤에 오는 것이 우선 (라이브러리마다 따로)
+      return { ...base, ...(isPage ? nearestPages(path) : nearestFiles(path)), ...asMap(around), ...asMap(inside), ...asMap(own) };
     },
   };
 }

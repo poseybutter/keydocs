@@ -27,7 +27,9 @@
     "onLanguage:html",
     "onLanguage:vue",
     "onLanguage:svelte",
-    "onLanguage:scss"
+    "onLanguage:scss",
+    "onLanguage:php",
+    "onLanguage:jsp"
   ],
   "contributes": {
     "commands": [

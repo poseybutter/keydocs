@@ -9,6 +9,7 @@ import type { TypedLib, TypeKeys } from "./types";
 import type { TypeNote } from "./builtin";
 import { LEGACY_EN } from "../../src/data/legacy-en";
 import { isEnglish, tr } from "./messages";
+import { shownVersion } from "./vendor";
 
 export type Severity = "warning" | "info";
 export type Fix = { title: string; text: string };
@@ -214,7 +215,7 @@ function versionFinding(e: OptionEntry, key: KeyAt, lib: Library, installed: str
     end: key.end,
     severity: "warning",
     code: "version",
-    message: tr(`설치된 ${LIB_LABEL[lib]} ${installed}에 없는 옵션 (${since}부터)`, `Not available in the installed ${LIB_LABEL[lib]} ${installed} (added in ${since})`),
+    message: tr(`${LIB_LABEL[lib]} ${shownVersion(installed)}에 없는 옵션 (${since}부터)`, `Not available in ${LIB_LABEL[lib]} ${shownVersion(installed)} (added in ${since})`),
     docsUrl: e.item.docsUrl,
   };
 }

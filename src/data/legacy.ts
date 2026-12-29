@@ -386,8 +386,9 @@ export const legacyRules: LegacyRule[] = [
     library: "jquery",
     status: "deprecated",
     since: "3.0",
-    // 이벤트 이름 문자열이 오는 것만 (함수의 .bind(this)와 구분)
+    // 이벤트 이름 문자열이 오는 것만 (함수의 .bind(this)와 구분). 대문자로 시작하는 이벤트(PostInit)는 업로드 도구 같은 다른 객체라 jQuery 객체일 때만
     find: { code: /\.(?<hit>bind)\(\s*(?=["'`])/ },
+    test: (m, text) => !/^["'`][A-Z]/.test(text.slice(m.index! + m[0].length)) || onJquery(text, m.index!),
     message: ".bind() 대신 .on()",
     fix: "on",
     docsUrl: jq("bind"),

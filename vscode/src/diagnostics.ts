@@ -1,27 +1,32 @@
 // AI 코드 검사를 VS Code 화면에: 밑줄(진단) · 빠른 수정. 판단은 lint.ts, 설치 버전 · .d.ts 읽기는 project.ts, 설정은 config.ts
 import * as vscode from "vscode";
 import type { Library } from "../../src/types/item";
-import { applyRules, baselineVersions, findConfig, mergeConfig, parseConfig, type KeydocsConfig, type LoadedConfig } from "./config";
-import { a11yFindings } from "./a11y";
+import { analyze, langOf, type FileKind } from "./check";
+import { findConfig, mergeConfig, parseConfig, type KeydocsConfig, type LoadedConfig } from "./config";
 import { includedTexts } from "./include";
 import { tr } from "./messages";
-import { withBuiltinTypes } from "./builtin";
-import { lint, markupFindings, scriptOnly, type Finding, type LintLang } from "./lint";
+import { LIB_LABEL, type Finding } from "./lint";
+import { PageVersions } from "./pageVersions";
 import { installedVersions as installedIn, loadProject, type Project, type ProjectFs } from "./project";
+import { isExternalCode, isLibraryFile, scriptSrcs, shownVersion, VENDOR_LIBS, type VendorLib } from "./vendor";
 
 const DEBOUNCE_MS = 500;
 
-const LANG: Record<string, LintLang> = {
-  javascript: "js",
-  typescript: "js",
-  javascriptreact: "jsx",
-  typescriptreact: "jsx",
-  html: "js",
-  vue: "js",
-  svelte: "js",
-  scss: "scss",
+/** 확장자로 못 정할 때(저장 전 새 파일 · 다른 확장자) 언어로 */
+const BY_LANGUAGE: Record<string, FileKind> = {
+  javascript: { lang: "js" },
+  typescript: { lang: "js" },
+  javascriptreact: { lang: "jsx" },
+  typescriptreact: { lang: "jsx" },
+  html: { lang: "js", markup: true },
+  vue: { lang: "js", markup: true },
+  svelte: { lang: "js", markup: true },
+  scss: { lang: "scss" },
 };
-const MARKUP = new Set(["html", "vue", "svelte"]);
+/** 확장자가 먼저: PHP나 JSP 확장이 깔린 VS Code는 언어 이름이 html이 아님 */
+const kindOf = (doc: vscode.TextDocument): FileKind | undefined => langOf(doc.uri.path) ?? BY_LANGUAGE[doc.languageId];
+/** 자동완성 · Hover · 빠른 수정을 언어와 상관없이 켜는 파일 */
+export const SERVER_PAGES: vscode.DocumentFilter = { pattern: "**/*.{jsp,php}" };
 
 /** VS Code 파일 시스템(원격 · 가상 폴더 포함)으로 읽기 */
 export const vsFs: ProjectFs<vscode.Uri> = {
@@ -103,6 +108,9 @@ function warnConfig(cfg: LoadedConfig<vscode.Uri>) {
 
 const enabled = () => vscode.workspace.getConfiguration("keydocs").get<boolean>("lint.enable", true);
 
+/** 페이지에서 찾아 검사에 쓴 버전 (node_modules에서 찾은 건 빼고: 이미 아는 것) */
+type PageLibs = Partial<Record<VendorLib, string>>;
+
 type Stored = { range: vscode.Range; code: string; finding: Finding };
 
 export function registerLint(context: vscode.ExtensionContext) {
@@ -110,6 +118,31 @@ export function registerLint(context: vscode.ExtensionContext) {
   /** 빠른 수정용: 문서 → 진단 자리 · 수정 (VS Code가 넘겨주는 진단은 복사본이라 자리로 찾아요) */
   const stored = new Map<string, Stored[]>();
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
+  const pageVersions = new PageVersions(vsFs, () => rerunAll());
+
+  /** 상태 표시줄: 지금 파일을 어느 버전 기준으로 검사하는지 (npm 없는 프로젝트에서만) */
+  const status = vscode.window.createStatusBarItem("keydocs.versions", vscode.StatusBarAlignment.Right, 50);
+  status.name = "keydocs";
+  status.command = "keydocs.syncConfig";
+  const pageLibs = new Map<string, PageLibs>();
+  function showStatus() {
+    const doc = vscode.window.activeTextEditor?.document;
+    const libs = (doc && pageLibs.get(doc.uri.toString())) || {};
+    const names = VENDOR_LIBS.flatMap((lib) => (libs[lib] ? [`${LIB_LABEL[lib]} ${shownVersion(libs[lib])}`] : []));
+    const building = !!doc && pageVersions.isBuilding(doc.uri);
+    if (!names.length && !building) return status.hide();
+    if (building) {
+      status.text = "$(sync~spin) keydocs";
+      status.tooltip = tr("keydocs: 프로젝트에서 라이브러리 버전 찾는 중", "keydocs: detecting library versions in this project");
+      return status.show();
+    }
+    status.text = names.join(" · ");
+    status.tooltip = tr(
+      "keydocs가 이 파일을 검사하는 버전 (<script src> · 라이브러리 파일에서 찾음). 누르면 keydocs.json에 맞추기",
+      "Versions keydocs checks this file against (found in <script src> and library files). Click to sync keydocs.json"
+    );
+    status.show();
+  }
 
   /** 물결 밑줄은 가늘어서 잘 안 보여요 (특히 정보 = 파랑) → 지적한 글자에 옅은 배경색. 설정 keydocs.highlight로 끔 */
   const tint = (dark: string, light: string) =>
@@ -131,33 +164,39 @@ export function registerLint(context: vscode.ExtensionContext) {
   }
   const paintDoc = (doc: vscode.TextDocument) => vscode.window.visibleTextEditors.filter((e) => e.document === doc).forEach(paint);
 
+  function clear(doc: vscode.TextDocument) {
+    collection.delete(doc.uri);
+    stored.delete(doc.uri.toString());
+    pageLibs.delete(doc.uri.toString());
+    paintDoc(doc);
+    showStatus();
+  }
+
   async function run(doc: vscode.TextDocument) {
-    const lang = LANG[doc.languageId];
+    const kind = kindOf(doc);
     const key = doc.uri.toString();
-    if (!lang || !enabled()) {
-      collection.delete(doc.uri);
-      stored.delete(key);
-      paintDoc(doc);
-      return;
-    }
+    const path = doc.uri.path;
+    // 복사해 넣은 라이브러리 원본은 팀 코드가 아니라서 검사 안 함 (CLI와 같음)
+    if (!kind || !enabled() || isLibraryFile(path) || isExternalCode(doc.getText())) return clear(doc);
     const version = doc.version;
-    const [project, fileConfig, included] = await Promise.all([
+    const pending = kind.lang === "scss" ? undefined : pageVersions.of(doc.uri);
+    showStatus();
+    const [project, fileConfig, pages, included] = await Promise.all([
       projectOf(doc),
       fileConfigOf(doc),
+      pending,
       doc.isUntitled ? [] : includedTexts(vsFs, vscode.Uri.joinPath(doc.uri, ".."), doc.getText()),
     ]);
     // 읽는 사이 글자가 바뀌었으면 다음 차례에 맡겨요
-    if (doc.version !== version || doc.isClosed) return;
+    if (doc.version !== version || doc.isClosed) return showStatus();
     if (fileConfig) warnConfig(fileConfig);
     const config = fileConfig ? mergeConfig(editorConfig(), fileConfig) : editorConfig();
-    const raw = doc.getText();
-    const text = MARKUP.has(doc.languageId) ? scriptOnly(raw) : raw;
-    // 기준 버전은 맨 아래: node_modules에서 찾은 버전이 우선
-    const installed = { ...baselineVersions(config.baseline), ...project.installed };
-    const found = lint(text, withBuiltinTypes({ lang, ...project, installed }));
-    if (MARKUP.has(doc.languageId)) found.push(...markupFindings(raw, { lang, installed }));
-    if (lang !== "scss") found.push(...a11yFindings(raw, text, included));
-    const findings = applyRules(found, config.rules);
+    const text = doc.getText();
+    // 편집 중인 페이지는 저장 전 글자의 <script>로. 우선순위: node_modules > 페이지 > keydocs.json · 설정 (analyze에서)
+    const byPage: PageLibs = pages?.versionsOf(path, kind.markup ? scriptSrcs(text) : undefined) ?? {};
+    const installed = { ...byPage, ...project.installed };
+    const findings = analyze(text, kind, { ...project, installed }, { resolveSrc: pages?.resolveSrc, config, included, ownBaselineOnly: true });
+    pageLibs.set(key, Object.fromEntries(Object.entries(byPage).filter(([lib]) => !project.installed?.[lib as VendorLib])));
     const list: Stored[] = [];
     const diags = findings.map((f) => {
       const range = new vscode.Range(doc.positionAt(f.start), doc.positionAt(f.end));
@@ -176,6 +215,7 @@ export function registerLint(context: vscode.ExtensionContext) {
     collection.set(doc.uri, diags);
     stored.set(key, list);
     paintDoc(doc);
+    showStatus();
   }
 
   function schedule(doc: vscode.TextDocument, delay = DEBOUNCE_MS) {
@@ -228,6 +268,9 @@ export function registerLint(context: vscode.ExtensionContext) {
     collection,
     highlights.warning,
     highlights.info,
+    pageVersions,
+    status,
+    vscode.window.onDidChangeActiveTextEditor(showStatus),
     vscode.window.onDidChangeVisibleTextEditors((editors) => editors.forEach(paint)),
     watcher,
     watcher.onDidChange(clearProjects),
@@ -238,7 +281,7 @@ export function registerLint(context: vscode.ExtensionContext) {
     configWatcher.onDidCreate(clearConfigs),
     configWatcher.onDidDelete(clearConfigs),
     vscode.languages.registerCodeActionsProvider(
-      Object.keys(LANG).map((language) => ({ language })),
+      [...Object.keys(BY_LANGUAGE).map((language) => ({ language })), SERVER_PAGES],
       actions,
       { providedCodeActionKinds: [vscode.CodeActionKind.QuickFix] }
     ),
@@ -248,6 +291,7 @@ export function registerLint(context: vscode.ExtensionContext) {
       clearTimeout(timers.get(d.uri.toString()));
       collection.delete(d.uri);
       stored.delete(d.uri.toString());
+      pageLibs.delete(d.uri.toString());
     }),
     vscode.workspace.onDidChangeConfiguration((e) => {
       if (["keydocs.language", "keydocs.lint.enable", "keydocs.highlight", "keydocs.baseline", "keydocs.rules"].some((k) => e.affectsConfiguration(k))) rerunAll();

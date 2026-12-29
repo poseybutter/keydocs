@@ -15,7 +15,7 @@ import { versionLabel } from "../../src/lib/version";
 import { entryDetail, entryDocs, entrySnippet, itemTitle, objectStops, prefixSnippets } from "./complete";
 import { optionAt, optionCompletions } from "./options";
 import { openBrackets } from "./context";
-import { installedVersions, registerLint } from "./diagnostics";
+import { installedVersions, registerLint, SERVER_PAGES } from "./diagnostics";
 import { cursorOptions, fileCategories } from "./editorContext";
 import { itemAtCursor } from "./cursorItem";
 import type { EditorContext } from "../../src/lib/host";
@@ -50,11 +50,13 @@ async function run(editor: vscode.TextEditor | undefined, pick: Pick) {
 const LANGUAGES = ["javascript", "typescript", "javascriptreact", "typescriptreact", "html", "vue", "svelte", "scss"];
 /** HTML 글자의 따옴표(it's)가 문자열로 읽히지 않게 이 파일들은 마지막 <script부터 읽어요 */
 const SCRIPT_IN_MARKUP = new Set(["html", "vue", "svelte"]);
+const isMarkup = (doc: vscode.TextDocument) => SCRIPT_IN_MARKUP.has(doc.languageId) || /\.(?:jsp|php)$/i.test(doc.uri.path);
+const SELECTOR: vscode.DocumentSelector = [...LANGUAGES.map((language) => ({ language })), SERVER_PAGES];
 
 /** 커서 앞 스크립트 글자. 마크업 파일에서 <script> 밖이면 undefined */
 function textBefore(doc: vscode.TextDocument, pos: vscode.Position): string | undefined {
   const text = doc.getText(new vscode.Range(new vscode.Position(0, 0), pos));
-  if (!SCRIPT_IN_MARKUP.has(doc.languageId)) return text;
+  if (!isMarkup(doc)) return text;
   const at = text.lastIndexOf("<script");
   if (at < 0) return undefined;
   const script = text.slice(text.indexOf(">", at) + 1);
@@ -236,8 +238,8 @@ export function activate(context: vscode.ExtensionContext) {
     },
   });
   context.subscriptions.push(
-    vscode.languages.registerCompletionItemProvider(LANGUAGES, completionProvider),
-    vscode.languages.registerHoverProvider(LANGUAGES, hoverProvider),
+    vscode.languages.registerCompletionItemProvider(SELECTOR, completionProvider),
+    vscode.languages.registerHoverProvider(SELECTOR, hoverProvider),
     vscode.commands.registerCommand(SUGGEST_OPTIONS, suggestOptions),
     // package.json이 바뀌면 설치 버전 다시 읽기
     pkgWatcher,

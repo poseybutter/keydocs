@@ -5,42 +5,28 @@ import { langOf } from "./check";
 import { CONFIG_FILE, parseConfigText, type Baseline } from "./config";
 import { installedVersions, type ProjectFs } from "./project";
 import { projectLibs, type LibInfo } from "./session";
-import { indexOf, isThirdParty, isVendorCandidate, shownVersion, vendorDirsOf, versionFromBanner, versionFromName, type Found } from "./vendor";
+import { indexFiles } from "./scan";
+import { isVendorCandidate, shownVersion } from "./vendor";
 
 /** 안 들어가는 폴더 (cli.ts의 SKIP_DIRS와 같은 목록). 점(.)으로 시작하는 폴더도 */
 export const SKIP_DIRS = new Set(["node_modules", "dist", "build", "out", "coverage", "vendor", "target", "fixtures", "__fixtures__"]);
-const MAX_CHARS = 1_000_000;
 /** 훑는 파일 수 상한 (아주 큰 폴더에서 멈추지 않게) */
-const MAX_FILES = 30_000;
+export const MAX_FILES = 30_000;
 
 /** 프로젝트를 훑어 라이브러리 버전 찾기. path는 D → "/"로 나뉜 경로 글자 */
 export async function detectLibs<D>(fs: ProjectFs<D>, root: D, path: (at: D) => string): Promise<LibInfo[]> {
-  const texts = new Map<string, string>();
-  const vendors = new Map<string, Found | undefined>();
-  let count = 0;
+  const files = new Map<string, D>();
   const walk = async (dir: D) => {
     for (const [name, isDir] of (await fs.readDir(dir)) ?? []) {
-      if (count >= MAX_FILES) return;
+      if (files.size >= MAX_FILES) return;
       const at = fs.join(dir, name);
-      if (isDir) {
-        if (!SKIP_DIRS.has(name) && !name.startsWith(".")) await walk(at);
-        continue;
-      }
-      const vendor = isVendorCandidate(name);
-      if (!vendor && !langOf(name)) continue;
-      count++;
-      const p = path(at);
-      const text = await fs.readText(at);
-      if (vendor) vendors.set(p, versionFromName(p) ?? (text === undefined ? undefined : versionFromBanner(text)));
-      if (text !== undefined && text.length <= MAX_CHARS && langOf(name)) texts.set(p, text);
+      if (!isDir) {
+        if (isVendorCandidate(name) || langOf(name)) files.set(path(at), at);
+      } else if (!SKIP_DIRS.has(name) && !name.startsWith(".")) await walk(at);
     }
   };
   await walk(root);
-  const vendorDirs = vendorDirsOf(vendors.keys());
-  for (const [file, text] of texts) {
-    if (isThirdParty(file, text, !!langOf(file)?.markup, vendorDirs)) texts.delete(file);
-  }
-  const index = indexOf({ texts, isMarkup: (p) => !!langOf(p)?.markup, vendors, roots: [path(root)] });
+  const index = await indexFiles([...files.keys()], (p) => fs.readText(files.get(p)!), [path(root)]);
   // node_modules는 프로젝트 폴더에 package.json이 있을 때만 (바깥 폴더의 것을 잘못 읽지 않게)
   const npm = (await fs.readText(fs.join(root, "package.json"))) !== undefined;
   return projectLibs(index, npm ? await installedVersions(fs, root) : {});

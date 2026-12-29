@@ -70,7 +70,7 @@
     <h2>요구사항과 설치</h2>
     <div class="cards">
       <div class="card"><h3>VS Code 1.74 이상</h3><p>Cursor에서도 사용. 계정 · 초기 설정 없음</p></div>
-      <div class="card"><h3>검사하는 파일</h3><p>JavaScript · TypeScript · JSX · HTML · Vue · Svelte · SCSS</p></div>
+      <div class="card"><h3>검사하는 파일</h3><p>JavaScript · TypeScript · JSX · HTML · JSP · PHP · Vue · Svelte · SCSS</p></div>
     </div>
     <h3>설치하고 써 보기</h3>
     <ol class="steps">
@@ -101,7 +101,7 @@
     </table></div>
     <p>경고는 노랑, 정보는 파랑 배경. 근거는 공식 마이그레이션 가이드 · 타입 정의 · 문서뿐이고, 근거가 없으면 표시하지 않음</p>
     <h3>기준이 되는 버전</h3>
-    <p><code>node_modules</code>에 설치된 버전 우선. 없으면 <code>keydocs.json</code>이나 설정의 <code>baseline</code>. Swiper 6~14 공식 타입이 내장돼 <code>node_modules</code> 없이도 없는 옵션 검사</p>
+    <p><code>node_modules</code>에 설치된 버전 우선. npm이 없으면 페이지마다 불러오는 <code>&lt;script src&gt;</code> 주소와 라이브러리 파일에서 찾고, 못 찾으면 <code>keydocs.json</code>이나 설정의 <code>baseline</code>. 지금 기준 버전은 상태 표시줄에 표시. 큰 프로젝트는 처음 한 번 몇 초 걸릴 수 있음. Swiper 6~14 공식 타입이 내장돼 <code>node_modules</code> 없이도 없는 옵션 검사</p>
     <h3>빠른 수정</h3>
     <p>바꿀 글자가 확실한 항목은 <code>Ctrl+.</code> (Mac <code>⌘.</code>)</p>
 
@@ -227,8 +227,7 @@ node vscode/dist-cli/keydocs.cjs check 프로젝트경로</code></pre>
     <div class="table"><table>
       <thead><tr><th>증상</th><th>확인할 것</th></tr></thead>
       <tbody>
-        <tr><td><code>.jsp</code> · <code>.php</code>에 표시가 안 됨</td><td>확장은 이 파일 형식을 검사하지 않음. CLI나 Claude Code 플러그인 사용</td></tr>
-        <tr><td>버전 관련 지적이 없음</td><td>버전을 찾지 못한 상태. <code>keydocs.json</code>에 <code>baseline</code> 추가</td></tr>
+        <tr><td>버전 관련 지적이 없음</td><td>상태 표시줄에 버전이 없으면 찾지 못한 상태. <code>keydocs.json</code>에 <code>baseline</code> 추가</td></tr>
         <tr><td>정지 버튼이 있는데 지적됨</td><td>버튼이 다른 파일에 있을 가능성. 해당 프로젝트에서 <code>"a11y-motion-stop": "off"</code></td></tr>
         <tr><td>언어가 다르게 나옴</td><td><code>keydocs.language</code> 지정. 명령 이름은 VS Code 표시 언어를 따름</td></tr>
         <tr><td>지적이 틀린 것 같음</td><td>짧은 코드와 라이브러리 버전을 적어 <a href="https://github.com/poseybutter/keydocs/issues">이슈 등록</a></td></tr>

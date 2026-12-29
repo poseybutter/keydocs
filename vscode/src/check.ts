@@ -5,6 +5,7 @@ import { compareVersions, parseRange } from "../../src/lib/version";
 import { a11yFindings } from "./a11y";
 import { withBuiltinTypes } from "./builtin";
 import { applyRules, baselineVersions, type KeydocsConfig } from "./config";
+import { tr } from "./messages";
 import { LIB_LABEL, lint, markupFindings, scriptOnly, type Finding, type LintLang } from "./lint";
 import type { Project } from "./project";
 import { scriptSrcsAt, shownVersion, VENDOR_LIBS, type Detected, type Found, type VendorLib } from "./vendor";
@@ -90,37 +91,40 @@ export type CheckOptions = {
   config?: KeydocsConfig;
   /** include한 파일들의 글자 (include.ts): 정지 버튼이 거기 있으면 인정 */
   included?: string[];
+  /** 낮은 버전 알림을 사용자가 baseline을 정했을 때만 (에디터: 옛 버전 프로젝트의 모든 페이지가 칠해지지 않게) */
+  ownBaselineOnly?: boolean;
 };
 
+export type FileKind = { lang: LintLang; markup?: boolean };
+
 /** <script src>로 기준보다 낮은 버전을 불러오는 곳 (AI가 학습 시점 버전을 CDN으로 끌어오는 경우) */
-function behindFindings(text: string, resolveSrc: (src: string) => Found | undefined, config: KeydocsConfig | undefined): Finding[] {
+function behindFindings(text: string, resolveSrc: (src: string) => Found | undefined, config: KeydocsConfig | undefined, ownBaselineOnly = false): Finding[] {
   const out: Finding[] = [];
   for (const { src, start, end } of scriptSrcsAt(text)) {
     const found = resolveSrc(src);
     if (!found) continue;
     const own = config?.baseline[found.lib];
-    const base = own ?? DATA_BASELINE[found.lib];
+    const base = own ?? (ownBaselineOnly ? undefined : DATA_BASELINE[found.lib]);
     if (!base || compareVersions(found.version, base) >= 0) continue;
-    const loaded = `${LIB_LABEL[found.lib]} ${shownVersion(found.version)} 불러옴`;
+    const loaded = `${LIB_LABEL[found.lib]} ${shownVersion(found.version)}`;
     out.push({
       start,
       end,
       severity: "info",
       code: "version-behind",
       message: own
-        ? `${loaded}: keydocs.json 기준 v${base}보다 낮음`
-        : `${loaded}: keydocs 기준 v${base}보다 낮음 (프로젝트 기준이 다르면 keydocs.json baseline에)`,
+        ? tr(`${loaded} 불러옴: keydocs.json 기준 v${base}보다 낮음`, `Loads ${loaded}, which is below your baseline v${base}`)
+        : tr(
+            `${loaded} 불러옴: keydocs 기준 v${base}보다 낮음 (프로젝트 기준이 다르면 keydocs.json baseline에)`,
+            `Loads ${loaded}, which is below the keydocs baseline v${base} (set baseline in keydocs.json if your project differs)`
+          ),
     });
   }
   return out;
 }
 
-/** 파일 하나 검사. 검사 안 하는 확장자면 빈 배열 */
-export function checkText(file: string, raw: string, project: Project = {}, opts: CheckOptions = {}): CheckResult[] {
-  const kind = langOf(file);
-  if (!kind) return [];
-  // BOM은 위치 계산에서 빼요 (첫 줄 칸이 하나씩 밀려서)
-  const text = raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw;
+/** 글자 하나 검사 (CLI · 훅 · VS Code 확장 공용). 위치는 글자 번호 */
+export function analyze(text: string, kind: FileKind, project: Project = {}, opts: CheckOptions = {}): Finding[] {
   // 기준 버전은 맨 아래: 페이지 · node_modules에서 실제로 찾은 버전이 우선
   const installed = { ...baselineVersions(opts.config?.baseline ?? {}), ...project.installed };
   // 설치된 .d.ts가 없으면 내장 공식 타입 (그 버전 메이저, 버전 모르면 전부 합친 것)
@@ -128,9 +132,18 @@ export function checkText(file: string, raw: string, project: Project = {}, opts
   const findings = lint(script, withBuiltinTypes({ lang: kind.lang, ...project, installed }));
   if (kind.markup) findings.push(...markupFindings(text, { lang: kind.lang, installed }));
   if (kind.lang !== "scss") findings.push(...a11yFindings(text, script, opts.included));
-  if (kind.markup && opts.resolveSrc) findings.push(...behindFindings(text, opts.resolveSrc, opts.config));
+  if (kind.markup && opts.resolveSrc) findings.push(...behindFindings(text, opts.resolveSrc, opts.config, opts.ownBaselineOnly));
+  return applyRules(findings, opts.config?.rules ?? {});
+}
+
+/** 파일 하나 검사 → 줄 · 칸. 검사 안 하는 확장자면 빈 배열 */
+export function checkText(file: string, raw: string, project: Project = {}, opts: CheckOptions = {}): CheckResult[] {
+  const kind = langOf(file);
+  if (!kind) return [];
+  // BOM은 위치 계산에서 빼요 (첫 줄 칸이 하나씩 밀려서)
+  const text = raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw;
   const at = positioner(text);
-  return applyRules(findings, opts.config?.rules ?? {})
+  return analyze(text, kind, project, opts)
     .map((f) => {
       const s = at(f.start);
       const e = at(f.end);

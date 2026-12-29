@@ -5768,6 +5768,7 @@ var legacyRules = [
 		status: "deprecated",
 		since: "3.0",
 		find: { code: /\.(?<hit>bind)\(\s*(?=["'`])/ },
+		test: (m, text) => !/^["'`][A-Z]/.test(text.slice(m.index + m[0].length)) || onJquery(text, m.index),
 		message: ".bind() 대신 .on()",
 		fix: "on",
 		docsUrl: jq("bind")
@@ -6338,6 +6339,391 @@ var lang = "ko";
 var isEnglish = () => lang === "en";
 /** 지금 언어 쪽 글자 */
 var tr = (ko, en) => lang === "en" ? en : ko;
+// src/include.ts
+/** 따라가는 깊이 · 파일 수 · 위로 올라가는 단계 */
+var MAX_DEPTH = 3;
+var MAX_FILES$1 = 40;
+var MAX_UP$2 = 15;
+var INCLUDE = /(?:<%@\s*include\s+file|<jsp:include\b[^>]*?\bpage|<c:import\b[^>]*?\burl)\s*=\s*(["'])([^"']+)\1/g;
+/** PHP: include "inc/head.php"; · require_once(__DIR__ . '/../inc/head.php'); → 마지막 글자 부분만 */
+var PHP_INCLUDE = /\b(?:include|require)(?:_once)?\b[^;'"\n]*(?:['"][A-Z_]+['"]\][^;'"\n]*)?(["'])([^"'\n]+)\1/g;
+/** 파일 글자 → 불러오는 경로들. JSP 주석 안은 빼고, 실행해야 아는 경로(<%= %> · ${})는 건너뜀 */
+function includePaths(text) {
+	const out = [];
+	const php = [...text.matchAll(/<\?(?:php|=)?([\s\S]*?)(?:\?>|$)/g)].flatMap((b) => [...b[1].replace(/\/\*[\s\S]*?\*\/|^\s*(?:\/\/|#).*$/gm, "").matchAll(PHP_INCLUDE)]);
+	for (const m of [...text.replace(/<%--[\s\S]*?--%>/g, "").matchAll(INCLUDE), ...php]) {
+		const path = m[2].split(/[?#]/)[0];
+		if (path && !/<%|\$|:\/\//.test(path)) out.push(path);
+	}
+	return out;
+}
+/**
+* 불러온 파일들의 글자 (안에서 또 불러온 것까지).
+* 웹앱 루트(WebContent · webapp)를 몰라서, 파일 폴더에서 위로 올라가며 처음 있는 곳
+*/
+async function includedTexts(fs, dir, text) {
+	const out = [];
+	const seen = /* @__PURE__ */ new Set();
+	const follow = async (from, source, depth) => {
+		for (const path of includePaths(source)) {
+			const parts = path.split("/").filter((p) => p && p !== ".");
+			let d = from;
+			for (let i = 0; d !== void 0 && i < MAX_UP$2 && out.length < MAX_FILES$1; i++, d = fs.parent(d)) {
+				const at = fs.join(d, ...parts);
+				const key = String(at);
+				if (seen.has(key)) break;
+				const found = await fs.readText(at);
+				if (found === void 0) continue;
+				seen.add(key);
+				out.push(found);
+				const up = fs.parent(at);
+				if (depth < MAX_DEPTH && up !== void 0) await follow(up, found, depth + 1);
+				break;
+			}
+		}
+	};
+	await follow(dir, text, 1);
+	return out;
+}
+// src/vendor.ts
+/** 메이저만 적힌 주소(swiper@11)는 그 메이저의 마지막으로 봐요 → 11.x 중간에 들어온 옵션을 "없음"으로 잘못 띄우지 않게 */
+var MAJOR_ONLY = (major) => `${major}.999.999`;
+var V = String.raw`v?(\d+(?:\.\d+){0,2})`;
+/**
+* 파일 이름 · 주소 → 버전. 라이브러리 이름 바로 뒤에 숫자가 와야 해요
+* (jquery-ui-1.12.1 · jquery.form-4.3.0 같은 플러그인은 이름 뒤가 숫자가 아니라서 안 걸림)
+*/
+var NAME_PATTERNS = [
+	["jquery", new RegExp(String.raw`/libs/jquery/${V}/`, "i")],
+	["gsap", new RegExp(String.raw`/libs/gsap/${V}/`, "i")],
+	["swiper", new RegExp(String.raw`/libs/swiper/${V}/`, "i")],
+	["jquery", new RegExp(String.raw`(?:^|[/@])jquery@${V}(?![\d.])`, "i")],
+	["gsap", new RegExp(String.raw`(?:^|[/@])gsap@${V}(?![\d.])`, "i")],
+	["swiper", new RegExp(String.raw`(?:^|[/@])swiper@${V}(?![\d.])`, "i")],
+	["lenis", new RegExp(String.raw`(?:^|[/@])lenis@${V}(?![\d.])`, "i")],
+	["jquery", new RegExp(String.raw`(?:^|/)jquery[-.]${V}(?:\.min|\.slim)*\.js`, "i")],
+	["gsap", new RegExp(String.raw`(?:^|/)gsap[-.]${V}(?:\.min)?\.js`, "i")],
+	["swiper", new RegExp(String.raw`(?:^|/)swiper(?:-bundle)?[-.]${V}(?:\.min)?\.js`, "i")]
+];
+/** 파일 경로 · <script src> 주소 → 라이브러리 버전 */
+function versionFromName(pathOrUrl) {
+	const s = pathOrUrl.replace(/\\/g, "/").split(/[?#]/)[0];
+	for (const [lib, re] of NAME_PATTERNS) {
+		const v = re.exec(s)?.[1];
+		if (v) return {
+			lib,
+			version: v.includes(".") ? v : MAJOR_ONLY(v)
+		};
+	}
+}
+/** 파일 맨 위 주석 → 버전. 라이브러리가 직접 적어 둔 것만 (플러그인 주석 "requires jQuery v1.7+"는 x.y.z가 아니라서 안 걸림) */
+var BANNERS = [
+	["jquery", /\bjQuery (?:JavaScript Library )?v(\d+\.\d+\.\d+)\b/],
+	["gsap", /\bGSAP (\d+\.\d+\.\d+)\b/],
+	["swiper", /\bSwiper (\d+\.\d+\.\d+)\b/]
+];
+/** GSAP 2 (TweenMax · TweenLite) 주석: VERSION: 2.1.3 */
+var GSAP2 = /\b(?:TweenMax|TweenLite|TimelineMax|TimelineLite)\b[\s\S]*?\bVERSION:\s*(\d+\.\d+\.\d+)|\bVERSION:\s*(\d+\.\d+\.\d+)[\s\S]*?\b(?:TweenMax|TweenLite|TimelineMax|TimelineLite)\b/;
+/** 첫 주석만 봐요 (본문 코드 속 글자에 안 걸리게) */
+function versionFromBanner(head) {
+	const comment = /^\s*\/\*[\s\S]*?\*\//.exec(head.slice(0, 2e3))?.[0];
+	if (!comment) return void 0;
+	for (const [lib, re] of BANNERS) {
+		const v = re.exec(comment)?.[1];
+		if (v) return {
+			lib,
+			version: v
+		};
+	}
+	const m = GSAP2.exec(comment);
+	if (m) return {
+		lib: "gsap",
+		version: m[1] ?? m[2]
+	};
+}
+/** 버전을 읽어 볼 만한 .js 파일 이름 (라이브러리 이름이 들어간 것만 열어요) */
+var isVendorCandidate = (name) => /\.js$/i.test(name) && /jquery|gsap|tween|swiper|lenis/i.test(name);
+/** HTML · JSP 같은 마크업에서 <script src> 주소 + 그 주소 글자 위치 (기준보다 낮은 버전 밑줄용) */
+function scriptSrcsAt(markup) {
+	return [...markup.matchAll(/<script\b[^>]*?\bsrc\s*=\s*(?:"([^"]+)"|'([^']+)')/dgi)].map((m) => {
+		const g = m[1] !== void 0 ? 1 : 2;
+		const [start, end] = m.indices[g];
+		return {
+			src: m[g],
+			start,
+			end
+		};
+	});
+}
+var scriptSrcs = (markup) => scriptSrcsAt(markup).map((s) => s.src);
+/**
+* 압축 · 번들 결과: 줄 평균이 아주 긴 스크립트 (머리말 없는 뷰어 · 에디터 플러그인).
+* "<"로 시작하는 마크업은 제외: 본문을 한 줄로 붙여 넣은 팀 JSP가 흔해요
+*/
+var isMinified = (text) => !/^﻿?\s*</.test(text) && text.length > 5e3 && text.length / text.split("\n").length > 500;
+/**
+* 복사해 넣은 외부 라이브러리 · SDK인지 (맨 위 주석의 라이선스 문구). 팀 코드로 검사하지 않아요.
+* "Copyright 회사명"만 있는 팀 파일은 안 걸리게 라이선스 이름 · SDK 표기만 봐요
+*/
+function isExternalCode(text) {
+	if (isMinified(text)) return true;
+	const comment = /^﻿?\s*\/\*[\s\S]*?\*\//.exec(text.slice(0, 8e3))?.[0];
+	if (!comment) return false;
+	if (/^﻿?\s*\/\*!/.test(comment) && /\bv?\d+\.\d+\.\d+/.test(comment) && /https?:\/\/|\(c\)|Copyright/i.test(comment)) return true;
+	if (/@license|Licensed under|MIT License|Apache License|BSD License|SPDX-License-Identifier|opensource\.org\/licenses|sheetjs\.com|\bSDK\b/i.test(comment)) return true;
+	return /Ken Wheeler|bxSlider v\d|jQuery UI - v\d|Owl Carousel v\d|jQuery JavaScript Library v\d/i.test(comment);
+}
+/**
+* 라이브러리 원본으로만 쓰는 파일 이름 (jquery-3.7.1.js · jquery-ui.js · jquery.bxslider.min.js · swiper-bundle.js). 팀 코드로 검사 안 함.
+* swiper.js · gsap.js · slick.js · aos.js 같은 이름은 팀 초기화 코드에도 흔해서 이름으로 안 빼요 (원본이면 머리말 주석으로 isExternalCode가 뺌)
+*/
+var isLibraryFile = (path) => /(?:^|[\\/])(?:jquery(?:-\d[\d.]*)?|jquery-ui|jquery\.bxslider|owl\.carousel|swiper-bundle)(?:\.min)?\.js$/i.test(path);
+/** 팀 코드 검사 · 버전 근거에서 뺄 파일: 외부 코드 · 라이브러리 원본 · 라이브러리 예제 페이지 */
+var isThirdParty = (path, text, markup, vendorDirs) => isExternalCode(text) || isLibraryFile(path) || markup && isLibraryPage(path, vendorDirs);
+/** 주소 끝 경로 → 실제 파일 찾기용: ${contextPath}/resources/js/a.js · ../../resources/js/a.js → "resources/js/a.js" */
+function srcTail(src) {
+	return src.split(/[?#]/)[0].replace(/\\/g, "/").replace(/<%[\s\S]*?%>|<[^>]*>|\$\{[^}]*\}|\{\{[^}]*\}\}/g, "").replace(/^[a-z]+:\/\/[^/]+/i, "").split("/").filter((p) => p && p !== "." && p !== "..").join("/").toLowerCase();
+}
+/**
+* 라이브러리에 딸려 온 예제 · 데모 페이지인지 (amcharts/examples/index.html · jquery-ui-1.13.2/index.html).
+* 예제 · 데모 · 샘플 · 문서 폴더 안이거나, 같은 폴더에 라이브러리 파일(jquery-ui.js 등)이 있으면. 팀 코드 검사 · 버전 근거에서 빼요
+*/
+function isLibraryPage(path, vendorDirs) {
+	const p = path.replace(/\\/g, "/").toLowerCase();
+	const dir = p.slice(0, p.lastIndexOf("/"));
+	if (vendorDirs.has(dir)) return true;
+	const m = /\/(?:examples?|demos?|samples?|docs?)\//.exec(p);
+	if (!m) return false;
+	const above = p.slice(0, m.index);
+	return LIB_DIR.test(above + "/") || [...vendorDirs].some((v) => above.startsWith(v));
+}
+/** 라이브러리를 넣어 두는 폴더 이름 (resources/js/amcharts · plugins · component …) */
+var LIB_DIR = /\/(?:js|scripts?|libs?|vendors?|plugins?|components?|third[-_]?party|external|assets\/js)\//;
+/** isLibraryPage용: 라이브러리 파일이 있는 폴더들 (소문자 · / 구분) */
+var vendorDirsOf = (vendors) => new Set([...vendors].map((v) => v.replace(/\\/g, "/").toLowerCase()).map((v) => v.slice(0, v.lastIndexOf("/"))));
+var VENDOR_LIBS = [
+	"jquery",
+	"gsap",
+	"swiper",
+	"lenis"
+];
+var lower = (a, b) => !a || compareVersions(b.version, a.version) < 0 ? b : a;
+/** 같은 라이브러리 여러 개 → 가장 낮은 버전 (한 페이지 · 한 파일 안에서는 낮은 쪽 기준이 안전) */
+function lowestPerLib(found) {
+	const out = {};
+	for (const f of found) out[f.lib] = lower(out[f.lib], f);
+	return out;
+}
+/**
+* 프로젝트 전체 기본 버전 (자기 페이지에서 버전을 못 알아낸 파일용).
+* 실제로 불러오는 것(script)이 있으면 가장 많이 불러오는 버전(같으면 낮은 쪽), 없으면 폴더의 파일 중 가장 낮은 버전.
+* "가장 낮은 버전"으로 하면 외부 라이브러리 예제 페이지 하나(jQuery 1.4)가 프로젝트 전체 검사를 꺼 버려서 많이 쓰는 쪽
+*/
+function pickVersions(evidence) {
+	const out = {};
+	for (const lib of VENDOR_LIBS) {
+		const scripts = evidence.filter((e) => e.lib === lib && e.via === "script");
+		if (scripts.length) {
+			const count = /* @__PURE__ */ new Map();
+			for (const e of scripts) {
+				const c = count.get(e.version);
+				count.set(e.version, {
+					n: (c?.n ?? 0) + 1,
+					e: c?.e ?? e
+				});
+			}
+			out[lib] = [...count.values()].reduce((a, c) => c.n > a.n || c.n === a.n && compareVersions(c.e.version, a.e.version) < 0 ? c : a).e;
+			continue;
+		}
+		const lowest = evidence.filter((e) => e.lib === lib).reduce(lower, void 0);
+		if (lowest) out[lib] = lowest;
+	}
+	return out;
+}
+/** 화면용: "11.999.999" → "11.x" */
+var shownVersion = (v) => v.replace(/\.999\.999$/, ".x");
+var keyOf = (path) => "/" + path.replace(/\\/g, "/").toLowerCase();
+function indexOf(input) {
+	const pages = [];
+	const includes = [];
+	const scripts = [];
+	for (const [path, text] of input.texts) {
+		if (!input.isMarkup(path)) {
+			scripts.push(path);
+			continue;
+		}
+		pages.push([path, scriptSrcs(text)]);
+		const paths = includePaths(text);
+		if (paths.length) includes.push([path, paths]);
+	}
+	return {
+		pages,
+		includes,
+		scripts,
+		vendors: [...input.vendors].map(([p, f]) => [p, f ?? null]),
+		roots: input.roots ?? []
+	};
+}
+function versionsFromIndex(ix) {
+	const vendors = new Map(ix.vendors.map(([p, f]) => [p, f ?? void 0]));
+	const pages = new Map(ix.pages);
+	const vendorKeys = [...vendors.keys()].map((path) => ({
+		path,
+		key: keyOf(path)
+	}));
+	const fileKeys = ix.scripts.map((path) => ({
+		path,
+		key: keyOf(path)
+	}));
+	/** 주소 끝 경로가 맞는 파일들 (앞의 컨텍스트 경로 /app 같은 건 한 칸씩 떼며 다시, 최소 2칸) */
+	const hitsByTail = (src, keys) => {
+		const parts = srcTail(src).split("/");
+		for (let i = 0; i <= parts.length - 2; i++) {
+			const tail = "/" + parts.slice(i).join("/");
+			const hits = keys.filter((k) => k.key.endsWith(tail));
+			if (hits.length) return hits.map((h) => h.path);
+		}
+		return [];
+	};
+	const resolved = /* @__PURE__ */ new Map();
+	const resolveSrc = (src) => {
+		if (!resolved.has(src)) {
+			const found = versionFromName(src) ?? Object.values(lowestPerLib(hitsByTail(src, vendorKeys).flatMap((p) => vendors.get(p) ?? [])))[0];
+			resolved.set(src, found);
+		}
+		return resolved.get(src);
+	};
+	/** 주소 → 가리키는 스크립트 파일. 페이지마다 같은 주소가 반복돼서 한 번만 찾아요 */
+	const targets = /* @__PURE__ */ new Map();
+	const targetsOf = (src) => {
+		let hits = targets.get(src);
+		if (!hits) targets.set(src, hits = hitsByTail(src, fileKeys));
+		return hits;
+	};
+	const evidence = [];
+	const pageOwn = /* @__PURE__ */ new Map();
+	const consumers = /* @__PURE__ */ new Map();
+	for (const [path, srcs] of pages) {
+		const own = [];
+		for (const src of srcs) {
+			const found = resolveSrc(src);
+			if (found) {
+				own.push(found);
+				evidence.push({
+					...found,
+					via: "script",
+					source: src
+				});
+			}
+			for (const hit of targetsOf(src)) {
+				const pagesOf = consumers.get(hit);
+				if (pagesOf) pagesOf.push(path);
+				else consumers.set(hit, [path]);
+			}
+		}
+		pageOwn.set(path, own);
+	}
+	for (const [path, found] of vendors) if (found) evidence.push({
+		...found,
+		via: "file",
+		source: path
+	});
+	const fallback = pickVersions(evidence);
+	const base = Object.fromEntries(Object.values(fallback).map((e) => [e.lib, e.version]));
+	const asMap = (found) => Object.fromEntries(Object.values(lowestPerLib(found)).map((f) => [f.lib, f.version]));
+	const roots = ix.roots.map((r) => keyOf(r).replace(/\/$/, ""));
+	const dirOf = (key) => key.slice(0, key.lastIndexOf("/"));
+	const isRootOrAbove = (dir) => dir === "" || roots.some((r) => r === dir || r.startsWith(dir + "/"));
+	const underDir = /* @__PURE__ */ new Map();
+	for (const [path, found] of vendors) {
+		if (!found) continue;
+		for (let d = dirOf(keyOf(path)); !isRootOrAbove(d); d = dirOf(d)) underDir.set(d, [...underDir.get(d) ?? [], found]);
+	}
+	const loadedUnder = /* @__PURE__ */ new Map();
+	for (const [path, own] of pageOwn) for (let d = dirOf(keyOf(path)); own.length && !isRootOrAbove(d); d = dirOf(d)) {
+		const libs = loadedUnder.get(d) ?? /* @__PURE__ */ new Map();
+		loadedUnder.set(d, libs);
+		for (const { lib, version } of own) {
+			const count = libs.get(lib) ?? /* @__PURE__ */ new Map();
+			libs.set(lib, count.set(version, (count.get(version) ?? 0) + 1));
+		}
+	}
+	/** 많이 쓰는 버전, 같으면 낮은 쪽 */
+	const mostUsed = (count) => [...count].reduce((x, y) => y[1] > x[1] || y[1] === x[1] && compareVersions(y[0], x[0]) < 0 ? y : x)[0];
+	/** 스크립트: 가장 가까운 상위 폴더에 있는 라이브러리 파일 (crosseditor/js/a.js → crosseditor/lib/jquery-1.7.2) */
+	const nearestFiles = (path) => {
+		for (let d = dirOf(keyOf(path)); !isRootOrAbove(d); d = dirOf(d)) {
+			const hit = underDir.get(d);
+			if (hit) return asMap(hit);
+		}
+		return {};
+	};
+	/**
+	* <script>가 없는 조각 페이지: 라이브러리마다 가장 가까운 상위 폴더에서, 그 아래 페이지들이 실제로 불러오는 버전 → 없으면 라이브러리 파일.
+	* (파일만 보면 공통 폴더에 같이 있는 외부 에디터의 jQuery 1.7을 집어요)
+	*/
+	const nearestPages = (path) => {
+		const out = {};
+		for (let d = dirOf(keyOf(path)); !isRootOrAbove(d); d = dirOf(d)) {
+			const files = asMap(underDir.get(d) ?? []);
+			const loaded = loadedUnder.get(d);
+			for (const lib of VENDOR_LIBS) {
+				const count = loaded?.get(lib);
+				out[lib] ??= count ? mostUsed(count) : files[lib];
+			}
+		}
+		return Object.fromEntries(Object.entries(out).filter(([, v]) => v));
+	};
+	const pageKeys = [...pages.keys()].map((path) => ({
+		path,
+		key: keyOf(path)
+	}));
+	const sharedDirs = (x, y) => {
+		const [p, q] = [keyOf(x).split("/"), keyOf(y).split("/")];
+		let i = 0;
+		while (i < p.length && p[i] === q[i]) i++;
+		return i;
+	};
+	const parts = /* @__PURE__ */ new Map();
+	const includers = /* @__PURE__ */ new Map();
+	for (const [path, targets] of ix.includes ?? []) for (const target of targets) {
+		const hits = hitsByTail(target.includes("/") ? target : `${dirOf(keyOf(path)).split("/").pop()}/${target}`, pageKeys).filter((h) => h !== path);
+		if (!hits.length) continue;
+		const hit = hits.reduce((x, y) => sharedDirs(path, y) > sharedDirs(path, x) ? y : x);
+		parts.set(path, [...parts.get(path) ?? [], hit]);
+		includers.set(hit, [...includers.get(hit) ?? [], path]);
+	}
+	/** 페이지가 실제로 갖게 되는 것: 자기 <script> + 끼워 넣은 조각들의 <script> (안에서 또 끼워 넣은 것까지) */
+	const loadedBy = (path, seen = /* @__PURE__ */ new Set()) => {
+		if (seen.has(path)) return [];
+		seen.add(path);
+		return [...pageOwn.get(path) ?? [], ...(parts.get(path) ?? []).flatMap((p) => loadedBy(p, seen))];
+	};
+	/** 조각을 끼워 넣는 페이지들이 가진 것 (조각이 또 조각 안에 있으면 위로) */
+	const loadedAround = (path, seen = /* @__PURE__ */ new Set()) => {
+		if (seen.has(path)) return [];
+		seen.add(path);
+		return (includers.get(path) ?? []).flatMap((p) => [...loadedBy(p), ...loadedAround(p, seen)]);
+	};
+	return {
+		fallback,
+		resolveSrc,
+		versionsOf(path, liveSrcs) {
+			const isPage = !!liveSrcs || pages.has(path);
+			const users = isPage ? [] : consumers.get(path) ?? [];
+			const own = isPage ? liveSrcs ? liveSrcs.flatMap((src) => resolveSrc(src) ?? []) : pageOwn.get(path) ?? [] : users.flatMap((p) => pageOwn.get(p) ?? []);
+			const inside = isPage ? (parts.get(path) ?? []).flatMap((p) => loadedBy(p)) : users.flatMap((p) => loadedBy(p));
+			const around = (isPage ? [path] : users).flatMap((p) => loadedAround(p));
+			return {
+				...base,
+				...isPage ? nearestPages(path) : nearestFiles(path),
+				...asMap(around),
+				...asMap(inside),
+				...asMap(own)
+			};
+		}
+	};
+}
 // src/lint.ts
 var LIB_LABEL = {
 	swiper: "Swiper",
@@ -6502,7 +6888,7 @@ function versionFinding(e, key, lib, installed) {
 		end: key.end,
 		severity: "warning",
 		code: "version",
-		message: tr(`설치된 ${LIB_LABEL[lib]} ${installed}에 없는 옵션 (${since}부터)`, `Not available in the installed ${LIB_LABEL[lib]} ${installed} (added in ${since})`),
+		message: tr(`${LIB_LABEL[lib]} ${shownVersion(installed)}에 없는 옵션 (${since}부터)`, `Not available in ${LIB_LABEL[lib]} ${shownVersion(installed)} (added in ${since})`),
 		docsUrl: e.item.docsUrl
 	};
 }
@@ -6772,7 +7158,7 @@ var RULE_IDS = [
 ];
 var VERSION = /^\d+(?:\.\d+){0,2}$/;
 /** 위로 올라가는 최대 단계 */
-var MAX_UP$2 = 30;
+var MAX_UP$1 = 30;
 var emptyConfig = () => ({
 	baseline: {},
 	rules: {}
@@ -6818,7 +7204,7 @@ function parseConfigText(text) {
 /** 폴더에서 위로 올라가며 가장 가까운 keydocs.json */
 async function findConfig(fs, dir) {
 	let d = dir;
-	for (let i = 0; d !== void 0 && i < MAX_UP$2; i++, d = fs.parent(d)) {
+	for (let i = 0; d !== void 0 && i < MAX_UP$1; i++, d = fs.parent(d)) {
 		const at = fs.join(d, CONFIG_FILE);
 		const text = await fs.readText(at);
 		if (text === void 0) continue;
@@ -6857,261 +7243,6 @@ function applyRules(list, rules) {
 		} : f);
 	}
 	return out;
-}
-// src/vendor.ts
-/** 메이저만 적힌 주소(swiper@11)는 그 메이저의 마지막으로 봐요 → 11.x 중간에 들어온 옵션을 "없음"으로 잘못 띄우지 않게 */
-var MAJOR_ONLY = (major) => `${major}.999.999`;
-var V = String.raw`v?(\d+(?:\.\d+){0,2})`;
-/**
-* 파일 이름 · 주소 → 버전. 라이브러리 이름 바로 뒤에 숫자가 와야 해요
-* (jquery-ui-1.12.1 · jquery.form-4.3.0 같은 플러그인은 이름 뒤가 숫자가 아니라서 안 걸림)
-*/
-var NAME_PATTERNS = [
-	["jquery", new RegExp(String.raw`/libs/jquery/${V}/`, "i")],
-	["gsap", new RegExp(String.raw`/libs/gsap/${V}/`, "i")],
-	["swiper", new RegExp(String.raw`/libs/swiper/${V}/`, "i")],
-	["jquery", new RegExp(String.raw`(?:^|[/@])jquery@${V}(?![\d.])`, "i")],
-	["gsap", new RegExp(String.raw`(?:^|[/@])gsap@${V}(?![\d.])`, "i")],
-	["swiper", new RegExp(String.raw`(?:^|[/@])swiper@${V}(?![\d.])`, "i")],
-	["lenis", new RegExp(String.raw`(?:^|[/@])lenis@${V}(?![\d.])`, "i")],
-	["jquery", new RegExp(String.raw`(?:^|/)jquery[-.]${V}(?:\.min|\.slim)*\.js`, "i")],
-	["gsap", new RegExp(String.raw`(?:^|/)gsap[-.]${V}(?:\.min)?\.js`, "i")],
-	["swiper", new RegExp(String.raw`(?:^|/)swiper(?:-bundle)?[-.]${V}(?:\.min)?\.js`, "i")]
-];
-/** 파일 경로 · <script src> 주소 → 라이브러리 버전 */
-function versionFromName(pathOrUrl) {
-	const s = pathOrUrl.replace(/\\/g, "/").split(/[?#]/)[0];
-	for (const [lib, re] of NAME_PATTERNS) {
-		const v = re.exec(s)?.[1];
-		if (v) return {
-			lib,
-			version: v.includes(".") ? v : MAJOR_ONLY(v)
-		};
-	}
-}
-/** 파일 맨 위 주석 → 버전. 라이브러리가 직접 적어 둔 것만 (플러그인 주석 "requires jQuery v1.7+"는 x.y.z가 아니라서 안 걸림) */
-var BANNERS = [
-	["jquery", /\bjQuery (?:JavaScript Library )?v(\d+\.\d+\.\d+)\b/],
-	["gsap", /\bGSAP (\d+\.\d+\.\d+)\b/],
-	["swiper", /\bSwiper (\d+\.\d+\.\d+)\b/]
-];
-/** GSAP 2 (TweenMax · TweenLite) 주석: VERSION: 2.1.3 */
-var GSAP2 = /\b(?:TweenMax|TweenLite|TimelineMax|TimelineLite)\b[\s\S]*?\bVERSION:\s*(\d+\.\d+\.\d+)|\bVERSION:\s*(\d+\.\d+\.\d+)[\s\S]*?\b(?:TweenMax|TweenLite|TimelineMax|TimelineLite)\b/;
-/** 첫 주석만 봐요 (본문 코드 속 글자에 안 걸리게) */
-function versionFromBanner(head) {
-	const comment = /^\s*\/\*[\s\S]*?\*\//.exec(head.slice(0, 2e3))?.[0];
-	if (!comment) return void 0;
-	for (const [lib, re] of BANNERS) {
-		const v = re.exec(comment)?.[1];
-		if (v) return {
-			lib,
-			version: v
-		};
-	}
-	const m = GSAP2.exec(comment);
-	if (m) return {
-		lib: "gsap",
-		version: m[1] ?? m[2]
-	};
-}
-/** 버전을 읽어 볼 만한 .js 파일 이름 (라이브러리 이름이 들어간 것만 열어요) */
-var isVendorCandidate = (name) => /\.js$/i.test(name) && /jquery|gsap|tween|swiper|lenis/i.test(name);
-/** HTML · JSP 같은 마크업에서 <script src> 주소 + 그 주소 글자 위치 (기준보다 낮은 버전 밑줄용) */
-function scriptSrcsAt(markup) {
-	return [...markup.matchAll(/<script\b[^>]*?\bsrc\s*=\s*(?:"([^"]+)"|'([^']+)')/dgi)].map((m) => {
-		const g = m[1] !== void 0 ? 1 : 2;
-		const [start, end] = m.indices[g];
-		return {
-			src: m[g],
-			start,
-			end
-		};
-	});
-}
-var scriptSrcs = (markup) => scriptSrcsAt(markup).map((s) => s.src);
-/**
-* 압축 · 번들 결과: 줄 평균이 아주 긴 스크립트 (머리말 없는 뷰어 · 에디터 플러그인).
-* "<"로 시작하는 마크업은 제외: 본문을 한 줄로 붙여 넣은 팀 JSP가 흔해요
-*/
-var isMinified = (text) => !/^﻿?\s*</.test(text) && text.length > 5e3 && text.length / text.split("\n").length > 500;
-/**
-* 복사해 넣은 외부 라이브러리 · SDK인지 (맨 위 주석의 라이선스 문구). 팀 코드로 검사하지 않아요.
-* "Copyright 회사명"만 있는 팀 파일은 안 걸리게 라이선스 이름 · SDK 표기만 봐요
-*/
-function isExternalCode(text) {
-	if (isMinified(text)) return true;
-	const comment = /^﻿?\s*\/\*[\s\S]*?\*\//.exec(text.slice(0, 8e3))?.[0];
-	if (!comment) return false;
-	if (/^﻿?\s*\/\*!/.test(comment) && /\bv?\d+\.\d+\.\d+/.test(comment) && /https?:\/\/|\(c\)|Copyright/i.test(comment)) return true;
-	if (/@license|Licensed under|MIT License|Apache License|BSD License|SPDX-License-Identifier|opensource\.org\/licenses|sheetjs\.com|\bSDK\b/i.test(comment)) return true;
-	return /Ken Wheeler|bxSlider v\d|jQuery UI - v\d|Owl Carousel v\d|jQuery JavaScript Library v\d/i.test(comment);
-}
-/**
-* 라이브러리 원본으로만 쓰는 파일 이름 (jquery-3.7.1.js · jquery-ui.js · jquery.bxslider.min.js · swiper-bundle.js). 팀 코드로 검사 안 함.
-* swiper.js · gsap.js · slick.js · aos.js 같은 이름은 팀 초기화 코드에도 흔해서 이름으로 안 빼요 (원본이면 머리말 주석으로 isExternalCode가 뺌)
-*/
-var isLibraryFile = (path) => /(?:^|[\\/])(?:jquery(?:-\d[\d.]*)?|jquery-ui|jquery\.bxslider|owl\.carousel|swiper-bundle)(?:\.min)?\.js$/i.test(path);
-/** 팀 코드 검사 · 버전 근거에서 뺄 파일: 외부 코드 · 라이브러리 원본 · 라이브러리 예제 페이지 */
-var isThirdParty = (path, text, markup, vendorDirs) => isExternalCode(text) || isLibraryFile(path) || markup && isLibraryPage(path, vendorDirs);
-/** 주소 끝 경로 → 실제 파일 찾기용: ${contextPath}/resources/js/a.js · ../../resources/js/a.js → "resources/js/a.js" */
-function srcTail(src) {
-	return src.split(/[?#]/)[0].replace(/\\/g, "/").replace(/<%[\s\S]*?%>|<[^>]*>|\$\{[^}]*\}|\{\{[^}]*\}\}/g, "").replace(/^[a-z]+:\/\/[^/]+/i, "").split("/").filter((p) => p && p !== "." && p !== "..").join("/").toLowerCase();
-}
-/**
-* 라이브러리에 딸려 온 예제 · 데모 페이지인지 (amcharts/examples/index.html · jquery-ui-1.13.2/index.html).
-* 예제 · 데모 · 샘플 · 문서 폴더 안이거나, 같은 폴더에 라이브러리 파일(jquery-ui.js 등)이 있으면. 팀 코드 검사 · 버전 근거에서 빼요
-*/
-function isLibraryPage(path, vendorDirs) {
-	const p = path.replace(/\\/g, "/").toLowerCase();
-	const dir = p.slice(0, p.lastIndexOf("/"));
-	if (vendorDirs.has(dir)) return true;
-	const m = /\/(?:examples?|demos?|samples?|docs?)\//.exec(p);
-	if (!m) return false;
-	const above = p.slice(0, m.index);
-	return LIB_DIR.test(above + "/") || [...vendorDirs].some((v) => above.startsWith(v));
-}
-/** 라이브러리를 넣어 두는 폴더 이름 (resources/js/amcharts · plugins · component …) */
-var LIB_DIR = /\/(?:js|scripts?|libs?|vendors?|plugins?|components?|third[-_]?party|external|assets\/js)\//;
-/** isLibraryPage용: 라이브러리 파일이 있는 폴더들 (소문자 · / 구분) */
-var vendorDirsOf = (vendors) => new Set([...vendors].map((v) => v.replace(/\\/g, "/").toLowerCase()).map((v) => v.slice(0, v.lastIndexOf("/"))));
-var VENDOR_LIBS = [
-	"jquery",
-	"gsap",
-	"swiper",
-	"lenis"
-];
-var lower = (a, b) => !a || compareVersions(b.version, a.version) < 0 ? b : a;
-/** 같은 라이브러리 여러 개 → 가장 낮은 버전 (한 페이지 · 한 파일 안에서는 낮은 쪽 기준이 안전) */
-function lowestPerLib(found) {
-	const out = {};
-	for (const f of found) out[f.lib] = lower(out[f.lib], f);
-	return out;
-}
-/**
-* 프로젝트 전체 기본 버전 (자기 페이지에서 버전을 못 알아낸 파일용).
-* 실제로 불러오는 것(script)이 있으면 가장 많이 불러오는 버전(같으면 낮은 쪽), 없으면 폴더의 파일 중 가장 낮은 버전.
-* "가장 낮은 버전"으로 하면 외부 라이브러리 예제 페이지 하나(jQuery 1.4)가 프로젝트 전체 검사를 꺼 버려서 많이 쓰는 쪽
-*/
-function pickVersions(evidence) {
-	const out = {};
-	for (const lib of VENDOR_LIBS) {
-		const scripts = evidence.filter((e) => e.lib === lib && e.via === "script");
-		if (scripts.length) {
-			const count = /* @__PURE__ */ new Map();
-			for (const e of scripts) {
-				const c = count.get(e.version);
-				count.set(e.version, {
-					n: (c?.n ?? 0) + 1,
-					e: c?.e ?? e
-				});
-			}
-			out[lib] = [...count.values()].reduce((a, c) => c.n > a.n || c.n === a.n && compareVersions(c.e.version, a.e.version) < 0 ? c : a).e;
-			continue;
-		}
-		const lowest = evidence.filter((e) => e.lib === lib).reduce(lower, void 0);
-		if (lowest) out[lib] = lowest;
-	}
-	return out;
-}
-/** 화면용: "11.999.999" → "11.x" */
-var shownVersion = (v) => v.replace(/\.999\.999$/, ".x");
-var keyOf = (path) => "/" + path.replace(/\\/g, "/").toLowerCase();
-function indexOf(input) {
-	const pages = [];
-	const scripts = [];
-	for (const [path, text] of input.texts) if (input.isMarkup(path)) pages.push([path, scriptSrcs(text)]);
-	else scripts.push(path);
-	return {
-		pages,
-		scripts,
-		vendors: [...input.vendors].map(([p, f]) => [p, f ?? null]),
-		roots: input.roots ?? []
-	};
-}
-function versionsFromIndex(ix) {
-	const vendors = new Map(ix.vendors.map(([p, f]) => [p, f ?? void 0]));
-	const pages = new Map(ix.pages);
-	const vendorKeys = [...vendors.keys()].map((path) => ({
-		path,
-		key: keyOf(path)
-	}));
-	const fileKeys = ix.scripts.map((path) => ({
-		path,
-		key: keyOf(path)
-	}));
-	/** 주소 끝 경로가 맞는 파일들 (앞의 컨텍스트 경로 /app 같은 건 한 칸씩 떼며 다시, 최소 2칸) */
-	const hitsByTail = (src, keys) => {
-		const parts = srcTail(src).split("/");
-		for (let i = 0; i <= parts.length - 2; i++) {
-			const tail = "/" + parts.slice(i).join("/");
-			const hits = keys.filter((k) => k.key.endsWith(tail));
-			if (hits.length) return hits.map((h) => h.path);
-		}
-		return [];
-	};
-	const resolved = /* @__PURE__ */ new Map();
-	const resolveSrc = (src) => {
-		if (!resolved.has(src)) {
-			const found = versionFromName(src) ?? Object.values(lowestPerLib(hitsByTail(src, vendorKeys).flatMap((p) => vendors.get(p) ?? [])))[0];
-			resolved.set(src, found);
-		}
-		return resolved.get(src);
-	};
-	const evidence = [];
-	const pageOwn = /* @__PURE__ */ new Map();
-	const consumers = /* @__PURE__ */ new Map();
-	for (const [path, srcs] of pages) {
-		const own = [];
-		for (const src of srcs) {
-			const found = resolveSrc(src);
-			if (found) {
-				own.push(found);
-				evidence.push({
-					...found,
-					via: "script",
-					source: src
-				});
-			}
-			for (const hit of hitsByTail(src, fileKeys)) consumers.set(hit, [...consumers.get(hit) ?? [], path]);
-		}
-		pageOwn.set(path, own);
-	}
-	for (const [path, found] of vendors) if (found) evidence.push({
-		...found,
-		via: "file",
-		source: path
-	});
-	const fallback = pickVersions(evidence);
-	const base = Object.fromEntries(Object.values(fallback).map((e) => [e.lib, e.version]));
-	const asMap = (found) => Object.fromEntries(Object.values(lowestPerLib(found)).map((f) => [f.lib, f.version]));
-	const roots = ix.roots.map((r) => keyOf(r).replace(/\/$/, ""));
-	const dirOf = (key) => key.slice(0, key.lastIndexOf("/"));
-	const isRootOrAbove = (dir) => dir === "" || roots.some((r) => r === dir || r.startsWith(dir + "/"));
-	const underDir = /* @__PURE__ */ new Map();
-	for (const [path, found] of vendors) {
-		if (!found) continue;
-		for (let d = dirOf(keyOf(path)); !isRootOrAbove(d); d = dirOf(d)) underDir.set(d, [...underDir.get(d) ?? [], found]);
-	}
-	/** 가장 가까운 상위 폴더에 있는 라이브러리 (crosseditor/js/a.js → crosseditor/lib/jquery-1.7.2) */
-	const nearest = (path) => {
-		for (let d = dirOf(keyOf(path)); !isRootOrAbove(d); d = dirOf(d)) {
-			const hit = underDir.get(d);
-			if (hit) return hit;
-		}
-		return [];
-	};
-	return {
-		fallback,
-		resolveSrc,
-		versionsOf(path) {
-			const own = pages.has(path) ? pageOwn.get(path) ?? [] : (consumers.get(path) ?? []).flatMap((p) => pageOwn.get(p) ?? []);
-			return {
-				...base,
-				...asMap(nearest(path)),
-				...asMap(own)
-			};
-		}
-	};
 }
 // src/check.ts
 /** 확장자 → 검사 언어. markup은 <script> 안만 (JSP · PHP 같은 서버 템플릿도 HTML처럼) */
@@ -7191,30 +7322,27 @@ var DATA_BASELINE = (() => {
 	return out;
 })();
 /** <script src>로 기준보다 낮은 버전을 불러오는 곳 (AI가 학습 시점 버전을 CDN으로 끌어오는 경우) */
-function behindFindings(text, resolveSrc, config) {
+function behindFindings(text, resolveSrc, config, ownBaselineOnly = false) {
 	const out = [];
 	for (const { src, start, end } of scriptSrcsAt(text)) {
 		const found = resolveSrc(src);
 		if (!found) continue;
 		const own = config?.baseline[found.lib];
-		const base = own ?? DATA_BASELINE[found.lib];
+		const base = own ?? (ownBaselineOnly ? void 0 : DATA_BASELINE[found.lib]);
 		if (!base || compareVersions(found.version, base) >= 0) continue;
-		const loaded = `${LIB_LABEL[found.lib]} ${shownVersion(found.version)} 불러옴`;
+		const loaded = `${LIB_LABEL[found.lib]} ${shownVersion(found.version)}`;
 		out.push({
 			start,
 			end,
 			severity: "info",
 			code: "version-behind",
-			message: own ? `${loaded}: keydocs.json 기준 v${base}보다 낮음` : `${loaded}: keydocs 기준 v${base}보다 낮음 (프로젝트 기준이 다르면 keydocs.json baseline에)`
+			message: own ? tr(`${loaded} 불러옴: keydocs.json 기준 v${base}보다 낮음`, `Loads ${loaded}, which is below your baseline v${base}`) : tr(`${loaded} 불러옴: keydocs 기준 v${base}보다 낮음 (프로젝트 기준이 다르면 keydocs.json baseline에)`, `Loads ${loaded}, which is below the keydocs baseline v${base} (set baseline in keydocs.json if your project differs)`)
 		});
 	}
 	return out;
 }
-/** 파일 하나 검사. 검사 안 하는 확장자면 빈 배열 */
-function checkText(file, raw, project = {}, opts = {}) {
-	const kind = langOf(file);
-	if (!kind) return [];
-	const text = raw.charCodeAt(0) === 65279 ? raw.slice(1) : raw;
+/** 글자 하나 검사 (CLI · 훅 · VS Code 확장 공용). 위치는 글자 번호 */
+function analyze(text, kind, project = {}, opts = {}) {
 	const installed = {
 		...baselineVersions(opts.config?.baseline ?? {}),
 		...project.installed
@@ -7230,9 +7358,16 @@ function checkText(file, raw, project = {}, opts = {}) {
 		installed
 	}));
 	if (kind.lang !== "scss") findings.push(...a11yFindings(text, script, opts.included));
-	if (kind.markup && opts.resolveSrc) findings.push(...behindFindings(text, opts.resolveSrc, opts.config));
+	if (kind.markup && opts.resolveSrc) findings.push(...behindFindings(text, opts.resolveSrc, opts.config, opts.ownBaselineOnly));
+	return applyRules(findings, opts.config?.rules ?? {});
+}
+/** 파일 하나 검사 → 줄 · 칸. 검사 안 하는 확장자면 빈 배열 */
+function checkText(file, raw, project = {}, opts = {}) {
+	const kind = langOf(file);
+	if (!kind) return [];
+	const text = raw.charCodeAt(0) === 65279 ? raw.slice(1) : raw;
 	const at = positioner(text);
-	return applyRules(findings, opts.config?.rules ?? {}).map((f) => {
+	return analyze(text, kind, project, opts).map((f) => {
 		const s = at(f.start);
 		const e = at(f.end);
 		return {
@@ -7476,11 +7611,11 @@ var NPM = {
 /** .d.ts를 이보다 많이 읽지 않아요 (Swiper 14 약 130개) */
 var MAX_DTS = 400;
 /** 위로 올라가는 최대 단계 */
-var MAX_UP$1 = 30;
+var MAX_UP = 30;
 /** 폴더에서 위로 올라가며 node_modules/<이름> 찾기 (모노레포 끌어올림 대응) */
 async function findPackage(fs, dir, name) {
 	let d = dir;
-	for (let i = 0; d !== void 0 && i < MAX_UP$1; i++, d = fs.parent(d)) {
+	for (let i = 0; d !== void 0 && i < MAX_UP; i++, d = fs.parent(d)) {
 		const root = fs.join(d, "node_modules", name);
 		const pkg = await fs.readText(fs.join(root, "package.json"));
 		if (pkg === void 0) continue;
@@ -7733,6 +7868,58 @@ function sessionContext(libs, config) {
 	}
 	return text;
 }
+// src/scan.ts
+var MAX_CHARS = 1e6;
+/** 한 번에 여는 파일 수 (수천 개를 한꺼번에 열지 않게) */
+var PARALLEL = 32;
+var isPage = (path) => /\.(?:html?|jsp|php)$/i.test(path);
+var isScript = (path) => {
+	const kind = langOf(path);
+	return !!kind && !kind.markup && kind.lang !== "scss";
+};
+var nameOf = (path) => path.slice(path.lastIndexOf("/") + 1);
+/** 순서를 지키면서 PARALLEL개씩 */
+async function mapLimit(items, fn) {
+	const out = new Array(items.length);
+	let next = 0;
+	const worker = async () => {
+		while (next < items.length) {
+			const i = next++;
+			out[i] = await fn(items[i]);
+		}
+	};
+	await Promise.all(Array.from({ length: Math.min(PARALLEL, items.length) }, worker));
+	return out;
+}
+async function vendorEntry(path, read) {
+	const byName = versionFromName(path);
+	if (byName) return [path, byName];
+	const text = await read(path);
+	return [path, text !== void 0 && versionFromBanner(text) || null];
+}
+async function readPage(path, read, vendorDirs) {
+	const text = await read(path);
+	if (text === void 0 || text.length > MAX_CHARS || isThirdParty(path, text, true, vendorDirs)) return [];
+	return [{
+		path,
+		srcs: scriptSrcs(text),
+		includes: includePaths(text)
+	}];
+}
+var pagesOf = (list) => list.map((p) => [p.path, p.srcs]);
+var includesOf = (list) => list.flatMap((p) => p.includes.length ? [[p.path, p.includes]] : []);
+async function indexFiles(paths, read, roots) {
+	const vendors = await mapLimit(paths.filter((p) => isVendorCandidate(nameOf(p))), (p) => vendorEntry(p, read));
+	const vendorDirs = vendorDirsOf(vendors.map(([p]) => p));
+	const pages = (await mapLimit(paths.filter(isPage), (p) => readPage(p, read, vendorDirs))).flat();
+	return {
+		pages: pagesOf(pages),
+		includes: includesOf(pages),
+		scripts: paths.filter(isScript),
+		vendors,
+		roots
+	};
+}
 // src/baseline.ts
 /** 안 들어가는 폴더 (cli.ts의 SKIP_DIRS와 같은 목록). 점(.)으로 시작하는 폴더도 */
 var SKIP_DIRS = /* @__PURE__ */ new Set([
@@ -7746,40 +7933,20 @@ var SKIP_DIRS = /* @__PURE__ */ new Set([
 	"fixtures",
 	"__fixtures__"
 ]);
-var MAX_CHARS = 1e6;
-/** 훑는 파일 수 상한 (아주 큰 폴더에서 멈추지 않게) */
-var MAX_FILES$1 = 3e4;
 /** 프로젝트를 훑어 라이브러리 버전 찾기. path는 D → "/"로 나뉜 경로 글자 */
 async function detectLibs(fs, root, path) {
-	const texts = /* @__PURE__ */ new Map();
-	const vendors = /* @__PURE__ */ new Map();
-	let count = 0;
+	const files = /* @__PURE__ */ new Map();
 	const walk = async (dir) => {
 		for (const [name, isDir] of await fs.readDir(dir) ?? []) {
-			if (count >= MAX_FILES$1) return;
+			if (files.size >= 3e4) return;
 			const at = fs.join(dir, name);
-			if (isDir) {
-				if (!SKIP_DIRS.has(name) && !name.startsWith(".")) await walk(at);
-				continue;
-			}
-			const vendor = isVendorCandidate(name);
-			if (!vendor && !langOf(name)) continue;
-			count++;
-			const p = path(at);
-			const text = await fs.readText(at);
-			if (vendor) vendors.set(p, versionFromName(p) ?? (text === void 0 ? void 0 : versionFromBanner(text)));
-			if (text !== void 0 && text.length <= MAX_CHARS && langOf(name)) texts.set(p, text);
+			if (!isDir) {
+				if (isVendorCandidate(name) || langOf(name)) files.set(path(at), at);
+			} else if (!SKIP_DIRS.has(name) && !name.startsWith(".")) await walk(at);
 		}
 	};
 	await walk(root);
-	const vendorDirs = vendorDirsOf(vendors.keys());
-	for (const [file, text] of texts) if (isThirdParty(file, text, !!langOf(file)?.markup, vendorDirs)) texts.delete(file);
-	return projectLibs(indexOf({
-		texts,
-		isMarkup: (p) => !!langOf(p)?.markup,
-		vendors,
-		roots: [path(root)]
-	}), await fs.readText(fs.join(root, "package.json")) !== void 0 ? await installedVersions(fs, root) : {});
+	return projectLibs(await indexFiles([...files.keys()], (p) => fs.readText(files.get(p)), [path(root)]), await fs.readText(fs.join(root, "package.json")) !== void 0 ? await installedVersions(fs, root) : {});
 }
 /** 찾은 버전 → baseline에 적을 글자: "11.999.999"(메이저만 앎) → "11". 적을 수 없는 꼴이면 undefined */
 function baselineValue(version) {
@@ -7870,49 +8037,6 @@ function hookMessage(file, results) {
 		...lines,
 		"해당 줄만 고치기 (다른 줄의 옛 코드는 건드리지 않기). 의도한 것이면 그대로 둬도 됨"
 	].join("\n");
-}
-// src/include.ts
-/** 따라가는 깊이 · 파일 수 · 위로 올라가는 단계 */
-var MAX_DEPTH = 3;
-var MAX_FILES = 40;
-var MAX_UP = 15;
-var INCLUDE = /(?:<%@\s*include\s+file|<jsp:include\b[^>]*?\bpage|<c:import\b[^>]*?\burl)\s*=\s*(["'])([^"']+)\1/g;
-/** 파일 글자 → 불러오는 경로들. JSP 주석 안은 빼고, 실행해야 아는 경로(<%= %> · ${})는 건너뜀 */
-function includePaths(text) {
-	const out = [];
-	for (const m of text.replace(/<%--[\s\S]*?--%>/g, "").matchAll(INCLUDE)) {
-		const path = m[2].split(/[?#]/)[0];
-		if (path && !/<%|\$\{|:\/\//.test(path)) out.push(path);
-	}
-	return out;
-}
-/**
-* 불러온 파일들의 글자 (안에서 또 불러온 것까지).
-* 웹앱 루트(WebContent · webapp)를 몰라서, 파일 폴더에서 위로 올라가며 처음 있는 곳
-*/
-async function includedTexts(fs, dir, text) {
-	const out = [];
-	const seen = /* @__PURE__ */ new Set();
-	const follow = async (from, source, depth) => {
-		for (const path of includePaths(source)) {
-			const parts = path.split("/").filter((p) => p && p !== ".");
-			let d = from;
-			for (let i = 0; d !== void 0 && i < MAX_UP && out.length < MAX_FILES; i++, d = fs.parent(d)) {
-				const at = fs.join(d, ...parts);
-				const key = String(at);
-				if (seen.has(key)) break;
-				const found = await fs.readText(at);
-				if (found === void 0) continue;
-				seen.add(key);
-				out.push(found);
-				const up = fs.parent(at);
-				if (depth < MAX_DEPTH && up !== void 0) await follow(up, found, depth + 1);
-				break;
-			}
-		}
-	};
-	await follow(dir, text, 1);
-	return out;
 }
 // src/cli.ts
 /** 안 들어가는 폴더: 설치물 · 빌드 결과 · 테스트 샘플(SKIP_DIRS, baseline.ts). 점(.)으로 시작하는 폴더(.git · .metadata)도. 검사 경로로 직접 주면 검사 */
