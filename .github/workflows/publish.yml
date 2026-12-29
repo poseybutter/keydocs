@@ -1,8 +1,9 @@
-# VS Code 확장을 Open VSX에 게시 (Actions 탭에서 직접 실행할 때만, main에서만).
-# 토큰 없이 Trusted Publishing(OIDC): open-vsx.org에 저장소 · publish.yml · release 환경을 등록해 둠
+# VS Code 확장을 Open VSX · VS Code Marketplace에 게시 (Actions 탭에서 직접 실행할 때만, main에서만).
+# 토큰 없이 Trusted Publishing(OIDC): 두 곳 모두 저장소 · publish.yml · release 환경을 등록해 둠
 # https://github.com/eclipse/openvsx/wiki/Trusted-Publishing
+# https://code.visualstudio.com/api/working-with-extensions/publishing-extension
 # 빌드와 게시를 나눠서, 의존성을 설치 · 실행하는 job에는 게시 권한(id-token)이 없음
-name: 확장 게시 (Open VSX)
+name: 확장 게시 (Open VSX · Marketplace)
 
 on:
   workflow_dispatch:
@@ -30,7 +31,7 @@ jobs:
           path: vscode/*.vsix
           if-no-files-found: error
 
-  publish:
+  open-vsx:
     needs: build
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -46,3 +47,21 @@ jobs:
           node-version: 22
       # 게시 권한이 있는 job이라 버전 고정 (올릴 때는 확인 후)
       - run: npx --yes ovsx@1.5.0 publish *.vsix --trusted-publishing
+
+  # 한쪽이 실패해도 다른 쪽은 게시되게 job을 나눔 (실패한 job만 다시 실행)
+  marketplace:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: vsix
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # 게시 권한이 있는 job이라 버전 고정 (--oidc는 vsce 4.0 이상)
+      - run: npx --yes @vscode/vsce@4.1.1 publish --oidc --skip-duplicate --packagePath *.vsix
