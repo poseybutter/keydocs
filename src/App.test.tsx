@@ -150,6 +150,8 @@ describe("App 흐름", () => {
     type("rewind");
     expect(row("rewind")?.classList).toContain("is-missing");
     expect(row("rewind")?.querySelector(".opt__since")?.textContent).toBe("v7.4.0 이상");
+    click(all(".hit-filter__btn")[0]);
+    expect(all(".group__ver").map((e) => e.textContent)).toEqual(["v6"]);
   });
 
   it("펼칠 설명이 없는 단축키는 누를 수 없는 줄이에요", () => {

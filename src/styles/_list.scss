@@ -22,6 +22,10 @@
   &__title {
     @include type(heading1, 700);
   }
+  &__ver {
+    color: var(--label-alternative);
+    @include type(label1, 600);
+  }
 }
 
 .list {

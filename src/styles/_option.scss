@@ -104,6 +104,9 @@
     }
   }
 
+  &.is-missing .hl {
+    color: var(--label-normal);
+  }
   &.is-missing &__name,
   &.is-missing &__desc {
     color: var(--label-alternative);

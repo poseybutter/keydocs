@@ -378,10 +378,12 @@ export default function App() {
             ) : (
               sections.map(({ cat, blocks }) => {
                 const soloHead = currentCat?.id === cat.id;
+                const picked = choiceOf(libVersions(cat.id)?.name)?.choice;
                 return (
                   <section key={cat.id} className="group" aria-labelledby={`g-${cat.id}`}>
                     <div className={`group__head${soloHead ? " blind" : ""}`}>
                       <h2 className="group__title" id={`g-${cat.id}`}>{catLabel(cat)}</h2>
+                      {picked && <span className="group__ver">{s.versionChoice(picked)}</span>}
                     </div>
                     {blocks.map((b, bi) => (
                       <div key={bi} className="opt-group" id={blockId(cat.id, bi)} tabIndex={-1}>

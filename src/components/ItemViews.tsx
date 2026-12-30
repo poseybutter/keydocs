@@ -192,7 +192,7 @@ export function SnippetCard({ item, fav, onToggleFav, onCopy, q, version }: Comm
             <code className="emmet__abbr">{item.code}</code>
             {item.preview && (
               <>
-                <span className="emmet__arrow" aria-label={t().expandsTo}>
+                <span className="emmet__arrow" role="img" aria-label={t().expandsTo}>
                   <Icon name="arrow" size={18} />
                 </span>
                 <pre className="code"><code>{item.preview}</code></pre>
