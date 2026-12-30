@@ -8867,14 +8867,65 @@ var RULES$1 = [
 	},
 	{
 		code: "jquery-load-shorthand",
-		find: /\)\.(?:load|unload|error)\(function\b/
+		find: /\)\.(?:load|unload|error)\(function\b/,
+		unless: /\.success\(function\b/
+	},
+	{
+		code: "jquery-ajax-success",
+		find: /\.success\(function\b[^]*?\)\.error\(function\b/,
+		unless: /\$http\b/
 	},
 	{
 		code: "jquery-size",
 		find: /\)\.size\(\)/,
 		unless: /\bsize\s*[:=]\s*function/
+	},
+	{
+		code: "jquery-remove-attr-checked",
+		find: /\.removeAttr\(["'](?:checked|selected)["']\)/
+	},
+	{
+		code: "jquery-ready-event",
+		find: /\(document\)\.(?:on|bind)\(["']ready["']/
+	},
+	{
+		code: "jquery-hover-event",
+		find: /\.(?:on|off|bind|unbind|live|delegate)\((?:["'][^"']*["'],)?["']hover["']/
+	},
+	{
+		code: "jquery-toggle-functions",
+		find: /\)\.toggle\(function\b/
+	},
+	{
+		code: "jquery-toggle-class-boolean",
+		find: /\.toggleClass\((?:!0|!1|true|false)?\)/
 	}
 ];
+/** jQuery 4에서 없어진 $.이름(값). now 말고는 인자가 있을 때만: 글자의 s.trim()과 헷갈리지 않게 */
+var STATIC = {
+	"jquery-is-array": "isArray",
+	"jquery-parse-json": "parseJSON",
+	"jquery-now": "now",
+	"jquery-trim": "trim",
+	"jquery-is-function": "isFunction",
+	"jquery-unique": "unique",
+	"jquery-is-numeric": "isNumeric",
+	"jquery-is-window": "isWindow",
+	"jquery-type": "type",
+	"jquery-node-name": "nodeName",
+	"jquery-camel-case": "camelCase"
+};
+/** 압축하면서 $가 바뀐 이름: a.fn.slick = … → a. jQuery에만 있는 $.Deferred( · $.inArray( 앞도 */
+var jqueryNames = (text) => [...new Set([...text.matchAll(/(?<![.\w$])([\w$]+)\.(?:fn\b|(?:Deferred|inArray)\()/g)].map((m) => m[1]).concat("$", "jQuery"))].map((n) => n.replace(/\$/g, "\\$&")).join("|");
+/** 이 파일에서 쓰는 $.이름 규칙들. 플러그인이 $.이름을 직접 만들어 두면(a.trim = a.trim || …) 4에서도 동작 */
+function staticRules(text) {
+	const names = jqueryNames(text);
+	return Object.entries(STATIC).map(([code, name]) => ({
+		code,
+		find: new RegExp(String.raw`(?<![.\w$])(?:${names})\.${name}\(${name === "now" ? "" : String.raw`(?!\))`}`),
+		unless: new RegExp(String.raw`(?<![.\w$])(?:${names})\.${name}=[^=]`)
+	}));
+}
 /** jQuery 플러그인인지 ($.fn에 더하는 파일). jQuery Migrate는 옛 이름을 일부러 갖고 있어서 빼요 */
 var isMinifiedPlugin = (path, text) => /\.min\.js$/i.test(path) && /\.fn\b/.test(text) && !/migrate/i.test(path.split(/[\\/]/).pop());
 /**
@@ -8889,12 +8940,13 @@ function pluginVersion(path, text) {
 }
 /** from보다 높고 to 이하에서 없어지는 것. from이 없으면 to에서 이미 없는 것 전부 */
 function minifiedFindings(text, from, to, english) {
-	return RULES$1.flatMap(({ code, find, unless }) => {
+	return [...RULES$1, ...staticRules(text)].flatMap(({ code, find, unless }) => {
 		const rule = legacyRules.find((r) => r.id === code);
-		if (from !== void 0 && compareVersions(rule.since, from) <= 0 || compareVersions(rule.since, to) > 0 || !find.test(text) || unless?.test(text)) return [];
+		const { status, since } = effectiveRule(rule, to);
+		if (status !== "removed" || from !== void 0 && compareVersions(since, from) <= 0 || compareVersions(since, to) > 0 || !find.test(text) || unless?.test(text)) return [];
 		return [{
 			code,
-			message: `jQuery ${rule.since}: ${english ? english[code] : rule.message}`,
+			message: `jQuery ${since}: ${english ? english[code] : rule.message}`,
 			docsUrl: rule.docsUrl
 		}];
 	});

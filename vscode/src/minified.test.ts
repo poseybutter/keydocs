@@ -23,6 +23,25 @@ describe("압축된 jQuery 플러그인", () => {
     ["주소를 넘기는 .load", 'a("#b").load("/x.html")'],
   ])("안 찾기: %s", (_, text) => expect(codes(text, "1.7.2")).toEqual([]));
 
+  it.each([
+    ["$가 a로 바뀐 코드", "!function(a){a.fn.v=function(b){a.isFunction(b)&&b(a.trim(c),a.now())}}(jQuery)", ["jquery-now", "jquery-trim", "jquery-is-function"]],
+    ["jQuery 그대로", "jQuery.fn.v=1;jQuery.parseJSON(b)", ["jquery-parse-json"]],
+    ["참 · 거짓 toggleClass", 'a.fn.v=1;a(b).toggleClass(!0);a(b).toggleClass("on",!0)', ["jquery-toggle-class-boolean"]],
+  ])("jQuery 4에서 삭제: %s", (_, text, found) => {
+    expect(codes(text, "3.7.1", "4.0").sort()).toEqual([...found].sort());
+    // 3.x에서는 아직 동작
+    expect(codes(text, "1.12.4", "3.7.1")).toEqual([]);
+  });
+
+  it.each([
+    ["글자의 trim() · 다른 이름의 isFunction", "a.fn.v=1;b.trim();a.trim();_.isFunction(b);c.type(d)"],
+    ["플러그인이 직접 만든 $.trim", "a.fn.v=1;a.trim=a.trim||function(b){return b};a.trim(c)"],
+  ])("jQuery 4에서도 됨: %s", (_, text) => expect(codes(text, "3.7.1", "4.0")).toEqual([]));
+
+  it("$.ajax().success().error()는 이벤트 단축이 아님", () => {
+    expect(codes("a.fn.v=1;x.success(function(b){}).error(function(b){})")).toEqual(["jquery-ajax-success"]);
+  });
+
   it("플러그인 판별 · 버전", () => {
     expect(isMinifiedPlugin("js/owl.carousel.min.js", "a.fn.owl=1")).toBe(true);
     expect(isMinifiedPlugin("js/jquery-migrate-3.4.1.min.js", "a.fn.x=1")).toBe(false);
