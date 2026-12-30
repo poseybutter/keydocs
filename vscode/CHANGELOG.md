@@ -15,6 +15,7 @@
 - Messages now say what to do first, in full sentences
 - Shorter descriptions, now in English for every shortcut
 - Fixed `keydocs.json` marking valid versions such as `3.7` as errors
+- Fixed pause buttons labeled "멈추기" or "중지" not being recognized
 - Fixed timers near names like `controller` being reported as rotating banners
 
 ## 0.0.9

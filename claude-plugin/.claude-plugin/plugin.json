@@ -1,7 +1,7 @@
 {
   "name": "keydocs",
   "displayName": "keydocs",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Claude가 코드를 쓸 때 프로젝트의 라이브러리 버전과 보안 취약점을 자동으로 확인하는 플러그인",
   "author": {
     "name": "poseybutter"

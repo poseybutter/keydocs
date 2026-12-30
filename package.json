@@ -1,7 +1,7 @@
 {
   "name": "keydocs",
   "private": true,
-  "version": "0.1.1",
+  "version": "0.1.2",
   "license": "MIT",
   "description": "keydocs: Shortcut & Cheat Sheet Search — 단축키·옵션·스니펫 검색",
   "type": "module",
