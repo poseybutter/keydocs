@@ -204,6 +204,104 @@
             "warning"
           ]
         },
+        "gsap-ticker-events": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "gsap-global-controls": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "gsap-static-defaults": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "gsap-static-config": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "gsap-selector": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "gsap-color-props": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "gsap-skew-type": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "gsap-on-overwrite": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "gsap-overwrite-mode": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "gsap-self-param": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "gsap-splittext-line-threshold": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "gsap-splittext-position": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "gsap-splittext-special-chars": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "gsap-yoyo-ease": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
         "swiper-watch-visibility": {
           "enum": [
             "off",

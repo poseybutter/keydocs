@@ -20,6 +20,7 @@ const SAFE: Record<string, Safe> = {
   "gsap-timeline-new": notImported,
   "gsap-ease": always,
   "gsap-ease-linear": always,
+  "gsap-global-controls": notImported,
   // 둘 다 적은 코드에서 같은 이름이 두 번 생기지 않게
   "swiper-watch-visibility": (text) => !text.includes("watchSlidesProgress"),
   "swiper-modules-import": always,

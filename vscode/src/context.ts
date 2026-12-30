@@ -23,6 +23,9 @@ const CALLS: [RegExp, Scope][] = [
   // tl.to · timeline.from처럼 이름이 제각각이라 .to · .from · .fromTo는 다 받아요. .set은 Map.set이 흔해서 gsap.set만
   [/[\w$)]\s*\.\s*(?:to|from|fromTo)\s*$/, "gsap"],
   [/\bgsap\s*\.\s*set\s*$/, "gsap"],
+  // GSAP 2: cycle은 stagger 메서드 전용이라 여기를 봐야 잡혀요
+  [/[\w$)]\s*\.\s*stagger(?:To|From|FromTo)\s*$/, "gsap"],
+  [/\bnew\s+Tween(?:Max|Lite)\s*$/, "gsap"],
 ];
 
 /** 객체 안 키 이름 → 그 값 객체의 scope. 데이터로 못 정하는 것만 (나머지는 "부모.키") */

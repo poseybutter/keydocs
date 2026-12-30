@@ -3,7 +3,7 @@ import { analyze } from "./check";
 import { formatPlan, planUpgrade, prepare, type UpgradeFile } from "./upgrade";
 
 const file = (text: string, current: string[], more: Partial<UpgradeFile> = {}): UpgradeFile => ({ file: "js/common.js", text, current, project: {}, ...more });
-const phases = (f: UpgradeFile, to: string, lib: "jquery" | "react" | "swiper" = "jquery") => planUpgrade([f], lib, to).items.map((i) => `${i.phase}${i.auto ? "+auto" : ""} ${i.code}:${i.line}`);
+const phases = (f: UpgradeFile, to: string, lib: "jquery" | "react" | "swiper" | "gsap" = "jquery") => planUpgrade([f], lib, to).items.map((i) => `${i.phase}${i.auto ? "+auto" : ""} ${i.code}:${i.line}`);
 
 describe("버전 올리기 계획", () => {
   const OLD = `$(document).on("ready", init);
@@ -52,6 +52,36 @@ $.ajax("/api").success(function (d) {}).error(function () {});`;
 
   it("Swiper: 새 버전 공식 타입에 없는 옵션", () => {
     expect(phases(file('new Swiper(".a", { loop: true, lazy: true });', ["8.4.7"]), "11.0", "swiper")).toEqual(["together swiper-lazy:1"]);
+  });
+
+  it("GSAP 2 → 3: 새 코드는 3에서만 되니까 같이, 옛 이름은 나중에", () => {
+    const f = file('TweenMax.to(".a", 1, { x: 1, ease: Power2.easeOut });\nTweenMax.pauseAll();\ntl.staggerTo(".b", 1, { cycle: { x: [1, 2] } }, 0.1);', ["2.1.3"]);
+    expect(phases(f, "3.15.0", "gsap")).toEqual([
+      "later+auto gsap-tweenmax-call:1",
+      "later+auto gsap-ease:1",
+      "together+auto gsap-global-controls:2",
+      "later gsap-stagger-methods:3",
+      "together gsap-cycle:3",
+    ]);
+    const md = formatPlan(planUpgrade([f], "gsap", "3.15.0"));
+    expect(md).toContain('gsap.defaults({ overwrite: "auto" })');
+    expect(md).toContain("blog/3-8/#directional-snapping");
+  });
+
+  it("GSAP 3 안에서 올리기: 지나가는 버전의 변화만", () => {
+    const f = (v: string) => file('gsap.to(".a", { yoyo: true, yoyoEase: "none" });\nnew SplitText(".b", { lineThreshold: 0.2 });', [v]);
+    expect(phases(f("3.12.5"), "3.15.0", "gsap")).toEqual(["later gsap-yoyo-ease:1", "together gsap-splittext-line-threshold:2"]);
+    expect(phases(f("3.13.0"), "3.15.0", "gsap")).toEqual(["later gsap-yoyo-ease:1"]);
+    const md = formatPlan(planUpgrade([f("3.12.5")], "gsap", "3.15.0"));
+    expect(md).toContain("word++");
+    expect(md).not.toContain("#overwriting");
+  });
+
+  it("GSAP 4는 베타라 계획 대신 안내", () => {
+    const md = formatPlan(planUpgrade([file("TweenMax.to(a, 1, {});", ["3.15.0"])], "gsap", "4.0"));
+    expect(md).toContain("아직 베타");
+    expect(prepare(file("TweenMax.pauseAll();", ["3.15.0"]), "gsap", "4.0").count).toBe(0);
+    expect(md).not.toContain("없음\n");
   });
 });
 

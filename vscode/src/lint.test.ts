@@ -33,6 +33,45 @@ describe("mask · scanObjects", () => {
 });
 
 describe("옛 문법", () => {
+  it("GSAP 3에서 삭제: 전역 제어 · 기본값 · ticker", () => {
+    expect(hits("TweenMax.pauseAll();")).toEqual(["gsap-global-controls:TweenMax.pauseAll"]);
+    expect(fixOf("TweenMax.pauseAll();")).toEqual(["gsap.globalTimeline.pause"]);
+    expect(fixOf("TweenMax.globalTimeScale(0.5);")).toEqual(["gsap.globalTimeline.timeScale"]);
+    // 인자가 있거나 killAll이면 뜻이 달라서 자동으로 안 바꿈
+    expect(fixOf("TweenMax.pauseAll(true, false);")).toEqual([undefined]);
+    expect(fixOf("TweenMax.killAll();")).toEqual([undefined]);
+    expect(hits('TweenLite.ticker.addEventListener("tick", draw);')).toEqual(["gsap-ticker-events:TweenLite.ticker.addEventListener"]);
+    expect(hits("TweenLite.defaultEase = x; CSSPlugin.defaultForce3D = false; TweenLite.selector = $;")).toEqual([
+      "gsap-static-defaults:TweenLite.defaultEase",
+      "gsap-static-config:CSSPlugin.defaultForce3D",
+      "gsap-selector:TweenLite.selector",
+    ]);
+    // 뉴스 티커 요소 · 새 문법 · 다른 객체의 이름은 아님
+    expect(hits('gsap.to(a, { x: 1 }); ticker.addEventListener("click", f); gsap.ticker.add(f); gsap.globalTimeline.pause(); player.pauseAll();')).toEqual([]);
+  });
+
+  it("GSAP 3에서 삭제: 트윈 옵션", () => {
+    // cycle은 원래 stagger 메서드에서만 쓰던 것
+    expect(hits("gsap.registerPlugin(); tl.staggerFromTo(el, 1, { cycle: { x: [1] } }, { cycle: { y: [1] } }, 0.1);")).toEqual([
+      "gsap-stagger-methods:staggerFromTo",
+      "gsap-cycle:cycle",
+      "gsap-cycle:cycle",
+    ]);
+    expect(hits("gsap.to(el, { colorProps: {}, skewType: 'simple', onOverwrite: f })")).toEqual(["gsap-color-props:colorProps", "gsap-skew-type:skewType", "gsap-on-overwrite:onOverwrite"]);
+    expect(hits('gsap.to(el, { overwrite: "preexisting", onCompleteParams: [a, "{self}"] })')).toEqual(["gsap-overwrite-mode:preexisting", "gsap-self-param:{self}"]);
+    expect(hits('gsap.to(el, { overwrite: "auto", onCompleteParams: ["self"] }); gsap.to(el, { overwrite: true })')).toEqual([]);
+  });
+
+  it("GSAP 3.13 SplitText · 3.15 yoyoEase: 그 버전부터만", () => {
+    const at = (code: string, gsap: string) => lint(code, { lang: "js", installed: { gsap } }).map((f) => `${f.severity} ${f.code}`);
+    const split = 'gsap.registerPlugin(SplitText); new SplitText(".a", { type: "lines", lineThreshold: 0.3, position: "absolute", specialChars: () => [] });';
+    expect(at(split, "3.12.7")).toEqual([]);
+    expect(at(split, "3.13.0").sort()).toEqual(["warning gsap-splittext-line-threshold", "warning gsap-splittext-position", "warning gsap-splittext-special-chars"]);
+    expect(at('gsap.registerPlugin(SplitText); SplitText.create(el, { type: "words", specialChars: ["ab"] }); gsap.set(el, { position: "absolute" });', "3.13.0")).toEqual([]);
+    expect(at('gsap.to(el, { yoyo: true, yoyoEase: "power2.in" });', "3.14.2")).toEqual([]);
+    expect(at('gsap.to(el, { yoyo: true, yoyoEase: "power2.in" });', "3.15.0")).toEqual(["info gsap-yoyo-ease"]);
+  });
+
   it("GSAP 2 문법", () => {
     expect(hits("TweenMax.to(el, 1, { x: 100 });")).toEqual(["gsap-tweenmax-call:TweenMax"]);
     expect(fixOf("TweenLite.from(el, { x: 1 })")).toEqual(["gsap"]);

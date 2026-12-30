@@ -38,8 +38,11 @@ export function sortSources(all: Map<string, string>): Pick<UpgradeSource, "text
 /** jquery.이름.js로 $.fn에 기능을 더하는 파일: 라이선스 주석이 없어도 받아 온 플러그인으로 봐요 (고치지 말고 새 버전으로) */
 const isPlugin = (path: string, text: string) => /(?:^|[\\/])jquery\.[^\\/]+\.js$/i.test(path) && /\.fn\b/.test(text);
 
+/** GSAP 2는 파일 이름이 gsap.js가 아니에요 (TweenMax.js 하나 · 플러그인마다 따로) */
+const GSAP_OWN = /(?:^|[\\/])(?:gsap-core|TweenMax|TweenLite|TimelineMax|TimelineLite|EasePack|jquery\.gsap|(?:Attr|Bezier|ColorProps|CSS|CSSRule|DirectionalRotation|Easel|EndArray|Modifiers|Pixi|RoundProps|ScrollTo|Text|MotionPath|Inertia|ThrowProps|MorphSVG|DrawSVG)Plugin|ScrollTrigger|ScrollSmoother|SplitText|Draggable)(?:\.min)?\.js$/;
+
 /** 올리는 라이브러리 자신: 통째로 바뀌는 파일이라 볼 게 없어요. 그 위에서 도는 것(jquery-ui · owl.carousel)은 봐야 해요 */
-const isOwnSource = (lib: Library, path: string) => new RegExp(String.raw`(?:^|[\\/])${lib}(?:-bundle)?(?:[.-]\d[\d.]*)?(?:\.slim)?(?:\.min)?\.js$`, "i").test(path);
+const isOwnSource = (lib: Library, path: string) => (lib === "gsap" && GSAP_OWN.test(path)) || new RegExp(String.raw`(?:^|[\\/])${lib}(?:-bundle)?(?:[.-]\d[\d.]*)?(?:\.slim)?(?:\.min)?\.js$`, "i").test(path);
 
 export async function upgradeFiles(lib: Library, src: UpgradeSource): Promise<{ path: string; file: UpgradeFile }[]> {
   const out: { path: string; file: UpgradeFile }[] = [];

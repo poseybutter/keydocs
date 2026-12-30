@@ -5282,7 +5282,7 @@ function versionLabel(range) {
 }
 /** "3.7" vs "4" 비교. 빠진 자리는 0: 음수면 a가 낮음 */
 /** 화면용: 메이저만 아는 버전 "11.999.999" → "11.x" */
-var shownVersion = (v) => v.replace(/\.999\.999$/, ".x");
+var shownVersion = (v) => v.replace(/(?:\.999)+$/, ".x");
 function compareVersions(a, b) {
 	const pa = a.split(".").map(Number);
 	const pb = b.split(".").map(Number);
@@ -5299,7 +5299,9 @@ var CALLS = [
 	[/\bnew\s+Lenis\s*$/, "lenis"],
 	[/\bScrollTrigger\s*\.\s*create\s*$/, "gsap.scrollTrigger"],
 	[/[\w$)]\s*\.\s*(?:to|from|fromTo)\s*$/, "gsap"],
-	[/\bgsap\s*\.\s*set\s*$/, "gsap"]
+	[/\bgsap\s*\.\s*set\s*$/, "gsap"],
+	[/[\w$)]\s*\.\s*stagger(?:To|From|FromTo)\s*$/, "gsap"],
+	[/\bnew\s+Tween(?:Max|Lite)\s*$/, "gsap"]
 ];
 /** 객체 안 키 이름 → 그 값 객체의 scope. 데이터로 못 정하는 것만 (나머지는 "부모.키") */
 var NESTED = { "gsap.scrollTrigger": "gsap.scrollTrigger" };
@@ -5508,6 +5510,12 @@ function isHandlerCall(m, text) {
 /** $.이름( · jQuery.이름( 찾기. property면 호출이 아닌 속성 ($.cssProps) */
 var jqStatic = (name, kind = "call") => new RegExp(String.raw`(?<hit>(?:\$|\bjQuery)\.` + name.replace(/\./g, "\\.") + ")" + (kind === "call" ? String.raw`\s*\(` : String.raw`\b`));
 var GSAP3 = "https://gsap.com/resources/3-migration/";
+var GSAP_SPLIT = "https://gsap.com/blog/3-13/#a-few-very-uncommon-breaking-changes-in-splittext-v313";
+/** GSAP 2에서 클래스에 바로 붙어 있던 것 중 3에서 사라진 것 (gsap-old-class 말고 아래 전용 규칙이 잡아요) */
+var GSAP2_GLOBAL = "pauseAll|resumeAll|killAll|globalTimeScale";
+var GSAP2_DEFAULTS = "defaultEase|defaultOverwrite";
+/** new SplitText(대상, { … 옵션 · SplitText.create(대상, { … 옵션 */
+var splitTextOption = (option) => new RegExp(String.raw`\bSplitText(?:\s*\.\s*create)?\s*\([^{};]*\{[^{}]*?\b` + option);
 var SWIPER_CHANGELOG = "https://github.com/nolimits4web/swiper/blob/master/CHANGELOG.md";
 var R19 = "https://react.dev/blog/2024/04/25/react-19-upgrade-guide";
 var jq = (name) => `https://api.jquery.com/${name}/`;
@@ -5557,7 +5565,7 @@ var legacyRules = [
 		library: "gsap",
 		status: "legacy",
 		since: "3.0",
-		find: { code: /(?<!new\s+)\b(?:TweenMax|TweenLite|TimelineMax|TimelineLite)\b(?!\s*\.\s*(?:to|from|fromTo|set)\s*\()/ },
+		find: { code: /(?<!new\s+)\b(?:TweenMax|TweenLite|TimelineMax|TimelineLite)\b(?!\s*\.\s*(?:(?:to|from|fromTo|set|pauseAll|resumeAll|killAll|globalTimeScale)\s*\(|(?:defaultEase|defaultOverwrite|autoSleep|selector|ticker)\b))/ },
 		message: "TweenMax · TimelineMax 같은 옛 클래스 대신 gsap · gsap.timeline()",
 		docsUrl: `${GSAP3}#new-tweentimeline-syntax-optional`
 	},
@@ -5686,6 +5694,168 @@ var legacyRules = [
 		find: { code: /\.(?<hit>_gsTransform)\b/ },
 		message: "_gsTransform 대신 gsap.getProperty()",
 		docsUrl: `${GSAP3}#getting-an-objects-properties`
+	},
+	{
+		id: "gsap-ticker-events",
+		old: "TweenMax.ticker.addEventListener()",
+		library: "gsap",
+		status: "removed",
+		since: "3.0",
+		find: { code: /\b(?<hit>(?:TweenMax|TweenLite|gsap)\s*\.\s*ticker\s*\.\s*(?:addEventListener|removeEventListener|useRAF))\s*\(/ },
+		message: "ticker.addEventListener() 대신 gsap.ticker.add(함수), 뺄 때는 remove(함수). useRAF()는 대체 없이 삭제",
+		docsUrl: `${GSAP3}#ticker`
+	},
+	{
+		id: "gsap-global-controls",
+		old: "TweenMax.pauseAll() · resumeAll() · killAll() · globalTimeScale()",
+		library: "gsap",
+		status: "removed",
+		since: "3.0",
+		find: { code: new RegExp(String.raw`\b(?<hit>(?:TweenMax|TimelineMax|TweenLite|TimelineLite|gsap)\s*\.\s*(?<name>${GSAP2_GLOBAL}))\s*\(`) },
+		message: "pauseAll() · killAll() 같은 전체 제어 대신 gsap.globalTimeline의 pause() · resume() · clear() · timeScale()",
+		fix: (m, text) => {
+			const name = m.groups.name;
+			const empty = /^\s*\)/.test(text.slice(m.index + m[0].length));
+			if (name === "globalTimeScale") return "gsap.globalTimeline.timeScale";
+			return empty && name !== "killAll" ? `gsap.globalTimeline.${name.replace("All", "")}` : void 0;
+		},
+		docsUrl: `${GSAP3}#removed-methodsproperties`
+	},
+	{
+		id: "gsap-static-defaults",
+		old: "TweenLite.defaultEase · TweenLite.defaultOverwrite · CSSPlugin.defaultTransformPerspective",
+		library: "gsap",
+		status: "removed",
+		since: "3.0",
+		find: { code: new RegExp(String.raw`\b(?<hit>(?:(?:TweenMax|TweenLite)\s*\.\s*(?:${GSAP2_DEFAULTS})|CSSPlugin\s*\.\s*(?:defaultTransformPerspective|defaultSmoothOrigin)))\b`) },
+		message: "defaultEase · defaultOverwrite 같은 옛 기본값은 오류 없이 무시됨. gsap.defaults({ … }) 사용",
+		docsUrl: `${GSAP3}#defaults`
+	},
+	{
+		id: "gsap-static-config",
+		old: "TweenLite.autoSleep · CSSPlugin.defaultForce3D · CSSPlugin.suffixMap",
+		library: "gsap",
+		status: "removed",
+		since: "3.0",
+		find: { code: /\b(?<hit>(?:TweenMax|TweenLite)\s*\.\s*autoSleep|CSSPlugin\s*\.\s*(?:defaultForce3D|suffixMap))\b/ },
+		message: "autoSleep · defaultForce3D · suffixMap 대신 gsap.config({ autoSleep, force3D, units })",
+		docsUrl: `${GSAP3}#defaults`
+	},
+	{
+		id: "gsap-selector",
+		old: "TweenLite.selector",
+		library: "gsap",
+		status: "removed",
+		since: "3.0",
+		find: { code: /\b(?<hit>(?:TweenMax|TweenLite)\s*\.\s*selector)\b/ },
+		message: "TweenLite.selector 대신 document.querySelectorAll()",
+		docsUrl: `${GSAP3}#removed-methodsproperties`
+	},
+	{
+		id: "gsap-color-props",
+		library: "gsap",
+		status: "removed",
+		since: "3.0",
+		find: {
+			scope: "gsap",
+			key: "colorProps"
+		},
+		message: "colorProps 삭제. 색 속성을 트윈에 바로 적기",
+		docsUrl: `${GSAP3}#colorpropsplugin-unnecessary`
+	},
+	{
+		id: "gsap-skew-type",
+		library: "gsap",
+		status: "removed",
+		since: "3.0",
+		find: {
+			scope: "gsap",
+			key: "skewType"
+		},
+		message: "skewType 삭제. 필요하면 공식 compensatedSkew 도우미 함수",
+		docsUrl: `${GSAP3}#skewtype-eliminated`
+	},
+	{
+		id: "gsap-on-overwrite",
+		library: "gsap",
+		status: "removed",
+		since: "3.0",
+		find: {
+			scope: "gsap",
+			key: "onOverwrite"
+		},
+		message: "onOverwrite 대신 onInterrupt (kill()로 멈출 때도 실행됨)",
+		docsUrl: `${GSAP3}#overwriting`
+	},
+	{
+		id: "gsap-overwrite-mode",
+		old: "overwrite: \"concurrent\" · \"preexisting\" · \"allOnStart\"",
+		library: "gsap",
+		status: "removed",
+		since: "3.0",
+		find: {
+			code: /\boverwrite\s*:\s*["'](?<hit>concurrent|preexisting|allOnStart)["']/,
+			strings: true
+		},
+		message: "overwrite는 \"auto\" · true · false만 가능",
+		docsUrl: `${GSAP3}#overwriting`
+	},
+	{
+		id: "gsap-self-param",
+		old: "onCompleteParams: [\"{self}\"]",
+		library: "gsap",
+		status: "removed",
+		since: "3.0",
+		find: {
+			code: /\bon(?:Start|Update|Complete|Repeat|ReverseComplete)Params\s*:\s*\[[^\]]*?["'](?<hit>\{self\})["']/,
+			strings: true
+		},
+		message: "\"{self}\" 삭제. 콜백 안의 this가 트윈 (화살표 함수는 제외)",
+		docsUrl: `${GSAP3}#callback-scope`
+	},
+	{
+		id: "gsap-splittext-line-threshold",
+		library: "gsap",
+		status: "removed",
+		since: "3.13",
+		find: { code: splitTextOption(String.raw`(?<hit>lineThreshold)\s*:`) },
+		message: "SplitText lineThreshold 삭제. 줄 구분이 새 방식이라 필요 없음",
+		docsUrl: GSAP_SPLIT
+	},
+	{
+		id: "gsap-splittext-position",
+		old: "SplitText position: \"absolute\"",
+		library: "gsap",
+		status: "removed",
+		since: "3.13",
+		find: {
+			code: splitTextOption(String.raw`(?<hit>position)\s*:\s*["']absolute["']`),
+			strings: true
+		},
+		message: "SplitText position: \"absolute\" 삭제. top · left 대신 x · y로 움직이기",
+		docsUrl: GSAP_SPLIT
+	},
+	{
+		id: "gsap-splittext-special-chars",
+		old: "SplitText specialChars: 함수",
+		library: "gsap",
+		status: "removed",
+		since: "3.13",
+		find: { code: splitTextOption(String.raw`(?<hit>specialChars)\s*:\s*(?:function\b|\([^()]*\)\s*=>|[\w$]+\s*=>)`) },
+		message: "SplitText specialChars에 함수 사용 불가. 글자 배열은 가능",
+		docsUrl: GSAP_SPLIT
+	},
+	{
+		id: "gsap-yoyo-ease",
+		library: "gsap",
+		status: "deprecated",
+		since: "3.15",
+		find: {
+			scope: "gsap",
+			key: "yoyoEase"
+		},
+		message: "yoyoEase 대신 easeReverse",
+		docsUrl: "https://gsap.com/blog/3-15/#what-about-yoyoease"
 	},
 	{
 		id: "swiper-watch-visibility",
@@ -6524,6 +6694,20 @@ var LEGACY_EN = {
 	"gsap-bezier-key": "Use motionPath (MotionPathPlugin) instead of bezier",
 	"gsap-add-callback": "Use .call() instead of timeline.addCallback() (argument order differs)",
 	"gsap-gstransform": "Use gsap.getProperty() instead of _gsTransform",
+	"gsap-ticker-events": "Use gsap.ticker.add(fn) and remove(fn) instead of ticker.addEventListener(). useRAF() was removed with no replacement",
+	"gsap-global-controls": "Use pause(), resume(), clear() or timeScale() on gsap.globalTimeline instead of pauseAll(), killAll() and similar",
+	"gsap-static-defaults": "Old defaults such as defaultEase and defaultOverwrite are silently ignored. Use gsap.defaults({ … })",
+	"gsap-static-config": "Use gsap.config({ autoSleep, force3D, units }) instead of autoSleep, defaultForce3D and suffixMap",
+	"gsap-selector": "Use document.querySelectorAll() instead of TweenLite.selector",
+	"gsap-color-props": "colorProps was removed. Animate the color properties directly",
+	"gsap-skew-type": "skewType was removed. Use the official compensatedSkew helper function if you need it",
+	"gsap-on-overwrite": "Use onInterrupt instead of onOverwrite (it also fires when kill() stops the tween)",
+	"gsap-overwrite-mode": "overwrite only accepts \"auto\", true or false",
+	"gsap-self-param": "\"{self}\" was removed. Inside the callback, this is the tween (not in arrow functions)",
+	"gsap-splittext-line-threshold": "SplitText no longer has lineThreshold. The new line detection does not need it",
+	"gsap-splittext-position": "SplitText no longer supports position: \"absolute\". Animate x and y instead of top and left",
+	"gsap-splittext-special-chars": "SplitText specialChars can no longer be a function. An array of characters still works",
+	"gsap-yoyo-ease": "Use easeReverse instead of yoyoEase",
 	"swiper-watch-visibility": "Merged into watchSlidesProgress; use that instead",
 	"swiper-slides-per-column": "Moved to the Grid module; use grid: { rows }",
 	"swiper-lazy": "Lazy loading is now part of core (v9 migration guide)",
@@ -7710,7 +7894,35 @@ var REPLACEMENT_SINCE = {
 	"sass-map-remove": "1.23.0",
 	"sass-color-functions": "1.23.0",
 	"sass-slash-div": "1.33.0",
-	"sass-feature-exists": "1.0.0"
+	"sass-feature-exists": "1.0.0",
+	"gsap-tweenmax-call": "3.0.0",
+	"gsap-timeline-new": "3.0.0",
+	"gsap-old-class": "3.0.0",
+	"gsap-ease": "3.0.0",
+	"gsap-ease-linear": "3.0.0",
+	"gsap-stagger-methods": "3.0.0",
+	"gsap-cycle": "3.0.0",
+	"gsap-classname": "3.0.0",
+	"gsap-throwprops": "3.0.0",
+	"gsap-bezier-plugin": "3.0.0",
+	"gsap-bezier-key": "3.0.0",
+	"gsap-add-callback": "3.0.0",
+	"gsap-gstransform": "3.0.0",
+	"gsap-ticker-events": "3.0.0",
+	"gsap-global-controls": "3.0.0",
+	"gsap-static-defaults": "3.0.0",
+	"gsap-static-config": "3.0.0",
+	"gsap-selector": "3.0.0",
+	"gsap-color-props": "3.0.0",
+	"gsap-skew-type": "3.0.0",
+	"gsap-on-overwrite": "3.0.0",
+	"gsap-overwrite-mode": "3.0.0",
+	"gsap-self-param": "3.0.0",
+	"gsap-yoyo-ease": "3.15.0",
+	"gsap-onStartScope": "3.0.0",
+	"gsap-onUpdateScope": "3.0.0",
+	"gsap-onCompleteScope": "3.0.0",
+	"gsap-onReverseCompleteScope": "3.0.0"
 };
 var LIB_OF = new Map(legacyRules.map((r) => [r.id, r.library]));
 var keyOf$1 = (f) => `${f.code}@${f.start}`;
@@ -8523,6 +8735,7 @@ var SAFE = {
 	"gsap-timeline-new": notImported,
 	"gsap-ease": always,
 	"gsap-ease-linear": always,
+	"gsap-global-controls": notImported,
 	"swiper-watch-visibility": (text) => !text.includes("watchSlidesProgress"),
 	"swiper-modules-import": always,
 	"swiper-scss-import": always,
@@ -8687,6 +8900,8 @@ function minifiedFindings(text, from, to, english) {
 	});
 }
 // src/upgrade.ts
+/** GSAP 4는 베타(2026-12-30 4.0.0-beta.6)이고 공식 업그레이드 가이드도 아직 없어서 규칙이 없어요. 3 기준 결과는 "4에서도 된다"로 읽혀서 계획을 안 만들어요 */
+var notReleased = (lib, to) => lib === "gsap" && compareVersions(to, "4.0") >= 0;
 var RULES = new Map(legacyRules.map((r) => [r.id, r]));
 var keyOf = (f) => `${f.code}@${f.start}`;
 function lineOf(text, offset) {
@@ -8798,7 +9013,7 @@ function planUpgrade(files, lib, to) {
 /** 1단계만 고친 글자: 지금 버전에서도 되는 자동 수정. 고칠 게 없으면 count 0 */
 function prepare(f, lib, to) {
 	const current = f.current.filter((v) => compareVersions(v, to) < 0);
-	if (f.external || f.minified || !langOf(f.file) || !current.length) return {
+	if (notReleased(lib, to) || f.external || f.minified || !langOf(f.file) || !current.length) return {
 		text: f.text,
 		count: 0
 	};
@@ -8900,6 +9115,50 @@ var BY_HAND = {
 			url: "https://github.com/nolimits4web/swiper/blob/master/CHANGELOG.md"
 		}
 	],
+	gsap: [
+		{
+			from: "3.0",
+			ko: "`overwrite` 기본값이 `\"auto\"`에서 `false`로 바뀜: 같은 요소에 트윈이 겹치는 곳(hover 등). 예전처럼 하려면 `gsap.defaults({ overwrite: \"auto\" })` 한 번",
+			en: "The default `overwrite` changed from `\"auto\"` to `false`: check tweens that overlap on the same element, such as hover effects. Call `gsap.defaults({ overwrite: \"auto\" })` once to keep the old behavior",
+			url: "https://gsap.com/resources/3-migration/#overwriting"
+		},
+		{
+			from: "3.0",
+			ko: "플러그인 파일도 3용으로 같이 바꾸고 `gsap.registerPlugin()`으로 등록",
+			en: "Replace plugin files with their GSAP 3 versions too, and register them with `gsap.registerPlugin()`",
+			url: "https://gsap.com/resources/3-migration/#loading-plugins"
+		},
+		{
+			from: "3.0",
+			ko: "`RoughEase` · `SlowMo` · `ExpoScaleEase`는 EasePack 파일을 따로 불러와야 함",
+			en: "`RoughEase`, `SlowMo` and `ExpoScaleEase` need the separate EasePack file",
+			url: "https://gsap.com/resources/3-migration/#easing-optional"
+		},
+		{
+			from: "3.0",
+			ko: "콜백 안의 `this.target`은 `this.targets()`(배열)로",
+			en: "`this.target` inside callbacks is now `this.targets()`, an array",
+			url: "https://gsap.com/resources/3-migration/#callback-scope"
+		},
+		{
+			from: "3.0",
+			ko: "`timeScale()`과 `reversed()`가 연결됨: `reverse()`하면 timeScale이 음수가 됨",
+			en: "`timeScale()` and `reversed()` are linked: `reverse()` makes timeScale negative",
+			url: "https://gsap.com/resources/3-migration/#timescale-and-reversed"
+		},
+		{
+			from: "3.8",
+			ko: "ScrollTrigger `snap`이 가장 가까운 곳 대신 마지막으로 스크롤한 방향으로 붙음",
+			en: "ScrollTrigger `snap` follows the last scroll direction instead of going to the closest value",
+			url: "https://gsap.com/blog/3-8/#directional-snapping"
+		},
+		{
+			from: "3.13",
+			ko: "SplitText `wordsClass: \"word++\"` 번호가 요소마다 1부터 다시 시작: 그 클래스를 쓰는 CSS · 선택자",
+			en: "SplitText numbering such as `wordsClass: \"word++\"` restarts for each element: check CSS and selectors that use those classes",
+			url: "https://gsap.com/blog/3-13/#a-few-very-uncommon-breaking-changes-in-splittext-v313"
+		}
+	],
 	sass: [{
 		from: "1.92.0",
 		ko: "중첩 규칙 뒤에 쓴 속성이 앞으로 당겨지지 않고 쓴 순서대로 나옴: 덮어쓰는 순서가 달라질 수 있음",
@@ -8953,6 +9212,14 @@ function formatPlan(plan, options = {}) {
 	];
 	const split = together.filter((i) => i.shared);
 	const lines = [`# ${tr(`${name} ${shownVersion(to)}로 올리기 계획`, `Upgrade plan: ${name} ${shownVersion(to)}`)}`, ""];
+	if (notReleased(lib, to)) return [
+		...lines,
+		tr("GSAP 4는 아직 베타라 계획을 만들지 않음", "GSAP 4 is still in beta, so keydocs does not plan this upgrade yet"),
+		"",
+		`- ${tr("베타에서는 `TweenMax` · `TimelineMax` · `Power2.easeOut` · `gsap.to(el, 1, { … })`처럼 옛 문법이 기본으로 동작하지 않음", "In the beta, old syntax such as `TweenMax`, `TimelineMax`, `Power2.easeOut` and `gsap.to(el, 1, { … })` does not work by default")} ([${tr("4.0.0-beta.6 안내", "4.0.0-beta.6 notes")}](https://unpkg.com/gsap@4.0.0-beta.6/AGENTS.md))`,
+		`- ${tr("미리 정리하려면 `keydocs check --fail-on info`로 옛 문법 확인", "To prepare, find old syntax with `keydocs check --fail-on info`")}`,
+		""
+	].join("\n");
 	if (!plan.files) return [
 		...lines,
 		tr(`${shownVersion(to)}보다 낮은 ${name}를 쓰는 파일 없음`, `No files use ${name} below ${shownVersion(to)}`),
@@ -8983,8 +9250,10 @@ function formatPlan(plan, options = {}) {
 // src/upgradeFiles.ts
 /** jquery.이름.js로 $.fn에 기능을 더하는 파일: 라이선스 주석이 없어도 받아 온 플러그인으로 봐요 (고치지 말고 새 버전으로) */
 var isPlugin = (path, text) => /(?:^|[\\/])jquery\.[^\\/]+\.js$/i.test(path) && /\.fn\b/.test(text);
+/** GSAP 2는 파일 이름이 gsap.js가 아니에요 (TweenMax.js 하나 · 플러그인마다 따로) */
+var GSAP_OWN = /(?:^|[\\/])(?:gsap-core|TweenMax|TweenLite|TimelineMax|TimelineLite|EasePack|jquery\.gsap|(?:Attr|Bezier|ColorProps|CSS|CSSRule|DirectionalRotation|Easel|EndArray|Modifiers|Pixi|RoundProps|ScrollTo|Text|MotionPath|Inertia|ThrowProps|MorphSVG|DrawSVG)Plugin|ScrollTrigger|ScrollSmoother|SplitText|Draggable)(?:\.min)?\.js$/;
 /** 올리는 라이브러리 자신: 통째로 바뀌는 파일이라 볼 게 없어요. 그 위에서 도는 것(jquery-ui · owl.carousel)은 봐야 해요 */
-var isOwnSource = (lib, path) => new RegExp(String.raw`(?:^|[\\/])${lib}(?:-bundle)?(?:[.-]\d[\d.]*)?(?:\.slim)?(?:\.min)?\.js$`, "i").test(path);
+var isOwnSource = (lib, path) => lib === "gsap" && GSAP_OWN.test(path) || new RegExp(String.raw`(?:^|[\\/])${lib}(?:-bundle)?(?:[.-]\d[\d.]*)?(?:\.slim)?(?:\.min)?\.js$`, "i").test(path);
 async function upgradeFiles(lib, src) {
 	const out = [];
 	const libOf = (v) => v[lib];
@@ -9342,6 +9611,11 @@ async function runUpgrade(rest) {
 	const scope = only === void 0 ? void 0 : (0, node_path.resolve)(root, only);
 	const inScope = (file) => !scope || !(0, node_path.relative)(scope, file).startsWith("..");
 	const target = asVersion(to);
+	if (notReleased(lib, target)) {
+		process.stderr.write(formatPlan(planUpgrade([], lib, target)));
+		process.exitCode = 2;
+		return;
+	}
 	const { texts, external, index } = await scan([root]);
 	const minified = await minifiedPlugins(root);
 	index.scripts.push(...minified.keys());

@@ -177,6 +177,12 @@ const jqStatic = (name: string, kind: "call" | "property" = "call") =>
   new RegExp(String.raw`(?<hit>(?:\$|\bjQuery)\.` + name.replace(/\./g, "\\.") + ")" + (kind === "call" ? String.raw`\s*\(` : String.raw`\b`));
 
 const GSAP3 = "https://gsap.com/resources/3-migration/";
+const GSAP_SPLIT = "https://gsap.com/blog/3-13/#a-few-very-uncommon-breaking-changes-in-splittext-v313";
+/** GSAP 2에서 클래스에 바로 붙어 있던 것 중 3에서 사라진 것 (gsap-old-class 말고 아래 전용 규칙이 잡아요) */
+const GSAP2_GLOBAL = "pauseAll|resumeAll|killAll|globalTimeScale";
+const GSAP2_DEFAULTS = "defaultEase|defaultOverwrite";
+/** new SplitText(대상, { … 옵션 · SplitText.create(대상, { … 옵션 */
+const splitTextOption = (option: string) => new RegExp(String.raw`\bSplitText(?:\s*\.\s*create)?\s*\([^{};]*\{[^{}]*?\b` + option);
 const SWIPER_CHANGELOG = "https://github.com/nolimits4web/swiper/blob/master/CHANGELOG.md";
 const R19 = "https://react.dev/blog/2024/04/25/react-19-upgrade-guide";
 const jq = (name: string) => `https://api.jquery.com/${name}/`;
@@ -227,7 +233,7 @@ export const legacyRules: LegacyRule[] = [
     status: "legacy",
     since: "3.0",
     // 위 두 규칙이 잡는 자리는 빼요
-    find: { code: /(?<!new\s+)\b(?:TweenMax|TweenLite|TimelineMax|TimelineLite)\b(?!\s*\.\s*(?:to|from|fromTo|set)\s*\()/ },
+    find: { code: /(?<!new\s+)\b(?:TweenMax|TweenLite|TimelineMax|TimelineLite)\b(?!\s*\.\s*(?:(?:to|from|fromTo|set|pauseAll|resumeAll|killAll|globalTimeScale)\s*\(|(?:defaultEase|defaultOverwrite|autoSleep|selector|ticker)\b))/ },
     message: "TweenMax · TimelineMax 같은 옛 클래스 대신 gsap · gsap.timeline()",
     docsUrl: `${GSAP3}#new-tweentimeline-syntax-optional`,
   },
@@ -335,6 +341,149 @@ export const legacyRules: LegacyRule[] = [
     find: { code: /\.(?<hit>_gsTransform)\b/ },
     message: "_gsTransform 대신 gsap.getProperty()",
     docsUrl: `${GSAP3}#getting-an-objects-properties`,
+  },
+  {
+    id: "gsap-ticker-events",
+    old: "TweenMax.ticker.addEventListener()",
+    library: "gsap",
+    status: "removed",
+    since: "3.0",
+    // 앞에 클래스 이름이 있을 때만: ticker라는 이름의 DOM 요소(뉴스 티커)일 수도 있어요
+    find: { code: /\b(?<hit>(?:TweenMax|TweenLite|gsap)\s*\.\s*ticker\s*\.\s*(?:addEventListener|removeEventListener|useRAF))\s*\(/ },
+    message: "ticker.addEventListener() 대신 gsap.ticker.add(함수), 뺄 때는 remove(함수). useRAF()는 대체 없이 삭제",
+    docsUrl: `${GSAP3}#ticker`,
+  },
+  {
+    id: "gsap-global-controls",
+    old: "TweenMax.pauseAll() · resumeAll() · killAll() · globalTimeScale()",
+    library: "gsap",
+    status: "removed",
+    since: "3.0",
+    find: { code: new RegExp(String.raw`\b(?<hit>(?:TweenMax|TimelineMax|TweenLite|TimelineLite|gsap)\s*\.\s*(?<name>${GSAP2_GLOBAL}))\s*\(`) },
+    message: "pauseAll() · killAll() 같은 전체 제어 대신 gsap.globalTimeline의 pause() · resume() · clear() · timeScale()",
+    // 인자를 넘기던 pauseAll(true, false)은 뜻이 달라서, killAll은 끝난 상태로 보내는 인자가 있어서 직접
+    fix: (m, text) => {
+      const name = m.groups!.name;
+      const empty = /^\s*\)/.test(text.slice(m.index! + m[0].length));
+      if (name === "globalTimeScale") return "gsap.globalTimeline.timeScale";
+      return empty && name !== "killAll" ? `gsap.globalTimeline.${name.replace("All", "")}` : undefined;
+    },
+    docsUrl: `${GSAP3}#removed-methodsproperties`,
+  },
+  {
+    id: "gsap-static-defaults",
+    old: "TweenLite.defaultEase · TweenLite.defaultOverwrite · CSSPlugin.defaultTransformPerspective",
+    library: "gsap",
+    status: "removed",
+    since: "3.0",
+    find: { code: new RegExp(String.raw`\b(?<hit>(?:(?:TweenMax|TweenLite)\s*\.\s*(?:${GSAP2_DEFAULTS})|CSSPlugin\s*\.\s*(?:defaultTransformPerspective|defaultSmoothOrigin)))\b`) },
+    message: "defaultEase · defaultOverwrite 같은 옛 기본값은 오류 없이 무시됨. gsap.defaults({ … }) 사용",
+    docsUrl: `${GSAP3}#defaults`,
+  },
+  {
+    id: "gsap-static-config",
+    old: "TweenLite.autoSleep · CSSPlugin.defaultForce3D · CSSPlugin.suffixMap",
+    library: "gsap",
+    status: "removed",
+    since: "3.0",
+    find: { code: /\b(?<hit>(?:TweenMax|TweenLite)\s*\.\s*autoSleep|CSSPlugin\s*\.\s*(?:defaultForce3D|suffixMap))\b/ },
+    message: "autoSleep · defaultForce3D · suffixMap 대신 gsap.config({ autoSleep, force3D, units })",
+    docsUrl: `${GSAP3}#defaults`,
+  },
+  {
+    id: "gsap-selector",
+    old: "TweenLite.selector",
+    library: "gsap",
+    status: "removed",
+    since: "3.0",
+    find: { code: /\b(?<hit>(?:TweenMax|TweenLite)\s*\.\s*selector)\b/ },
+    message: "TweenLite.selector 대신 document.querySelectorAll()",
+    docsUrl: `${GSAP3}#removed-methodsproperties`,
+  },
+  {
+    id: "gsap-color-props",
+    library: "gsap",
+    status: "removed",
+    since: "3.0",
+    find: { scope: "gsap", key: "colorProps" },
+    message: "colorProps 삭제. 색 속성을 트윈에 바로 적기",
+    docsUrl: `${GSAP3}#colorpropsplugin-unnecessary`,
+  },
+  {
+    id: "gsap-skew-type",
+    library: "gsap",
+    status: "removed",
+    since: "3.0",
+    find: { scope: "gsap", key: "skewType" },
+    message: "skewType 삭제. 필요하면 공식 compensatedSkew 도우미 함수",
+    docsUrl: `${GSAP3}#skewtype-eliminated`,
+  },
+  {
+    id: "gsap-on-overwrite",
+    library: "gsap",
+    status: "removed",
+    since: "3.0",
+    find: { scope: "gsap", key: "onOverwrite" },
+    message: "onOverwrite 대신 onInterrupt (kill()로 멈출 때도 실행됨)",
+    docsUrl: `${GSAP3}#overwriting`,
+  },
+  {
+    id: "gsap-overwrite-mode",
+    old: 'overwrite: "concurrent" · "preexisting" · "allOnStart"',
+    library: "gsap",
+    status: "removed",
+    since: "3.0",
+    find: { code: /\boverwrite\s*:\s*["'](?<hit>concurrent|preexisting|allOnStart)["']/, strings: true },
+    message: 'overwrite는 "auto" · true · false만 가능',
+    docsUrl: `${GSAP3}#overwriting`,
+  },
+  {
+    id: "gsap-self-param",
+    old: 'onCompleteParams: ["{self}"]',
+    library: "gsap",
+    status: "removed",
+    since: "3.0",
+    find: { code: /\bon(?:Start|Update|Complete|Repeat|ReverseComplete)Params\s*:\s*\[[^\]]*?["'](?<hit>\{self\})["']/, strings: true },
+    message: '"{self}" 삭제. 콜백 안의 this가 트윈 (화살표 함수는 제외)',
+    docsUrl: `${GSAP3}#callback-scope`,
+  },
+  {
+    id: "gsap-splittext-line-threshold",
+    library: "gsap",
+    status: "removed",
+    since: "3.13",
+    find: { code: splitTextOption(String.raw`(?<hit>lineThreshold)\s*:`) },
+    message: "SplitText lineThreshold 삭제. 줄 구분이 새 방식이라 필요 없음",
+    docsUrl: GSAP_SPLIT,
+  },
+  {
+    id: "gsap-splittext-position",
+    old: 'SplitText position: "absolute"',
+    library: "gsap",
+    status: "removed",
+    since: "3.13",
+    find: { code: splitTextOption(String.raw`(?<hit>position)\s*:\s*["']absolute["']`), strings: true },
+    message: 'SplitText position: "absolute" 삭제. top · left 대신 x · y로 움직이기',
+    docsUrl: GSAP_SPLIT,
+  },
+  {
+    id: "gsap-splittext-special-chars",
+    old: "SplitText specialChars: 함수",
+    library: "gsap",
+    status: "removed",
+    since: "3.13",
+    find: { code: splitTextOption(String.raw`(?<hit>specialChars)\s*:\s*(?:function\b|\([^()]*\)\s*=>|[\w$]+\s*=>)`) },
+    message: "SplitText specialChars에 함수 사용 불가. 글자 배열은 가능",
+    docsUrl: GSAP_SPLIT,
+  },
+  {
+    id: "gsap-yoyo-ease",
+    library: "gsap",
+    status: "deprecated",
+    since: "3.15",
+    find: { scope: "gsap", key: "yoyoEase" },
+    message: "yoyoEase 대신 easeReverse",
+    docsUrl: "https://gsap.com/blog/3-15/#what-about-yoyoease",
   },
 
   /* ── Swiper (마이그레이션 가이드 v9~v11 · CHANGELOG) ──────────── */

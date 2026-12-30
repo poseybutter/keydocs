@@ -15,7 +15,7 @@ import { isMinifiedPlugin } from "./minified";
 import { mixedWithout } from "./mixed";
 import { installedVersions, loadProject, type Project, type ProjectFs } from "./project";
 import { LIB_LABEL } from "./lint";
-import { formatPlan, planUpgrade, prepare } from "./upgrade";
+import { formatPlan, notReleased, planUpgrade, prepare } from "./upgrade";
 import { upgradeFiles } from "./upgradeFiles";
 import type { Library } from "../../src/types/item";
 import { previousChoices, rulesBlock, upsertBlock } from "./rules";
@@ -331,6 +331,12 @@ async function runUpgrade(rest: string[]) {
   const scope = only === undefined ? undefined : resolve(root, only);
   const inScope = (file: string) => !scope || !relative(scope, file).startsWith("..");
   const target = asVersion(to);
+  // 아직 안 나온 버전: "깨지는 곳 없음"으로 읽히지 않게 사용법 오류와 같은 코드로
+  if (notReleased(lib, target)) {
+    process.stderr.write(formatPlan(planUpgrade([], lib, target)));
+    process.exitCode = 2;
+    return;
+  }
   const { texts, external, index } = await scan([root]);
   const minified = await minifiedPlugins(root);
   // 어느 페이지가 불러오는지 알 수 있게 색인에도

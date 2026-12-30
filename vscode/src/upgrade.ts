@@ -67,6 +67,9 @@ export type UpgradePlan = {
   brokenPlugins: { file: string; version?: string; message: string }[];
 };
 
+/** GSAP 4는 베타(2026-12-30 4.0.0-beta.6)이고 공식 업그레이드 가이드도 아직 없어서 규칙이 없어요. 3 기준 결과는 "4에서도 된다"로 읽혀서 계획을 안 만들어요 */
+export const notReleased = (lib: Library, to: string): boolean => lib === "gsap" && compareVersions(to, "4.0") >= 0;
+
 const RULES = new Map(legacyRules.map((r) => [r.id, r]));
 const keyOf = (f: Finding) => `${f.code}@${f.start}`;
 
@@ -150,7 +153,7 @@ export function planUpgrade(files: UpgradeFile[], lib: Library, to: string): Upg
 /** 1단계만 고친 글자: 지금 버전에서도 되는 자동 수정. 고칠 게 없으면 count 0 */
 export function prepare(f: UpgradeFile, lib: Library, to: string): { text: string; count: number } {
   const current = f.current.filter((v) => compareVersions(v, to) < 0);
-  if (f.external || f.minified || !langOf(f.file) || !current.length) return { text: f.text, count: 0 };
+  if (notReleased(lib, to) || f.external || f.minified || !langOf(f.file) || !current.length) return { text: f.text, count: 0 };
   let text = f.text;
   let count = 0;
   // 고친 자리에서 새로 나올 수 있어서 몇 번 되풀이
@@ -185,6 +188,15 @@ const BY_HAND: Partial<Record<Library, { from: string; ko: string; en: string; u
     { from: "9.0", ko: "`loop`가 슬라이드를 복제하지 않고 순서를 바꿈: 복제된 슬라이드를 직접 다루는 코드, 슬라이드 수가 적은 곳", en: "`loop` rearranges slides instead of duplicating them: check code that touches duplicates and sliders with few slides", url: "https://swiperjs.com/migration-guide-v9" },
     { from: "12.0", ko: "이전 · 다음 화살표가 글꼴에서 SVG로 바뀜: `.swiper-button-next::after`로 모양을 바꾼 CSS", en: "Navigation arrows are now SVG instead of a font: check CSS that styles `.swiper-button-next::after`", url: "https://github.com/nolimits4web/swiper/blob/master/CHANGELOG.md" },
     { from: "14.0", ko: "Chrome · Edge 110, Safari 16.4, Firefox 110 이상만 지원", en: "Requires Chrome or Edge 110, Safari 16.4 or Firefox 110", url: "https://github.com/nolimits4web/swiper/blob/master/CHANGELOG.md" },
+  ],
+  gsap: [
+    { from: "3.0", ko: "`overwrite` 기본값이 `\"auto\"`에서 `false`로 바뀜: 같은 요소에 트윈이 겹치는 곳(hover 등). 예전처럼 하려면 `gsap.defaults({ overwrite: \"auto\" })` 한 번", en: "The default `overwrite` changed from `\"auto\"` to `false`: check tweens that overlap on the same element, such as hover effects. Call `gsap.defaults({ overwrite: \"auto\" })` once to keep the old behavior", url: "https://gsap.com/resources/3-migration/#overwriting" },
+    { from: "3.0", ko: "플러그인 파일도 3용으로 같이 바꾸고 `gsap.registerPlugin()`으로 등록", en: "Replace plugin files with their GSAP 3 versions too, and register them with `gsap.registerPlugin()`", url: "https://gsap.com/resources/3-migration/#loading-plugins" },
+    { from: "3.0", ko: "`RoughEase` · `SlowMo` · `ExpoScaleEase`는 EasePack 파일을 따로 불러와야 함", en: "`RoughEase`, `SlowMo` and `ExpoScaleEase` need the separate EasePack file", url: "https://gsap.com/resources/3-migration/#easing-optional" },
+    { from: "3.0", ko: "콜백 안의 `this.target`은 `this.targets()`(배열)로", en: "`this.target` inside callbacks is now `this.targets()`, an array", url: "https://gsap.com/resources/3-migration/#callback-scope" },
+    { from: "3.0", ko: "`timeScale()`과 `reversed()`가 연결됨: `reverse()`하면 timeScale이 음수가 됨", en: "`timeScale()` and `reversed()` are linked: `reverse()` makes timeScale negative", url: "https://gsap.com/resources/3-migration/#timescale-and-reversed" },
+    { from: "3.8", ko: "ScrollTrigger `snap`이 가장 가까운 곳 대신 마지막으로 스크롤한 방향으로 붙음", en: "ScrollTrigger `snap` follows the last scroll direction instead of going to the closest value", url: "https://gsap.com/blog/3-8/#directional-snapping" },
+    { from: "3.13", ko: "SplitText `wordsClass: \"word++\"` 번호가 요소마다 1부터 다시 시작: 그 클래스를 쓰는 CSS · 선택자", en: "SplitText numbering such as `wordsClass: \"word++\"` restarts for each element: check CSS and selectors that use those classes", url: "https://gsap.com/blog/3-13/#a-few-very-uncommon-breaking-changes-in-splittext-v313" },
   ],
   sass: [
     { from: "1.92.0", ko: "중첩 규칙 뒤에 쓴 속성이 앞으로 당겨지지 않고 쓴 순서대로 나옴: 덮어쓰는 순서가 달라질 수 있음", en: "Declarations after nested rules stay in the order you wrote them, so what overrides what can change", url: "https://sass-lang.com/documentation/breaking-changes/mixed-decls/" },
@@ -240,6 +252,15 @@ export function formatPlan(plan: UpgradePlan, options: FormatOptions = {}): stri
   const [before, together, later] = [by("before"), by("together"), by("later")];
   const split = together.filter((i) => i.shared);
   const lines = [`# ${tr(`${name} ${shownVersion(to)}로 올리기 계획`, `Upgrade plan: ${name} ${shownVersion(to)}`)}`, ""];
+  if (notReleased(lib, to))
+    return [
+      ...lines,
+      tr("GSAP 4는 아직 베타라 계획을 만들지 않음", "GSAP 4 is still in beta, so keydocs does not plan this upgrade yet"),
+      "",
+      `- ${tr("베타에서는 `TweenMax` · `TimelineMax` · `Power2.easeOut` · `gsap.to(el, 1, { … })`처럼 옛 문법이 기본으로 동작하지 않음", "In the beta, old syntax such as `TweenMax`, `TimelineMax`, `Power2.easeOut` and `gsap.to(el, 1, { … })` does not work by default")} ([${tr("4.0.0-beta.6 안내", "4.0.0-beta.6 notes")}](https://unpkg.com/gsap@4.0.0-beta.6/AGENTS.md))`,
+      `- ${tr("미리 정리하려면 `keydocs check --fail-on info`로 옛 문법 확인", "To prepare, find old syntax with `keydocs check --fail-on info`")}`,
+      "",
+    ].join("\n");
   if (!plan.files) return [...lines, tr(`${shownVersion(to)}보다 낮은 ${name}를 쓰는 파일 없음`, `No files use ${name} below ${shownVersion(to)}`), ""].join("\n");
 
   const lowest = plan.from[0][0];

@@ -23,6 +23,7 @@ describe("versionFromName: 파일 이름 · CDN 주소", () => {
   it("메이저만 적힌 주소는 그 메이저의 마지막 (중간 버전 옵션을 없다고 안 띄우게)", () => {
     expect(versionFromName("https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js")).toEqual({ lib: "swiper", version: "11.999.999" });
     expect(shownVersion("11.999.999")).toBe("11.x");
+    expect(shownVersion("3.15.999")).toBe("3.15.x");
   });
 
   it("플러그인 · 버전 없는 이름은 안 걸림", () => {

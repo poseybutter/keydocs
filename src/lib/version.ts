@@ -18,7 +18,7 @@ export function versionLabel(range: string): string {
 
 /** "3.7" vs "4" 비교. 빠진 자리는 0: 음수면 a가 낮음 */
 /** 화면용: 메이저만 아는 버전 "11.999.999" → "11.x" */
-export const shownVersion = (v: string) => v.replace(/\.999\.999$/, ".x");
+export const shownVersion = (v: string) => v.replace(/(?:\.999)+$/, ".x");
 
 export function compareVersions(a: string, b: string): number {
   const pa = a.split(".").map(Number);
