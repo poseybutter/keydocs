@@ -7,7 +7,7 @@ export const categories: Category[] = [
   { id: "excel", type: "shortcut", label: "Excel" },
   { id: "powerpoint", type: "shortcut", label: "PowerPoint" },
   { id: "word", type: "shortcut", label: "Word" },
-  { id: "hangul", type: "shortcut", label: "한글", en: "Hangul" },
+  { id: "hangul", type: "shortcut", label: "한글", en: "Hangul (HWP)" },
   { id: "swiper", type: "option", label: "Swiper" },
   { id: "gsap", type: "option", label: "GSAP" },
   { id: "lenis", type: "option", label: "Lenis" },
