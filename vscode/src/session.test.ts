@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { projectLibs, sessionContext } from "./session";
+import { vulnerabilitiesOf } from "../../src/lib/advisories";
 import type { ProjectIndex } from "./vendor";
 
 const page = (path: string, ...srcs: string[]): [string, string[]] => [path, srcs];
@@ -65,5 +66,21 @@ describe("sessionContext: 에이전트에게 줄 글", () => {
     expect(text).toContain("Swiper 11.x");
     expect(text).toContain("- 기준 버전 (keydocs.json): Swiper 14");
     expect(text.length).toBeLessThan(10000);
+  });
+
+  it("취약한 버전과 안전한 버전, 안전한 버전이면 조용히", () => {
+    const text = sessionContext([{ lib: "swiper", version: "11.0.5", where: "<script src> 3개 페이지", others: [["6.8.4", 1]] }]);
+    expect(text).toContain("- Swiper 6.8.4: 알려진 보안 취약점 1건. 12.1.2부터 수정됨");
+    expect(text).toContain("- Swiper 11.0.5: 알려진 보안 취약점 1건. 12.1.2부터 수정됨");
+    expect(text).toContain("사용자에게 알리기");
+    expect(sessionContext([{ lib: "swiper", version: "14.2.0", where: "라이브러리 파일" }])).not.toContain("보안 취약점이 있는 버전");
+  });
+
+  it("없는 라이브러리는 취약하지 않은 버전으로 안내", () => {
+    const text = sessionContext([{ lib: "jquery", version: "3.7.1", where: "라이브러리 파일" }]);
+    const added = /새로 추가할 때의 버전: ([^.]+(?:\.\d+)*.*?)\. 기억/.exec(text)![1];
+    expect(added).toMatch(/^GSAP [\d.]+, Swiper [\d.]+, Lenis [\d.]+$/);
+    for (const [, name, v] of added.matchAll(/(\w+) ([\d.]+)/g)) expect(vulnerabilitiesOf(name.toLowerCase() as "swiper", v), name).toBeUndefined();
+    expect(text).toContain("정지 버튼을 같이 만들기");
   });
 });

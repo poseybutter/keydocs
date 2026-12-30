@@ -3707,7 +3707,7 @@ var sk$2 = (id, title, code, keywords, o = {}) => ({
 	},
 	docsUrl: `https://swiperjs.com/get-started#${o.anchor ?? "initialize-swiper"}`
 });
-var swiper$1 = [...[
+var swiper$2 = [...[
 	sk$2("init", "Swiper 기본 코드", `const swiper = new Swiper(".swiper", {
   $0
 });`, [
@@ -4326,7 +4326,7 @@ var sk$1 = (id, title, code, keywords, o = {}) => ({
 	},
 	docsUrl: o.docsUrl ?? DOCS$3[id === "fromto" ? "from-to" : id === "tl" ? "timeline" : id]
 });
-var gsap = [...[
+var gsap$1 = [...[
 	sk$1("to", "gsap.to() 기본 코드", `gsap.to("\${1:.box}", {
   $0
 });`, [
@@ -4609,7 +4609,7 @@ var sk = (id, title, code, keywords, o = {}) => ({
 	},
 	docsUrl: o.docsUrl ?? "https://github.com/darkroomengineering/lenis#setup"
 });
-var lenis = [...[
+var lenis$1 = [...[
 	sk("init", "Lenis 기본 코드", `const lenis = new Lenis({
   autoRaf: true,
   $0
@@ -5631,7 +5631,7 @@ var at = make$1("클래스, 속성");
 var fx = make$1("효과");
 var sz = make$1("크기, 위치");
 var etc = make$1("Ajax, 설치");
-var jquery = [
+var jquery$1 = [
 	ev("ready", "$(function () {})", "DOM이 준비되면 실행", { kw: [
 		"ready",
 		"로드",
@@ -5884,7 +5884,7 @@ var pf = make("성능");
 var form = make("폼");
 var api = make("컴포넌트, API");
 var jsx = make("JSX");
-var react = [
+var react$1 = [
 	st("use-state", "useState", "상태 만들기", {
 		note: "객체와 배열은 새로 만들어서 전달",
 		kw: [
@@ -6221,13 +6221,13 @@ var allItems = [
 	...word,
 	...hangul,
 	...emmet,
-	...swiper$1,
-	...gsap,
-	...lenis,
+	...swiper$2,
+	...gsap$1,
+	...lenis$1,
 	...scss,
 	...javascript,
-	...jquery,
-	...react
+	...jquery$1,
+	...react$1
 ];
 // src/context.ts
 var CALLS = [
@@ -7283,7 +7283,7 @@ var PAUSE_STOP_HIDE = "https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hi
 function valueAfter(masked, end) {
 	return /^\s*:\s*(-?[\w$.]+|\{)/.exec(masked.slice(end))?.[1] ?? "";
 }
-var PAUSE_WORD = /정지|일시\s*정지|멈춤|재생|\bpause\b|\bstop\b|\bplay\b/i;
+var PAUSE_WORD = /정지|일시\s*정지|멈춤|멈추기|중지|재생|\bpause\b|\bstop\b|\bplay\b/i;
 var STOP_CALL = /\.\s*(?:autoplay\s*\.\s*(?:stop|pause)|pause|stop|stopAuto)\s*\(|\bclearInterval\s*\(/g;
 var SLICK_PAUSE = /\.slick\([^;]{0,120}?["']slickPause["']/g;
 /** 마우스 올림, 포커스로만 멈추는 건 인정 안 함 */
@@ -8933,6 +8933,308 @@ async function loadProject(fs, dir) {
 		...installed.next ? { nextConfig: await nearestNextConfig(fs, dir) } : {}
 	};
 }
+var releases_default = {
+	swiper: {
+		"latest": "14.5.0",
+		"minors": [
+			"2.7.6",
+			"3.0.8",
+			"3.1.7",
+			"3.2.7",
+			"3.3.1",
+			"3.4.2",
+			"4.0.7",
+			"4.1.6",
+			"4.2.6",
+			"4.3.5",
+			"4.4.6",
+			"4.5.1",
+			"5.0.4",
+			"5.1.0",
+			"5.2.1",
+			"5.3.8",
+			"5.4.5",
+			"6.0.4",
+			"6.1.3",
+			"6.2.0",
+			"6.3.5",
+			"6.4.15",
+			"6.5.9",
+			"6.6.2",
+			"6.7.5",
+			"6.8.4",
+			"7.0.9",
+			"7.1.0",
+			"7.2.0",
+			"7.3.4",
+			"7.4.1",
+			"8.0.7",
+			"8.1.6",
+			"8.2.6",
+			"8.3.2",
+			"8.4.7",
+			"9.0.5",
+			"9.1.1",
+			"9.2.4",
+			"9.3.2",
+			"9.4.1",
+			"10.0.4",
+			"10.1.0",
+			"10.2.0",
+			"10.3.1",
+			"11.0.7",
+			"11.1.15",
+			"11.2.10",
+			"12.0.3",
+			"12.1.4",
+			"12.2.0",
+			"14.0.7",
+			"14.1.0",
+			"14.2.0",
+			"14.3.0",
+			"14.4.0",
+			"14.5.0"
+		]
+	},
+	gsap: {
+		"latest": "3.15.1",
+		"minors": [
+			"1.13.2",
+			"1.14.2",
+			"1.15.1",
+			"1.16.1",
+			"1.17.0",
+			"1.18.5",
+			"1.19.1",
+			"1.20.6",
+			"2.0.2",
+			"2.1.3",
+			"3.0.5",
+			"3.1.1",
+			"3.2.6",
+			"3.3.4",
+			"3.4.2",
+			"3.5.1",
+			"3.6.1",
+			"3.7.1",
+			"3.8.0",
+			"3.9.1",
+			"3.10.4",
+			"3.11.5",
+			"3.12.7",
+			"3.13.0",
+			"3.14.2",
+			"3.15.1"
+		]
+	},
+	lenis: {
+		"latest": "1.3.32",
+		"minors": [
+			"0.0.12",
+			"0.1.18",
+			"0.2.28",
+			"1.0.45",
+			"1.1.22",
+			"1.2.3",
+			"1.3.32"
+		]
+	},
+	jquery: {
+		"latest": "4.1.0",
+		"minors": [
+			"1.5.1",
+			"1.6.3",
+			"1.7.3",
+			"1.8.3",
+			"1.9.1",
+			"1.11.3",
+			"1.12.4",
+			"2.1.4",
+			"2.2.4",
+			"3.0.0",
+			"3.1.1",
+			"3.2.1",
+			"3.3.1",
+			"3.4.1",
+			"3.5.1",
+			"3.6.4",
+			"3.7.1",
+			"3.8.0",
+			"4.0.0",
+			"4.1.0"
+		]
+	},
+	react: {
+		"latest": "19.3.1",
+		"minors": [
+			"0.0.3",
+			"0.1.2",
+			"0.2.6",
+			"0.3.5",
+			"0.5.2",
+			"0.6.3",
+			"0.7.1",
+			"0.8.0",
+			"0.9.0",
+			"0.10.0",
+			"0.11.2",
+			"0.12.2",
+			"0.13.3",
+			"0.14.10",
+			"15.0.2",
+			"15.1.0",
+			"15.2.1",
+			"15.3.2",
+			"15.4.2",
+			"15.5.4",
+			"15.6.2",
+			"15.7.0",
+			"16.0.0",
+			"16.1.1",
+			"16.2.0",
+			"16.3.2",
+			"16.4.2",
+			"16.5.2",
+			"16.6.3",
+			"16.7.0",
+			"16.8.6",
+			"16.9.0",
+			"16.10.2",
+			"16.11.0",
+			"16.12.0",
+			"16.13.1",
+			"16.14.0",
+			"17.0.2",
+			"18.0.0",
+			"18.1.0",
+			"18.2.0",
+			"18.3.1",
+			"19.0.9",
+			"19.1.10",
+			"19.2.9",
+			"19.3.1"
+		]
+	},
+	sass: {
+		"latest": "2.3.0",
+		"minors": [
+			"0.4.3",
+			"0.5.0",
+			"1.0.0",
+			"1.1.1",
+			"1.2.1",
+			"1.3.2",
+			"1.4.0",
+			"1.5.1",
+			"1.6.2",
+			"1.7.3",
+			"1.8.0",
+			"1.9.2",
+			"1.10.4",
+			"1.11.0",
+			"1.12.0",
+			"1.13.4",
+			"1.14.3",
+			"1.15.3",
+			"1.16.1",
+			"1.17.4",
+			"1.18.0",
+			"1.19.0",
+			"1.20.3",
+			"1.21.0",
+			"1.22.12",
+			"1.23.7",
+			"1.24.5",
+			"1.25.0",
+			"1.26.12",
+			"1.27.2",
+			"1.28.0",
+			"1.29.0",
+			"1.30.0",
+			"1.32.13",
+			"1.33.0",
+			"1.34.1",
+			"1.35.2",
+			"1.36.0",
+			"1.37.5",
+			"1.38.2",
+			"1.39.2",
+			"1.40.1",
+			"1.41.1",
+			"1.42.1",
+			"1.43.5",
+			"1.44.0",
+			"1.45.2",
+			"1.46.0",
+			"1.47.0",
+			"1.48.0",
+			"1.49.11",
+			"1.50.1",
+			"1.51.0",
+			"1.52.3",
+			"1.53.0",
+			"1.54.9",
+			"1.55.0",
+			"1.56.2",
+			"1.57.1",
+			"1.58.3",
+			"1.59.3",
+			"1.60.0",
+			"1.61.0",
+			"1.62.1",
+			"1.63.6",
+			"1.64.2",
+			"1.65.1",
+			"1.66.1",
+			"1.67.0",
+			"1.68.0",
+			"1.69.7",
+			"1.70.0",
+			"1.71.1",
+			"1.72.0",
+			"1.74.1",
+			"1.75.0",
+			"1.76.0",
+			"1.77.8",
+			"1.78.0",
+			"1.79.6",
+			"1.80.7",
+			"1.81.1",
+			"1.82.0",
+			"1.83.4",
+			"1.84.0",
+			"1.85.1",
+			"1.86.3",
+			"1.87.0",
+			"1.88.0",
+			"1.89.2",
+			"1.90.0",
+			"1.91.0",
+			"1.92.1",
+			"1.93.3",
+			"1.94.3",
+			"1.95.1",
+			"1.96.0",
+			"1.97.3",
+			"1.98.0",
+			"1.99.0",
+			"1.100.0",
+			"1.101.7",
+			"1.102.0",
+			"1.103.1",
+			"1.104.1",
+			"1.105.2",
+			"1.106.1",
+			"1.107.1",
+			"1.108.2",
+			"1.109.0",
+			"2.0.1",
+			"2.1.0",
+			"2.2.0",
+			"2.3.0"
+		]
+	}
+};
 // src/rules.ts
 var LIBRARIES = [
 	"swiper",
@@ -9089,9 +9391,26 @@ function projectLibs(ix, installed = {}) {
 	});
 }
 var MAX = 6e3;
+var RELEASES = releases_default;
+/** jQuery는 데이터가 3.x 기준 */
+function safeVersion(lib) {
+	const { latest, minors } = RELEASES[lib];
+	return lib === "jquery" ? minors.filter((v) => compareVersions(v, "4.0") < 0).at(-1) : latest;
+}
+function vulnerableLines(libs) {
+	return libs.flatMap((l) => {
+		if (l.where === "node_modules" && !l.others?.length) return [];
+		return [.../* @__PURE__ */ new Set([l.version, ...(l.others ?? []).map(([v]) => v)])].sort(compareVersions).flatMap((v) => {
+			const hit = vulnerabilitiesOf(l.lib, v);
+			return hit ? [`- ${LIB_LABEL[l.lib]} ${shownVersion(v)}: 알려진 보안 취약점 ${hit.advisories.length}건${hit.safe ? `. ${hit.safe}부터 수정됨` : ""}`] : [];
+		});
+	});
+}
 function sessionContext(libs, config) {
 	const base = Object.entries(config?.baseline ?? {});
 	if (!libs.length && !base.length) return "";
+	const vulnerable = vulnerableLines(libs);
+	const missing = VENDOR_LIBS.filter((lib) => !libs.some((l) => l.lib === lib));
 	const lines = ["keydocs: 이 프로젝트의 프론트엔드 라이브러리 버전 (코드를 짜기 전에 확인)", ""];
 	for (const l of libs) {
 		if (!l.others?.length) {
@@ -9105,11 +9424,12 @@ function sessionContext(libs, config) {
 		lines.push(`- ${LIB_LABEL[l.lib]}: 페이지마다 다름 (${[...main ? [main] : [], ...shown].join(" · ")}${rest > 0 ? ` 외 ${rest}개 버전` : ""})`);
 	}
 	if (base.length) lines.push(`- 기준 버전 (keydocs.json): ${base.map(([lib, ver]) => `${LIB_LABEL[lib]} ${ver}`).join(" · ")}`);
-	lines.push("", "지킬 것", "- 새로 넣는 <script src> · import · CDN 주소의 버전은 위 버전 그대로. 기억하는 다른 버전으로 바꾸지 말 것", ...libs.some((l) => l.others?.length) ? ["- 버전이 페이지마다 다른 라이브러리는 고치는 페이지가 불러오는 버전을 따르기. 새 페이지에 쓸 버전은 사용자에게 확인"] : [], "- 버전을 올리거나 내려야 하면 먼저 사용자에게 묻기", "- 옵션 · 메서드 이름은 위 버전 공식 문서에 있는 것만. 모르면 지어내지 말 것");
+	lines.push("", "지킬 것", "- 새로 넣는 <script src> · import · CDN 주소의 버전은 위 버전 그대로. 기억하는 다른 버전으로 바꾸지 말 것", ...libs.some((l) => l.others?.length) ? ["- 버전이 페이지마다 다른 라이브러리는 고치는 페이지가 불러오는 버전을 따르기. 새 페이지에 쓸 버전은 사용자에게 확인"] : [], "- 버전을 올리거나 내려야 하면 먼저 사용자에게 묻기", "- 옵션 · 메서드 이름은 위 버전 공식 문서에 있는 것만. 모르면 지어내지 말 것", ...missing.length ? [`- 프로젝트에 없는 라이브러리를 새로 추가할 때의 버전: ${missing.map((lib) => `${LIB_LABEL[lib]} ${safeVersion(lib)}`).join(", ")}. 기억하는 옛 버전에는 보안 취약점이 있을 수 있음`] : [], "- 자동으로 움직이는 슬라이드, 배너, 반복 애니메이션, 동영상을 만들 때는 정지 버튼을 같이 만들기 (WCAG 2.2.2). 마우스를 올리면 멈추는 것으로는 부족함");
+	if (vulnerable.length) lines.push("", "보안 취약점이 있는 버전", ...vulnerable, "- 이 버전을 쓰는 코드를 고치거나 추가했으면, 작업을 마칠 때 취약점과 안전한 버전을 사용자에게 알리기. 메이저가 바뀌면 깨지는 코드가 있을 수 있으니 묻지 않고 올리지 말 것");
 	const ruleLines = [];
 	for (const l of libs) {
 		const seen = /* @__PURE__ */ new Set();
-		const rules = rulesFor(l.lib, l.version).map((r) => ruleLine(r, l.version)).filter((r) => !seen.has(r) && seen.add(r));
+		const rules = rulesFor(l.lib, l.version).filter((r) => effectiveRule(r, l.version).status === "removed").map((r) => ruleLine(r, l.version)).filter((r) => !seen.has(r) && seen.add(r));
 		if (rules.length) ruleLines.push("", `${LIB_LABEL[l.lib]} ${shownVersion(l.version)}에서 쓰지 말 것`, ...rules);
 	}
 	let text = lines.join("\n");

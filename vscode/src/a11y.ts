@@ -12,7 +12,7 @@ function valueAfter(masked: string, end: number): string {
   return m?.[1] ?? "";
 }
 
-const PAUSE_WORD = /정지|일시\s*정지|멈춤|재생|\bpause\b|\bstop\b|\bplay\b/i;
+const PAUSE_WORD = /정지|일시\s*정지|멈춤|멈추기|중지|재생|\bpause\b|\bstop\b|\bplay\b/i;
 const STOP_CALL = /\.\s*(?:autoplay\s*\.\s*(?:stop|pause)|pause|stop|stopAuto)\s*\(|\bclearInterval\s*\(/g;
 const SLICK_PAUSE = /\.slick\([^;]{0,120}?["']slickPause["']/g;
 

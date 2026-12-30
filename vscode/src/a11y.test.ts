@@ -131,6 +131,10 @@ describe("swiper-container-class: v7부터 바깥 클래스 swiper", () => {
 });
 
 describe("a11y-motion-stop: jQuery 슬라이더 (Slick · bxSlider)", () => {
+  it("멈추기 · 중지 버튼도 정지 버튼", () => {
+    for (const label of ["움직임 멈추기", "자동재생 중지"]) expect(a11y(`<video autoplay muted loop></video><button type="button">${label}</button>`)).toEqual([]);
+  });
+
   it("Slick autoplay: true + 정지 버튼 없음 → 걸림, pauseOnHover · pauseOnFocus만으로는 부족", () => {
     const code = '$(".visual").slick({ autoplay: true, autoplaySpeed: 3000, pauseOnHover: true, pauseOnFocus: true, dots: true });';
     const [f] = a11y(code);
