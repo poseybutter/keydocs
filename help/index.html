@@ -24,7 +24,7 @@
     <div>
       <div class="badge-row"><img src="../favicon.svg" alt=""><span class="badge">Free · Open source</span></div>
       <h1>keydocs</h1>
-      <p class="lead">A VS Code extension that checks front-end code against the library versions your pages load.</p>
+      <p class="lead">A VS Code extension that finds front-end code that builds fine but breaks on the page.</p>
       <div class="actions">
         <a class="button primary" href="https://marketplace.visualstudio.com/items?itemName=poseybutter.keydocs-vscode">VS Code Marketplace</a>
         <a class="button" href="https://open-vsx.org/extension/poseybutter/keydocs-vscode">Open VSX</a>
@@ -66,8 +66,8 @@
       <li>Misspelled option names</li>
       <li>Autoplaying sliders and looping animations with no pause button</li>
     </ul>
-    <p>The same code can be right or wrong depending on the library version. For example, React 19 ignores <code>defaultProps</code> on function components without a TypeScript error or a console warning. keydocs finds the version each page loads and checks against that. It works the same way in JSP, PHP and HTML projects that load libraries from a CDN or a local file instead of npm.</p>
-    <p>It does not replace ESLint or TypeScript. Use it alongside them for the things they do not check.</p>
+    <p>The same code can be right or wrong depending on the library version. React 19 ignores <code>defaultProps</code> on function components without any error or warning. keydocs finds the version each page loads and checks against it. You can also use it in JSP, PHP and HTML projects that do not use npm.</p>
+    <p>It does not replace ESLint or TypeScript. Use them together.</p>
     </section>
 
     <section id="start">
@@ -78,7 +78,7 @@
       <li><strong>Check the highlighted code</strong>Hover over it to see the reason and a link to the official docs.</li>
     </ol>
     <p>VS Code 1.74 or later is required. You do not need an account or a configuration file.</p>
-    <p>keydocs checks JavaScript, TypeScript, JSX, TSX, HTML, JSP, PHP, Vue, Svelte and SCSS files.</p>
+    <p>keydocs checks JavaScript, TypeScript, JSX, TSX, HTML, JSP, PHP, Vue, Svelte, CSS and SCSS files.</p>
     <figure>
       <img src="img/en-problems.png" alt="A JavaScript file with highlighted code, and the same findings listed in the Problems panel">
       <figcaption>The Problems panel lists every finding.</figcaption>
@@ -100,10 +100,10 @@
       </tbody>
     </table></div>
     <p>In TypeScript files, keydocs does not repeat problems that TypeScript already reports.</p>
-    <p>Every rule is based on the library's official migration guide, documentation or type definitions.</p>
+    <p>Rules follow each library's official documentation.</p>
     <h3>How versions are found</h3>
     <ol>
-      <li>The version installed in <code>node_modules</code></li>
+      <li>The version installed in <code>node_modules</code>, or the one in <code>package.json</code> before you install</li>
       <li>The <code>&lt;script src&gt;</code> addresses on the page and the versions written in library files. JSP and PHP includes are followed too.</li>
       <li>The version you set in <code>keydocs.json</code> or in VS Code settings</li>
     </ol>

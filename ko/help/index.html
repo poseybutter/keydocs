@@ -24,7 +24,7 @@
     <div>
       <div class="badge-row"><img src="../../favicon.svg" alt=""><span class="badge">무료 · 오픈소스</span></div>
       <h1>keydocs</h1>
-      <p class="lead">페이지가 불러오는 라이브러리 버전에 맞춰 프론트엔드 코드를 검사하는 VS Code 확장입니다.</p>
+      <p class="lead">빌드는 통과했지만 화면에서 깨지는 프론트엔드 코드를 찾아 주는 VS Code 확장입니다.</p>
       <div class="actions">
         <a class="button primary" href="https://marketplace.visualstudio.com/items?itemName=poseybutter.keydocs-vscode">VS Code Marketplace</a>
         <a class="button" href="https://open-vsx.org/extension/poseybutter/keydocs-vscode">Open VSX</a>
@@ -66,8 +66,8 @@
       <li>옵션 이름 오타</li>
       <li>정지 버튼이 없는 자동 재생 슬라이드와 반복 애니메이션</li>
     </ul>
-    <p>같은 코드라도 라이브러리 버전에 따라 맞을 수도 있고 틀릴 수도 있습니다. 예를 들어 React 19는 함수 컴포넌트의 <code>defaultProps</code>를 무시하지만, TypeScript 오류나 콘솔 경고는 나오지 않습니다. keydocs는 페이지가 실제로 불러오는 버전을 찾아서 그 버전을 기준으로 검사합니다. npm을 쓰지 않고 CDN이나 파일로 라이브러리를 불러오는 JSP, PHP, HTML 프로젝트에서도 똑같이 동작합니다.</p>
-    <p>ESLint나 TypeScript를 대체하는 도구는 아닙니다. 함께 쓰면서 두 도구가 확인하지 못하는 부분을 보완하는 용도로 만들었습니다.</p>
+    <p>같은 코드라도 라이브러리 버전에 따라 맞을 수도 있고 틀릴 수도 있습니다. React 19는 함수 컴포넌트의 <code>defaultProps</code>를 무시하지만 오류나 경고는 나오지 않습니다. keydocs는 페이지가 불러오는 버전을 찾아서 검사합니다. npm을 쓰지 않는 JSP, PHP, HTML 프로젝트에서도 사용할 수 있습니다.</p>
+    <p>ESLint나 TypeScript를 대신하지는 않습니다. 함께 사용하세요.</p>
     </section>
 
     <section id="start">
@@ -78,7 +78,7 @@
       <li><strong>표시된 코드 확인하기</strong>문제가 있는 코드에 배경색이 표시됩니다. 마우스를 올리면 이유와 공식 문서 링크가 나옵니다.</li>
     </ol>
     <p>VS Code 1.74 이상이 필요합니다. 계정을 만들거나 설정 파일을 준비할 필요는 없습니다.</p>
-    <p>JavaScript, TypeScript, JSX, TSX, HTML, JSP, PHP, Vue, Svelte, SCSS 파일을 검사합니다.</p>
+    <p>JavaScript, TypeScript, JSX, TSX, HTML, JSP, PHP, Vue, Svelte, CSS, SCSS 파일을 검사합니다.</p>
     <figure>
       <img src="../../help/img/ko-problems.png" alt="표시된 코드가 있는 JavaScript 파일과, 같은 내용을 목록으로 보여 주는 문제 창">
       <figcaption>문제(Problems) 창에서 전체 목록을 볼 수 있습니다.</figcaption>
@@ -100,10 +100,10 @@
       </tbody>
     </table></div>
     <p>TypeScript 파일에서는 TypeScript가 이미 오류로 표시하는 문제를 다시 표시하지 않습니다.</p>
-    <p>모든 규칙은 각 라이브러리의 공식 마이그레이션 가이드, 문서, 타입 정의를 근거로 만들었습니다.</p>
+    <p>규칙은 각 라이브러리의 공식 문서를 기준으로 합니다.</p>
     <h3>버전을 찾는 순서</h3>
     <ol>
-      <li><code>node_modules</code>에 설치된 버전</li>
+      <li><code>node_modules</code>에 설치된 버전. 설치하기 전이라면 <code>package.json</code>에 적힌 버전</li>
       <li>페이지의 <code>&lt;script src&gt;</code> 주소와 라이브러리 파일에 적힌 버전. JSP나 PHP의 include도 따라가서 확인합니다.</li>
       <li><code>keydocs.json</code> 또는 VS Code 설정에 직접 적은 버전</li>
     </ol>

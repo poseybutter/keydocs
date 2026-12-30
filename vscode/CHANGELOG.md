@@ -1,70 +1,73 @@
 # Changelog
 
+## 0.0.10
+
+- Added Next.js and Tailwind CSS
+- Upgrade previews support Tailwind CSS 4 and Next.js 16, and cover more of GSAP 3
+- More removed jQuery 4 features found in minified plugins
+- Old syntax that still works is struck through instead of highlighted
+- Errors that TypeScript already reports are no longer repeated
+- Versions are read from `package.json` before packages are installed
+- CSS files are checked for Tailwind CSS
+- Fixed `keydocs.json` marking valid versions such as `3.7` as errors
+- Fixed timers near names like `controller` being reported as rotating banners
+
 ## 0.0.9
 
-- **Preview Upgrade**: see what breaks before you change a library version, split into what you can fix and ship first, what must change together, and what to check by hand. Right-click a folder to plan only that folder
-- Scripts and fragments shared by pages with different library versions are checked against every version in use, and messages say which pages are affected
-- New jQuery rules from the 1.9 and 3.0 upgrade guides: `$.ajax().success()`, `.removeAttr("checked")`, `.on("ready")`, `$("#")`, `$.browser`, `.toggle(fn, fn)` and the `hover` event name
-- New rules from official guides: Sass division, `if()` and `feature-exists()`, more Sass color and map functions, React 18 deprecations, React's shallow renderer, and Swiper's Angular, Svelte and Solid components
-- Upgrade plans look inside minified jQuery plugins for clear uses of removed features
-- `.size()` and `.error()` on objects that are not jQuery are no longer reported
+- Added **Preview Upgrade**, which shows what breaks before you change a library version. Right-click a folder to check only that folder
+- Scripts shared by pages with different library versions are checked against every version
+- Added jQuery 1.9 and 3.0 rules, including `$.ajax().success()`, `.removeAttr("checked")` and `$.browser`
+- Added Sass division and `if()`, React 18 deprecations, and Swiper components for Angular, Svelte and Solid
+- Upgrade previews also check minified jQuery plugins
+- Fixed `.size()` and `.error()` being reported on objects that are not jQuery
 
 ## 0.0.8
 
-- React rules now work in `.jsx` and `.tsx` files that do not import React (the JSX transform used since React 17)
-- New fix for React 19: move `defaultProps` on function components to default parameters
-- Fix every match of the same problem in a file from the **Ctrl+.** menu, or run **keydocs: Fix All in This File**
-- Fix on save with `"editor.codeActionsOnSave": { "source.fixAll.keydocs": "explicit" }`
-- Ignore findings with `keydocs-disable-next-line`, `keydocs-disable-line` and `keydocs-disable` comments
-- Turn a rule off for the project from the **Ctrl+.** menu
+- React rules work in `.jsx` and `.tsx` files that do not import React
+- Added a fix that moves `defaultProps` to default parameters
+- Added **Fix All in This File**
+- Added fix on save with `"editor.codeActionsOnSave": { "source.fixAll.keydocs": "explicit" }`
+- Added `keydocs-disable` comments, and turning a rule off from the **Ctrl+.** menu
 - The status bar shows only the libraries the current file uses, including versions from `node_modules`
-- jQuery rules no longer match other functions that start with `$`, such as `$Fn().bind()`
-- Completion no longer suggests options that your page's library version does not have. Search marks them, and the sidebar moves them to the end
+- Fixed jQuery rules matching other functions that start with `$`, such as `$Fn().bind()`
+- Completion leaves out options your library version does not have
 - The sidebar shows the version the current page loads, not only the one in `node_modules`
-- New demo and a rewritten help page
+- Updated the help page
 
 ## 0.0.7
 
-- Search and Insert keeps the most relevant result on top. Searching “gap” in a JavaScript file now starts with `spaceBetween` instead of unrelated shortcuts
-- English search no longer matches letters across unrelated words
-- The sidebar shows the Mac | Win switch only when shortcuts are visible, and no longer lists the item under the cursor twice
+- Better search order. Searching “gap” in a JavaScript file now starts with `spaceBetween`
+- The Mac and Windows switch is hidden when there are no shortcuts in the sidebar
 
 ## 0.0.6
 
-- Library versions are detected without npm, from the `<script src>` addresses and library files each page loads. The status bar shows the versions in use
-- PHP files are checked, and JSP pages are checked against the versions they load
-- Versions are followed through JSP and PHP includes, so shared fragments such as headers and footers use the right version
-- Deprecated APIs that still work are now information (blue). Warnings (yellow) are kept for removed APIs and options your version does not have
-- Third-party library files are no longer checked
+- Library versions are detected without npm, from `<script src>` tags and library files
+- Added PHP files and support for JSP and PHP includes
+- Added library versions to the status bar
+- Deprecated APIs that still work are shown as information instead of warnings
+- Third-party library files are skipped
 
 ## 0.0.5
 
-- Item titles, notes and tips are now in English for Swiper, GSAP, Lenis, SCSS, JavaScript, jQuery, React, Emmet and editor shortcuts, in hover, completion, search and the sidebar
-- New store page with a short demo
-- Corrected the Swiper loop, rewind and realIndex notes (slides are rearranged, not duplicated, since v9)
+- Added English descriptions for library options and editor shortcuts
+- Corrected the Swiper `loop`, `rewind` and `realIndex` notes
 
 ## 0.0.4
 
-- Fewer false positives: `console.error(x)`-style calls and custom `.unbind()` methods are no longer reported as jQuery; more bundled and minified third-party files are skipped
-- New command **keydocs: Sync Project Settings**: detects library versions (`node_modules`, `<script src>`, library headers) and updates `keydocs.json` after you confirm
+- Added **Sync Project Settings**, which saves the library versions in your project to `keydocs.json`
+- Fixed `console.error(x)` and custom `.unbind()` methods being reported as jQuery
 
 ## 0.0.3
 
-- New setting `keydocs.language` (auto, English, Korean); the sidebar now follows it too
-- Flagged code is tinted (yellow: warning, blue: info). Turn off with `keydocs.highlight`
-- Diagnostic messages, quick fixes and hover text are shown in English unless VS Code is set to Korean
-
-- Accessibility check covers Slick and bxSlider autoplay
-- Pause controls in included JSP files are recognized
-- Fewer false positives: menu timers, commented-out videos, image pause buttons
-- Commands and settings are localized (English · Korean); listing rewritten in English
+- Added English messages and the `keydocs.language` setting
+- Added background colors for problems. Turn them off with `keydocs.highlight`
+- The accessibility check covers Slick and bxSlider
+- Fixed menu timers and commented-out videos being reported
 
 ## 0.0.2
 
-- keydocs options now appear first when completing inside an empty options object
-- README: web app address and screenshots
-- Marketplace homepage and support links
+- keydocs options appear first in completion
 
 ## 0.0.1
 
-- First release: search and insert, sidebar, starter snippets, option completion, code check, AI rules file
+- First release

@@ -17,4 +17,4 @@ Only the latest published version of each distribution receives fixes.
 | 네트워크 | 확장 · CLI · 훅은 요청 없음 No network requests |
 | 파일 읽기 | 검사 대상, `node_modules`의 버전 · 타입, `keydocs.json`, JSP `include`가 가리키는 파일 |
 | 코드 실행 | 검사 대상 코드는 실행하지 않음. CLI `--changed` · `--base`만 `git` 실행 |
-| 파일 쓰기 | `keydocs init` · AI 규칙 파일 명령(`AGENTS.md` · `CLAUDE.md`), 훅의 버전 색인(임시 폴더) |
+| 파일 쓰기 | 사용자가 실행한 명령만: `--fix`, `upgrade --write`, `config --write`, `init`, 에디터의 고치기와 규칙 끄기. 훅은 임시 폴더에 버전 정보 저장 |

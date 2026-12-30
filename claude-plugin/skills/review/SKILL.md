@@ -1,12 +1,12 @@
 ---
 name: review
-description: AI가 짠 프론트엔드 코드 검수 (jQuery · Swiper · GSAP · Lenis · React · Sass). 옛 문법 · 프로젝트에서 쓰는 버전에 없는 옵션 · 오타 · 정지 버튼 없는 자동 움직임 · 기준보다 낮은 라이브러리를 공식 문서 근거로 찾고 고치기. npm 없는 JSP · CDN 프로젝트도 <script> · 라이브러리 파일 주석으로 버전을 알아냄. 커밋 전 점검, "AI가 짠 코드 검사해줘", "옛 문법 있는지 봐줘" 같은 요청에 사용
+description: 빌드는 통과하지만 화면에서 깨지는 프론트엔드 코드를 찾고 고치기 (React, Next.js, Tailwind CSS, jQuery, Swiper, GSAP, Lenis, Sass). npm을 쓰지 않는 JSP, PHP 프로젝트도 지원. 커밋 전 점검이나 "코드 검사해줘", "옛 문법 있는지 봐줘" 같은 요청에 사용
 argument-hint: "[경로...] (비우면 git에서 바뀐 파일)"
 ---
 
 # keydocs 검수
 
-에이전트가 파일을 고칠 때마다 훅이 고친 줄만 자동 검사해요. 이 스킬은 **여러 파일을 한 번에** 점검할 때 써요.
+여러 파일을 한 번에 검사할 때 사용. 고친 줄은 훅이 자동으로 검사
 
 ## 1. 검사
 
@@ -35,7 +35,7 @@ JSON: `summary`(파일 수 · 경고 · 정보 · 건너뛴 외부 코드) · `c
 | `unknown-option` | 설치된 타입 정의에 없는 옵션 | 오타 · 지어낸 옵션일 가능성. 공식 문서(docsUrl)로 확인 |
 | `typo` | 데이터 기준 오타 의심 (정보) | `fix` 이름이 맞는지 확인 후 고치기 |
 | `a11y-motion-stop` | 자동으로 움직이는데 정지 · 재생 버튼 없음 (정보, KWCAG 정지 기능 제공 · WCAG 2.2.2) | 정지 · 재생 토글 버튼(`<button type="button">` + 상태에 맞는 글자 · aria-label) 추가를 제안. 디자인이 정해진 화면이면 사용자에게 먼저 묻기 |
-| `version-behind` | `<script src>`로 기준보다 낮은 버전을 불러옴 (정보). 기준은 keydocs.json `baseline`, 없으면 keydocs 기준 | **버전을 마음대로 올리지 않기**. 같은 프로젝트의 다른 페이지가 쓰는 버전을 알려 주고 사용자에게 묻기. 프로젝트가 일부러 낮은 버전을 쓰면 keydocs.json `baseline`을 안내 |
+| `version-behind` | `<script src>`로 기준보다 낮은 버전을 불러옴 (정보). 기준은 keydocs.json `baseline` | **버전을 마음대로 올리지 않기**. 같은 프로젝트의 다른 페이지가 쓰는 버전을 알려 주고 사용자에게 묻기. 프로젝트가 일부러 낮은 버전을 쓰면 keydocs.json `baseline`을 안내 |
 
 ## 3. 보고 · 고치기
 

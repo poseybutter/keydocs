@@ -2,7 +2,7 @@
   "name": "keydocs",
   "displayName": "keydocs",
   "version": "0.7.0",
-  "description": "AI가 짠 프론트엔드 코드 검수: 에이전트가 파일을 고칠 때마다 고친 줄만 검사 (jQuery · Swiper · GSAP · Lenis · React · Sass, npm 없는 JSP · CDN 프로젝트 포함)",
+  "description": "빌드는 통과했지만 화면에서 깨지는 프론트엔드 코드를 찾아 Claude에게 알려 주는 플러그인",
   "author": {
     "name": "poseybutter"
   },

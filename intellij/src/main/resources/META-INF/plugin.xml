@@ -3,16 +3,16 @@
   <name>keydocs</name>
   <vendor url="https://github.com/poseybutter/keydocs">poseybutter</vendor>
   <description><![CDATA[
-    <p>keydocs checks front-end code against the library versions your pages load. It finds removed functions, options your version does not have, misspelled options, and moving content with no pause button.</p>
+    <p>keydocs finds front-end code that passes type checking and builds fine, but breaks on the page.</p>
     <ul>
-      <li>Checks React, Sass, jQuery, GSAP, Swiper and Lenis in JavaScript, TypeScript, JSX, TSX, HTML, JSP, PHP, Vue, Svelte and SCSS files</li>
-      <li>Reads versions from <code>node_modules</code>, or from <code>&lt;script src&gt;</code> addresses and library files, so projects without npm work too</li>
+      <li>Supports React, Next.js, Tailwind CSS, jQuery, Swiper, GSAP, Lenis and Sass</li>
+      <li>Works in JSP, PHP and HTML projects without npm</li>
       <li>Fixes one problem or every match in a file with Alt+Enter</li>
-      <li>Previews a library upgrade: what breaks, and what you can fix and ship before changing the version</li>
+      <li>Shows what breaks before you upgrade a library</li>
       <li>Searches options, snippets and shortcuts in a tool window and inserts them at the caret</li>
       <li>Shows the shortcut when you run an action with the mouse</li>
     </ul>
-    <p>Every check runs on your computer. keydocs does not collect code or usage data.</p>
+    <p>keydocs does not collect your code or usage data.</p>
     <p><a href="https://keydocs.netlify.app/help/">Help</a> · <a href="https://keydocs.netlify.app/ko/help/">한국어 도움말</a> · <a href="https://github.com/poseybutter/keydocs/issues">Issues</a></p>
   ]]></description>
   <change-notes><![CDATA[<p>0.2.0: preview a library upgrade, check scripts shared by pages with different library versions against every version, and new rules for jQuery 1.9 and 3.0, Sass 2, React 18 and Swiper 9.</p><p>0.1.0: code check, quick fixes, library versions in the status bar, search tool window and shortcut tips.</p>]]></change-notes>

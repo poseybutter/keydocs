@@ -1,7 +1,7 @@
 {
   "name": "keydocs",
   "version": "0.1.0",
-  "description": "타입 검사와 빌드를 통과했지만 화면에서 깨지는 프론트엔드 코드 검사 (React · Next.js · Tailwind CSS · jQuery · Swiper · GSAP · Lenis · Sass, npm 없는 JSP · CDN 프로젝트 포함)",
+  "description": "타입 검사와 빌드는 통과했지만 화면에서 깨지는 프론트엔드 코드를 찾는 도구",
   "bin": { "keydocs": "keydocs.cjs" },
   "files": ["keydocs.cjs", "README.md", "LICENSE"],
   "engines": { "node": ">=18" },
