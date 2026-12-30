@@ -30,7 +30,7 @@ JSON: `summary`(파일 수 · 경고 · 정보 · 건너뛴 외부 코드) · `c
 
 | code | 뜻 | 처리 |
 |---|---|---|
-| 라이브러리 이름으로 시작 (`jquery-*` · `swiper-*` · `gsap-*` · `sass-*` · `react-*` · `lenis-*` · `tailwind-*`) | 공식 마이그레이션 문서에 있는 삭제 · deprecated · 옛 문법 | `fix`가 있으면 그대로 바꾸기, 없으면 message대로 |
+| 라이브러리 이름으로 시작 (`jquery-*` · `swiper-*` · `gsap-*` · `sass-*` · `react-*` · `lenis-*` · `tailwind-*` · `next-*`) | 공식 마이그레이션 문서에 있는 삭제 · deprecated · 옛 문법 | `fix`가 있으면 그대로 바꾸기, 없으면 message대로 |
 | `version` | 프로젝트에서 쓰는 버전보다 나중에 들어온 옵션 | 라이브러리를 올릴지, 옵션을 뺄지 사용자에게 묻기 |
 | `unknown-option` | 설치된 타입 정의에 없는 옵션 | 오타 · 지어낸 옵션일 가능성. 공식 문서(docsUrl)로 확인 |
 | `typo` | 데이터 기준 오타 의심 (정보) | `fix` 이름이 맞는지 확인 후 고치기 |

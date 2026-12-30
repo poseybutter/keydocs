@@ -42,7 +42,7 @@ export function projectLibs(ix: ProjectIndex, installed: Partial<Record<Library,
     out.push({ lib, version: e.version, where: e.via === "script" && n ? `<script src> ${n}개 페이지` : "라이브러리 파일", others: others.length ? others : undefined });
   }
   // npm으로만 확인하는 라이브러리
-  for (const lib of ["react", "sass", "tailwind"] as const) if (installed[lib]) out.push({ lib, version: installed[lib]!, where: "node_modules" });
+  for (const lib of ["next", "react", "sass", "tailwind"] as const) if (installed[lib]) out.push({ lib, version: installed[lib]!, where: "node_modules" });
   return out.map((l) => (l.others?.length ? l : { ...l, others: undefined }));
 }
 

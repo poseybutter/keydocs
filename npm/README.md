@@ -1,10 +1,10 @@
 # keydocs
 
-AI 에이전트가 작성한 프론트엔드 코드 검수. 공식 마이그레이션 문서 · 라이브러리 버전 · 공식 타입 근거로만 알림 (추측 없음)
+타입 검사와 빌드를 통과했지만 화면에서 깨지는 프론트엔드 코드 검사. 공식 문서 · 공식 타입 근거로만 알림
 
-AI 에이전트가 반복해서 누락하는 항목(자동 움직임 정지 수단: 검증 15건 중 10건 누락 · deprecated API · 낮은 CDN 버전)을 검사. ESLint · axe 같은 일반 린트가 다루지 않는 영역으로, 결과마다 파일 · 줄 · 공식 문서 링크와 종료 코드 제공 (CI · PR · 레거시 프로젝트 점검)
+설치 전 상태에서도 `package.json`의 버전으로 검사하며, 결과마다 파일 · 줄 · 공식 문서 링크와 종료 코드 제공
 
-대상: jQuery · Swiper · GSAP · Lenis · React · Sass. npm 없는 JSP · PHP · CDN 프로젝트도 `<script src>` 주소와 라이브러리 파일 맨 위 주석으로 버전을 찾음
+대상: React · Next.js · Tailwind CSS · jQuery · Swiper · GSAP · Lenis · Sass. npm 없는 JSP · PHP · CDN 프로젝트도 `<script src>` 주소와 라이브러리 파일 맨 위 주석으로 버전을 찾음
 
 ## 사용
 
@@ -21,10 +21,11 @@ Node 18 이상
 
 | 규칙 | 예 |
 |---|---|
-| 옛 문법 · 삭제된 API | `$.isArray()` · `.bind()` · GSAP `TweenMax` · Swiper `loopedSlides` · `class="swiper-container"` · Sass `@import` |
+| 삭제된 기능 | Tailwind 4 `bg-opacity-50` · React 19 `defaultProps` · Next.js 16 `params.id` · jQuery 3 `.removeAttr("checked")` · Swiper `loopedSlides` |
+| 아직 동작하는 옛 문법 (`--deprecated`) | `.bind()` · GSAP `TweenMax` · Sass `@import` |
 | 그 버전에 없는 옵션 (`version` · `unknown-option`) | Swiper 8 페이지에 `loopAddBlankSlides` (Swiper 11부터). Swiper 6~14 공식 타입 내장 |
 | 오타 (`typo`) | `sslidesPerView` → `slidesPerView` |
-| 기준보다 낮은 버전 (`version-behind`) | CDN으로 Swiper 11을 새로 불러옴 |
+| 기준보다 낮은 버전 (`version-behind`) | `keydocs.json`에 기준을 정했을 때 |
 | 정지 버튼 없는 자동 움직임 (`a11y-motion-stop`) | Swiper · Slick · bxSlider 자동재생 · GSAP 무한 반복 · 롤링 · 배경 영상 (KWCAG 정지 기능 제공 · WCAG 2.2.2). JSP `include`한 파일의 버튼은 인정 |
 
 - 페이지마다 그 페이지가 불러오는 버전으로 검사 (같은 프로젝트에 버전이 섞여 있어도)

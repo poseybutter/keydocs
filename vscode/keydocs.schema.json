@@ -87,6 +87,16 @@
             "3.7.1"
           ],
           "description": "Tailwind CSS 기준 버전"
+        },
+        "next": {
+          "type": "string",
+          "pattern": "^\\d+(\\.\\d+){0,2}$",
+          "examples": [
+            "14",
+            "3.7",
+            "3.7.1"
+          ],
+          "description": "Next.js 기준 버전"
         }
       }
     },
@@ -894,6 +904,27 @@
           ]
         },
         "tailwind-hidden-display": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "next-sync-params": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "next-sync-request-api": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "next-image-quality": {
           "enum": [
             "off",
             "info",

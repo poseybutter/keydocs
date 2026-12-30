@@ -52,7 +52,7 @@ export type ShortcutItem = Base & {
   overrides?: Partial<Record<Target, { keys?: KeyCombo; note?: string }>>;
 };
 
-export type Library = "swiper" | "gsap" | "lenis" | "jquery" | "sass" | "react" | "tailwind";
+export type Library = "swiper" | "gsap" | "lenis" | "jquery" | "sass" | "react" | "tailwind" | "next";
 
 export type SnippetItem = Base & {
   kind: "snippet";

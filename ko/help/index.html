@@ -59,7 +59,7 @@
 
     <section id="overview">
     <h2>개요</h2>
-    <p>keydocs는 프론트엔드 코드를 검사하는 VS Code 확장입니다. React, Sass, Tailwind CSS, jQuery, GSAP, Swiper, Lenis 코드에서 다음과 같은 문제를 찾습니다.</p>
+    <p>keydocs는 프론트엔드 코드를 검사하는 VS Code 확장입니다. React, Next.js, Sass, Tailwind CSS, jQuery, GSAP, Swiper, Lenis 코드에서 다음과 같은 문제를 찾습니다.</p>
     <ul>
       <li>이미 삭제되어 동작하지 않는 함수와 옵션</li>
       <li>지금 쓰는 버전에는 아직 없는 옵션</li>
@@ -91,7 +91,7 @@
     <div class="table"><table>
       <thead><tr><th>찾는 문제</th><th>예시</th><th>수준</th></tr></thead>
       <tbody>
-        <tr><td>삭제된 함수와 옵션</td><td><code>.live()</code>, <code>.size()</code>, <code>defaultProps</code>, Tailwind <code>bg-opacity-50</code></td><td>경고</td></tr>
+        <tr><td>삭제된 함수와 옵션</td><td><code>.live()</code>, <code>.size()</code>, <code>defaultProps</code>, Tailwind <code>bg-opacity-50</code>, Next.js <code>params.id</code></td><td>경고</td></tr>
         <tr><td>지금 버전에 없는 옵션</td><td>Swiper 6 페이지에서 쓴 <code>rewind</code></td><td>경고</td></tr>
         <tr><td>옵션 이름 오타</td><td><code>slidesPerVeiw</code></td><td>경고</td></tr>
         <tr><td>사용 중단 예정인 문법</td><td><code>.bind()</code>, Sass <code>@import</code>, <code>darken()</code></td><td>취소선</td></tr>

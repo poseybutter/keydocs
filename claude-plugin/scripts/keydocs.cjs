@@ -6537,6 +6537,39 @@ var legacyRules = [
 		find: { custom: true },
 		message: "hidden 속성이 flex · block 클래스보다 우선. 보여야 하는 요소면 hidden 속성 빼기",
 		docsUrl: `${TAILWIND4}#hidden-attribute-takes-priority`
+	},
+	{
+		id: "next-sync-params",
+		old: "params.id · searchParams.q (await 없이)",
+		library: "next",
+		status: "deprecated",
+		since: "15.0",
+		removedIn: "16.0",
+		find: { custom: true },
+		message: "params · searchParams는 Promise. await 없이 읽으면 undefined (클라이언트 컴포넌트는 use() 사용)",
+		docsUrl: "https://nextjs.org/docs/app/guides/upgrading/version-16#async-request-apis-breaking-change"
+	},
+	{
+		id: "next-sync-request-api",
+		caughtByTypes: true,
+		old: "cookies().get() · headers().get() (await 없이)",
+		library: "next",
+		status: "deprecated",
+		since: "15.0",
+		removedIn: "16.0",
+		find: { custom: true },
+		message: "cookies() · headers() · draftMode()는 Promise. await 없이 쓰면 실행 중 오류",
+		docsUrl: "https://nextjs.org/docs/app/guides/upgrading/version-16#async-request-apis-breaking-change"
+	},
+	{
+		id: "next-image-quality",
+		old: "<Image quality={90}> (images.qualities 설정 없이)",
+		library: "next",
+		status: "removed",
+		since: "16.0",
+		find: { custom: true },
+		message: "next.config의 images.qualities(기본 [75])에 없는 값은 이미지 요청이 400으로 거절됨",
+		docsUrl: "https://nextjs.org/docs/app/guides/upgrading/version-16#qualities-default-breaking-change"
 	}
 ];
 // src/context.ts
@@ -6805,7 +6838,10 @@ var LEGACY_EN = {
 	"tailwind-config-options": "corePlugins, safelist and separator are not supported in the config. Replace safelist with @source inline() in CSS",
 	"tailwind-resolve-config": "resolveConfig was removed. Use CSS variables such as var(--color-blue-500), or getComputedStyle()",
 	"tailwind-assembled-class": "The upgrade tool cannot rename class names built at runtime. shadow, blur and rounded sizes moved by one step (sm is now xs, the bare name is now sm)",
-	"tailwind-hidden-display": "The hidden attribute now wins over classes such as flex and block. Remove it if the element should be visible"
+	"tailwind-hidden-display": "The hidden attribute now wins over classes such as flex and block. Remove it if the element should be visible",
+	"next-sync-params": "params and searchParams are Promises. Reading them without await gives undefined (use() in client components)",
+	"next-sync-request-api": "cookies(), headers() and draftMode() return Promises. Using them without await throws at runtime",
+	"next-image-quality": "Values not listed in images.qualities in next.config (default [75]) fail with a 400"
 };
 // src/messages.ts
 var lang = "ko";
@@ -6814,7 +6850,7 @@ var tr = (ko, en) => lang === "en" ? en : ko;
 // src/reactFix.ts
 /** 객체 · 배열 · 함수는 렌더마다 새로 생겨 useEffect 반복을 일으키므로 제외 */
 var LITERAL = /^(?:"[^"\n]*"|'[^'\n]*'|-?\d+(?:\.\d+)?|true|false|null)$/;
-function closing(src, open) {
+function closing$1(src, open) {
 	let depth = 0;
 	for (let i = open; i < src.length; i++) if ("{[(".includes(src[i])) depth++;
 	else if ("}])".includes(src[i]) && --depth === 0) return i;
@@ -6845,11 +6881,11 @@ function defaultPropsEdits(text, name) {
 	const open = /^\.defaultProps\s*=\s*\{/.exec(masked.slice(at + name.length));
 	if (text.slice(lineStart, at).trim() || !open) return void 0;
 	const bodyOpen = at + name.length + open[0].length - 1;
-	const bodyClose = closing(masked, bodyOpen);
+	const bodyClose = closing$1(masked, bodyOpen);
 	const rest = /^[ \t]*;?[ \t]*(?:\r?\n|$)/.exec(text.slice(bodyClose + 1));
 	if (bodyClose < 0 || !rest) return void 0;
 	const patternOpen = heads[0].index + heads[0][0].length - 1;
-	const patternClose = closing(masked, patternOpen);
+	const patternClose = closing$1(masked, patternOpen);
 	if (patternClose < 0) return void 0;
 	const params = new Map(parts(masked, patternOpen, patternClose).map(({ start, end }) => [text.slice(start, end).trim(), start + text.slice(start, end).trimEnd().length]));
 	const edits = [];
@@ -7271,7 +7307,8 @@ var LIB_LABEL = {
 	jquery: "jQuery",
 	react: "React",
 	sass: "Sass",
-	tailwind: "Tailwind CSS"
+	tailwind: "Tailwind CSS",
+	next: "Next.js"
 };
 /** 다른 라이브러리의 같은 이름 메서드 제외용 */
 var USES = {
@@ -7281,7 +7318,8 @@ var USES = {
 	jquery: /\bjQuery\b|\$\s*\(|\$\.[a-z]/,
 	react: /["']react(?:-dom)?(?:\/[\w-]+)?["']|\bReact\b/,
 	sass: /[\s\S]/,
-	tailwind: /\bclass(?:Name|List)?\b|@apply\b|@tailwind\b|tailwindcss|corePlugins|safelist/
+	tailwind: /\bclass(?:Name|List)?\b|@apply\b|@tailwind\b|tailwindcss|corePlugins|safelist/,
+	next: /["']next(?:\/[\w-]+)*["']/
 };
 /** React 17+ JSX는 import가 없으므로 설치 여부로 판단 */
 function usesLibrary(lib, text, { lang, installed }) {
@@ -7845,6 +7883,7 @@ var REPLACEMENT_SINCE = {
 	"sass-slash-div": "1.33.0",
 	"sass-feature-exists": "1.0.0",
 	"tailwind-opacity": "3.0.0",
+	"next-sync-request-api": "13.0",
 	"gsap-tweenmax-call": "3.0.0",
 	"gsap-timeline-new": "3.0.0",
 	"gsap-old-class": "3.0.0",
@@ -7911,6 +7950,235 @@ function checkMixed(base, mixed, run) {
 		}
 	}
 	return [...out.values()].sort((a, b) => a.start - b.start);
+}
+// src/next.ts
+var RULES$3 = new Map(legacyRules.filter((r) => r.library === "next").map((r) => [r.id, r]));
+var OPEN = "([{";
+var CLOSE = ")]}";
+function closing(code, open) {
+	let depth = 0;
+	for (let i = open; i < code.length; i++) if (OPEN.includes(code[i])) depth++;
+	else if (CLOSE.includes(code[i]) && --depth === 0) return i;
+	return -1;
+}
+function split(code, from, to) {
+	const out = [];
+	let depth = 0;
+	let start = from;
+	for (let i = from; i < to; i++) if (OPEN.includes(code[i])) depth++;
+	else if (CLOSE.includes(code[i])) depth--;
+	else if (code[i] === "," && depth === 0) {
+		out.push({
+			start,
+			end: i
+		});
+		start = i + 1;
+	}
+	return code.slice(start, to).trim() ? [...out, {
+		start,
+		end: to
+	}] : out;
+}
+/** 매개변수 뒤의 본문. 반환 타입의 { }는 건너뜀 */
+function bodyAfter(code, paramsEnd) {
+	for (let i = paramsEnd + 1; i < code.length; i++) {
+		if (code.startsWith("=>", i)) {
+			const start = i + 2 + /^\s*/.exec(code.slice(i + 2))[0].length;
+			if (OPEN.includes(code[start])) return {
+				start,
+				end: closing(code, start)
+			};
+			const end = code.indexOf("\n", start);
+			return {
+				start,
+				end: end < 0 ? code.length : end
+			};
+		}
+		if (code[i] !== "{") continue;
+		const end = closing(code, i);
+		if (end < 0) return void 0;
+		if (!/[:|&<,(]\s*$/.test(code.slice(paramsEnd + 1, i))) return {
+			start: i,
+			end
+		};
+		i = end;
+	}
+}
+/** mask()에서 템플릿 문자열의 ${ } 안 코드만 복원 */
+function maskKeepingTemplates(text) {
+	const masked = mask(text);
+	let out = masked;
+	for (const m of masked.matchAll(/`\s*`/g)) {
+		const end = m.index + m[0].length - 1;
+		for (let i = text.indexOf("${", m.index); i >= 0 && i < end; i = text.indexOf("${", i + 2)) {
+			const close = closing(mask(text.slice(i + 1, end)), 0);
+			if (close > 0) out = out.slice(0, i + 2) + mask(text.slice(i + 2, i + 1 + close)) + out.slice(i + 1 + close);
+		}
+	}
+	return out;
+}
+var HANDLERS = "GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS";
+/** Next.js가 params를 넘기는 함수. route handler는 두 번째 인자 */
+function entryFunctions(code) {
+	const names = [...code.matchAll(/export\s+default\s+([A-Za-z_$][\w$]*)\s*;?\s*$/gm)].map((m) => m[1]).filter((n) => n !== "async" && n !== "function");
+	const own = `generateMetadata|generateViewport|${HANDLERS}`;
+	return [
+		String.raw`export\s+default\s+(?:async\s+)?function\s*[\w$]*\s*\(`,
+		String.raw`export\s+default\s+(?:async\s*)?\(`,
+		String.raw`export\s+(?:async\s+)?function\s+(?<name>${own})\s*\(`,
+		String.raw`export\s+const\s+(?<name>${own})\s*=\s*(?:async\s*)?\(`,
+		...names.flatMap((n) => [String.raw`function\s+${n.replace(/\$/g, "\\$&")}\s*\(`, String.raw`const\s+${n.replace(/\$/g, "\\$&")}\s*=\s*(?:async\s*)?\(`])
+	].flatMap((p) => [...code.matchAll(new RegExp(p, "g"))].flatMap((m) => {
+		const open = m.index + m[0].length - 1;
+		const end = closing(code, open);
+		const body = end < 0 ? void 0 : bodyAfter(code, end);
+		const arg = end < 0 ? void 0 : split(code, open + 1, end)[new RegExp(`^(?:${HANDLERS})$`).test(m.groups?.name ?? "") ? 1 : 0];
+		return body && body.end > 0 && arg ? [{
+			arg,
+			body
+		}] : [];
+	}));
+}
+var PROPS = ["params", "searchParams"];
+var escaped = (s) => s.replace(/[$.]/g, "\\$&");
+/** Promise인 params를 await · use() 없이 바로 읽는 첫 위치 */
+function firstSyncUse(code, body, expr) {
+	const src = code.slice(body.start, body.end);
+	const name = `(?<![\\w$.])${escaped(expr)}(?![\\w$])`;
+	if ([
+		String.raw`\bawait\s+${name}`,
+		String.raw`\buse\s*\(\s*${name}`,
+		String.raw`${name}\s*\.\s*(?:then|catch|finally)\b`,
+		String.raw`\bPromise\s*\.\s*all\w*\s*\(`,
+		String.raw`${name}\s*=[^=]`
+	].some((re) => new RegExp(re).test(src))) return void 0;
+	const use = new RegExp(String.raw`${name}(?=\s*(?:\?\.|\.|\[))|(?<=\}\s*=\s*)${name}`).exec(src);
+	return use ? {
+		start: body.start + use.index,
+		end: body.start + use.index + expr.length
+	} : void 0;
+}
+/** { params, searchParams: sp } → 원래 이름과 지역 이름. 안쪽 구조 분해는 그 자체가 동기 접근 */
+function destructured(code, open) {
+	const locals = [];
+	const nested = [];
+	for (const piece of split(code, open + 1, closing(code, open))) {
+		const m = /^\s*(\w+)\s*(?::\s*(?:([A-Za-z_$][\w$]*)|(\{)))?/.exec(code.slice(piece.start, piece.end));
+		if (!m || !PROPS.includes(m[1])) continue;
+		const start = piece.start + m[0].indexOf(m[1]);
+		if (m[3]) nested.push({
+			start,
+			end: start + m[1].length
+		});
+		else locals.push(m[2] ?? m[1]);
+	}
+	return {
+		locals,
+		nested
+	};
+}
+/** 같은 파일의 도우미 함수에 Promise를 그대로 넘기는 경우: getPost(params) */
+function helperUses(code, body, expr) {
+	return [...code.slice(body.start, body.end).matchAll(new RegExp(String.raw`(?<![\w$.])([A-Za-z_$][\w$]*)\s*\(\s*${escaped(expr)}\s*\)`, "g"))].flatMap((call) => {
+		const at = new RegExp(String.raw`function\s+${escaped(call[1])}\s*\(`).exec(code);
+		if (!at) return [];
+		const open = at.index + at[0].length - 1;
+		const end = closing(code, open);
+		const own = end < 0 ? void 0 : bodyAfter(code, end);
+		const name = /^\s*([A-Za-z_$][\w$]*)/.exec(code.slice(open + 1, end))?.[1];
+		return own && name ? firstSyncUse(code, own, name) ?? [] : [];
+	});
+}
+function syncParams(code) {
+	const hits = entryFunctions(code).flatMap(({ arg, body }) => {
+		const start = arg.start + /^\s*/.exec(code.slice(arg.start))[0].length;
+		const find = (exprs) => exprs.flatMap((e) => firstSyncUse(code, body, e) ?? helperUses(code, body, e));
+		if (code[start] === "{") {
+			const { locals, nested } = destructured(code, start);
+			const shadowed = (n) => new RegExp(String.raw`\b(?:const|let)\s+(?:\{[^}]*)?\b${escaped(n)}\b`).test(code.slice(body.start, body.end));
+			return [...nested, ...find(locals.filter((n) => !shadowed(n)))];
+		}
+		const props = /^[A-Za-z_$][\w$]*/.exec(code.slice(start))?.[0];
+		if (!props) return [];
+		const taken = new RegExp(String.raw`\{(?=[^{}]*\}\s*=\s*${escaped(props)}\s*[;\n])`).exec(code.slice(body.start, body.end));
+		const { locals, nested } = taken ? destructured(code, body.start + taken.index) : {
+			locals: [],
+			nested: []
+		};
+		return [...nested, ...find([...PROPS.map((p) => `${props}.${p}`), ...locals])];
+	});
+	return hits.filter((h, i) => hits.findIndex((x) => x.start === h.start) === i);
+}
+var REQUEST_API = "cookies|headers|draftMode";
+/** await 없이 쓴 cookies() · headers() · draftMode(). 변수에 담아 넘기는 경우는 판단 제외 */
+function syncRequestApis(text, code) {
+	const strings = mask(text, true);
+	const calls = [];
+	for (const m of strings.matchAll(/import\s*(?:\{([^}]*)\}|\*\s*as\s+([\w$]+))\s*from\s*["']next\/headers["']/g)) {
+		if (m[2]) calls.push(String.raw`${escaped(m[2])}\s*\.\s*(?:${REQUEST_API})`);
+		for (const n of (m[1] ?? "").split(",")) {
+			const [, name, alias] = new RegExp(String.raw`^\s*(${REQUEST_API})(?:\s+as\s+([\w$]+))?\s*$`).exec(n) ?? [];
+			if (name) calls.push(escaped(alias ?? name));
+		}
+	}
+	return calls.flatMap((call) => [...code.matchAll(new RegExp(String.raw`(?<![\w$.])(?:${call})\s*\(\s*\)`, "g"))].flatMap((m) => {
+		const before = code.slice(Math.max(0, m.index - 200), m.index);
+		const after = code.slice(m.index + m[0].length);
+		if (/\b(?:await|use\s*\()\s*\(?\s*$/.test(before)) return [];
+		const hit = {
+			start: m.index,
+			end: m.index + m[0].length
+		};
+		if (/^\s*\??\.\s*(?!then\b|catch\b|finally\b)/.test(after)) return [hit];
+		if (/\}\s*=\s*$/.test(before)) return [hit];
+		const name = /\b(?:const|let)\s+([\w$]+)\s*=\s*$/.exec(before)?.[1];
+		if (!name) return [];
+		return new RegExp(String.raw`(?<![\w$.])${escaped(name)}\s*\??\.\s*(?:get|getAll|has|set|delete|entries|forEach|isEnabled|enable|disable)\b`).test(after) && !new RegExp(String.raw`\bawait\s+${escaped(name)}\b`).test(after) ? [hit] : [];
+	}));
+}
+function tagEnd(code, start) {
+	let depth = 0;
+	for (let i = start; i < code.length; i++) if (code[i] === "{") depth++;
+	else if (code[i] === "}") depth--;
+	else if (code[i] === ">" && depth <= 0) return i;
+	return code.length;
+}
+/** 허용된 quality 값. 설정이 없으면 75만, 숫자 목록이 아니면 판단 제외 */
+function allowedQualities(config) {
+	const code = mask(config);
+	if (!/\bqualities\b/.test(code)) return ["75"];
+	return /\bqualities\s*:\s*\[([\d,\s]*)\]/.exec(code)?.[1].match(/\d+/g) ?? void 0;
+}
+function imageQuality(text, code, config) {
+	const allowed = allowedQualities(config);
+	if (!allowed) return [];
+	const name = /import\s+([\w$]+)[^;\n]*from\s*["']next\/image["']/.exec(mask(text, true))?.[1];
+	if (!name) return [];
+	return [...code.matchAll(new RegExp(String.raw`<${escaped(name)}(?=[\s/>])`, "g"))].flatMap((m) => {
+		const tag = code.slice(m.index, tagEnd(code, m.index));
+		const q = /(?<=\s)quality\s*=\s*\{\s*(\d+)\s*\}/.exec(tag);
+		return q && !allowed.includes(q[1]) ? [{
+			start: m.index + q.index,
+			end: m.index + q.index + q[0].length
+		}] : [];
+	});
+}
+/** config: 가장 가까운 next.config 내용. 버전을 모르면 빈 배열 */
+function nextFindings(text, kind, version, config = "") {
+	if (!version || kind.lang !== "js" && kind.lang !== "jsx" || kind.markup) return [];
+	const code = mask(text);
+	const out = [];
+	const add = (id, hits) => {
+		const rule = RULES$3.get(id);
+		if (compareVersions(version, rule.since) >= 0) for (const h of hits) out.push(ruleFinding(rule, h.start, h.end, void 0, {
+			lang: kind.lang,
+			installed: { next: version }
+		}));
+	};
+	if (kind.role === "app") add("next-sync-params", syncParams(maskKeepingTemplates(text)));
+	add("next-sync-request-api", syncRequestApis(text, code));
+	add("next-image-quality", imageQuality(text, code, config));
+	return out.sort((a, b) => a.start - b.start);
 }
 // src/tailwind.ts
 var RULES$2 = new Map(legacyRules.filter((r) => r.library === "tailwind").map((r) => [r.id, r]));
@@ -8133,6 +8401,10 @@ function langOf(path) {
 		lang: "js",
 		role: "config"
 	};
+	if (kind && /(?:^|[\\/])app[\\/](?:.*[\\/])?(?:page|layout|default|route)\.[jt]sx?$/.test(name)) return {
+		...kind,
+		role: "app"
+	};
 	return kind;
 }
 function positioner(text) {
@@ -8209,7 +8481,8 @@ function analyze(text, kind, project = {}, opts = {}) {
 			lang: kind.lang,
 			installed: versions
 		}) : [],
-		...tailwindFindings(text, kind, versions.tailwind, opts.upgrading)
+		...tailwindFindings(text, kind, versions.tailwind, opts.upgrading),
+		...nextFindings(text, kind, versions.next, project.nextConfig)
 	];
 	const checked = checkMixed(lintWith(installed), opts.mixed ?? {}, (lib, version) => lintWith({
 		...installed,
@@ -8453,7 +8726,8 @@ var NPM = {
 	jquery: "jquery",
 	react: "react",
 	sass: "sass",
-	tailwind: "tailwindcss"
+	tailwind: "tailwindcss",
+	next: "next"
 };
 var MAX_DTS = 400;
 var MAX_UP = 30;
@@ -8476,6 +8750,51 @@ async function findPackage(fs, dir, name) {
 				version
 			};
 		} catch {}
+	}
+}
+/** package.json 버전 범위 → 그 범위의 마지막 버전. "catalog:" · "latest"는 undefined */
+function versionOfRange(range) {
+	const m = /^\s*([\^~]|>=)?\s*v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:-[\w.]+)?\s*$/.exec(range);
+	if (!m) return void 0;
+	const [, mark, major, minor, patch] = m;
+	if (mark === ">=") return void 0;
+	if (mark === "^" || minor === void 0) return `${major}.999.999`;
+	return mark === "~" || patch === void 0 ? `${major}.${minor}.999` : `${major}.${minor}.${patch}`;
+}
+/** 설치 전 상태(CI · 새로 받은 저장소)용: 상위 폴더의 package.json에 적힌 버전 */
+async function declaredVersions(fs, dir) {
+	const out = {};
+	let d = dir;
+	for (let i = 0; d !== void 0 && i < MAX_UP; i++, d = fs.parent(d)) {
+		const text = await fs.readText(fs.join(d, "package.json"));
+		if (text === void 0) continue;
+		try {
+			const pkg = JSON.parse(text);
+			for (const [name, range] of Object.entries({
+				...pkg.peerDependencies,
+				...pkg.devDependencies,
+				...pkg.dependencies
+			})) {
+				const version = typeof range === "string" ? versionOfRange(range) : void 0;
+				if (version) out[name] ??= version;
+			}
+		} catch {
+			continue;
+		}
+	}
+	return out;
+}
+async function nearestNextConfig(fs, dir) {
+	let d = dir;
+	for (let i = 0; d !== void 0 && i < MAX_UP; i++, d = fs.parent(d)) for (const ext of [
+		"ts",
+		"js",
+		"mjs",
+		"cjs",
+		"mts"
+	]) {
+		const text = await fs.readText(fs.join(d, `next.config.${ext}`));
+		if (text !== void 0) return text;
 	}
 }
 async function readDts(fs, root) {
@@ -8508,14 +8827,16 @@ async function loadProject(fs, dir) {
 	const installed = {};
 	const types = {};
 	const typed = {};
+	const declared = await declaredVersions(fs, dir);
 	await Promise.all(Object.keys(NPM).map(async (lib) => {
 		const found = await findPackage(fs, dir, NPM[lib]);
-		if (!found) return;
-		installed[lib] = found.version;
+		const version = found?.version ?? declared[NPM[lib]];
+		if (!version) return;
+		installed[lib] = version;
 		const own = TYPES_PACKAGE[lib];
-		const typesVersion = own ? (await findPackage(fs, dir, own))?.version : found.version;
+		const typesVersion = own ? (await findPackage(fs, dir, own))?.version ?? declared[own] : version;
 		if (typesVersion) typed[lib] = typesVersion;
-		if (lib in TYPED_ROOT) {
+		if (found && lib in TYPED_ROOT) {
 			const known = (OPTION_SCOPES.get(lib) ?? []).map((e) => e.key);
 			const keys = typeKeys(lib, await readDts(fs, found.root), known);
 			if (keys) types[lib] = keys;
@@ -8524,7 +8845,8 @@ async function loadProject(fs, dir) {
 	return {
 		installed,
 		types,
-		typed
+		typed,
+		...installed.next ? { nextConfig: await nearestNextConfig(fs, dir) } : {}
 	};
 }
 // src/rules.ts
@@ -8535,7 +8857,8 @@ var LIBRARIES = [
 	"jquery",
 	"react",
 	"sass",
-	"tailwind"
+	"tailwind",
+	"next"
 ];
 var CONVENTIONS = {
 	jquery: {
@@ -8668,6 +8991,7 @@ function projectLibs(ix, installed = {}) {
 		});
 	}
 	for (const lib of [
+		"next",
 		"react",
 		"sass",
 		"tailwind"
@@ -9138,7 +9462,7 @@ function planUpgrade(files, lib, to) {
 			lang: kind.lang,
 			installed: f.project.installed
 		});
-		if (!uses && lib !== "tailwind") continue;
+		if (!uses && lib !== "tailwind" && lib !== "next") continue;
 		const { fresh, brokenNow: broken } = diff({
 			...f,
 			current
@@ -9318,6 +9642,32 @@ var BY_HAND = {
 			url: "https://gsap.com/blog/3-13/#a-few-very-uncommon-breaking-changes-in-splittext-v313"
 		}
 	],
+	next: [
+		{
+			from: "15.0",
+			ko: "`fetch`와 Route Handler의 `GET`이 기본으로 캐시되지 않음: 캐시에 의존하던 페이지의 속도 · 요청 수",
+			en: "`fetch` and Route Handler `GET` are no longer cached by default: check pages that relied on caching",
+			url: "https://nextjs.org/docs/app/guides/upgrading/version-15#fetch-requests"
+		},
+		{
+			from: "16.0",
+			ko: "Turbopack이 기본: `webpack` 설정이 있으면 `next build`가 실패",
+			en: "Turbopack is the default: `next build` fails if you have a custom `webpack` config",
+			url: "https://nextjs.org/docs/app/guides/upgrading/version-16#turbopack-by-default"
+		},
+		{
+			from: "16.0",
+			ko: "이미지 캐시 시간(`minimumCacheTTL`) 기본값이 60초에서 4시간으로 늘어남",
+			en: "The default image cache time (`minimumCacheTTL`) went from 60 seconds to 4 hours",
+			url: "https://nextjs.org/docs/app/guides/upgrading/version-16#minimumcachettl-default-breaking-change"
+		},
+		{
+			from: "16.0",
+			ko: "페이지를 이동할 때 `scroll-behavior: smooth`를 자동으로 끄지 않음",
+			en: "Next.js no longer overrides `scroll-behavior: smooth` during navigation",
+			url: "https://nextjs.org/docs/app/guides/upgrading/version-16#scroll-behavior-override"
+		}
+	],
 	tailwind: [
 		{
 			from: "4.0",
@@ -9362,7 +9712,8 @@ var GUIDE = {
 	gsap: "https://gsap.com/resources/3-migration/",
 	swiper: "https://swiperjs.com/changelog",
 	sass: "https://sass-lang.com/documentation/breaking-changes/",
-	tailwind: "https://tailwindcss.com/docs/upgrade-guide"
+	tailwind: "https://tailwindcss.com/docs/upgrade-guide",
+	next: "https://nextjs.org/docs/app/guides/upgrading/version-16"
 };
 var MAX_PLACES = 5;
 var plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -9413,6 +9764,7 @@ function formatPlan(plan, options = {}) {
 	const lowest = plan.from[0][0];
 	lines.push(`- ${tr("지금 버전", "Current versions")}: ${from}`, `- ${tr(`새로 고장 나는 곳 ${before.length + together.length + external.length}`, `New breakages: ${before.length + together.length + external.length}`)} (${tr(`미리 고칠 수 있음 ${before.length} · 같이 바꿔야 함 ${together.length} · 외부 코드 ${external.length}`, `${before.length} can be fixed first, ${together.length} must change together, ${external.length} in third-party code`)})`, ...plan.brokenNow ? [`- ${tr(`올리기와 상관없이 지금도 고장 난 곳 ${plan.brokenNow}: \`keydocs check\`로 확인`, `Already broken today: ${plan.brokenNow}. See \`keydocs check\``)}`] : [], ...plan.brokenPlugins.slice(0, options.all ? void 0 : MAX_PLACES).map((p) => `- ${tr("지금도 고장이 의심되는 플러그인", "Plugin that may be broken today")}: ${p.file}${p.version ? ` v${p.version}` : ""} (${p.message})`), "");
 	if (lib === "tailwind" && compareVersions(lowest, "4.0") < 0 && compareVersions(to, "4.0") >= 0) lines.push(`> ${tr("클래스 이름과 설정은 공식 도구로 변환: 새 브랜치에서 `npx @tailwindcss/upgrade`. 아래는 그 도구가 고치지 않는 것", "Convert class names and config with the official tool: run `npx @tailwindcss/upgrade` on a new branch. The list below is what the tool leaves behind")} ([${tr("공식 문서", "docs")}](https://tailwindcss.com/docs/upgrade-guide#using-the-upgrade-tool))`, "");
+	if (lib === "next") lines.push(`> ${tr("먼저 공식 도구 실행: 새 브랜치에서 `npx @next/codemod@latest upgrade latest`, 이어서 `npx @next/codemod@latest next-async-request-api .`. 아래는 빌드와 타입 검사가 알려 주지 않는 것", "Run the official tools first on a new branch: `npx @next/codemod@latest upgrade latest`, then `npx @next/codemod@latest next-async-request-api .`. The list below is what the build and type check do not report")} ([${tr("공식 문서", "docs")}](https://nextjs.org/docs/app/guides/upgrading/codemods))`, "");
 	const add = (title, intro, list) => lines.push(`## ${title}`, "", ...list.length ? [
 		intro,
 		"",

@@ -9,6 +9,7 @@ import { withoutDisabled } from "./disable";
 import { tr } from "./messages";
 import { checkMixed, type Mixed } from "./mixed";
 import { LIB_LABEL, lint, markupFindings, scriptOnly, type Finding, type LintLang } from "./lint";
+import { nextFindings } from "./next";
 import type { Project } from "./project";
 import { tailwindFindings } from "./tailwind";
 import { scriptSrcsAt, shownVersion, VENDOR_LIBS, type Detected, type Found, type VendorLib } from "./vendor";
@@ -42,6 +43,8 @@ export function langOf(path: string): FileKind | undefined {
   const kind = ext ? EXT[ext] : undefined;
   if (name.endsWith(".module.css")) return { lang: "css", role: "module" };
   if (/(?:^|[\\/])tailwind\.config\.[cm]?[jt]s$/.test(name)) return { lang: "js", role: "config" };
+  // app 폴더의 page · layout · route만 params를 받음
+  if (kind && /(?:^|[\\/])app[\\/](?:.*[\\/])?(?:page|layout|default|route)\.[jt]sx?$/.test(name)) return { ...kind, role: "app" };
   return kind;
 }
 
@@ -101,8 +104,8 @@ export type CheckOptions = {
   upgrading?: boolean;
 };
 
-/** Tailwind 규칙용 파일 구분 */
-export type FileKind = { lang: LintLang; ts?: boolean; markup?: boolean; role?: "module" | "component" | "config" };
+/** role: Tailwind · Next.js 규칙용 파일 구분 */
+export type FileKind = { lang: LintLang; ts?: boolean; markup?: boolean; role?: "module" | "component" | "config" | "app" };
 
 function behindFindings(text: string, resolveSrc: (src: string) => Found | undefined, config: KeydocsConfig | undefined, ownBaselineOnly = false): Finding[] {
   const out: Finding[] = [];
@@ -149,6 +152,7 @@ export function analyze(text: string, kind: FileKind, project: Project = {}, opt
     ...(kind.lang === "css" ? [] : lint(script, withBuiltinTypes({ lang: kind.lang, ...project, installed: versions, upgrading: opts.upgrading }))),
     ...(kind.markup ? markupFindings(text, { lang: kind.lang, installed: versions }) : []),
     ...tailwindFindings(text, kind, versions.tailwind, opts.upgrading),
+    ...nextFindings(text, kind, versions.next, project.nextConfig),
   ];
   const checked = checkMixed(lintWith(installed), opts.mixed ?? {}, (lib, version) => lintWith({ ...installed, [lib]: version }));
   const findings = kind.ts && opts.upgrading === undefined ? checked.filter((f) => !shownByTypes(f, project.typed)) : checked;

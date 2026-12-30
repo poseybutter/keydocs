@@ -11,6 +11,7 @@
   "config.baseline.react": "React baseline version. Leave empty to auto-detect (node_modules, `<script src>`, library file header). `baseline` in the project's `keydocs.json` takes precedence",
   "config.baseline.sass": "Sass baseline version. Leave empty to auto-detect (node_modules, `<script src>`, library file header). `baseline` in the project's `keydocs.json` takes precedence",
   "config.baseline.tailwind": "Tailwind CSS baseline version. Leave empty to auto-detect (node_modules, `<script src>`, library file header). `baseline` in the project's `keydocs.json` takes precedence",
+  "config.baseline.next": "Next.js baseline version. Leave empty to auto-detect (node_modules, `<script src>`, library file header). `baseline` in the project's `keydocs.json` takes precedence",
   "config.baseline.pattern": "Use 14, 3.7 or 3.7.1 (leave empty to auto-detect)",
   "config.baseline.auto": "Auto",
   "config.rules": "Turn rules off or change severity: `off`, `info` or `warning`, e.g. `{ \"typo\": \"off\" }`. The rule id is shown at the end of each message. `keydocs.json` in the project takes precedence per rule",

@@ -19,7 +19,7 @@ const PARALLEL = 32;
 
 function suggested(lib: Library): string {
   const item = allItems.find((i) => "library" in i && i.library?.name === lib);
-  return (item && "library" in item && item.library && parseRange(item.library.versionRange)?.min) || (lib === "tailwind" ? "4.0" : "");
+  return (item && "library" in item && item.library && parseRange(item.library.versionRange)?.min) || (({ tailwind: "4.0", next: "16.0" } as Partial<Record<Library, string>>)[lib] ?? "");
 }
 
 function perDir<T>(load: (dir: vscode.Uri) => Promise<T>) {

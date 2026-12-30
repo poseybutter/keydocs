@@ -15,7 +15,7 @@ export type LegacyFind =
       /** <script> 밖 마크업 포함 */
       markup?: boolean;
     }
-  /** 정규식으로 찾을 수 없는 규칙 (vscode/src/tailwind.ts) */
+  /** 정규식으로 찾을 수 없는 규칙 (vscode/src/tailwind.ts · next.ts) */
   | { custom: true };
 
 export type LegacyRule = {
@@ -1282,5 +1282,40 @@ export const legacyRules: LegacyRule[] = [
     find: { custom: true },
     message: "hidden 속성이 flex · block 클래스보다 우선. 보여야 하는 요소면 hidden 속성 빼기",
     docsUrl: `${TAILWIND4}#hidden-attribute-takes-priority`,
+  },
+
+  /* Next.js 15 · 16: nextjs.org/docs/app/guides/upgrading */
+  {
+    id: "next-sync-params",
+    old: "params.id · searchParams.q (await 없이)",
+    library: "next",
+    status: "deprecated",
+    since: "15.0",
+    removedIn: "16.0",
+    find: { custom: true },
+    message: "params · searchParams는 Promise. await 없이 읽으면 undefined (클라이언트 컴포넌트는 use() 사용)",
+    docsUrl: "https://nextjs.org/docs/app/guides/upgrading/version-16#async-request-apis-breaking-change",
+  },
+  {
+    id: "next-sync-request-api",
+    caughtByTypes: true,
+    old: "cookies().get() · headers().get() (await 없이)",
+    library: "next",
+    status: "deprecated",
+    since: "15.0",
+    removedIn: "16.0",
+    find: { custom: true },
+    message: "cookies() · headers() · draftMode()는 Promise. await 없이 쓰면 실행 중 오류",
+    docsUrl: "https://nextjs.org/docs/app/guides/upgrading/version-16#async-request-apis-breaking-change",
+  },
+  {
+    id: "next-image-quality",
+    old: "<Image quality={90}> (images.qualities 설정 없이)",
+    library: "next",
+    status: "removed",
+    since: "16.0",
+    find: { custom: true },
+    message: "next.config의 images.qualities(기본 [75])에 없는 값은 이미지 요청이 400으로 거절됨",
+    docsUrl: "https://nextjs.org/docs/app/guides/upgrading/version-16#qualities-default-breaking-change",
   },
 ];

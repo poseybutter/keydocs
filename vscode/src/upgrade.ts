@@ -115,7 +115,7 @@ export function planUpgrade(files: UpgradeFile[], lib: Library, to: string): Upg
     if (!kind || !current.length) continue;
     const uses = usesLibrary(lib, f.text, { lang: kind.lang, installed: f.project.installed });
     // 클래스 이름만 모은 파일도 포함
-    if (!uses && lib !== "tailwind") continue;
+    if (!uses && lib !== "tailwind" && lib !== "next") continue;
     const { fresh, brokenNow: broken } = diff({ ...f, current }, lib, to);
     if (!uses && !fresh.length) continue;
     looked++;
@@ -184,6 +184,12 @@ const BY_HAND: Partial<Record<Library, { from: string; ko: string; en: string; u
     { from: "3.8", ko: "ScrollTrigger `snap`이 가장 가까운 곳 대신 마지막으로 스크롤한 방향으로 붙음", en: "ScrollTrigger `snap` follows the last scroll direction instead of going to the closest value", url: "https://gsap.com/blog/3-8/#directional-snapping" },
     { from: "3.13", ko: "SplitText `wordsClass: \"word++\"` 번호가 요소마다 1부터 다시 시작: 그 클래스를 쓰는 CSS · 선택자", en: "SplitText numbering such as `wordsClass: \"word++\"` restarts for each element: check CSS and selectors that use those classes", url: "https://gsap.com/blog/3-13/#a-few-very-uncommon-breaking-changes-in-splittext-v313" },
   ],
+  next: [
+    { from: "15.0", ko: "`fetch`와 Route Handler의 `GET`이 기본으로 캐시되지 않음: 캐시에 의존하던 페이지의 속도 · 요청 수", en: "`fetch` and Route Handler `GET` are no longer cached by default: check pages that relied on caching", url: "https://nextjs.org/docs/app/guides/upgrading/version-15#fetch-requests" },
+    { from: "16.0", ko: "Turbopack이 기본: `webpack` 설정이 있으면 `next build`가 실패", en: "Turbopack is the default: `next build` fails if you have a custom `webpack` config", url: "https://nextjs.org/docs/app/guides/upgrading/version-16#turbopack-by-default" },
+    { from: "16.0", ko: "이미지 캐시 시간(`minimumCacheTTL`) 기본값이 60초에서 4시간으로 늘어남", en: "The default image cache time (`minimumCacheTTL`) went from 60 seconds to 4 hours", url: "https://nextjs.org/docs/app/guides/upgrading/version-16#minimumcachettl-default-breaking-change" },
+    { from: "16.0", ko: "페이지를 이동할 때 `scroll-behavior: smooth`를 자동으로 끄지 않음", en: "Next.js no longer overrides `scroll-behavior: smooth` during navigation", url: "https://nextjs.org/docs/app/guides/upgrading/version-16#scroll-behavior-override" },
+  ],
   tailwind: [
     { from: "4.0", ko: "Safari 16.4 · Chrome 111 · Firefox 128 이상만 지원: 더 옛 브라우저를 지원해야 하면 3.4에 머무르기", en: "Requires Safari 16.4, Chrome 111 or Firefox 128. Stay on 3.4 if you support older browsers", url: "https://tailwindcss.com/docs/upgrade-guide#browser-requirements" },
     { from: "4.0", ko: "버튼 커서가 손 모양에서 기본 화살표로 바뀜", en: "Buttons use the default cursor instead of a pointer", url: "https://tailwindcss.com/docs/upgrade-guide#buttons-use-the-default-cursor" },
@@ -202,6 +208,7 @@ const GUIDE: Partial<Record<Library, string>> = {
   swiper: "https://swiperjs.com/changelog",
   sass: "https://sass-lang.com/documentation/breaking-changes/",
   tailwind: "https://tailwindcss.com/docs/upgrade-guide",
+  next: "https://nextjs.org/docs/app/guides/upgrading/version-16",
 };
 
 const MAX_PLACES = 5;
@@ -267,6 +274,11 @@ export function formatPlan(plan: UpgradePlan, options: FormatOptions = {}): stri
   if (lib === "tailwind" && compareVersions(lowest, "4.0") < 0 && compareVersions(to, "4.0") >= 0)
     lines.push(
       `> ${tr("클래스 이름과 설정은 공식 도구로 변환: 새 브랜치에서 `npx @tailwindcss/upgrade`. 아래는 그 도구가 고치지 않는 것", "Convert class names and config with the official tool: run `npx @tailwindcss/upgrade` on a new branch. The list below is what the tool leaves behind")} ([${tr("공식 문서", "docs")}](https://tailwindcss.com/docs/upgrade-guide#using-the-upgrade-tool))`,
+      ""
+    );
+  if (lib === "next")
+    lines.push(
+      `> ${tr("먼저 공식 도구 실행: 새 브랜치에서 `npx @next/codemod@latest upgrade latest`, 이어서 `npx @next/codemod@latest next-async-request-api .`. 아래는 빌드와 타입 검사가 알려 주지 않는 것", "Run the official tools first on a new branch: `npx @next/codemod@latest upgrade latest`, then `npx @next/codemod@latest next-async-request-api .`. The list below is what the build and type check do not report")} ([${tr("공식 문서", "docs")}](https://nextjs.org/docs/app/guides/upgrading/codemods))`,
       ""
     );
   const add = (title: string, intro: string, list: UpgradeItem[]) => lines.push(`## ${title}`, "", ...(list.length ? [intro, "", ...section(list, options)] : [tr("없음", "Nothing to do")]), "");

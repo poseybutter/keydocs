@@ -125,6 +125,13 @@
           "pattern": "^(\\d+(\\.\\d+){0,2})?$", "patternErrorMessage": "%config.baseline.pattern%", "examples": ["4.3"],
           "markdownDescription": "%config.baseline.tailwind%"
         },
+        "keydocs.baseline.next": {
+          "type": "string",
+          "default": "",
+          "order": 8,
+          "pattern": "^(\\d+(\\.\\d+){0,2})?$", "patternErrorMessage": "%config.baseline.pattern%", "examples": ["16.5"],
+          "markdownDescription": "%config.baseline.next%"
+        },
         "keydocs.rules": {
           "type": "object",
           "default": {},

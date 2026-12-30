@@ -1,15 +1,15 @@
 # keydocs: Shortcut & Cheat Sheet Search
 
-> 프론트엔드 코드 검사 + 단축키 · 옵션 · 스니펫 검색. 공식 문서 근거로만 알리고, 업무 프로그램 단축키부터 라이브러리 옵션까지 한곳에서
+> 타입 검사와 빌드를 통과했지만 화면에서 깨지는 프론트엔드 코드를 찾는 검사 도구. 단축키 · 옵션 · 스니펫 검색 포함
 
 ## 개요
 
 | 구분 | 내용 |
 |---|---|
+| 코드 검사 | 삭제된 기능 · 버전에 없는 옵션 · 정지 수단 없는 자동 움직임 (Claude Code · CLI · VS Code · IntelliJ) |
 | 단축키 | VS Code · Cursor · IntelliJ(VS Code 키맵 / 기본 키맵), Figma, Chrome DevTools, Excel, PowerPoint, Word, 한글 |
 | 옵션 · 문법 | Swiper, GSAP, Lenis, JavaScript, jQuery, React, SCSS |
 | 스니펫 | Emmet, Swiper · GSAP · Lenis 뼈대 코드 |
-| 코드 검사 | 옛 문법 · 버전에 없는 옵션 · 오타 · 정지 수단 없는 자동 움직임 (VS Code · CLI · Claude Code) |
 | 배포 | 웹(Netlify) + Chrome 확장 프로그램 팝업(MV3) + VS Code · Cursor 확장 + Claude Code 플러그인 |
 
 ## 주요 기능
@@ -21,12 +21,30 @@
 - **한국어 · 영어**: 웹은 브라우저 언어, VS Code는 표시 언어 또는 `keydocs.language` 설정 (업무 툴 단축키는 한국어만)
 - **공식 문서 바로가기**: Swiper · GSAP · jQuery · React는 항목 페이지·위치(#앵커)까지 연결
 
-## VS Code · Cursor 확장
+## 코드 검사
 
-- 코드 검사: 밑줄 + 배경색, 빠른 수정(Ctrl+.)
-- 에디터에서 **Ctrl+Alt+/** (Mac ⌘⌥/) → 검색 → Enter로 옵션·스니펫 입력
-- 웹과 같은 데이터·검색 사용 (`vscode/`가 `src/`를 그대로 번들)
-- 사용법: [`vscode/README.md`](vscode/README.md)
+| 코드 | 결과 |
+|---|---|
+| Tailwind CSS 4에서 `bg-black bg-opacity-50` | 투명도 미적용 |
+| React 19에서 `Card.defaultProps = { size: 16 }` | `size`가 `undefined` |
+| Next.js 16에서 `<Image quality={90}>` | 이미지 요청 400 |
+| jQuery 3에서 `.removeAttr("checked")` | 체크가 풀리지 않음 |
+
+- TypeScript가 이미 표시하는 오류와 아직 동작하는 옛 문법은 기본으로 제외
+- npm 없는 JSP · PHP · CDN 프로젝트는 `<script src>`와 라이브러리 파일로 버전 확인
+- 공개 저장소 16곳(파일 1만여 개)의 알림 수를 커밋마다 비교해 불필요한 알림 방지 (`npm run bench:repos`)
+
+## Claude Code 플러그인 (AI 코드 검수)
+
+```
+/plugin install keydocs --marketplace poseybutter/keydocs
+```
+
+- 에이전트가 파일을 고칠 때마다 고친 줄만 검사하고, 깨지는 코드를 공식 문서 링크와 함께 에이전트에게 전달
+- `/keydocs:review`: git에서 바뀐 파일 일괄 점검 (레거시 프로젝트 점검 포함)
+- 세션 시작 때 프로젝트 라이브러리 버전을 에이전트에게 전달
+- 프로젝트 기준 버전 · 규칙은 `keydocs.json`으로 변경
+- 사용법: [`claude-plugin/README.md`](claude-plugin/README.md)
 
 ## CLI (터미널 · CI)
 
@@ -40,19 +58,12 @@ npm run check -- <검사할 경로>
 
 - 같은 검사를 VS Code 없이. 옵션 · CI 설정: [`npm/README.md`](npm/README.md) (배포 후에는 `npx keydocs check`)
 
-## Claude Code 플러그인 (AI 코드 검수)
+## VS Code · Cursor 확장
 
-```
-/plugin install keydocs --marketplace poseybutter/keydocs
-```
-
-> AI 에이전트가 반복해서 누락하는 항목(자동 움직임 정지 수단 · deprecated API · 낮은 CDN 버전)을 공식 문서 근거로 검사. AI 생성 코드 90파일과 사람이 검토한 정답표로 검증
-
-- 에이전트가 파일을 고칠 때마다 고친 줄만 검사 → 정지 버튼 없는 자동 움직임(접근성) · 옛 문법 · 버전에 없는 옵션 · 오타 · 기준보다 낮은 라이브러리를 에이전트에게 돌려줌
-- `/keydocs:review`: git에서 바뀐 파일 일괄 점검 (레거시 프로젝트 점검 포함)
-- 세션 시작 때 프로젝트 라이브러리 버전을 에이전트에게 전달
-- 프로젝트 기준 버전 · 규칙은 `keydocs.json`으로 변경
-- 사용법: [`claude-plugin/README.md`](claude-plugin/README.md)
+- 코드 검사: 밑줄 + 배경색, 빠른 수정(Ctrl+.)
+- 에디터에서 **Ctrl+Alt+/** (Mac ⌘⌥/) → 검색 → Enter로 옵션·스니펫 입력
+- 웹과 같은 데이터·검색 사용 (`vscode/`가 `src/`를 그대로 번들)
+- 사용법: [`vscode/README.md`](vscode/README.md)
 
 ## 기술 스택
 

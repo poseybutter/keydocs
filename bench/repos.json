@@ -1,0 +1,87 @@
+{
+  "vercel/commerce": {
+    "commit": "f7521d57d29f0eb3d23c1399cf9bb299d61fcd21",
+    "files": 67,
+    "rules": {}
+  },
+  "nextjs/saas-starter": {
+    "commit": "6e33e58b1e553a41fe22e6b941a7229a002de361",
+    "files": 43,
+    "rules": {}
+  },
+  "shadcn-ui/taxonomy": {
+    "commit": "298a8857c7128a0d121e7f699dfd729f23b3966d",
+    "files": 132,
+    "rules": {}
+  },
+  "midday-ai/midday": {
+    "commit": "51587319f26a0ffaa9dfccab1920373cb65689b7",
+    "files": 2038,
+    "rules": {
+      "a11y-motion-stop": 1
+    }
+  },
+  "documenso/documenso": {
+    "commit": "1af80278910157ec04783552cfeafd2ce017fbad",
+    "files": 2497,
+    "rules": {}
+  },
+  "dubinc/dub": {
+    "commit": "583cebf4b435774dbf3bcd74c8eecf489a479820",
+    "files": 2207,
+    "rules": {}
+  },
+  "themesberg/flowbite": {
+    "commit": "f7b383abf0bd6b0435198b46f4e94f962d0838c2",
+    "files": 1155,
+    "rules": {}
+  },
+  "nuxt/ui": {
+    "commit": "73dc232faf40366eaf3aecca306d2022067aabc8",
+    "files": 1484,
+    "rules": {}
+  },
+  "excalidraw/excalidraw": {
+    "commit": "65d0ecd9010eb5aaba3e504ca7c5bf851e36489e",
+    "files": 935,
+    "rules": {}
+  },
+  "steven-tey/precedent": {
+    "commit": "3be40205d7cdf56082cd284f07f12251b9208f79",
+    "files": 38,
+    "rules": {}
+  },
+  "ColorlibHQ/AdminLTE": {
+    "commit": "68b5d9aa71d5bb063f3786be7ad3683b5bf2dd2f",
+    "files": 84,
+    "rules": {}
+  },
+  "StartBootstrap/startbootstrap-sb-admin-2": {
+    "commit": "f0309881ef82794a1bd6257cd321801bc38a0f3d",
+    "files": 43,
+    "rules": {}
+  },
+  "h5bp/html5-boilerplate": {
+    "commit": "fa6a2f83a4f56b2469869762c14e1a748ce1f041",
+    "files": 10,
+    "rules": {}
+  },
+  "darkroomengineering/satus": {
+    "commit": "9f56b14b1ce44fe5c5b156c64f257a5606a842b0",
+    "files": 390,
+    "rules": {}
+  },
+  "basementstudio/next-typescript": {
+    "commit": "d2443b364a41c3625c5a59f2b68f045dde802227",
+    "files": 43,
+    "rules": {}
+  },
+  "saadeghi/daisyui": {
+    "commit": "6b542047b900ec4c5a864c8397afc7486883b8be",
+    "files": 435,
+    "rules": {
+      "tailwind-opacity": 1,
+      "tailwind-transition-transform": 11
+    }
+  }
+}

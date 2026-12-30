@@ -6,7 +6,7 @@ import { compareVersions, versionLabel } from "../../src/lib/version";
 import { LIB_LABEL, STATUS_TEXT } from "./lint";
 import { shownVersion } from "./vendor";
 
-export const LIBRARIES: Library[] = ["swiper", "gsap", "lenis", "jquery", "react", "sass", "tailwind"];
+export const LIBRARIES: Library[] = ["swiper", "gsap", "lenis", "jquery", "react", "sass", "tailwind", "next"];
 
 export type Convention = "jquery" | "a11y";
 

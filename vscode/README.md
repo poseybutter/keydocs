@@ -1,6 +1,6 @@
 # keydocs
 
-keydocs checks front-end code against the library versions your pages load. It finds removed functions, options your version does not have, misspelled options, and moving content with no pause button.
+keydocs finds front-end code that passes the type check and the build but breaks on the page: removed features, options your library version does not have, and moving content with no pause button.
 
 **[Help](https://keydocs.netlify.app/help/) · [한국어 도움말](https://keydocs.netlify.app/ko/help/)**
 
@@ -11,6 +11,7 @@ keydocs checks front-end code against the library versions your pages load. It f
 | Library | Example | Message |
 |---|---|---|
 | React | `Card.defaultProps = { size: 16 }` | Removed in React 19.0. Use default parameters |
+| Next.js | `<Image quality={90} />` | Fails with a 400 in Next.js 16 unless `images.qualities` allows it |
 | Tailwind CSS | `bg-black bg-opacity-50` | Removed in Tailwind CSS 4.0. Use `bg-black/50` |
 | jQuery | `$("#agree").removeAttr("checked")` | Removed in jQuery 3.0. Use `.prop("checked", false)` |
 | GSAP | `gsap.to(".box", { className: "+=on" })` | Removed in GSAP 3.0. Animate the properties directly |
@@ -19,7 +20,7 @@ keydocs checks front-end code against the library versions your pages load. It f
 
 Sass and Lenis are supported as well. Old syntax that still works, such as `.bind()` or `darken()`, is only struck through. In TypeScript files, keydocs leaves out what TypeScript already reports. Every rule is based on an official migration guide, type definition or documentation page, and each message links to its source.
 
-Versions come from `node_modules`, or from the `<script src>` addresses and library files a page loads. This means CDN, JSP and PHP projects without npm are checked against the right versions too.
+Versions come from `node_modules` or `package.json`, or from the `<script src>` addresses and library files a page loads. This means CDN, JSP and PHP projects without npm are checked against the right versions too.
 
 ## Requirements
 

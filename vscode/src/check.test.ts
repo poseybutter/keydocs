@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { analyze, checkText, formatGithub, formatJson, formatText, langOf, summarize } from "./check";
-import { installedVersions, loadProject, type Project, type ProjectFs } from "./project";
+import { installedVersions, loadProject, versionOfRange, type Project, type ProjectFs } from "./project";
 
 describe("langOf: 확장자 → 검사 언어", () => {
   it("JS · TS · JSX · SCSS · 마크업", () => {
@@ -53,6 +53,11 @@ describe("다른 도구와 겹치지 않기", () => {
   it("숨긴 개수를 요약에 표시", () => {
     expect(formatText([], summarize([], 3, [], 12))).toContain("12곳 숨김 (보기: --deprecated)");
   });
+});
+
+it("package.json 버전 범위 → 그 범위의 마지막 버전", () => {
+  expect(["^3.3.3", "~3.3.3", "3.3.3", "16", "v1.2"].map(versionOfRange)).toEqual(["3.999.999", "3.3.999", "3.3.3", "16.999.999", "1.2.999"]);
+  expect(["catalog:", "latest", "*", ">=16", "workspace:*", "^16 || ^17", "npm:x@1"].map(versionOfRange)).toEqual(Array(7).fill(undefined));
 });
 
 describe("checkText", () => {

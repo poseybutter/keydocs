@@ -43,7 +43,7 @@ export type LintEnv = {
   upgrading?: boolean;
 };
 
-export const LIB_LABEL: Record<Library, string> = { swiper: "Swiper", gsap: "GSAP", lenis: "Lenis", jquery: "jQuery", react: "React", sass: "Sass", tailwind: "Tailwind CSS" };
+export const LIB_LABEL: Record<Library, string> = { swiper: "Swiper", gsap: "GSAP", lenis: "Lenis", jquery: "jQuery", react: "React", sass: "Sass", tailwind: "Tailwind CSS", next: "Next.js" };
 
 /** 다른 라이브러리의 같은 이름 메서드 제외용 */
 const USES: Record<Library, RegExp> = {
@@ -54,6 +54,7 @@ const USES: Record<Library, RegExp> = {
   react: /["']react(?:-dom)?(?:\/[\w-]+)?["']|\bReact\b/,
   sass: /[\s\S]/,
   tailwind: /\bclass(?:Name|List)?\b|@apply\b|@tailwind\b|tailwindcss|corePlugins|safelist/,
+  next: /["']next(?:\/[\w-]+)*["']/,
 };
 
 /** React 17+ JSX는 import가 없으므로 설치 여부로 판단 */

@@ -66,6 +66,8 @@ export const REPLACEMENT_SINCE: Record<string, string> = {
   "sass-feature-exists": "1.0.0",
   // bg-black/50 문법은 3부터
   "tailwind-opacity": "3.0.0",
+  // Promise가 아닌 값도 await 가능
+  "next-sync-request-api": "13.0",
   // gsap 객체 3.0 · easeReverse 3.15
   "gsap-tweenmax-call": "3.0.0",
   "gsap-timeline-new": "3.0.0",

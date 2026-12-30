@@ -112,4 +112,7 @@ export const LEGACY_EN: Record<string, string> = {
   "tailwind-resolve-config": "resolveConfig was removed. Use CSS variables such as var(--color-blue-500), or getComputedStyle()",
   "tailwind-assembled-class": "The upgrade tool cannot rename class names built at runtime. shadow, blur and rounded sizes moved by one step (sm is now xs, the bare name is now sm)",
   "tailwind-hidden-display": "The hidden attribute now wins over classes such as flex and block. Remove it if the element should be visible",
+  "next-sync-params": "params and searchParams are Promises. Reading them without await gives undefined (use() in client components)",
+  "next-sync-request-api": "cookies(), headers() and draftMode() return Promises. Using them without await throws at runtime",
+  "next-image-quality": "Values not listed in images.qualities in next.config (default [75]) fail with a 400",
 };
