@@ -1,6 +1,5 @@
 import type { Category } from "../types/item";
 import type { VersionChoice } from "./version";
-import type { Presence } from "./versionDiff";
 import type { LegacyStatus } from "../data/legacy";
 import { load, save } from "./storage";
 
@@ -82,8 +81,6 @@ const ko = {
   noResult: "검색 결과 없음",
 
   colFeature: "기능",
-  colName: "이름",
-  colDesc: "설명",
   toolLabel: "에디터 기준",
   keymapLabel: "IntelliJ 키맵",
   keymapVscode: "VS Code 키맵",
@@ -99,19 +96,16 @@ const ko = {
   type: "타입",
   default: "기본값",
   since: "추가 버전",
-  sinceOf: (v: string) => `v${v}부터 지원`,
+  sinceOf: (v: string) => `v${v}부터`,
   missingOf: (v: string) => `v${v}부터 지원`,
-  versionLabel: "내 버전",
-  versionLatest: (v: string) => `최신 (v${v} 기준)`,
+  versionLabel: "버전",
+  versionLatest: (v: string) => `v${v} (최신)`,
   versionChoice: (c: VersionChoice) =>
     c.below ? `v${c.min} 미만` : c.top ? `v${c.min} 이상` : c.max ? `v${c.min} ~ ${c.max}` : `v${c.min}`,
-  presence: "지원 버전",
-  presenceText: (p: Presence) => `${p.fromBefore ? `v${p.from} 이전` : `v${p.from}`} ~ ${p.to ? `v${p.to}` : "최신"}`,
-  changesTitle: (from: string, to: string, n: number) => `${from} → v${to} 변경 사항 ${n}개`,
-  noChanges: (from: string, to: string) => `${from} → v${to} 변경 사항 없음`,
-  newOptions: (n: number) => `이 버전에 없는 옵션 ${n}개는 흐리게 표시`,
+  changesTitle: (to: string, n: number) => `v${to}로 올릴 때 바뀌는 점 ${n}개`,
   changeStatus: { removed: "삭제", deprecated: "사용 중단 예정", legacy: "이전 문법" } as Record<LegacyStatus, string>,
   docs: "공식 문서",
+  docsOf: (name: string) => `${name} 공식 문서 (새 창)`,
   newWindow: "(새 창)",
   expandsTo: "펼치면",
   fold: "접기",
@@ -190,8 +184,6 @@ const en: Strings = {
   noResult: "No results",
 
   colFeature: "Action",
-  colName: "Name",
-  colDesc: "Description",
   toolLabel: "Editor",
   keymapLabel: "IntelliJ keymap",
   keymapVscode: "VS Code keymap",
@@ -209,17 +201,14 @@ const en: Strings = {
   since: "Added in",
   sinceOf: (v) => `Added in v${v}`,
   missingOf: (v) => `Added in v${v}`,
-  versionLabel: "Your version",
-  versionLatest: (v) => `Latest (v${v})`,
+  versionLabel: "Version",
+  versionLatest: (v) => `v${v} (latest)`,
   versionChoice: (c) =>
     c.below ? `Below v${c.min}` : c.top ? `v${c.min}+` : c.max ? `v${c.min} – ${c.max}` : `v${c.min}`,
-  presence: "Available in",
-  presenceText: (p) => `${p.fromBefore ? `v${p.from} or earlier` : `v${p.from}`} – ${p.to ? `v${p.to}` : "latest"}`,
-  changesTitle: (from, to, n) => `${n} ${n === 1 ? "change" : "changes"} from ${from} to v${to}`,
-  noChanges: (from, to) => `No changes from ${from} to v${to}`,
-  newOptions: (n) => `${n} newer ${n === 1 ? "option is" : "options are"} dimmed below`,
+  changesTitle: (to, n) => `${n} ${n === 1 ? "change" : "changes"} when upgrading to v${to}`,
   changeStatus: { removed: "Removed", deprecated: "Deprecated", legacy: "Old syntax" },
   docs: "Docs",
+  docsOf: (name) => `${name} docs (new window)`,
   newWindow: "(opens in new window)",
   expandsTo: "Expands to",
   fold: "Collapse",
@@ -250,5 +239,4 @@ const STRINGS: Record<Lang, Strings> = { ko, en };
 
 export const t = (): Strings => STRINGS[current];
 
-export const catLabel = (c: Category) => (current === "en" ? (c.en?.label ?? c.label) : c.label);
-export const catDesc = (c: Category) => (current === "en" ? (c.en?.desc ?? c.desc) : c.desc);
+export const catLabel = (c: Category) => (current === "en" ? (c.en ?? c.label) : c.label);

@@ -40,7 +40,7 @@ const make = (group: string) => (id: string, name: string, title: string, o: Opt
 const st = make("Hooks");
 const ef = make("Effect");
 const pf = make("성능");
-const r19 = make("React 19");
+const form = make("폼");
 const api = make("컴포넌트, API");
 const jsx = make("JSX");
 
@@ -60,28 +60,28 @@ export const react: OptionItem[] = [
   pf("use-transition", "useTransition", "급하지 않은 업데이트 미루기", { kw: ["transition", "startTransition", "로딩", "pending", "hook"] }),
   pf("use-deferred-value", "useDeferredValue", "값을 늦게 반영하기", { kw: ["deferred", "검색", "디바운스", "debounce", "hook"] }),
 
-  r19("use", "use", "Promise, Context 읽기", { kw: ["use", "promise", "비동기", "data fetching", "react 19"] }),
-  r19("use-action-state", "useActionState", "폼 결과와 대기 상태", { kw: ["action", "form", "폼", "제출", "pending", "react 19"] }),
-  r19("use-optimistic", "useOptimistic", "응답 전에 화면 먼저 변경", { kw: ["optimistic", "낙관적 업데이트", "좋아요", "react 19"] }),
-  r19("use-form-status", "useFormStatus", "부모 폼의 제출 상태", {
+  st("use", "use", "Promise, Context 읽기", { kw: ["use", "promise", "비동기", "data fetching", "react 19"] }),
+  form("use-action-state", "useActionState", "폼 결과와 대기 상태", { kw: ["action", "form", "폼", "제출", "pending", "react 19"] }),
+  form("use-optimistic", "useOptimistic", "응답 전에 화면 먼저 변경", { kw: ["optimistic", "낙관적 업데이트", "좋아요", "react 19"] }),
+  form("use-form-status", "useFormStatus", "부모 폼의 제출 상태", {
     note: "form 안의 자식 컴포넌트에서만 동작",
     kw: ["form", "폼", "submit", "pending", "react 19"],
     docs: `${DOM}hooks/useFormStatus`,
   }),
-  r19("form-action", "<form action={fn}>", "함수로 폼 제출 처리", { type: "JSX 속성", kw: ["form action", "formdata", "submit", "폼 제출", "react 19"], docs: `${DOM}components/form` }),
-  r19("ref-prop", "ref", "ref를 props로 받기", {
+  form("form-action", "<form action={fn}>", "함수로 폼 제출 처리", { type: "JSX 속성", kw: ["form action", "formdata", "submit", "폼 제출", "react 19"], docs: `${DOM}components/form` }),
+  api("ref-prop", "ref", "ref를 props로 받기", {
     type: "props",
     note: "19 전에는 forwardRef 필요",
     kw: ["forwardRef", "ref", "props", "react 19"],
     docs: BLOG_19,
   }),
-  r19("context-provider", "<Context value={…}>", "Context 값 전달", {
+  api("context-provider", "<Context value={…}>", "Context 값 전달", {
     type: "JSX 문법",
     note: "19 전에는 Context.Provider",
     kw: ["provider", "context", "react 19"],
     docs: BLOG_19,
   }),
-  r19("metadata", "<title> · <meta>", "문서 제목, 메타 태그", { type: "JSX 문법", kw: ["title", "meta", "head", "seo", "react 19"], docs: `${DOM}components/title` }),
+  api("metadata", "<title> · <meta>", "문서 제목, 메타 태그", { type: "JSX 문법", kw: ["title", "meta", "head", "seo", "react 19"], docs: `${DOM}components/title` }),
 
   api("create-root", "createRoot", "앱 시작", { kw: ["render", "root", "시작", "main"], docs: `${DOM}client/createRoot` }),
   api("create-context", "createContext", "Context 만들기", { kw: ["context", "전역 상태"] }),

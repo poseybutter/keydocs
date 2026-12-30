@@ -113,7 +113,7 @@ const mix = make("믹스인, 함수");
 const ctl = make("제어문");
 const val = make("값, 내장 모듈");
 const clr = make("색");
-const css = make("최신 CSS");
+const css = make("CSS 기능");
 const tool = make("도구, 빌드");
 
 const syntax: OptionItem[] = [

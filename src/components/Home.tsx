@@ -2,7 +2,7 @@ import type { CategoryType } from "../types/item";
 import { categories } from "../data/categories";
 import type { Scope } from "./Chips";
 import { Icon } from "./Icon";
-import { catDesc, catLabel, t } from "../lib/i18n";
+import { catLabel, t } from "../lib/i18n";
 
 const GROUPS: CategoryType[] = ["shortcut", "option", "snippet"];
 
@@ -47,7 +47,6 @@ export function Home({
                 <li key={c.id}>
                   <button type="button" className="card" onClick={() => onPick(c.id)}>
                     <span className="card__label">{catLabel(c)}</span>
-                    <span className="card__desc">{catDesc(c)}</span>
                   </button>
                 </li>
               ))}

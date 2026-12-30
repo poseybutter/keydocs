@@ -59,61 +59,41 @@ export function ToolSegment({
   );
 }
 
-export function VersionBar({
-  lib,
-  latest,
-  choices,
-  value,
-  onChange,
-  newCount,
-}: {
-  lib: Library;
-  latest: string;
-  choices: VersionChoice[];
-  value: string;
-  onChange: (v: string) => void;
-  newCount: number;
-}) {
+export function VersionBar({ lib, latest, choices, value, onChange }: { lib: Library; latest: string; choices: VersionChoice[]; value: string; onChange: (v: string) => void }) {
   const choice = choices.find((c) => c.value === value);
   const changes = choice ? changesAfter(lib, choice, latest) : [];
-  const from = choice ? t().versionChoice(choice) : "";
   return (
-    <div className="tool-bar tool-bar--version">
-      <div className="tool-bar__group">
-        <label className="tool-bar__label" htmlFor="version-select">{t().versionLabel}</label>
+    <div className="ver">
+      <div className="ver__pick">
+        <label className="ver__label" htmlFor="version-select">{t().versionLabel}</label>
         <span className="select-wrap">
-          <select id="version-select" className="select" value={value} onChange={(e) => onChange(e.target.value)}>
-            <option value="">{t().versionLatest(latest)}</option>
+          <select id="version-select" className="select select--sm" value={value} onChange={(e) => onChange(e.target.value)}>
+            <option value="">{lib === "jquery" ? `v${latest}` : t().versionLatest(latest)}</option>
             {choices.map((c) => (
               <option key={c.value} value={c.value}>{t().versionChoice(c)}</option>
             ))}
           </select>
         </span>
       </div>
-      {choice && (
-        <section className="vdiff" aria-labelledby="vdiff-title">
-          <h3 id="vdiff-title" className="vdiff__title">
-            {changes.length ? t().changesTitle(from, latest, changes.length) : t().noChanges(from, latest)}
-          </h3>
-          {changes.length > 0 && (
-            <ul className="vdiff__list">
-              {changes.map((c) => (
-                <li key={c.id}>
-                  <a className="vdiff__item" href={c.docsUrl} target="_blank" rel="noreferrer">
-                    <span className="vdiff__ver">v{c.since}</span>
-                    <span className="vdiff__body">
-                      <span className={`vdiff__status vdiff__status--${c.status}`}>{t().changeStatus[c.status]}</span>
-                      {c.old && <code className="vdiff__old">{c.old}</code>}
-                      <span className="vdiff__msg"><RichText text={c.message} /></span>
-                    </span>
-                    <span className="blind">{t().newWindow}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
-          {newCount > 0 && <p className="vdiff__hint">{t().newOptions(newCount)}</p>}
-        </section>
+      {changes.length > 0 && (
+        <details className="vdiff" key={value}>
+          <summary className="vdiff__title">{t().changesTitle(latest, changes.length)}</summary>
+          <ul className="vdiff__list">
+            {changes.map((c) => (
+              <li key={c.id}>
+                <a className="vdiff__item" href={c.docsUrl} target="_blank" rel="noreferrer">
+                  <span className="vdiff__ver">v{c.since}</span>
+                  <span className="vdiff__body">
+                    <span className={`vdiff__status vdiff__status--${c.status}`}>{t().changeStatus[c.status]}</span>
+                    {c.old && <code className="vdiff__old">{c.old}</code>}
+                    <span className="vdiff__msg"><RichText text={c.message} /></span>
+                  </span>
+                  <span className="blind">{t().newWindow}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
     </div>
   );

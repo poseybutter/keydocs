@@ -6,9 +6,9 @@ import { localizeItem } from "./lib/localize";
 import { resolveForTool, targetOf, type Resolved } from "./lib/resolve";
 import { searchItems, suggest } from "./lib/search";
 import { OS_LABEL, OS_ORDER, matchesCombo } from "./lib/keys";
-import { detectOs, isExtension, load, save } from "./lib/storage";
+import { detectOs, isExtension, load, loadFavs, save } from "./lib/storage";
 import { currentSection } from "./lib/scroll";
-import { changeLang, getLang, catDesc, catLabel, t } from "./lib/i18n";
+import { changeLang, getLang, catLabel, t } from "./lib/i18n";
 import { UNRELEASED_MAJORS, versionChoices, versionLabel, type VersionChoice } from "./lib/version";
 import { optionAvailability } from "./lib/versionDiff";
 import { Header } from "./components/Header";
@@ -73,7 +73,7 @@ export default function App() {
   const [tool, setTool] = useState<Tool>(() => load("keydocs:tool", "vscode"));
   const [keymap, setKeymap] = useState<Keymap>(() => load("keydocs:keymap", "vscode"));
   const [scope, setScope] = useState<Scope>(() => scopeFromHash() ?? load("keydocs:scope", "all"));
-  const [favs, setFavs] = useState<string[]>(() => load("keydocs:favs", []));
+  const [favs, setFavs] = useState<string[]>(loadFavs);
   const [libVersion, setLibVersion] = useState<Partial<Record<Library, string>>>(() => load("keydocs:libVersion", {}));
   const [query, setQuery] = useState("");
   const [capture, setCapture] = useState(false);
@@ -169,7 +169,14 @@ export default function App() {
     return searchItems(resolved, query, os);
   }, [resolved, query, os, capture, captured]);
 
-  const results = useMemo(() => hits.filter(inScope), [hits, inScope]);
+  const currentCat = categories.find((c) => c.id === scope);
+  const currentLib = LIB_OF.get(scope as CategoryId);
+  const currentVersion = currentLib && versionFor(currentLib.name);
+
+  const results = useMemo(
+    () => hits.filter((i) => inScope(i) && (searching || !currentVersion || i.kind !== "option" || optionAvailability(i, currentVersion) !== "missing")),
+    [hits, inScope, searching, currentVersion]
+  );
 
   const suggestions = useMemo(
     () => (capture ? [] : suggest(scope === "all" || scope === "fav" ? resolved : resolved.filter(inScope), query)),
@@ -195,8 +202,6 @@ export default function App() {
     return ordered.map((id) => ({ cat: categories.find((c) => c.id === id)! as Category, blocks: toBlocks(map.get(id)!) }));
   }, [results, query]);
 
-  const currentCat = categories.find((c) => c.id === scope);
-  const currentLib = LIB_OF.get(scope as CategoryId);
   const showHome = scope === "all" && !searching;
 
   const jumpTargets: JumpTarget[] = useMemo(() => {
@@ -309,7 +314,15 @@ export default function App() {
             {currentCat ? (
               <>
                 <h1 className="hero__title">{catLabel(currentCat)}</h1>
-                <p className="hero__sub">{catDesc(currentCat)}</p>
+                {currentLib && (
+                  <VersionBar
+                    lib={currentLib.name}
+                    latest={versionLabel(currentLib.range)}
+                    choices={currentLib.choices}
+                    value={currentVersion ?? ""}
+                    onChange={(v) => setLibVersion((prev) => ({ ...prev, [currentLib.name]: v || undefined }))}
+                  />
+                )}
               </>
             ) : scope === "fav" ? (
               <>
@@ -353,16 +366,6 @@ export default function App() {
           {showToolBar && (
             <ToolSegment value={tool} onChange={setTool} keymap={keymap} onKeymapChange={setKeymap} lnbCovers={scope === "editor"} />
           )}
-          {currentLib && (
-            <VersionBar
-              lib={currentLib.name}
-              newCount={versionFor(currentLib.name) ? allItems.filter((i): i is OptionItem => i.kind === "option" && i.category === scope && optionAvailability(i, versionFor(currentLib.name)) === "missing").length : 0}
-              latest={versionLabel(currentLib.range)}
-              choices={currentLib.choices}
-              value={versionFor(currentLib.name) ?? ""}
-              onChange={(v) => setLibVersion((prev) => ({ ...prev, [currentLib.name]: v || undefined }))}
-            />
-          )}
 
           <p className={`status${statusText ? "" : " blind"}`} role="status" aria-live="polite">
             {statusText}
@@ -380,7 +383,6 @@ export default function App() {
                   <section key={cat.id} className="group" aria-labelledby={`g-${cat.id}`}>
                     <div className={`group__head${soloHead ? " blind" : ""}`}>
                       <h2 className="group__title" id={`g-${cat.id}`}>{catLabel(cat)}</h2>
-                      <span className="group__desc">{catDesc(cat)}</span>
                     </div>
                     {blocks.map((b, bi) => (
                       <div key={bi} className="opt-group" id={blockId(cat.id, bi)} tabIndex={-1}>
@@ -394,19 +396,13 @@ export default function App() {
                             )}
                           </div>
                         ) : (
-                          <div className="list">
-                            {b.kind === "shortcut" ? (
+                          <div className={b.kind === "option" ? "opts" : "list"}>
+                            {b.kind === "shortcut" && (
                               <div className="list__head" aria-hidden="true">
                                 <span>{s.colFeature}</span>
                                 {OS_ORDER.map((o) => (
                                   <span key={o}>{OS_LABEL[o]}</span>
                                 ))}
-                                <span />
-                              </div>
-                            ) : (
-                              <div className="list__head list__head--opt" aria-hidden="true">
-                                <span>{s.colName}</span>
-                                <span>{s.colDesc}</span>
                                 <span />
                               </div>
                             )}

@@ -4,7 +4,7 @@ import { allItems } from "../data";
 import { categories } from "../data/categories";
 import { localizeItem } from "../lib/localize";
 import { resolveForTool, targetOf, type Resolved } from "../lib/resolve";
-import { detectOs, load, save } from "../lib/storage";
+import { detectOs, load, loadFavs, save } from "../lib/storage";
 import { hostFocusEditor, hostInsert, hostReady, onHostMessage, type EditorContext } from "../lib/host";
 import { getLang, catLabel, t } from "../lib/i18n";
 import { shownVersion } from "../lib/version";
@@ -54,7 +54,7 @@ export default function SidebarApp() {
   const [ctx, setCtx] = useState<EditorContext>();
   const [query, setQuery] = useState("");
   const [view, setView] = useState<SbView>("auto");
-  const [favs, setFavs] = useState<string[]>(() => load<string[]>("keydocs:favs", []));
+  const [favs, setFavs] = useState<string[]>(loadFavs);
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
   const [openId, setOpenId] = useState<string | null>(null);
   const [status, setStatus] = useState("");

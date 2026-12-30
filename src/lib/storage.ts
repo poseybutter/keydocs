@@ -40,6 +40,11 @@ export function isExtension(): boolean {
   return location.protocol === "chrome-extension:";
 }
 
+/** jQuery에서 JavaScript로 옮긴 항목 */
+const MOVED = ["const-let", "method-short", "template", "destructuring", "spread-config", "default-param", "optional"];
+export const loadFavs = (): string[] =>
+  load<string[]>("keydocs:favs", []).map((id) => (MOVED.some((m) => id === `jquery-${m}`) ? id.replace("jquery-", "js-") : id));
+
 export function detectOs(): "mac" | "win" {
   const ua = navigator.userAgent;
   return /Mac|iPhone|iPad|iPod/.test(ua) ? "mac" : "win";

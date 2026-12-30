@@ -138,6 +138,11 @@ code, pre, kbd {
   @include type(label1, 600);
   cursor: pointer;
   @include focus-ring;
+
+  &--sm {
+    min-height: h(sm);
+    border-radius: $radius-sm;
+  }
 }
 
 .seg {

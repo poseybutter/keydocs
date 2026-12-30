@@ -46,4 +46,11 @@ export const javascriptEn: EnTable = {
   "js-async": { title: "Wait for a Promise to settle" },
   "js-all": { title: "Run requests at the same time", note: "Fails if any request fails" },
   "js-timeout": { title: "Run after a delay, or cancel it" },
+  "js-const-let": { title: "Variable declarations that replace var" },
+  "js-method-short": { title: "Shorthand for object methods" },
+  "js-template": { title: "Build HTML with a template literal", name: "`${variable}`" },
+  "js-destructuring": { title: "Destructuring assignment" },
+  "js-spread-config": { title: "Merge objects (spread syntax)" },
+  "js-default-param": { title: "Default parameter" },
+  "js-optional": { title: "Handle missing values" },
 };

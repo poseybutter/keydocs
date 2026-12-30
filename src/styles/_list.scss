@@ -22,16 +22,11 @@
   &__title {
     @include type(heading1, 700);
   }
-  &__desc {
-    color: var(--label-alternative);
-    @include type(label1);
-  }
 }
 
 .list {
   --key-col: 200px;
   --cols: minmax(0, 1fr) var(--key-col) var(--key-col) #{sp(12)};
-  --opt-cols: minmax(0, 2fr) minmax(0, 3fr) #{sp(12)};
 
   border: 1px solid var(--line-normal); // inset 그림자는 머리줄 배경에 가려짐
   border-radius: $radius-lg;
@@ -59,13 +54,6 @@
     @include type(caption1, 600);
 
     @include mq(small) {
-      display: none;
-    }
-  }
-  &__head--opt {
-    grid-template-columns: var(--opt-cols);
-
-    @include mq(mobile) {
       display: none;
     }
   }
@@ -170,23 +158,6 @@
     display: grid;
     grid-template-columns: var(--cols);
     column-gap: sp(4);
-  }
-
-  &--opt &__head {
-    display: grid;
-    grid-template-columns: var(--opt-cols);
-    column-gap: sp(4);
-
-    @include mq(mobile) {
-      display: flex;
-    }
-  }
-  &--opt &__text {
-    display: contents;
-
-    @include mq(mobile) {
-      display: flex;
-    }
   }
 
   @include mq(small) {
@@ -400,36 +371,6 @@
     justify-content: center;
     gap: sp(2);
     margin-top: sp(5);
-  }
-}
-
-.spec {
-  display: flex;
-  flex-wrap: wrap;
-  gap: sp(2);
-  margin: 0;
-
-  &__item {
-    display: inline-flex;
-    align-items: center;
-    gap: sp(2);
-    min-height: h(sm);
-    padding: 0 sp(3);
-    border-radius: $radius-sm;
-    background-color: var(--bg-normal);
-    box-shadow: inset 0 0 0 1px var(--line-alternative);
-  }
-  dt {
-    color: var(--label-alternative);
-    @include type(caption1, 600);
-  }
-  dd {
-    margin: 0;
-    color: var(--label-normal);
-    font-family: $mono;
-    @include type(label2, 500);
-    letter-spacing: 0;
-    overflow-wrap: anywhere;
   }
 }
 

@@ -80,6 +80,5 @@ export type Category = {
   id: CategoryId;
   type: CategoryType;
   label: string;
-  desc: string;
-  en?: { label?: string; desc: string };
+  en?: string;
 };

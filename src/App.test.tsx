@@ -48,20 +48,20 @@ describe("App 흐름", () => {
   it("언어 버튼으로 바꾸면 화면, 항목 설명, 도움말 주소가 함께 바뀌고 저장", () => {
     const button = () => q("button.header__link");
     type("spaceBetween");
-    expect(q(".row")?.textContent).toContain("슬라이드 사이 간격");
+    expect(q(".opt")?.textContent).toContain("슬라이드 사이 간격");
     click(button());
-    expect(q(".row")?.textContent).toContain("Space between slides");
+    expect(q(".opt")?.textContent).toContain("Space between slides");
     expect(button()?.textContent).toBe("한국어");
     expect(document.documentElement.lang).toBe("en");
     expect(q("a.header__link")?.getAttribute("href")).toBe("help/");
     expect(localStorage.getItem("keydocs:lang")).toBe('"en"');
     click(button());
-    expect(q(".row")?.textContent).toContain("슬라이드 사이 간격");
+    expect(q(".opt")?.textContent).toContain("슬라이드 사이 간격");
   });
 
   it("첫 화면은 전부 늘어놓지 않고 카테고리 카드를 보여줘요", () => {
     expect(all(".card").length).toBeGreaterThan(5);
-    expect(all(".row").length).toBe(0);
+    expect(all(".row, .opt").length).toBe(0);
   });
 
   it("카드를 누르면 그 카테고리로 가고, 소제목 목차가 생겨요", () => {
@@ -95,69 +95,54 @@ describe("App 흐름", () => {
     expect(q(".hl")?.textContent).toBe("가운데");
   });
 
-  it("줄 앞 별로 바로 즐겨찾기하고, 누르면 상세 설명만 펼쳐져요", () => {
+  it("옵션 줄: 메모와 공식 문서가 바로 보이고, 이름 복사 · 즐겨찾기 가능", () => {
     type("centerInsufficientSlides");
-    const row = q(".row") as HTMLElement;
-    const head = row.querySelector(".row__toggle") as HTMLButtonElement;
-    const body = row.querySelector(".row__body") as HTMLElement;
-    expect(body.hidden).toBe(true);
-    click(head);
-    expect(head.getAttribute("aria-expanded")).toBe("true");
-    expect(body.hidden).toBe(false);
-    expect(body.textContent).toContain("함께 사용 불가");
-    expect(body.querySelector("[aria-pressed]")).toBeNull();
-    const star = row.querySelector(".row__fav") as HTMLButtonElement;
+    const row = q(".opt") as HTMLElement;
+    expect(row.querySelector(".opt__note")?.textContent).toContain("함께 사용 불가");
+    expect(row.querySelector(".opt__default")?.textContent).toBe("기본값false");
+    expect(row.querySelector(".opt__docs")?.getAttribute("target")).toBe("_blank");
+    expect(row.querySelector(".opt__copy")?.getAttribute("aria-label")).toBe("centerInsufficientSlides 이름 복사");
+    const star = row.querySelector(".fav") as HTMLButtonElement;
     expect(star.getAttribute("aria-pressed")).toBe("false");
     click(star);
     expect(star.getAttribute("aria-pressed")).toBe("true");
     expect(star.dataset.tip).toBe("즐겨찾기 해제");
   });
 
-  it("옵션 이름 바로 옆 아이콘으로 이름을 복사해요", () => {
-    type("centerInsufficientSlides");
-    const btn = q(".row .opt__copy") as HTMLButtonElement;
-    expect(btn.dataset.tip).toBe("이름 복사");
-    expect(btn.getAttribute("aria-label")).toContain("이름 복사");
-    expect(q(".row__body .act:not(.act--primary)")).toBeNull();
+  it("고를 수 있는 값이 정해진 옵션은 값 목록 표시", () => {
+    type("pagination.type");
+    expect(q(".opt__values")?.textContent).toContain('"fraction"');
+    type("spaceBetween");
+    expect(q(".opt__values")).toBeNull();
   });
 
-  it("최근 버전에 들어온 옵션만 줄에 since 배지, 오래된 건 펼친 설명에만", () => {
-    type("get-mixin");
-    const recent = all(".row").find((r) => r.textContent?.includes("meta.get-mixin()"))!;
-    expect(recent.querySelector(".badge--since")?.textContent).toContain("v1.69.0+");
-
-    type("math.div");
-    const old = all(".row").find((r) => r.textContent?.includes("math.div()"))!;
-    expect(old.querySelector(".badge--since")).toBeNull();
-    click(old.querySelector(".row__toggle"));
-    expect(old.querySelector(".spec")?.textContent).toContain("지원 버전v1.33.0 ~ 최신");
-  });
-
-  it("내 버전을 고르면 그 버전에 없는 옵션은 옅게, 중간 버전부터면 배지만", () => {
+  it("버전을 고르면 그 버전에 있는 옵션만 표시, 검색하면 없는 옵션도 추가된 버전과 함께 표시", () => {
     click(all(".card").find((c) => c.textContent?.includes("Swiper")));
     const select = q("#version-select") as HTMLSelectElement;
-    expect(select.value).toBe("");
-    const row = (name: string) => all(".row").find((r) => r.querySelector(".opt__name")?.textContent === name)!;
+    expect(select.selectedOptions[0].textContent).toBe("v14 (최신)");
+    expect(q(".vdiff")).toBeNull();
+    const row = (name: string) => all(".opt").find((r) => r.querySelector(".opt__name")?.textContent === name);
+    expect(row("rewind")).toBeDefined();
 
     act(() => {
       Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(select, "6");
       select.dispatchEvent(new Event("change", { bubbles: true }));
     });
-    expect(row("rewind").classList).toContain("is-missing");
-    expect(row("rewind").querySelector(".blind")?.textContent).toContain("v7.4.0부터 지원");
-    expect(row("slidesPerView").classList).not.toContain("is-missing");
-    expect(row("autoplay.pauseOnMouseEnter").classList).not.toContain("is-missing");
-    expect(row("autoplay.pauseOnMouseEnter").querySelector(".badge--since")).not.toBeNull();
-    expect(q(".vdiff__title")?.textContent).toBe("v6 → v14 변경 사항 8개");
-    const changes = all(".vdiff__item").map((a) => a.textContent);
-    expect(changes[0]).toContain("v7.0");
-    const joined = changes.join(" | ");
+    expect(row("rewind")).toBeUndefined();
+    expect(row("slidesPerView")?.querySelector(".opt__since")).toBeNull();
+    expect(row("autoplay.pauseOnMouseEnter")?.querySelector(".opt__since")).not.toBeNull();
+    expect((q(".vdiff") as HTMLDetailsElement).open).toBe(false);
+    expect(q(".vdiff__title")?.textContent).toBe("v14로 올릴 때 바뀌는 점 8개");
+    const joined = all(".vdiff__item").map((a) => a.textContent).join(" | ");
     expect(joined).toContain("slidesPerColumn");
     expect(joined).toContain('class="swiper-container"');
     expect(joined).toContain("loopedSlides");
     expect(all(".vdiff__item").every((a) => a.getAttribute("target") === "_blank")).toBe(true);
-    expect(q(".vdiff__hint")?.textContent).toMatch(/이 버전에 없는 옵션 \d+개/);
     expect(JSON.parse(localStorage.getItem("keydocs:libVersion")!)).toEqual({ swiper: "6" });
+
+    type("rewind");
+    expect(row("rewind")?.classList).toContain("is-missing");
+    expect(row("rewind")?.querySelector(".opt__since")?.textContent).toBe("v7.4.0부터");
   });
 
   it("펼칠 설명이 없는 단축키는 누를 수 없는 줄이에요", () => {
@@ -173,7 +158,7 @@ describe("App 흐름", () => {
     type("@use");
     expect(q(".empty__title")?.textContent).toContain("Swiper 검색 결과 없음");
     click(q(".chip--primary"));
-    expect(all(".row").length).toBeGreaterThan(0);
+    expect(all(".opt").length).toBeGreaterThan(0);
   });
 
   it("단축키는 Mac · Windows 키를 한 줄에 가로로 같이 보여줘요", () => {
@@ -223,6 +208,6 @@ describe("다국어 화면 문구", () => {
     expect(q(".hero__title")?.textContent).toBe("Shortcut and Code Search");
     expect(all(".card__label").map((e) => e.textContent)).toContain("Editor");
     click(all(".home .chip").find((c) => c.textContent === "autoplay"));
-    expect(all(".row").length).toBeGreaterThan(0);
+    expect(all(".opt").length).toBeGreaterThan(0);
   });
 });

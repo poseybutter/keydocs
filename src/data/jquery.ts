@@ -9,14 +9,7 @@ const DOCS: Record<string, string> = {
   delegate: `${API}on/`,
   "each-arrow": `${API}each/`,
   "await-ajax": `${API}jQuery.ajax/`,
-  "const-let": `${MDN}Statements/const`,
   "arrow-this": `${MDN}Functions/Arrow_functions`,
-  "method-short": `${MDN}Functions/Method_definitions`,
-  template: `${MDN}Template_literals`,
-  destructuring: `${MDN}Operators/Destructuring_assignment`,
-  "spread-config": `${MDN}Operators/Spread_syntax`,
-  "default-param": `${MDN}Functions/Default_parameters`,
-  optional: `${MDN}Operators/Optional_chaining`,
   iterate: `${MDN}Statements/for...of`,
   passive: "https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener#passive",
   import: `${MDN}Statements/import`,
@@ -56,7 +49,7 @@ const tr = make("찾기, 순회");
 const at = make("클래스, 속성");
 const fx = make("효과");
 const sz = make("크기, 위치");
-const es = make("최신 JavaScript 문법");
+const etc = make("Ajax, 설치");
 
 export const jquery: OptionItem[] = [
   ev("ready", "$(function () {})", "DOM이 준비되면 실행", { kw: ["ready", "로드", "시작", "init"] }),
@@ -96,17 +89,10 @@ export const jquery: OptionItem[] = [
   sz("outer", ".outerHeight() · .outerWidth()", "padding, border를 포함한 크기", { note: "true를 넘기면 margin 포함", kw: ["높이", "너비", "크기", "margin"] }),
   sz("size", ".width() · .height()", "내용 크기", { kw: ["너비", "높이", "크기"] }),
 
-  es("const-let", "const · let", "변수 선언", { kw: ["var", "변수", "블록 스코프", "es6"] }),
-  es("arrow-this", "(e) => {} 핸들러", "화살표 함수 핸들러", { note: "this 대신 e.currentTarget 사용", kw: ["화살표 함수", "arrow function", "this", "currentTarget", "bind"] }),
-  es("each-arrow", ".each((i, el) => {})", "화살표 함수로 반복", { note: "this 대신 두 번째 인자 사용", kw: ["each", "화살표 함수", "this", "반복"] }),
-  es("method-short", "init() {} · bind() {}", "메서드 축약 문법", { kw: ["메서드", "축약", "객체 리터럴", "모듈"] }),
-  es("template", "`${변수}`", "템플릿 문자열", { kw: ["템플릿 리터럴", "백틱", "문자열", "html 조립"] }),
-  es("destructuring", "const { top } = $el.offset()", "구조 분해 할당", { kw: ["구조 분해", "destructuring", "offset"] }),
-  es("spread-config", "{ ...CONFIG, ...options }", "옵션 합치기", { kw: ["spread", "전개", "extend", "옵션 합치기", "CONFIG"] }),
-  es("default-param", "init(options = {})", "매개변수 기본값", { kw: ["기본값", "매개변수", "default"] }),
-  es("optional", "?. · ??", "값이 없을 때 처리", { kw: ["옵셔널 체이닝", "optional chaining", "nullish", "기본값"] }),
-  es("iterate", "for (const el of $items) · [...$items]", "배열처럼 반복", { kw: ["for of", "배열", "toArray", "spread"] }),
-  es("await-ajax", "await $.ajax()", "await로 응답 받기", { kw: ["async", "await", "promise", "ajax", "비동기"] }),
-  es("passive", 'addEventListener("scroll", fn, { passive: true })', "스크롤, 터치 성능 개선", { note: ".on()은 passive 미지원", kw: ["passive", "스크롤 성능", "touchmove", "바닐라"] }),
-  es("import", 'import $ from "jquery"', "npm에서 불러오기", { kw: ["import", "npm", "vite", "모듈", "esm"] }),
+  ev("arrow-this", "(e) => {} 핸들러", "화살표 함수 핸들러", { note: "this 대신 e.currentTarget 사용", kw: ["화살표 함수", "arrow function", "this", "currentTarget", "bind"] }),
+  tr("each-arrow", ".each((i, el) => {})", "화살표 함수로 반복", { note: "this 대신 두 번째 인자 사용", kw: ["each", "화살표 함수", "this", "반복"] }),
+  tr("iterate", "for (const el of $items) · [...$items]", "배열처럼 반복", { kw: ["for of", "배열", "toArray", "spread"] }),
+  etc("await-ajax", "await $.ajax()", "await로 응답 받기", { kw: ["async", "await", "promise", "ajax", "비동기"] }),
+  ev("passive", 'addEventListener("scroll", fn, { passive: true })', "스크롤, 터치 성능 개선", { note: ".on()은 passive 미지원", kw: ["passive", "스크롤 성능", "touchmove", "바닐라"] }),
+  etc("import", 'import $ from "jquery"', "npm에서 불러오기", { kw: ["import", "npm", "vite", "모듈", "esm"] }),
 ];

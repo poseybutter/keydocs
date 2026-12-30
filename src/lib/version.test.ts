@@ -21,7 +21,7 @@ describe("versionRange", () => {
   });
 });
 
-describe("내 버전 고르기", () => {
+describe("버전 고르기", () => {
   it("since가 걸친 메이저가 3개 이상이면 메이저 단위", () => {
     expect(versionChoices(["3.4.0", "7.4.0", "9.0.0"], ">=14 <15").map((c) => c.value)).toEqual(
       ["13", "12", "11", "10", "9", "8", "7", "6", "5", "4", "3"]

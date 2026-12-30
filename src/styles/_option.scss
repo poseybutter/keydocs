@@ -6,43 +6,126 @@
     margin-top: sp(8);
   }
   &__title {
-    margin: 0 sp(1) sp(3);
+    margin: 0 0 sp(3);
     color: var(--label-normal);
     @include type(headline2, 700);
   }
 }
 
+.opts .rows {
+  border-top: 1px solid var(--line-normal);
+}
+
 .opt {
-  &__label {
-    display: flex;
-    align-items: center;
-    gap: sp(1);
-    min-width: 0;
-  }
-  &__copy {
-    margin-block: -(sp(2));
-  }
-  .row.is-missing & {
-    &__name,
-    &__desc {
-      color: var(--label-alternative);
-    }
-  }
-  &__label > .badge {
-    flex: none;
-  }
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr) minmax(0, 3fr) auto;
+  column-gap: sp(5);
+  align-items: start;
+  padding: sp(3) 0;
+  border-bottom: 1px solid var(--line-alternative);
+
   &__name {
-    color: var(--primary-strong);
-    @include type(body2, 700);
+    color: var(--label-strong);
+    font-family: $mono;
+    @include type(label1, 600);
     letter-spacing: 0;
     overflow-wrap: anywhere;
   }
+  &__copy {
+    margin: -(sp(1)) (-(sp(2)));
+    padding: sp(1) sp(2);
+    border-radius: $radius-sm;
+    font: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+    @include interaction;
+  }
   &__desc {
-    color: var(--label-neutral);
+    color: var(--label-normal);
     @include type(body2);
+  }
+  &__values,
+  &__note {
+    margin-top: 2px;
+    color: var(--label-alternative);
+    @include type(label2);
+  }
+  &__values {
+    font-family: $mono;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+  }
+  &__since {
+    margin-left: sp(2);
+    color: var(--label-alternative);
+    @include type(label2);
+    white-space: nowrap;
+  }
+  &__default {
+    color: var(--label-alternative);
+    font-family: $mono;
+    @include type(label2);
+    letter-spacing: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  &__default-label {
+    margin-right: sp(1);
+    font-family: $font;
+  }
+  &__acts {
+    display: flex;
+    align-items: center;
+    margin-block: -(sp(2));
+  }
+  &__docs {
+    display: inline-flex;
+    align-items: center;
+    height: h(md);
+    padding: 0 sp(2);
+    border-radius: $radius-sm;
+    color: var(--label-alternative);
+    @include type(label2);
+    white-space: nowrap;
+    @include interaction;
+    @include focus-ring;
+  }
 
-    @include mq(mobile) {
-      @include type(label1);
+  @media (hover: hover) {
+    &__docs,
+    .fav:not([aria-pressed="true"]) {
+      opacity: 0;
+    }
+    &:hover &__docs,
+    &:hover .fav,
+    &:focus-within &__docs,
+    &:focus-within .fav {
+      opacity: 1;
+    }
+  }
+
+  &.is-missing &__name,
+  &.is-missing &__desc {
+    color: var(--label-alternative);
+  }
+
+  @include mq(mobile) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: sp(1);
+
+    &__text,
+    &__default {
+      grid-column: 1;
+    }
+    &__default {
+      text-align: left;
+      &:empty {
+        display: none;
+      }
+    }
+    &__acts {
+      grid-column: 2;
+      grid-row: 1;
     }
   }
 }

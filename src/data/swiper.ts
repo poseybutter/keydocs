@@ -75,45 +75,46 @@ const make = (group: string) => (id: string, name: string, title: string, o: Opt
   docsUrl: docsUrl(id, name),
 });
 
-const base = make("기본");
+const layout = make("레이아웃");
+const move = make("동작");
 const auto = make("자동재생");
-const page = make("페이지네이션, 내비게이션");
-const etc = make("기능, 이벤트");
+const page = make("페이지네이션, 화살표");
+const fx = make("효과");
+const api = make("메서드, 이벤트");
+const setup = make("설치");
 
 const options: OptionItem[] = [
-  {
-    ...base("container-class", ".swiper", "바깥 컨테이너 클래스", {
-      type: "CSS 클래스",
-      note: "v7 전에는 .swiper-container",
-      kw: ["swiper-container", "컨테이너", "클래스", "마크업", "구조", "wrapper", "v7", "업그레이드"],
-    }),
-    docsUrl: "https://swiperjs.com/get-started#add-swiper-html-layout",
-  },
-  base("per-view", "slidesPerView", "한 화면에 보이는 슬라이드 수", { type: 'number | "auto"', def: "1", note: '"auto"는 CSS로 슬라이드 너비 지정', kw: ["개수", "몇 개", "너비", "가변"] }),
-  base("space", "spaceBetween", "슬라이드 사이 간격(px)", { type: "number", def: "0", kw: ["간격", "gap", "여백", "마진"] }),
-  base("per-group", "slidesPerGroup", "한 번에 넘어가는 슬라이드 수", { type: "number", def: "1", kw: ["그룹", "여러 개씩"] }),
-  base("initial", "initialSlide", "처음 보여줄 슬라이드 (0부터)", { type: "number", def: "0", kw: ["시작", "첫 슬라이드"] }),
-  base("speed", "speed", "넘어가는 속도(ms)", { type: "number", def: "300", kw: ["속도", "전환 시간", "duration"] }),
-  base("direction", "direction", "넘기는 방향", { type: '"horizontal" | "vertical"', def: '"horizontal"', kw: ["세로", "가로", "vertical", "방향"] }),
-  base("loop", "loop", "무한 반복", { type: "boolean", def: "false", note: "슬라이드가 slidesPerView + slidesPerGroup개 이상 필요", kw: ["무한", "반복", "순환"] }),
-  base("rewind", "rewind", "마지막에서 처음으로 돌아가기", { type: "boolean", def: "false", kw: ["되감기", "처음으로"] }),
-  base("centered", "centeredSlides", "현재 슬라이드를 가운데에 표시", { type: "boolean", def: "false", kw: ["가운데", "센터", "peek"] }),
-  base("center-insufficient", "centerInsufficientSlides", "슬라이드가 slidesPerView보다 적으면 가운데 정렬", { type: "boolean", def: "false", note: "loop, grid.rows와 함께 사용 불가", kw: ["가운데", "센터", "개수 적을 때", "쏠림", "정렬", "팝업존", "배너", "등록 개수", "cms"] }),
-  base("auto-height", "autoHeight", "현재 슬라이드에 높이 맞추기", { type: "boolean", def: "false", kw: ["높이", "height"] }),
-  base("grab", "grabCursor", "마우스를 올리면 손 모양 커서", { type: "boolean", def: "false", kw: ["커서", "cursor", "손"] }),
-  base("touch", "allowTouchMove", "드래그, 스와이프로 넘기기 허용", { type: "boolean", def: "true", kw: ["터치", "드래그", "스와이프", "막기"] }),
-  base("effect", "effect", "전환 효과", { type: '"slide" | "fade" | "cube" | "coverflow" | "flip" | "creative" | "cards"', def: '"slide"', note: "fade는 fadeEffect: { crossFade: true } 필요", kw: ["페이드", "fade", "효과", "메인 비주얼"] }),
-  base("breakpoints", "breakpoints", "화면 너비별로 옵션 바꾸기", { type: "object", note: "min-width 기준", kw: ["반응형", "responsive", "모바일"] }),
-  base("free", "freeMode", "칸에 맞추지 않고 자유롭게 스크롤", { type: "boolean | object", def: "false", kw: ["자유", "프리", "관성"] }),
-  base("css-mode", "cssMode", "CSS scroll-snap으로 넘기기", { type: "boolean", def: "false", note: "loop 사용 불가", kw: ["scroll snap", "가볍게", "성능", "네이티브"] }),
-  base("per-group-auto", "slidesPerGroupAuto", 'slidesPerView: "auto"일 때 보이는 만큼씩 넘기기', { type: "boolean", def: "false", kw: ["auto", "그룹", "보이는 만큼"] }),
-  base("watch-overflow", "watchOverflow", "슬라이드가 부족하면 화살표와 페이지네이션 숨기기", { type: "boolean", def: "true", kw: ["1개", "부족", "화살표 숨김", "팝업존"] }),
-  base("bp-base", "breakpointsBase", "breakpoints 기준 (창 또는 컨테이너 너비)", { type: '"window" | "container"', def: '"window"', kw: ["breakpoints", "컨테이너", "기준"] }),
-  base("click-slide", "slideToClickedSlide", "누른 슬라이드로 이동", { type: "boolean", def: "false", kw: ["클릭", "이동", "썸네일"] }),
-  base("nested", "nested", "Swiper 안에 Swiper를 넣을 때 (같은 방향)", { type: "boolean", def: "false", kw: ["중첩", "안쪽 swiper", "nested"] }),
-  base("resistance", "resistanceRatio", "끝에서 더 당길 때의 저항", { type: "number", def: "0.85", kw: ["바운스", "끝", "당기기"] }),
-  base("enabled", "enabled · swiper.enable() · disable()", "Swiper 켜고 끄기", { type: "boolean", def: "true", kw: ["끄기", "비활성", "pc에서만", "모바일에서만"] }),
-  base("observer", "observer · observeParents", "DOM이 바뀌면 다시 계산", { type: "boolean", def: "false", note: "숨겨진 탭이나 모달 안에서 사용", kw: ["탭", "display none", "깨짐", "모달", "update"] }),
+  layout("per-view", "slidesPerView", "한 화면에 보이는 슬라이드 수", { type: 'number | "auto"', def: "1", note: '"auto"는 CSS로 슬라이드 너비 지정', kw: ["개수", "몇 개", "너비", "가변"] }),
+  layout("space", "spaceBetween", "슬라이드 사이 간격(px)", { type: "number", def: "0", kw: ["간격", "gap", "여백", "마진"] }),
+  layout("per-group", "slidesPerGroup", "한 번에 넘어가는 슬라이드 수", { type: "number", def: "1", kw: ["그룹", "여러 개씩"] }),
+  layout("per-group-auto", "slidesPerGroupAuto", 'slidesPerView: "auto"일 때 보이는 만큼씩 넘기기', { type: "boolean", def: "false", kw: ["auto", "그룹", "보이는 만큼"] }),
+  layout("direction", "direction", "넘기는 방향", { type: '"horizontal" | "vertical"', def: '"horizontal"', kw: ["세로", "가로", "vertical", "방향"] }),
+  layout("centered", "centeredSlides", "현재 슬라이드를 가운데에 표시", { type: "boolean", def: "false", kw: ["가운데", "센터", "peek"] }),
+  layout("center-insufficient", "centerInsufficientSlides", "슬라이드가 slidesPerView보다 적으면 가운데 정렬", { type: "boolean", def: "false", note: "loop, grid.rows와 함께 사용 불가", kw: ["가운데", "센터", "개수 적을 때", "쏠림", "정렬", "팝업존", "배너", "등록 개수", "cms"] }),
+  layout("auto-height", "autoHeight", "현재 슬라이드에 높이 맞추기", { type: "boolean", def: "false", kw: ["높이", "height"] }),
+  layout("grid", "grid.rows · grid.fill", "여러 줄로 배치", { type: 'number · "row" | "column"', note: "loop와 함께 사용 불가", kw: ["여러 줄", "2줄", "그리드", "grid"] }),
+  layout("breakpoints", "breakpoints", "화면 너비별로 옵션 바꾸기", { type: "object", note: "min-width 기준", kw: ["반응형", "responsive", "모바일"] }),
+  layout("bp-base", "breakpointsBase", "breakpoints 기준 (창 또는 컨테이너 너비)", { type: '"window" | "container"', def: '"window"', kw: ["breakpoints", "컨테이너", "기준"] }),
+
+  move("initial", "initialSlide", "처음 보여줄 슬라이드 (0부터)", { type: "number", def: "0", kw: ["시작", "첫 슬라이드"] }),
+  move("speed", "speed", "넘어가는 속도(ms)", { type: "number", def: "300", kw: ["속도", "전환 시간", "duration"] }),
+  move("loop", "loop", "무한 반복", { type: "boolean", def: "false", note: "슬라이드가 slidesPerView + slidesPerGroup개 이상 필요", kw: ["무한", "반복", "순환"] }),
+  move("rewind", "rewind", "마지막에서 처음으로 돌아가기", { type: "boolean", def: "false", kw: ["되감기", "처음으로"] }),
+  move("grab", "grabCursor", "마우스를 올리면 손 모양 커서", { type: "boolean", def: "false", kw: ["커서", "cursor", "손"] }),
+  move("touch", "allowTouchMove", "드래그, 스와이프로 넘기기 허용", { type: "boolean", def: "true", kw: ["터치", "드래그", "스와이프", "막기"] }),
+  move("free", "freeMode", "칸에 맞추지 않고 자유롭게 스크롤", { type: "boolean | object", def: "false", kw: ["자유", "프리", "관성"] }),
+  move("css-mode", "cssMode", "CSS scroll-snap으로 넘기기", { type: "boolean", def: "false", note: "loop 사용 불가", kw: ["scroll snap", "가볍게", "성능", "네이티브"] }),
+  move("watch-overflow", "watchOverflow", "슬라이드가 부족하면 화살표와 페이지네이션 숨기기", { type: "boolean", def: "true", kw: ["1개", "부족", "화살표 숨김", "팝업존"] }),
+  move("click-slide", "slideToClickedSlide", "누른 슬라이드로 이동", { type: "boolean", def: "false", kw: ["클릭", "이동", "썸네일"] }),
+  move("nested", "nested", "Swiper 안에 Swiper를 넣을 때 (같은 방향)", { type: "boolean", def: "false", kw: ["중첩", "안쪽 swiper", "nested"] }),
+  move("resistance", "resistanceRatio", "끝에서 더 당길 때의 저항", { type: "number", def: "0.85", kw: ["바운스", "끝", "당기기"] }),
+  move("keyboard", "keyboard", "방향키로 넘기기", { type: "boolean | object", def: "false", kw: ["키보드", "방향키"] }),
+  move("mousewheel", "mousewheel", "마우스 휠로 넘기기", { type: "boolean | object", def: "false", kw: ["휠", "wheel", "스크롤"] }),
+  move("thumbs", "thumbs.swiper", "썸네일 Swiper 연결", { type: "Swiper", note: "썸네일 Swiper에 watchSlidesProgress: true 필요", kw: ["썸네일", "갤러리", "상품 상세"] }),
+  move("virtual", "virtual", "보이는 슬라이드만 렌더링", { type: "boolean | object", def: "false", kw: ["성능", "가상", "많을 때"] }),
+  move("hash", "hashNavigation · history", "슬라이드마다 주소 변경", { type: "boolean | object", def: "false", kw: ["url", "해시", "공유", "주소"] }),
+  move("observer", "observer · observeParents", "DOM이 바뀌면 다시 계산", { type: "boolean", def: "false", note: "숨겨진 탭이나 모달 안에서 사용", kw: ["탭", "display none", "깨짐", "모달", "update"] }),
+  move("a11y", "a11y", "스크린리더 안내 문구", { type: "object", kw: ["접근성", "웹접근성", "aria", "스크린리더", "한글화", "kwcag"] }),
 
   auto("autoplay", "autoplay", "자동재생 켜기", { type: "boolean | object", def: "false", kw: ["자동 슬라이드", "롤링"] }),
   auto("autoplay-delay", "autoplay.delay", "자동재생 간격(ms)", { type: "number", def: "3000", kw: ["간격", "시간"] }),
@@ -130,28 +131,33 @@ const options: OptionItem[] = [
   page("navigation", "navigation.nextEl · prevEl", "다음, 이전 버튼 선택자", { type: "string | HTMLElement", kw: ["화살표", "버튼", "arrow", "다음", "이전"] }),
   page("scrollbar", "scrollbar.el · scrollbar.draggable", "스크롤바 표시, 드래그", { type: "string | boolean", kw: ["스크롤바", "드래그", "진행 바"] }),
 
-  etc("a11y", "a11y", "스크린리더 안내 문구", { type: "object", kw: ["접근성", "웹접근성", "aria", "스크린리더", "한글화", "kwcag"] }),
-  etc("keyboard", "keyboard", "방향키로 넘기기", { type: "boolean | object", def: "false", kw: ["키보드", "방향키"] }),
-  etc("mousewheel", "mousewheel", "마우스 휠로 넘기기", { type: "boolean | object", def: "false", kw: ["휠", "wheel", "스크롤"] }),
-  etc("thumbs", "thumbs.swiper", "썸네일 Swiper 연결", { type: "Swiper", note: "썸네일 Swiper에 watchSlidesProgress: true 필요", kw: ["썸네일", "갤러리", "상품 상세"] }),
-  etc("modules", "modules", "npm에서 사용할 모듈 등록", { type: "array", kw: ["npm", "import", "모듈", "번들러"] }),
-  etc("event", "on", "이벤트 (slideChange, init 등)", { type: "object", kw: ["이벤트", "콜백", "slideChange"] }),
-  etc("real-index", "swiper.realIndex", "loop에서의 실제 슬라이드 순서", { type: "number", kw: ["순서", "인덱스", "index", "activeIndex"] }),
-  etc("grid", "grid.rows · grid.fill", "여러 줄로 배치", { type: 'number · "row" | "column"', note: "loop와 함께 사용 불가", kw: ["여러 줄", "2줄", "그리드", "grid"] }),
-  etc("creative", 'effect: "creative" · creativeEffect', "직접 만드는 전환 효과", { type: "object", kw: ["효과", "creative", "커스텀 효과"] }),
-  etc("cards", 'effect: "cards"', "카드가 겹치는 효과", { type: "string", kw: ["카드", "cards", "효과"] }),
-  etc("virtual", "virtual", "보이는 슬라이드만 렌더링", { type: "boolean | object", def: "false", kw: ["성능", "가상", "많을 때"] }),
-  etc("zoom", "zoom", "더블탭, 핀치로 확대", { type: "boolean | object", def: "false", note: "이미지를 .swiper-zoom-container로 감싸기", kw: ["확대", "핀치", "상품 이미지"] }),
-  etc("lazy", 'loading="lazy"', "이미지 지연 로딩", { type: "HTML 속성", note: "v9 전에는 Lazy 모듈", kw: ["lazy", "지연 로딩", "이미지", "성능"] }),
-  etc("hash", "hashNavigation · history", "슬라이드마다 주소 변경", { type: "boolean | object", def: "false", kw: ["url", "해시", "공유", "주소"] }),
-  etc("parallax", "parallax", "슬라이드 안 요소를 다른 속도로 이동", { type: "boolean", def: "false", note: "요소에 data-swiper-parallax 속성 필요", kw: ["패럴랙스", "메인 비주얼"] }),
-  etc("element", "<swiper-container>", "Swiper 웹 컴포넌트", { type: "HTML", note: "먼저 register() 호출", kw: ["web component", "웹 컴포넌트", "element", "swiper element"] }),
-  etc("init-false", "init: false · swiper.init()", "나중에 초기화", { type: "boolean", def: "true", kw: ["초기화", "나중에", "init"] }),
-  etc("slide-to", "swiper.slideTo() · slideToLoop()", "원하는 슬라이드로 이동", { type: "method", note: "loop에서는 slideToLoop()", kw: ["이동", "몇 번째", "메서드"] }),
-  etc("update", "swiper.update()", "크기와 슬라이드 수 다시 계산", { type: "method", note: "슬라이드를 추가하거나 지운 뒤 호출", kw: ["다시 계산", "깨짐", "ajax 후"] }),
-  etc("destroy", "swiper.destroy(true, true)", "Swiper 제거", { type: "method", kw: ["삭제", "제거", "destroy"] }),
-  etc("time-left", "autoplayTimeLeft", "자동재생 남은 시간 이벤트", { type: "event", kw: ["진행 바", "남은 시간", "원형", "progress"] }),
-  etc("transition-end", "slideChangeTransitionEnd · reachEnd", "전환 완료, 마지막 도달 이벤트", { type: "event", kw: ["이벤트", "끝", "마지막"] }),
+  fx("effect", "effect", "전환 효과", { type: '"slide" | "fade" | "cube" | "coverflow" | "flip" | "creative" | "cards"', def: '"slide"', note: "fade는 fadeEffect: { crossFade: true } 필요", kw: ["페이드", "fade", "효과", "메인 비주얼"] }),
+  fx("creative", 'effect: "creative" · creativeEffect', "직접 만드는 전환 효과", { type: "object", kw: ["효과", "creative", "커스텀 효과"] }),
+  fx("cards", 'effect: "cards"', "카드가 겹치는 효과", { type: "string", kw: ["카드", "cards", "효과"] }),
+  fx("parallax", "parallax", "슬라이드 안 요소를 다른 속도로 이동", { type: "boolean", def: "false", note: "요소에 data-swiper-parallax 속성 필요", kw: ["패럴랙스", "메인 비주얼"] }),
+  fx("zoom", "zoom", "더블탭, 핀치로 확대", { type: "boolean | object", def: "false", note: "이미지를 .swiper-zoom-container로 감싸기", kw: ["확대", "핀치", "상품 이미지"] }),
+  fx("lazy", 'loading="lazy"', "이미지 지연 로딩", { type: "HTML 속성", note: "v9 전에는 Lazy 모듈", kw: ["lazy", "지연 로딩", "이미지", "성능"] }),
+
+  api("enabled", "enabled · swiper.enable() · disable()", "Swiper 켜고 끄기", { type: "boolean", def: "true", kw: ["끄기", "비활성", "pc에서만", "모바일에서만"] }),
+  api("slide-to", "swiper.slideTo() · slideToLoop()", "원하는 슬라이드로 이동", { type: "method", note: "loop에서는 slideToLoop()", kw: ["이동", "몇 번째", "메서드"] }),
+  api("update", "swiper.update()", "크기와 슬라이드 수 다시 계산", { type: "method", note: "슬라이드를 추가하거나 지운 뒤 호출", kw: ["다시 계산", "깨짐", "ajax 후"] }),
+  api("destroy", "swiper.destroy(true, true)", "Swiper 제거", { type: "method", kw: ["삭제", "제거", "destroy"] }),
+  api("real-index", "swiper.realIndex", "loop에서의 실제 슬라이드 순서", { type: "number", kw: ["순서", "인덱스", "index", "activeIndex"] }),
+  api("init-false", "init: false · swiper.init()", "나중에 초기화", { type: "boolean", def: "true", kw: ["초기화", "나중에", "init"] }),
+  api("event", "on", "이벤트 (slideChange, init 등)", { type: "object", kw: ["이벤트", "콜백", "slideChange"] }),
+  api("time-left", "autoplayTimeLeft", "자동재생 남은 시간 이벤트", { type: "event", kw: ["진행 바", "남은 시간", "원형", "progress"] }),
+  api("transition-end", "slideChangeTransitionEnd · reachEnd", "전환 완료, 마지막 도달 이벤트", { type: "event", kw: ["이벤트", "끝", "마지막"] }),
+
+  {
+    ...setup("container-class", ".swiper", "바깥 컨테이너 클래스", {
+      type: "CSS 클래스",
+      note: "v7 전에는 .swiper-container",
+      kw: ["swiper-container", "컨테이너", "클래스", "마크업", "구조", "wrapper", "v7", "업그레이드"],
+    }),
+    docsUrl: "https://swiperjs.com/get-started#add-swiper-html-layout",
+  },
+  setup("modules", "modules", "npm에서 사용할 모듈 등록", { type: "array", kw: ["npm", "import", "모듈", "번들러"] }),
+  setup("element", "<swiper-container>", "Swiper 웹 컴포넌트", { type: "HTML", note: "먼저 register() 호출", kw: ["web component", "웹 컴포넌트", "element", "swiper element"] }),
 ];
 
 const sk = (id: string, title: string, code: string, keywords: string[], o: { lang?: "js" | "html"; note?: string; anchor?: string } = {}): SnippetItem => ({

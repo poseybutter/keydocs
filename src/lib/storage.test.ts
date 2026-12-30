@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { load, migrateStorage } from "./storage";
+import { loadFavs, load, migrateStorage } from "./storage";
 
 describe("migrateStorage", () => {
   beforeEach(() => localStorage.clear());
@@ -16,5 +16,12 @@ describe("migrateStorage", () => {
     localStorage.setItem("keydocs:tool", JSON.stringify("intellij"));
     migrateStorage();
     expect(load("keydocs:tool", "vscode")).toBe("intellij");
+  });
+});
+
+describe("loadFavs", () => {
+  it("jQuery에서 JavaScript로 옮긴 항목은 새 id로", () => {
+    localStorage.setItem("keydocs:favs", JSON.stringify(["jquery-optional", "jquery-on"]));
+    expect(loadFavs()).toEqual(["js-optional", "jquery-on"]);
   });
 });

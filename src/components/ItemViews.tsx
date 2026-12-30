@@ -6,7 +6,7 @@ import { KeyCols } from "./Kbd";
 import { Hl } from "./Highlight";
 import { RichText } from "./RichText";
 import { t } from "../lib/i18n";
-import { isRecent, versionLabel } from "../lib/version";
+import { versionLabel } from "../lib/version";
 import { optionAvailability, presenceOf } from "../lib/versionDiff";
 import { plainCode } from "../lib/snippet";
 
@@ -45,12 +45,12 @@ function Note({ text }: { text: string }) {
 
 type Common = { os: Os; fav: boolean; onToggleFav: () => void; q?: string };
 
-function Row({ id, head, children, fav, onToggleFav, title, variant, muted }: { id: string; head: React.ReactNode; children: React.ReactNode; fav: boolean; onToggleFav: () => void; title: string; variant?: "key" | "opt"; muted?: boolean }) {
+function Row({ id, head, children, fav, onToggleFav, title, variant }: { id: string; head: React.ReactNode; children: React.ReactNode; fav: boolean; onToggleFav: () => void; title: string; variant?: "key" }) {
   const [open, setOpen] = useState(false);
   const bodyId = `row-${id}`;
   const hasBody = Children.toArray(children).length > 0;
   return (
-    <li className={`row${variant ? ` row--${variant}` : ""}${open ? " is-open" : ""}${muted ? " is-missing" : ""}`}>
+    <li className={`row${variant ? ` row--${variant}` : ""}${open ? " is-open" : ""}`}>
       <button
         type="button"
         className="fav row__fav"
@@ -121,69 +121,46 @@ export function ShortcutRow({ item, fav, onToggleFav, q }: Omit<Common, "os"> & 
 
 export function OptionRow({ item, fav, onToggleFav, onCopy, q, version }: Omit<Common, "os"> & { item: OptionItem; onCopy: (text: string) => void; version?: string }) {
   const copyable = !item.name.includes(" · ");
-  const type = item.type && item.type !== "method" ? item.type : undefined;
+  const values = item.type?.includes('"') ? item.type : undefined;
   const avail = optionAvailability(item, version);
-  const presence = presenceOf(item);
-  const from = item.since ?? presence?.from;
-  const showRecent = !version && item.since && item.library && isRecent(item.library.name, item.since);
+  const from = item.since ?? presenceOf(item)?.from;
+  const name = <code><Hl text={item.name} q={q} /></code>;
   return (
-    <Row
-      id={item.id}
-      variant="opt"
-      muted={avail === "missing"}
-      fav={fav}
-      onToggleFav={onToggleFav}
-      title={item.name}
-      head={
-        <span className="row__text">
-          <span className="opt__label">
-            <code className="opt__name"><Hl text={item.name} q={q} /></code>
-            {copyable && (
-              <button type="button" className="icon-btn opt__copy" aria-label={t().copyNameOf(item.name)} data-tip={t().copyName} onClick={() => onCopy(item.name)}>
-                <Icon name="copy" size={16} />
-              </button>
-            )}
-            {(showRecent || avail !== "ok") && (
-              <span className={`badge ${avail === "missing" ? "badge--missing" : "badge--since"}`}>
-                <span aria-hidden="true">v{from}+</span>
-                <span className="blind">{avail === "missing" ? t().missingOf(from!) : t().sinceOf(from!)}</span>
-              </span>
-            )}
-          </span>
-          <span className="opt__desc"><Hl text={item.title} q={q} /></span>
-        </span>
-      }
-    >
-      {(type || item.default !== undefined || presence) && (
-        <dl className="spec">
-          {type && (
-            <div className="spec__item">
-              <dt>{t().type}</dt>
-              <dd><code>{type}</code></dd>
-            </div>
-          )}
-          {item.default !== undefined && (
-            <div className="spec__item">
-              <dt>{t().default}</dt>
-              <dd><code>{item.default}</code></dd>
-            </div>
-          )}
-          {presence && (
-            <div className="spec__item">
-              <dt>{t().presence}</dt>
-              <dd>{t().presenceText(presence)}</dd>
-            </div>
-          )}
-        </dl>
-      )}
-      {item.note && <Note text={item.note} />}
-      {item.docsUrl && (
-        <a className="act act--primary" href={item.docsUrl} target="_blank" rel="noreferrer">
-          {t().docs}
-          <span className="blind">{t().newWindow}</span>
-        </a>
-      )}
-    </Row>
+    <li className={`opt${avail === "missing" ? " is-missing" : ""}`}>
+      <div className="opt__name">
+        {copyable ? (
+          <button type="button" className="opt__copy" aria-label={t().copyNameOf(item.name)} title={t().copyName} onClick={() => onCopy(item.name)}>
+            {name}
+          </button>
+        ) : (
+          name
+        )}
+      </div>
+      <div className="opt__text">
+        <p className="opt__desc">
+          <Hl text={item.title} q={q} />
+          {avail !== "ok" && from && <span className="opt__since">{t().sinceOf(from)}</span>}
+        </p>
+        {values && <p className="opt__values"><code>{values}</code></p>}
+        {item.note && <p className="opt__note"><RichText text={item.note} /></p>}
+      </div>
+      <div className="opt__default">
+        {item.default !== undefined && (
+          <>
+            <span className="opt__default-label">{t().default}</span>
+            <code>{item.default}</code>
+          </>
+        )}
+      </div>
+      <div className="opt__acts">
+        {item.docsUrl && (
+          <a className="opt__docs" href={item.docsUrl} target="_blank" rel="noreferrer" aria-label={t().docsOf(item.name)}>
+            {t().docs}
+          </a>
+        )}
+        <FavButton on={fav} onToggle={onToggleFav} title={item.name} />
+      </div>
+    </li>
   );
 }
 

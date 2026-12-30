@@ -6,6 +6,13 @@ const JS = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Gl
 const REF = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/";
 
 const DOCS: Record<string, string> = {
+  "const-let": `${REF}Statements/const`,
+  "method-short": `${REF}Functions/Method_definitions`,
+  template: `${REF}Template_literals`,
+  destructuring: `${REF}Operators/Destructuring_assignment`,
+  "spread-config": `${REF}Operators/Spread_syntax`,
+  "default-param": `${REF}Functions/Default_parameters`,
+  optional: `${REF}Operators/Optional_chaining`,
   qs: `${API}Document/querySelector`,
   closest: `${API}Element/closest`,
   matches: `${API}Element/matches`,
@@ -78,6 +85,7 @@ const ev = make("이벤트");
 const view = make("크기, 스크롤, 관찰");
 const arr = make("배열, 객체");
 const io = make("비동기, 타이머");
+const syn = make("문법");
 
 export const javascript: OptionItem[] = [
   dom("qs", ".querySelector() · .querySelectorAll()", "선택자로 찾기 (첫 번째, 전부)", { kw: ["선택자", "찾기", "$", "getElementById", "nodelist"] }),
@@ -130,4 +138,12 @@ export const javascript: OptionItem[] = [
   io("async", "async · await", "비동기 작업 기다리기", { kw: ["비동기", "promise", "then", "await"] }),
   io("all", "Promise.all()", "여러 요청을 동시에 실행", { note: "하나라도 실패하면 전체 실패", kw: ["동시에", "병렬", "여러 요청", "allSettled"] }),
   io("timeout", "setTimeout() · clearTimeout()", "일정 시간 뒤 실행, 취소", { kw: ["타이머", "지연", "debounce", "디바운스", "delay"] }),
+
+  syn("const-let", "const · let", "변수 선언", { kw: ["var", "변수", "블록 스코프", "es6"] }),
+  syn("method-short", "{ init() {} }", "메서드 축약 문법", { kw: ["메서드", "축약", "객체 리터럴", "모듈"] }),
+  syn("template", "`${변수}`", "템플릿 문자열", { kw: ["템플릿 리터럴", "백틱", "문자열", "html 조립"] }),
+  syn("destructuring", "const { a, b } = obj", "구조 분해 할당", { kw: ["구조 분해", "destructuring", "offset"] }),
+  syn("spread-config", "{ ...a, ...b }", "객체 합치기", { kw: ["spread", "전개", "extend", "옵션 합치기", "CONFIG"] }),
+  syn("default-param", "fn(a = 1)", "매개변수 기본값", { kw: ["기본값", "매개변수", "default"] }),
+  syn("optional", "?. · ??", "값이 없을 때 처리", { kw: ["옵셔널 체이닝", "optional chaining", "nullish", "기본값"] }),
 ];

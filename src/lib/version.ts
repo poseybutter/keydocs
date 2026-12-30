@@ -1,5 +1,3 @@
-import type { Library } from "../types/item";
-
 const RANGE = /^>=(\d+(?:\.\d+){0,2}) <(\d+(?:\.\d+){0,2})$/;
 
 export function parseRange(range: string): { min: string; max: string } | undefined {
@@ -22,20 +20,6 @@ export function compareVersions(a: string, b: string): number {
     if (d) return d;
   }
   return 0;
-}
-
-export const RECENT_SINCE: Partial<Record<Library, string>> = {
-  swiper: "7.0",
-  gsap: "3.10",
-  lenis: "1.0.44",
-  react: "18.0",
-  jquery: "3.0",
-  sass: "1.60",
-};
-
-export function isRecent(lib: Library, since: string): boolean {
-  const base = RECENT_SINCE[lib];
-  return base !== undefined && compareVersions(since, base) >= 0;
 }
 
 export function majorOf(range: string): number {

@@ -40,10 +40,7 @@ export const EN_ITEMS: EnTable = {
 
 export const EN_GROUPS: Record<string, string> = {
   "기본 코드": "Starter code",
-  "기본": "Basics",
   "자동재생": "Autoplay",
-  "페이지네이션, 내비게이션": "Pagination, Navigation",
-  "기능, 이벤트": "Features, Events",
   "트윈 옵션": "Tween options",
   "메서드": "Methods",
   "옵션": "Options",
@@ -56,7 +53,6 @@ export const EN_GROUPS: Record<string, string> = {
   "제어문": "Control flow",
   "값, 내장 모듈": "Values, built-in modules",
   "색": "Color",
-  "최신 CSS": "Modern CSS",
   "도구, 빌드": "Tools, Build",
   "찾기, 순회": "Finding, Traversing",
   "클래스, 속성, 내용": "Classes, Attributes, Content",
@@ -65,11 +61,19 @@ export const EN_GROUPS: Record<string, string> = {
   "크기, 스크롤, 관찰": "Size, Scroll, Observers",
   "배열, 객체": "Arrays, Objects",
   "비동기, 타이머": "Async, Timers",
-  "효과": "Effects",
   "크기, 위치": "Size, Position",
-  "최신 JavaScript 문법": "Modern JavaScript",
   "성능": "Performance",
   "컴포넌트, API": "Components, API",
+  "레이아웃": "Layout",
+  "동작": "Behavior",
+  "페이지네이션, 화살표": "Pagination, arrows",
+  "효과": "Effects",
+  "메서드, 이벤트": "Methods, events",
+  "설치": "Setup",
+  "폼": "Forms",
+  "CSS 기능": "CSS features",
+  "Ajax, 설치": "Ajax, setup",
+  "문법": "Syntax",
 };
 
 export const EN_TYPES: Record<string, string> = {
