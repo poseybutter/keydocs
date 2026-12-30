@@ -1,0 +1,434 @@
+{
+ "checkedAt": "2026-12-30",
+ "items": [
+  {
+   "id": "GHSA-2m3v-v2m8-q956",
+   "cve": "CVE-2025-55184",
+   "library": "react",
+   "package": "react-server-dom-webpack",
+   "severity": "high",
+   "type": "dos",
+   "summary": "Denial of Service Vulnerability in React Server Components",
+   "ranges": [
+    [
+     "19.0.0",
+     "19.0.2"
+    ],
+    [
+     "19.1.0",
+     "19.1.3"
+    ],
+    [
+     "19.2.0",
+     "19.2.2"
+    ]
+   ]
+  },
+  {
+   "id": "GHSA-2pqj-h3vj-pqgw",
+   "cve": "CVE-2012-6708",
+   "library": "jquery",
+   "package": "jquery",
+   "severity": "moderate",
+   "type": "xss",
+   "summary": "Cross-Site Scripting in jquery",
+   "ranges": [
+    [
+     "0.0.0",
+     "1.9.0"
+    ]
+   ]
+  },
+  {
+   "id": "GHSA-479c-33wc-g2pg",
+   "cve": "CVE-2026-23869",
+   "library": "react",
+   "package": "react-server-dom-webpack",
+   "severity": "high",
+   "type": "dos",
+   "summary": "React Server Components have a Denial of Service Vulnerability",
+   "ranges": [
+    [
+     "19.0.0",
+     "19.0.5"
+    ],
+    [
+     "19.1.0",
+     "19.1.6"
+    ],
+    [
+     "19.2.0",
+     "19.2.5"
+    ]
+   ]
+  },
+  {
+   "id": "GHSA-579v-mp3v-rrw5",
+   "cve": "CVE-2011-4969",
+   "library": "jquery",
+   "package": "jquery",
+   "severity": "moderate",
+   "type": "xss",
+   "summary": "jQuery vulnerable to Cross-Site Scripting (XSS)",
+   "ranges": [
+    [
+     "0.0.0",
+     "1.6.3"
+    ]
+   ]
+  },
+  {
+   "id": "GHSA-6c3j-c64m-qhgq",
+   "cve": "CVE-2019-11358",
+   "library": "jquery",
+   "package": "jquery",
+   "severity": "moderate",
+   "type": "xss",
+   "summary": "XSS in jQuery as used in Drupal, Backdrop CMS, and other products",
+   "ranges": [
+    [
+     "1.1.4",
+     "3.4.0"
+    ]
+   ]
+  },
+  {
+   "id": "GHSA-6g8v-hpgw-h2v7",
+   "cve": "CVE-2020-28478",
+   "library": "gsap",
+   "package": "gsap",
+   "severity": "high",
+   "type": "prototype",
+   "summary": "Prototype pollution in gsap",
+   "ranges": [
+    [
+     "0.0.0",
+     "3.6.0"
+    ]
+   ]
+  },
+  {
+   "id": "GHSA-7gmr-mq3h-m5h9",
+   "cve": "CVE-2025-67779",
+   "library": "react",
+   "package": "react-server-dom-webpack",
+   "severity": "high",
+   "type": "dos",
+   "summary": "Denial of Service Vulnerability in React Server Components",
+   "ranges": [
+    [
+     "19.0.2",
+     "19.0.3"
+    ],
+    [
+     "19.1.3",
+     "19.1.4"
+    ],
+    [
+     "19.2.2",
+     "19.2.3"
+    ]
+   ]
+  },
+  {
+   "id": "GHSA-83fc-fqcc-2hmg",
+   "cve": "CVE-2026-23864",
+   "library": "react",
+   "package": "react-server-dom-webpack",
+   "severity": "high",
+   "type": "dos",
+   "summary": "React Server Components have multiple Denial of Service Vulnerabilities",
+   "ranges": [
+    [
+     "19.2.0",
+     "19.2.4"
+    ],
+    [
+     "19.1.0",
+     "19.1.5"
+    ],
+    [
+     "19.0.0",
+     "19.0.4"
+    ]
+   ]
+  },
+  {
+   "id": "GHSA-925w-6v3x-g4j4",
+   "cve": "CVE-2025-55183",
+   "library": "react",
+   "package": "react-server-dom-webpack",
+   "severity": "moderate",
+   "type": "exposure",
+   "summary": "Source Code Exposure Vulnerability in React Server Components",
+   "ranges": [
+    [
+     "19.0.0",
+     "19.0.2"
+    ],
+    [
+     "19.1.0",
+     "19.1.3"
+    ],
+    [
+     "19.2.0",
+     "19.2.2"
+    ]
+   ]
+  },
+  {
+   "id": "GHSA-fv66-9v8q-g76r",
+   "cve": "CVE-2025-55182",
+   "library": "react",
+   "package": "react-server-dom-webpack",
+   "severity": "critical",
+   "type": "rce",
+   "summary": "React Server Components are Vulnerable to RCE",
+   "ranges": [
+    [
+     "19.0.0",
+     "19.0.1"
+    ],
+    [
+     "19.1.0",
+     "19.1.2"
+    ],
+    [
+     "19.2.0",
+     "19.2.1"
+    ]
+   ]
+  },
+  {
+   "id": "GHSA-g53w-52xc-2j85",
+   "cve": "CVE-2013-7035",
+   "library": "react",
+   "package": "react",
+   "severity": "moderate",
+   "type": "xss",
+   "summary": "Cross-Site Scripting in react",
+   "ranges": [
+    [
+     "0.4.0",
+     "0.4.2"
+    ],
+    [
+     "0.5.0",
+     "0.5.2"
+    ]
+   ]
+  },
+  {
+   "id": "GHSA-gxr4-xjj5-5px2",
+   "cve": "CVE-2020-11022",
+   "library": "jquery",
+   "package": "jquery",
+   "severity": "moderate",
+   "type": "xss",
+   "summary": "Potential XSS vulnerability in jQuery",
+   "ranges": [
+    [
+     "1.12.0",
+     "3.5.0"
+    ]
+   ]
+  },
+  {
+   "id": "GHSA-hg79-j56m-fxgv",
+   "library": "react",
+   "package": "react",
+   "severity": "high",
+   "type": "xss",
+   "summary": "Cross-Site Scripting in react",
+   "ranges": [
+    [
+     "0.0.1",
+     "0.14.0"
+    ]
+   ]
+  },
+  {
+   "id": "GHSA-hmx5-qpq5-p643",
+   "cve": "CVE-2026-27212",
+   "library": "swiper",
+   "package": "swiper",
+   "severity": "critical",
+   "type": "prototype",
+   "summary": "Prototype pollution in swiper",
+   "ranges": [
+    [
+     "6.5.1",
+     "12.1.2"
+    ]
+   ]
+  },
+  {
+   "id": "GHSA-jpcq-cgw6-v4j6",
+   "cve": "CVE-2020-11023",
+   "library": "jquery",
+   "package": "jquery",
+   "severity": "moderate",
+   "type": "xss",
+   "summary": "Potential XSS vulnerability in jQuery",
+   "ranges": [
+    [
+     "1.0.3",
+     "3.5.0"
+    ]
+   ]
+  },
+  {
+   "id": "GHSA-mvjj-gqq2-p4hw",
+   "cve": "CVE-2018-6341",
+   "library": "react",
+   "package": "react-dom",
+   "severity": "moderate",
+   "type": "xss",
+   "summary": "Cross-Site Scripting in react-dom",
+   "ranges": [
+    [
+     "16.0.0",
+     "16.0.1"
+    ],
+    [
+     "16.1.0",
+     "16.1.2"
+    ],
+    [
+     "16.2.0",
+     "16.2.1"
+    ],
+    [
+     "16.3.0",
+     "16.3.3"
+    ],
+    [
+     "16.4.0",
+     "16.4.2"
+    ]
+   ]
+  },
+  {
+   "id": "GHSA-p3hc-fv2j-rp68",
+   "cve": "CVE-2021-23370",
+   "library": "swiper",
+   "package": "swiper",
+   "severity": "critical",
+   "type": "prototype",
+   "summary": "Prototype Pollution in swiper",
+   "ranges": [
+    [
+     "0.0.0",
+     "6.5.1"
+    ]
+   ]
+  },
+  {
+   "id": "GHSA-q4m3-2j7h-f7xw",
+   "cve": "CVE-2020-7656",
+   "library": "jquery",
+   "package": "jquery",
+   "severity": "moderate",
+   "type": "xss",
+   "summary": "Cross-Site Scripting in jquery",
+   "ranges": [
+    [
+     "1.2.1",
+     "1.9.0"
+    ]
+   ]
+  },
+  {
+   "id": "GHSA-rmxg-73gg-4p98",
+   "cve": "CVE-2015-9251",
+   "library": "jquery",
+   "package": "jquery",
+   "severity": "moderate",
+   "type": "xss",
+   "summary": "Cross-Site Scripting (XSS) in jquery",
+   "ranges": [
+    [
+     "0.0.0",
+     "1.12.2"
+    ],
+    [
+     "1.12.3",
+     "3.0.0"
+    ]
+   ]
+  },
+  {
+   "id": "GHSA-rv78-f8rc-xrxh",
+   "cve": "CVE-2026-23870",
+   "library": "react",
+   "package": "react-server-dom-webpack",
+   "severity": "high",
+   "type": "dos",
+   "summary": "Facebook React has a Denial of Service Vulnerability in React Server Components",
+   "ranges": [
+    [
+     "19.0.0",
+     "19.0.6"
+    ],
+    [
+     "19.1.0",
+     "19.1.7"
+    ],
+    [
+     "19.2.0",
+     "19.2.6"
+    ]
+   ]
+  },
+  {
+   "id": "GHSA-wx67-qw84-cm4g",
+   "cve": "CVE-2026-44907",
+   "library": "react",
+   "package": "react-server-dom-webpack",
+   "severity": "high",
+   "type": "dos",
+   "summary": "react-server-dom: Denial of Service in Server Functions",
+   "ranges": [
+    [
+     "19.0.0",
+     "19.0.8"
+    ],
+    [
+     "19.1.0",
+     "19.1.9"
+    ],
+    [
+     "19.2.0",
+     "19.2.8"
+    ]
+   ]
+  },
+  {
+   "id": "GHSA-xqc2-xf4c-x3h3",
+   "cve": "CVE-2026-126187",
+   "library": "react",
+   "package": "react-server-dom-webpack",
+   "severity": "critical",
+   "type": "rce",
+   "summary": "React: Unauthenticated Remote Code Execution in React Server Components",
+   "ranges": [
+    [
+     "19.0.0",
+     "19.0.9"
+    ],
+    [
+     "19.1.0",
+     "19.1.10"
+    ],
+    [
+     "19.2.0",
+     "19.2.9"
+    ],
+    [
+     "19.3.0",
+     "19.3.1"
+    ]
+   ]
+  }
+ ]
+}

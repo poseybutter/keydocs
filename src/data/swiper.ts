@@ -54,6 +54,9 @@ export const SINCE: Record<string, string> = {
   cards: "7.0.0",
   "per-group-auto": "7.0.0",
   rewind: "7.4.0",
+  "bp-base": "6.5.0",
+  nested: "6.3.3",
+  "time-left": "9.0.0",
   element: "9.0.0",
   lazy: "9.0.0",
 };
@@ -118,7 +121,7 @@ const options: OptionItem[] = [
 
   auto("autoplay", "autoplay", "자동재생 켜기", { type: "boolean | object", def: "false", kw: ["자동 슬라이드", "롤링"] }),
   auto("autoplay-delay", "autoplay.delay", "자동재생 간격(ms)", { type: "number", def: "3000", kw: ["간격", "시간"] }),
-  auto("autoplay-interaction", "autoplay.disableOnInteraction", "사용자가 조작하면 자동재생 중지", { type: "boolean", def: "true", kw: ["터치", "계속"] }),
+  auto("autoplay-interaction", "autoplay.disableOnInteraction", "사용자가 조작하면 자동재생 중지", { type: "boolean", def: "false", note: "v11 전에는 기본값 true", kw: ["터치", "계속"] }),
   auto("autoplay-hover", "autoplay.pauseOnMouseEnter", "마우스를 올리면 일시 정지", { type: "boolean", def: "false", kw: ["hover", "호버", "멈춤"] }),
   auto("autoplay-reverse", "autoplay.reverseDirection", "반대 방향으로 자동재생", { type: "boolean", def: "false", kw: ["반대", "역방향"] }),
   auto("autoplay-last", "autoplay.stopOnLastSlide", "마지막 슬라이드에서 자동재생 멈추기", { type: "boolean", def: "false", note: "loop에서는 효과 없음", kw: ["마지막", "멈춤"] }),

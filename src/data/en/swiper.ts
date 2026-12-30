@@ -33,7 +33,7 @@ export const swiperEn: EnTable = {
   "swiper-observer": { title: "Recalculate when the DOM changes", note: "Use it inside hidden tabs or modals" },
   "swiper-autoplay": { title: "Turn on autoplay" },
   "swiper-autoplay-delay": { title: "Time between slides (ms)" },
-  "swiper-autoplay-interaction": { title: "Stop autoplay after user interaction" },
+  "swiper-autoplay-interaction": { title: "Stop autoplay after user interaction", note: "The default was true before v11" },
   "swiper-autoplay-hover": { title: "Pause while the pointer is over the slider" },
   "swiper-autoplay-reverse": { title: "Autoplay in the opposite direction" },
   "swiper-autoplay-last": { title: "Stop autoplay on the last slide", note: "No effect with loop" },

@@ -1723,6 +1723,9 @@ var SINCE$5 = {
 	cards: "7.0.0",
 	"per-group-auto": "7.0.0",
 	rewind: "7.4.0",
+	"bp-base": "6.5.0",
+	nested: "6.3.3",
+	"time-left": "9.0.0",
 	element: "9.0.0",
 	lazy: "9.0.0"
 };
@@ -2038,7 +2041,8 @@ var options$2 = [
 	}),
 	auto("autoplay-interaction", "autoplay.disableOnInteraction", "사용자가 조작하면 자동재생 중지", {
 		type: "boolean",
-		def: "true",
+		def: "false",
+		note: "v11 전에는 기본값 true",
 		kw: ["터치", "계속"]
 	}),
 	auto("autoplay-hover", "autoplay.pauseOnMouseEnter", "마우스를 올리면 일시 정지", {
@@ -2433,6 +2437,28 @@ var DOCS$3 = {
 	batch: `${ST}static.batch()`
 };
 var SINCE$4 = {
+	...Object.fromEntries([
+		"trigger",
+		"start",
+		"end",
+		"scrub",
+		"pin",
+		"pin-spacing",
+		"toggle-actions",
+		"once",
+		"toggle-class",
+		"markers",
+		"invalidate",
+		"snap",
+		"callbacks",
+		"anticipate",
+		"create",
+		"refresh"
+	].map((id) => [id, "3.3.0"])),
+	batch: "3.3.1",
+	flip: "3.9.0",
+	"use-gsap": "3.12.5",
+	split: "3.13.0",
 	"container-anim": "3.8.0",
 	"fast-end": "3.8.0",
 	"quick-to": "3.10.0",
@@ -2896,6 +2922,7 @@ var sk$1 = (id, title, code, keywords, o = {}) => ({
 	code,
 	keywords,
 	note: o.note,
+	since: id === "st" ? "3.3.0" : void 0,
 	group: "기본 코드",
 	prefix: `gs-${id}`,
 	library: {
@@ -2970,6 +2997,9 @@ var SINCE$3 = {
 	infinite: "0.2.12",
 	prevent: "0.2.15",
 	"stopped-class": "0.2.25",
+	lerp: "1.0.0",
+	wheel: "1.0.0",
+	multiplier: "1.0.0",
 	"sync-touch": "1.0.9",
 	"prevent-wheel-touch": "1.0.16",
 	package: "1.0.44",
@@ -4166,6 +4196,7 @@ var SINCE$1 = {
 	fade: "1.0",
 	stop: "1.2",
 	animate: "1.0",
+	iterate: "1.12.0",
 	"scroll-top": "1.2.6",
 	offset: "1.2",
 	position: "1.2",

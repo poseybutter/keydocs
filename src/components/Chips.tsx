@@ -1,5 +1,6 @@
-import type { CategoryId, Keymap, Library, Tool } from "../types/item";
+import type { CategoryId, Keymap, Tool } from "../types/item";
 import { t } from "../lib/i18n";
+import { ADVISORY_DATE, advisoriesFor, allPatched, type LibVersions } from "../lib/libVersion";
 import type { VersionChoice } from "../lib/version";
 import { changesAfter } from "../lib/versionDiff";
 import { RichText } from "./RichText";
@@ -59,25 +60,53 @@ export function ToolSegment({
   );
 }
 
-export function VersionBar({ lib, latest, choices, value, onChange }: { lib: Library; latest: string; choices: VersionChoice[]; value: string; onChange: (v: string) => void }) {
-  const choice = choices.find((c) => c.value === value);
-  const changes = choice ? changesAfter(lib, choice, latest) : [];
+export function VersionBar({ lib, choice, onChange }: { lib: LibVersions; choice?: VersionChoice; onChange: (v: string) => void }) {
+  const changes = choice ? changesAfter(lib.name, choice, lib.base) : [];
+  const advisories = advisoriesFor(lib, choice);
+  const patched = allPatched(lib, advisories, choice);
+  const latest = lib.name === "jquery" ? `v${lib.latest!.min} ~ ${lib.base}` : t().versionLatest(lib.latest ? t().versionChoice(lib.latest) : `v${lib.base}`);
   return (
     <div className="ver">
       <div className="ver__pick">
         <label className="ver__label" htmlFor="version-select">{t().versionLabel}</label>
         <span className="select-wrap">
-          <select id="version-select" className="select select--sm" value={value} onChange={(e) => onChange(e.target.value)}>
-            <option value="">{lib === "jquery" ? `v${latest}` : t().versionLatest(latest)}</option>
-            {choices.map((c) => (
+          <select id="version-select" className="select select--sm" value={choice?.value ?? ""} onChange={(e) => onChange(e.target.value)}>
+            <option value="">{latest}</option>
+            {lib.choices.map((c) => (
               <option key={c.value} value={c.value}>{t().versionChoice(c)}</option>
             ))}
           </select>
         </span>
       </div>
+      {advisories.length > 0 ? (
+        <details className={`vdiff${patched ? "" : " vdiff--security"}`} key={`security-${choice?.value}`}>
+          <summary className="vdiff__title">{t().advisories(advisories.length, patched)}</summary>
+          <ul className="vdiff__list">
+            {advisories.map(({ advisory: a, fixed }) => (
+              <li key={a.id + a.package}>
+                <a className="vdiff__item" href={`https://github.com/advisories/${a.id}`} target="_blank" rel="noreferrer">
+                  <span className={`vdiff__severity vdiff__severity--${a.severity}`}>{t().severity[a.severity] ?? a.severity}</span>
+                  <span className="vdiff__body">
+                    <span className="vdiff__name">{t().advisoryType[a.type] ?? a.summary}</span>
+                    <span className="vdiff__id">{a.cve ?? a.id}</span>
+                    <span className="vdiff__msg">
+                      {fixed.length ? t().fixedIn(fixed) : t().notFixed}
+                    </span>
+                  </span>
+                  <span className="blind">{t().newWindow}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          {advisories.some(({ advisory }) => advisory.package === "react-server-dom-webpack") && <p className="vdiff__src">{t().rscOnly}</p>}
+          <p className="vdiff__src">{t().advisorySource(ADVISORY_DATE)}</p>
+        </details>
+      ) : (
+        <span className="ver__safe">{t().noAdvisories}</span>
+      )}
       {changes.length > 0 && (
-        <details className="vdiff" key={value}>
-          <summary className="vdiff__title">{t().changesTitle(latest)}</summary>
+        <details className="vdiff" key={choice?.value}>
+          <summary className="vdiff__title">{t().changesTitle(lib.latest ? undefined : lib.base)}</summary>
           <ul className="vdiff__list">
             {changes.map((c) => (
               <li key={c.id}>

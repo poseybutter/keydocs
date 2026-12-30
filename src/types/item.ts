@@ -54,6 +54,7 @@ export type SnippetItem = Base & {
   code: string;
   preview?: string;
   library?: LibraryRef;
+  since?: string;
   docsUrl?: string;
   group?: string;
   prefix?: string;

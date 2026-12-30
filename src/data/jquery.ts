@@ -25,6 +25,7 @@ export const SINCE: Record<string, string> = {
   find: "1.0", closest: "1.3", parent: "1.0", siblings: "1.0", eq: "1.1.2", index: "1.0", filter: "1.0", each: "1.0", is: "1.0", length: "1.0",
   class: "1.0", "toggle-class": "1.0", "has-class": "1.2", attr: "1.0", prop: "1.6", data: "1.2.3", val: "1.0",
   slide: "1.0", fade: "1.0", stop: "1.2", animate: "1.0",
+  iterate: "1.12.0",
   "scroll-top": "1.2.6", offset: "1.2", position: "1.2", outer: "1.2.6", size: "1.0",
 };
 

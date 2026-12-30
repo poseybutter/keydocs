@@ -121,6 +121,7 @@ describe("App 흐름", () => {
     const select = q("#version-select") as HTMLSelectElement;
     expect(select.selectedOptions[0].textContent).toBe("v14 (최신)");
     expect(q(".vdiff")).toBeNull();
+    expect(q(".ver__safe")?.textContent).toBe("등록된 보안 취약점 없음");
     const row = (name: string) => all(".opt").find((r) => r.querySelector(".opt__name")?.textContent === name);
     expect(row("rewind")).toBeDefined();
 
@@ -132,8 +133,14 @@ describe("App 흐름", () => {
     expect(row("slidesPerView")?.querySelector(".opt__since")).toBeNull();
     expect(row("autoplay.pauseOnMouseEnter")?.querySelector(".opt__since")).not.toBeNull();
     expect((q(".vdiff") as HTMLDetailsElement).open).toBe(false);
-    expect(q(".vdiff__title")?.textContent).toBe("v14 마이그레이션 가이드");
-    const joined = all(".vdiff__item").map((a) => a.textContent).join(" | ");
+    expect(all(".vdiff__title").map((e) => e.textContent)).toEqual(["보안 취약점 2건", "v14 마이그레이션 가이드"]);
+    expect(q(".vdiff .vdiff__item")?.getAttribute("href")).toContain("https://github.com/advisories/GHSA-");
+    expect(row(".swiper-container")).toBeDefined();
+    expect(row("slidesPerColumn · slidesPerColumnFill")).toBeDefined();
+    expect(row("watchOverflow")?.querySelector(".opt__default code")?.textContent).toBe("false");
+    expect(new Set(all(".snip .badge--lib").map((e) => e.textContent))).toEqual(new Set(["Swiper v6"]));
+    expect(all(".snip").map((e) => e.textContent).join()).toContain("SwiperCore.use([Navigation, Pagination])");
+    const joined = all(".vdiff:last-of-type .vdiff__item").map((a) => a.textContent).join(" | ");
     expect(joined).toContain("slidesPerColumn");
     expect(joined).toContain('class="swiper-container"');
     expect(joined).toContain("loopedSlides");

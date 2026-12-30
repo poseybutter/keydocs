@@ -27,8 +27,9 @@ jobs:
           npm run --silent check:versions > versions.txt 2>&1; v=$?
           npm run --silent check:types > types.txt 2>&1; t=$?
           npm run --silent check:links > links.txt 2>&1; l=$?
-          cat versions.txt types.txt links.txt
-          if [ $v -ne 0 ] || [ $t -ne 0 ] || [ $l -ne 0 ]; then echo "fail=1" >> "$GITHUB_OUTPUT"; fi
+          npm run --silent check:advisories > advisories.txt 2>&1; a=$?
+          cat versions.txt types.txt links.txt advisories.txt
+          if [ $v -ne 0 ] || [ $t -ne 0 ] || [ $l -ne 0 ] || [ $a -ne 0 ]; then echo "fail=1" >> "$GITHUB_OUTPUT"; fi
 
       - name: 이슈로 알림
         if: steps.check.outputs.fail == '1'
@@ -44,6 +45,8 @@ jobs:
             echo '```'; cat types.txt; echo '```'
             echo "## 공식 문서 링크"
             echo '```'; cat links.txt; echo '```'
+            echo "## 보안 취약점 기록"
+            echo '```'; cat advisories.txt; echo '```'
             echo
             echo '공식 마이그레이션 가이드·CHANGELOG에서 삭제·이름 변경·기본값 변경 확인 후 데이터 수정, 다 고치면 이 이슈 닫기'
             echo

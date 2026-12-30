@@ -26,7 +26,7 @@ describe("버전 고르기", () => {
     expect(versionChoices(["3.4.0", "7.4.0", "9.0.0"], ">=14 <15").map((c) => c.value)).toEqual(
       ["13", "12", "11", "10", "9", "8", "7", "6", "5", "4", "3"]
     );
-    expect(versionChoices(["3.4.0", "9.0.0"], ">=14 <15", [13]).map((c) => c.value).slice(0, 2)).toEqual(["12", "11"]);
+    expect(versionChoices(["3.4.0", "9.0.0"], ">=14 <15", { skip: [13] }).map((c) => c.value).slice(0, 2)).toEqual(["12", "11"]);
   });
 
   it("아니면 since가 바뀌는 마이너 지점 + 그 아래", () => {

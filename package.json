@@ -25,6 +25,8 @@
     "check:links": "node scripts/check-links.mjs",
     "check:versions": "node scripts/check-versions.mjs",
     "check:types": "node scripts/check-types.mjs",
+    "build:advisories": "node scripts/build-advisories.mjs",
+    "check:advisories": "node scripts/build-advisories.mjs --check",
     "build:types": "node scripts/build-types.mjs",
     "preview": "vite preview",
     "test": "vitest"

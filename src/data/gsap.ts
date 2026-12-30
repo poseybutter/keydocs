@@ -68,6 +68,13 @@ const DOCS: Record<string, string> = {
 };
 
 export const SINCE: Record<string, string> = {
+  ...Object.fromEntries(
+    ["trigger", "start", "end", "scrub", "pin", "pin-spacing", "toggle-actions", "once", "toggle-class", "markers", "invalidate", "snap", "callbacks", "anticipate", "create", "refresh"].map((id) => [id, "3.3.0"])
+  ),
+  batch: "3.3.1",
+  flip: "3.9.0",
+  "use-gsap": "3.12.5",
+  split: "3.13.0",
   "container-anim": "3.8.0",
   "fast-end": "3.8.0",
   "quick-to": "3.10.0",
@@ -172,6 +179,7 @@ const sk = (id: string, title: string, code: string, keywords: string[], o: { la
   code,
   keywords,
   note: o.note,
+  since: id === "st" ? "3.3.0" : undefined,
   group: "기본 코드",
   prefix: `gs-${id}`,
   library: { name: "gsap", versionRange: ">=3 <4" },

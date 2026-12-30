@@ -6,8 +6,8 @@ import { KeyCols } from "./Kbd";
 import { Hl } from "./Highlight";
 import { RichText } from "./RichText";
 import { t } from "../lib/i18n";
-import { versionLabel } from "../lib/version";
-import { optionAvailability, presenceOf } from "../lib/versionDiff";
+import { versionLabel, type VersionChoice } from "../lib/version";
+import { presenceOf } from "../lib/versionDiff";
 import { plainCode } from "../lib/snippet";
 
 const TOOL_LABEL: Record<Tool, string> = { vscode: "VS Code", cursor: "Cursor", intellij: "IntelliJ" };
@@ -119,10 +119,9 @@ export function ShortcutRow({ item, fav, onToggleFav, q }: Omit<Common, "os"> & 
   );
 }
 
-export function OptionRow({ item, fav, onToggleFav, onCopy, q, version }: Omit<Common, "os"> & { item: OptionItem; onCopy: (text: string) => void; version?: string }) {
+export function OptionRow({ item, fav, onToggleFav, onCopy, q, avail }: Omit<Common, "os"> & { item: OptionItem; onCopy: (text: string) => void; avail?: "partial" | "missing" }) {
   const copyable = !item.name.includes(" · ");
   const values = item.type?.includes('"') ? item.type : undefined;
-  const avail = optionAvailability(item, version);
   const from = item.since ?? presenceOf(item)?.from;
   const name = <code><Hl text={item.name} q={q} /></code>;
   return (
@@ -140,7 +139,7 @@ export function OptionRow({ item, fav, onToggleFav, onCopy, q, version }: Omit<C
       <div className="opt__text">
         <p className="opt__desc">
           <Hl text={item.title} q={q} />
-          {avail !== "ok" && from && <span className="opt__since">{t().sinceOf(from)}</span>}
+          {avail && from && <span className="opt__since">{t().sinceOf(from)}</span>}
         </p>
         {values && <p className="opt__values"><code>{values}</code></p>}
         {item.note && <p className="opt__note"><RichText text={item.note} /></p>}
@@ -166,7 +165,7 @@ export function OptionRow({ item, fav, onToggleFav, onCopy, q, version }: Omit<C
 
 const LONG = 12;
 
-export function SnippetCard({ item, fav, onToggleFav, onCopy, q }: Common & { item: SnippetItem; onCopy: (text: string) => void }) {
+export function SnippetCard({ item, fav, onToggleFav, onCopy, q, version }: Common & { item: SnippetItem; onCopy: (text: string) => void; version?: VersionChoice }) {
   const code = item.lang === "emmet" ? item.code : plainCode(item.code);
   const lines = code.split("\n").length + (item.preview ? item.preview.split("\n").length : 0);
   const isLong = lines > LONG;
@@ -180,7 +179,7 @@ export function SnippetCard({ item, fav, onToggleFav, onCopy, q }: Common & { it
         <div className="snip__meta">
           {item.library && (
             <span className="badge badge--lib">
-              {LIB_LABEL[item.library.name]} v{versionLabel(item.library.versionRange)}
+              {LIB_LABEL[item.library.name]} {version ? t().versionChoice(version) : `v${versionLabel(item.library.versionRange)}`}
             </span>
           )}
         </div>

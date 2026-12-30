@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { Category, CategoryId, Keymap, Library, OptionItem, Os, Tool } from "./types/item";
+import type { Category, CategoryId, Keymap, Library, Os, Tool } from "./types/item";
 import { allItems } from "./data";
 import { categories } from "./data/categories";
 import { localizeItem } from "./lib/localize";
@@ -9,8 +9,7 @@ import { OS_LABEL, OS_ORDER, matchesCombo } from "./lib/keys";
 import { detectOs, isExtension, load, loadFavs, save } from "./lib/storage";
 import { currentSection } from "./lib/scroll";
 import { changeLang, getLang, catLabel, t } from "./lib/i18n";
-import { UNRELEASED_MAJORS, versionChoices, versionLabel, type VersionChoice } from "./lib/version";
-import { optionAvailability } from "./lib/versionDiff";
+import { applyVersion, libVersions } from "./lib/libVersion";
 import { Header } from "./components/Header";
 import { SearchBar } from "./components/SearchBar";
 import { ToolSegment, VersionBar, type Scope } from "./components/Chips";
@@ -22,23 +21,15 @@ import { HitFilter, JumpNav, type JumpTarget } from "./components/InPageNav";
 
 const NO_CAPTURE: Scope[] = categories.filter((c) => c.type !== "shortcut").map((c) => c.id);
 
-type LibInfo = { name: Library; range: string; choices: VersionChoice[] };
-const LIB_OF = new Map<CategoryId, LibInfo>();
-for (const c of categories) {
-  const opts = allItems.filter((i): i is OptionItem => i.kind === "option" && i.category === c.id);
-  const sinces = opts.flatMap((o) => (o.since ? [o.since] : []));
-  const lib = opts[0]?.library;
-  if (!sinces.length || !lib) continue;
-  const { name, versionRange } = lib;
-  LIB_OF.set(c.id, { name, range: versionRange, choices: versionChoices(sinces, versionRange, UNRELEASED_MAJORS[name]) });
-}
-const CHOICES_BY_LIB = new Map([...LIB_OF.values()].map((l) => [l.name, l.choices]));
+const VERSIONS_BY_LIB = new Map(categories.flatMap((c) => libVersions(c.id) ?? []).map((l) => [l.name, l]));
 
 const SCOPES: Scope[] = ["all", "fav", ...categories.map((c) => c.id)];
 const scopeFromHash = (): Scope | null => {
   const h = decodeURIComponent(window.location.hash.slice(1)) as Scope;
   return SCOPES.includes(h) ? h : null;
 };
+
+const avail = (i: Resolved) => ("avail" in i ? (i.avail as "partial" | "missing" | undefined) : undefined);
 
 type Block =
   | { kind: "shortcut"; title?: string; items: Resolved[] }
@@ -88,10 +79,14 @@ export default function App() {
   useEffect(() => save("keydocs:keymap", keymap), [keymap]);
   useEffect(() => save("keydocs:favs", favs), [favs]);
   useEffect(() => save("keydocs:libVersion", libVersion), [libVersion]);
-  const versionFor = (name: Library) => {
-    const v = libVersion[name];
-    return v && CHOICES_BY_LIB.get(name)?.some((c) => c.value === v) ? v : undefined;
-  };
+  const choiceOf = useCallback(
+    (name: Library | undefined) => {
+      const lib = name && VERSIONS_BY_LIB.get(name);
+      const choice = lib?.choices.find((c) => c.value === libVersion[name!]);
+      return lib && choice ? { lib, choice } : undefined;
+    },
+    [libVersion]
+  );
   useEffect(() => {
     save("keydocs:scope", scope);
     const url = scope === "all" ? window.location.pathname + window.location.search : `#${scope}`;
@@ -146,8 +141,15 @@ export default function App() {
     setFavs((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]));
 
   const resolved = useMemo(
-    () => allItems.map((i) => resolveForTool(localizeItem(i, lang), targetOf(tool, keymap))).filter((i): i is Resolved => i !== null),
-    [tool, keymap, lang]
+    () =>
+      allItems
+        .map((i) => {
+          const item = localizeItem(i, lang);
+          const picked = choiceOf("library" in i ? i.library?.name : undefined);
+          return resolveForTool(picked ? applyVersion(item, picked.choice, picked.lib, lang) : item, targetOf(tool, keymap));
+        })
+        .filter((i): i is Resolved => i !== null),
+    [tool, keymap, lang, choiceOf]
   );
 
   const inScope = useCallback(
@@ -170,12 +172,11 @@ export default function App() {
   }, [resolved, query, os, capture, captured]);
 
   const currentCat = categories.find((c) => c.id === scope);
-  const currentLib = LIB_OF.get(scope as CategoryId);
-  const currentVersion = currentLib && versionFor(currentLib.name);
+  const currentLib = currentCat && libVersions(currentCat.id);
 
   const results = useMemo(
-    () => hits.filter((i) => inScope(i) && (searching || !currentVersion || i.kind !== "option" || optionAvailability(i, currentVersion) !== "missing")),
-    [hits, inScope, searching, currentVersion]
+    () => hits.filter((i) => inScope(i) && (searching || !currentLib || avail(i) !== "missing")),
+    [hits, inScope, searching, currentLib]
   );
 
   const suggestions = useMemo(
@@ -316,10 +317,8 @@ export default function App() {
                 <h1 className="hero__title">{catLabel(currentCat)}</h1>
                 {currentLib && (
                   <VersionBar
-                    lib={currentLib.name}
-                    latest={versionLabel(currentLib.range)}
-                    choices={currentLib.choices}
-                    value={currentVersion ?? ""}
+                    lib={currentLib}
+                    choice={choiceOf(currentLib.name)?.choice}
                     onChange={(v) => setLibVersion((prev) => ({ ...prev, [currentLib.name]: v || undefined }))}
                   />
                 )}
@@ -391,7 +390,7 @@ export default function App() {
                           <div className="snips">
                             {b.items.map((i) =>
                               i.kind === "snippet" ? (
-                                <SnippetCard key={i.id} item={i} os={os} q={query} fav={favs.includes(i.id)} onToggleFav={() => toggleFav(i.id)} onCopy={copy} />
+                                <SnippetCard key={i.id} version={i.library && choiceOf(i.library.name)?.choice} item={i} os={os} q={query} fav={favs.includes(i.id)} onToggleFav={() => toggleFav(i.id)} onCopy={copy} />
                               ) : null
                             )}
                           </div>
@@ -409,7 +408,7 @@ export default function App() {
                             <ul className="rows">
                               {b.items.map((i) =>
                                 i.kind === "option" ? (
-                                  <OptionRow key={i.id} item={i} q={query} fav={favs.includes(i.id)} onToggleFav={() => toggleFav(i.id)} onCopy={copy} version={i.library && versionFor(i.library.name)} />
+                                  <OptionRow key={i.id} item={i} q={query} fav={favs.includes(i.id)} onToggleFav={() => toggleFav(i.id)} onCopy={copy} avail={avail(i)} />
                                 ) : (
                                   <ShortcutRow key={i.id} item={i} q={query} fav={favs.includes(i.id)} onToggleFav={() => toggleFav(i.id)} />
                                 )

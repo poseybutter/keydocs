@@ -33,10 +33,10 @@ const cut = (v: string, n: number) => v.split(".").slice(0, n).join(".");
 /** npm에 없는 메이저 */
 export const UNRELEASED_MAJORS: Partial<Record<string, number[]>> = { swiper: [13] };
 
-export function versionChoices(sinces: string[], range: string, skip: number[] = []): VersionChoice[] {
+export function versionChoices(sinces: string[], range: string, { skip = [], minor = false }: { skip?: number[]; minor?: boolean } = {}): VersionChoice[] {
   const cur = majorOf(range);
   const majors = new Set([cur, ...sinces.map((s) => Number(cut(s, 1)))]);
-  if (majors.size >= 3) {
+  if (majors.size >= 3 && !minor) {
     const out: VersionChoice[] = [];
     for (let m = cur - 1; m >= Math.min(...majors); m--) if (!skip.includes(m)) out.push({ value: String(m), min: String(m) });
     return out;

@@ -217,6 +217,10 @@
     color: var(--label-alternative);
     @include type(label1);
   }
+  &__safe {
+    color: var(--label-alternative);
+    @include type(label1);
+  }
 }
 
 .vdiff {
@@ -248,6 +252,33 @@
     text-decoration: none;
     @include interaction;
     @include focus-ring;
+  }
+
+  &--security &__title {
+    color: var(--negative);
+    @include type(label1, 600);
+  }
+  &__severity {
+    flex: none;
+    min-width: sp(10);
+    color: var(--label-neutral);
+    @include type(label2, 700);
+
+    &--critical,
+    &--high {
+      color: var(--negative);
+    }
+  }
+  &__name {
+    @include type(label2, 600);
+  }
+  &__id,
+  &__src {
+    color: var(--label-alternative);
+    @include type(label2);
+  }
+  &__src {
+    margin-top: sp(2);
   }
 
   &__ver {
