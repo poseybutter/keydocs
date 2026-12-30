@@ -91,10 +91,11 @@ class KeydocsAnnotator : ExternalAnnotator<KeydocsAnnotator.Input, KeydocsAnnota
             if (f.end > doc.textLength || f.start >= f.end) continue
             val severity = if (f.quiet) HighlightSeverity.INFORMATION else if (f.severity == "warning") HighlightSeverity.WARNING else HighlightSeverity.WEAK_WARNING
             val link = f.docsUrl?.let { """ <a href="${StringUtil.escapeXmlEntities(it)}">${tr("공식 문서", "Docs")}</a>""" }.orEmpty()
+            val basis = f.basis?.let { "<br><small>${StringUtil.escapeXmlEntities(it)}</small>" }.orEmpty()
             var note = holder.newAnnotation(severity, "keydocs: ${f.message}")
                 .range(TextRange(f.start, f.end))
                 .enforcedTextAttributes(if (f.quiet) QUIET else if (f.severity == "warning") WARNING else INFO)
-                .tooltip("<html>${StringUtil.escapeXmlEntities(f.message)} <code>${f.code}</code>$link</html>")
+                .tooltip("<html>${StringUtil.escapeXmlEntities(f.message)} <code>${f.code}</code>$link$basis</html>")
             for (fix in f.fixes) note = note.withFix(EditFix(fix.title, fix.edits, output.stamp))
             note.withFix(RuleOffFix(f.code)).create()
         }

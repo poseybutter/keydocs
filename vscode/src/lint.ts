@@ -25,6 +25,9 @@ export type Finding = {
   fromInstalledTypes?: boolean;
   docsUrl?: string;
   fix?: Fix;
+  library?: Library;
+  /** 검사에 쓴 버전 */
+  version?: string;
 };
 
 export type LintLang = "js" | "jsx" | "scss" | "css";
@@ -82,6 +85,8 @@ export function ruleFinding(rule: LegacyRule, start: number, end: number, fixTex
     deprecated: status !== "removed",
     quiet: status !== "removed",
     docsUrl: rule.docsUrl,
+    library: rule.library,
+    version: env?.installed?.[rule.library],
     fix: fixText === undefined ? undefined : { title: replaceTitle(fixText), text: fixText },
   };
 }
@@ -215,6 +220,8 @@ function versionFinding(e: OptionEntry, key: KeyAt, lib: Library, installed: str
     code: "version",
     message: tr(`${LIB_LABEL[lib]} ${shownVersion(installed)}에는 없는 옵션입니다. ${since}부터 쓸 수 있습니다.`, `${LIB_LABEL[lib]} ${shownVersion(installed)} doesn't have this option. It was added in ${since}.`),
     docsUrl: e.item.docsUrl,
+    library: lib,
+    version: installed,
   };
 }
 
@@ -228,7 +235,7 @@ function unknownFinding(
 ): Finding {
   const near = closest(key.name, typed);
   const later = note?.later?.(scope, key.name);
-  if (later) return { start: key.start, end: key.end, severity: note!.severity, code: "unknown-option", message: `${note!.label} ${later}` };
+  if (later) return { start: key.start, end: key.end, severity: note!.severity, code: "unknown-option", message: `${note!.label} ${later}`, library: lib, version: installed };
   const name = `${LIB_LABEL[lib]}${installed ? ` ${installed}` : ""}`;
   const what = note ? note.label : tr(`설치된 ${name}에는 없는 옵션입니다.`, `The installed ${name} doesn't have this option.`);
   return {
@@ -237,6 +244,8 @@ function unknownFinding(
     severity: note?.severity ?? "warning",
     code: "unknown-option",
     fromInstalledTypes: !note,
+    library: lib,
+    version: installed,
     message: `${what}${near ? tr(` 혹시 ${near}인가요?`, ` Did you mean '${near}'?`) : ""}`,
     fix: near ? { title: replaceTitle(near), text: near } : undefined,
   };

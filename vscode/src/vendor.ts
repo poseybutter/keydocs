@@ -166,6 +166,7 @@ export type ProjectVersions = {
   /** 자기 script, include 조각, include하는 페이지, 상위 폴더, 기본값 순 */
   versionsOf(path: string, liveSrcs?: string[]): Partial<Record<VendorLib, string>>;
   mixedOf(path: string): Mixed;
+  originOf(path: string, lib: VendorLib, version: string, liveSrcs?: string[]): { file: string; src?: string } | undefined;
   pagesOf(path: string): { page: string; versions: Partial<Record<VendorLib, string>> }[];
 };
 
@@ -360,9 +361,35 @@ export function versionsFromIndex(ix: ProjectIndex): ProjectVersions {
     return Object.fromEntries([...byLib].filter(([, uses]) => uses.size > 1).map(([lib, uses]) => [lib, [...uses.values()].sort((a, b) => compareVersions(a.version, b.version))]));
   };
 
+  const linkedPages = (path: string): string[] => {
+    const out: string[] = [];
+    const todo = pages.has(path) ? [path] : [...(consumers.get(path) ?? [])];
+    for (let p = todo.shift(); p !== undefined; p = todo.shift()) {
+      if (out.includes(p)) continue;
+      out.push(p);
+      todo.push(...(parts.get(p) ?? []), ...(includers.get(p) ?? []));
+    }
+    return out;
+  };
+
   return {
     fallback,
     resolveSrc,
+    originOf(path, lib, version, liveSrcs) {
+      const loads = (src: string) => {
+        const found = resolveSrc(src);
+        return found?.lib === lib && found.version === version;
+      };
+      const live = liveSrcs?.find(loads);
+      if (live !== undefined) return { file: path, src: live };
+      const near = [...pages.keys()].sort((a, b) => sharedDirs(path, b) - sharedDirs(path, a));
+      for (const file of [...linkedPages(path), ...near]) {
+        const src = pages.get(file)?.find(loads);
+        if (src !== undefined) return { file, src };
+      }
+      const file = ix.vendors.find(([, f]) => f?.lib === lib && f.version === version)?.[0];
+      return file === undefined ? undefined : { file };
+    },
     pagesOf: (path) => [...finalPages(path)].map((page) => ({ page, versions: finalOf(page) })),
     mixedOf(path) {
       let found = mixedCache.get(path);

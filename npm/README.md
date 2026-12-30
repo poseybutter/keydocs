@@ -7,10 +7,18 @@ npx keydocs check
 ```
 
 ```
-app/page.jsx:1:55  경고  Next.js 16.0에서 삭제: params · searchParams는 Promise. await 없이 읽으면 undefined
+shop/list.jsp:2:14  경고  Swiper 11.0.5에는 알려진 보안 취약점이 1건 있습니다(프로토타입 오염). 12.1.2 이상으로 올리세요.  [vulnerable-version]
+js/menu.js:8:20     경고  .size() 대신 .length를 쓰세요. jQuery 3에서 삭제됐습니다. → length (jQuery 3.7.1: shop/list.jsp:1)  [jquery-size]
 ```
 
 React, Next.js, Tailwind CSS, jQuery, Swiper, GSAP, Lenis, Sass 지원. Node 18 이상
+
+## 정확도
+
+- 지적마다 어떤 버전을 기준으로 봤는지, 그 버전을 어느 파일 몇 번째 줄에서 불러오는지 함께 표시합니다.
+- 규칙은 공식 마이그레이션 가이드와 문서를 따르고, 지적마다 원문 링크가 있습니다.
+- [공개 저장소 16곳](https://github.com/poseybutter/keydocs/blob/main/bench/repos.json)의 파일 11,601개에서 13건을 지적합니다. 13건을 모두 직접 확인했고 전부 실제 문제였습니다.
+- 확실하지 않으면 지적하지 않습니다. 그래서 놓치는 문제가 있을 수 있고, 로직 오류는 찾지 않습니다.
 
 ## 명령어
 

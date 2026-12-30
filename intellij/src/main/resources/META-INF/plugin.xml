@@ -6,7 +6,9 @@
     <p>keydocs finds front-end code that passes type checking and builds fine, but breaks on the page.</p>
     <ul>
       <li>Supports React, Next.js, Tailwind CSS, jQuery, Swiper, GSAP, Lenis and Sass</li>
-      <li>Works in JSP, PHP and HTML projects without npm</li>
+      <li>Finds the library version each page loads, also in JSP, PHP and HTML projects without npm</li>
+      <li>Reports versions with known vulnerabilities, from the GitHub Advisory Database</li>
+      <li>Shows the file and line that load the version behind each finding</li>
       <li>Fixes one problem or every match in a file with Alt+Enter</li>
       <li>Shows what breaks before you upgrade a library</li>
       <li>Searches options, snippets and shortcuts in a tool window and inserts them at the caret</li>

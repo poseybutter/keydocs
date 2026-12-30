@@ -2,6 +2,7 @@ import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
+import { basisFinder } from "./basis";
 import { analyze, checkText, formatGithub, formatJson, formatText, langOf, summarize, type CheckResult, type UsedConfig } from "./check";
 import { applyBaseline, compareBaseline, detectLibs, readBaseline, SKIP_DIRS } from "./baseline";
 import { fixText } from "./fix";
@@ -11,7 +12,7 @@ import { includedTexts } from "./include";
 import { isMinifiedPlugin } from "./minified";
 import { mixedWithout } from "./mixed";
 import { installedVersions, loadProject, type Project, type ProjectFs } from "./project";
-import { LIB_LABEL } from "./lint";
+import { LIB_LABEL, type Finding } from "./lint";
 import { formatPlan, notReleased, planUpgrade, prepare } from "./upgrade";
 import { upgradeFiles } from "./upgradeFiles";
 import type { Library } from "../../src/types/item";
@@ -31,6 +32,7 @@ import {
   versionsFromIndex,
   type Found,
   type ProjectIndex,
+  type ProjectVersions,
 } from "./vendor";
 
 const skipDir = (name: string) => SKIP_DIRS.has(name) || name.startsWith(".");
@@ -88,6 +90,14 @@ const nodeFs: ProjectFs<string> = {
     return up === at ? undefined : up;
   },
 };
+
+async function addBasis(results: CheckResult[], file: string, text: string, project: Project, versions: ProjectVersions, shown: (p: string) => string) {
+  const find = basisFinder({ path: file, project, pages: versions, liveSrcs: langOf(file)?.markup ? scriptSrcs(text) : undefined, readText: nodeFs.readText });
+  for (const r of results) {
+    const b = r.library && r.version ? await find({ library: r.library as Library, version: r.version } as Finding) : undefined;
+    if (b) r.basis = { version: `${LIB_LABEL[b.library]} ${shownVersion(b.version)}`, file: shown(b.file), ...(b.line ? { line: b.line } : {}) };
+  }
+}
 
 const shownPath = (cwd: string, file: string) => relative(cwd, file).replace(/\\/g, "/") || file;
 
@@ -254,6 +264,7 @@ async function runCheck(rest: string[]) {
     const found = checkText(shownPath(cwd, file), text, info, opts);
     const visible = args.deprecated ? found : found.filter((r) => !r.deprecated);
     hidden += found.length - visible.length;
+    await addBasis(visible, file, text, project, versions, (p) => shownPath(cwd, p));
     results.push(...visible);
   }
   const checked = changed ? [...texts.keys()].filter((f) => changed.has(resolve(f).toLowerCase())).length : texts.size;
@@ -417,6 +428,7 @@ async function runHook() {
   const all = checkText(shown, text, { ...project, installed }, { resolveSrc: versions.resolveSrc, config, included, mixed: mixedWithout(versions.mixedOf(file), project.installed) });
   const results = onlyEdited(all.filter((r) => !r.deprecated), text, editedRanges(input, text));
   if (results.length === 0) return;
+  await addBasis(results, file, text, project, versions, (p) => shownPath(root, p));
   process.stderr.write(hookMessage(shown, results) + "\n");
   process.exitCode = 2;
 }

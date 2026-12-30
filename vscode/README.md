@@ -6,6 +6,34 @@ keydocs finds front-end code that passes type checking and builds fine, but brea
 
 ![Demo: Upgrading React 18 to 19 turns prices into undefined24 with no type errors. keydocs flags defaultProps and moves it to a default parameter. Then changing jQuery 1.12 to 3.7 breaks a page, and Fix All repairs it](media/screenshots/demo.gif)
 
+## Using keydocs with AI assistants
+
+In code written by AI assistants, problems with library versions are more common than outdated syntax.
+
+We asked three Claude models to write 90 front-end files (sliders, menus, modals, forms), then ran keydocs on them ([files and results](https://github.com/poseybutter/keydocs/tree/main/bench/fixtures)):
+
+- All 12 files that load Swiper used a version with a **critical vulnerability**
+- 10 sliders, banners and videos moved on their own with **no pause button**
+- 5 places used outdated syntax
+
+| | AI assistant | keydocs |
+|---|---|---|
+| Version a page loads | Has to search the project each time | Follows script tags, includes and `node_modules` for every file |
+| Known vulnerabilities | Knows those from before its training | Compares with the GitHub Advisory Database |
+| Options in that version | Answers from memory | Compares with the official type definitions |
+| Checking the same code again | The answer can change | Always the same result, without using tokens |
+
+The [Claude Code plugin](https://github.com/poseybutter/keydocs/tree/main/claude-plugin) sends these findings to Claude after each edit.
+
+## Accuracy
+
+- Each finding shows the version it was checked against and the file and line that load that version. Click it in the Problems panel to go there.
+- Rules come from official migration guides and docs, and each message links to its source.
+- In [16 public repositories](https://github.com/poseybutter/keydocs/blob/main/bench/repos.json) with 11,601 files, keydocs reports 13 findings. We checked all 13, and all are real problems.
+- When keydocs cannot tell, it says nothing. That means it can miss problems, and it does not look for logic errors.
+
+![Two findings in menu.js, each showing that head.jsp loads jQuery 3.7.1 on line 3](media/screenshots/evidence.png)
+
 ## What it checks
 
 | Library | Example | Message |

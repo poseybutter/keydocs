@@ -2,7 +2,7 @@
   "name": "keydocs",
   "displayName": "keydocs",
   "version": "0.7.0",
-  "description": "빌드는 통과했지만 화면에서 깨지는 프론트엔드 코드를 찾아 Claude에게 알려 주는 플러그인",
+  "description": "Claude가 고친 코드를 프로젝트의 실제 라이브러리 버전, 보안 취약점과 비교해서 문제를 바로 알려 주는 플러그인",
   "author": {
     "name": "poseybutter"
   },

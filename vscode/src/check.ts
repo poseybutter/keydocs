@@ -58,6 +58,10 @@ export type CheckResult = {
   docsUrl?: string;
   fix?: string;
   deprecated?: true;
+  library?: string;
+  version?: string;
+  /** 버전을 찾은 곳 */
+  basis?: { version: string; file: string; line?: number };
 };
 
 function positioner(text: string) {
@@ -176,6 +180,7 @@ export function checkText(file: string, raw: string, project: Project = {}, opts
         docsUrl: f.docsUrl,
         fix: f.fix?.text,
         ...(f.quiet ? { deprecated: true as const } : {}),
+        ...(f.library && f.version ? { library: f.library, version: f.version } : {}),
       };
     })
     .sort((a, b) => a.line - b.line || a.column - b.column);
@@ -240,6 +245,7 @@ const GROUP_EXAMPLES = 3;
 
 const severityText = (r: CheckResult) => (r.severity === "warning" ? "경고" : "정보");
 const position = (r: CheckResult) => `${r.file}:${r.line}:${r.column}`;
+export const basisSuffix = (r: CheckResult) => (r.basis ? ` (${r.basis.version}: ${r.basis.file}${r.basis.line ? `:${r.basis.line}` : ""})` : "");
 const fixText = (r: CheckResult) => (r.fix !== undefined ? ` → ${r.fix}` : "");
 
 function textLines(results: CheckResult[], all: boolean): string[] {
@@ -252,7 +258,7 @@ function textLines(results: CheckResult[], all: boolean): string[] {
   }
   const many = all ? [] : [...groups.values()].filter((g) => g.length >= GROUP_MIN);
   const grouped = new Set(many.flat());
-  const lines = results.filter((r) => !grouped.has(r)).map((r) => `${position(r)}  ${severityText(r)}  ${r.message}${fixText(r)}  [${r.code}]`);
+  const lines = results.filter((r) => !grouped.has(r)).map((r) => `${position(r)}  ${severityText(r)}  ${r.message}${fixText(r)}${basisSuffix(r)}  [${r.code}]`);
   many.sort((a, b) => Number(b[0].severity === "warning") - Number(a[0].severity === "warning") || b.length - a.length);
   for (const g of many) {
     const first = g[0];
@@ -285,7 +291,7 @@ export function formatGithub(results: CheckResult[], sum: Summary, detected: Det
     const props = [`file=${ghProp(r.file)}`, `line=${r.line}`, `col=${r.column}`, `endLine=${r.endLine}`, `endColumn=${r.endColumn}`, `title=${ghProp(`keydocs ${r.code}`)}`];
     const fix = r.fix !== undefined ? ` → ${r.fix}` : "";
     const docs = r.docsUrl ? ` (${r.docsUrl})` : "";
-    return `::${r.severity === "warning" ? "warning" : "notice"} ${props.join(",")}::${ghText(r.message + fix + docs)}`;
+    return `::${r.severity === "warning" ? "warning" : "notice"} ${props.join(",")}::${ghText(r.message + fix + basisSuffix(r) + docs)}`;
   });
   return [...headLines(detected, configs), ...lines, ...tailLines(sum)].join("\n") + "\n";
 }

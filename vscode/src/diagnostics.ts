@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
 import type { Library } from "../../src/types/item";
 import { applyRuleOff } from "./baseline";
+import { basisFinder, basisText, type Basis } from "./basis";
 import { analyze, langOf, type FileKind } from "./check";
 import { disableComment } from "./disable";
 import { editsOf, fixable, fixEdits } from "./fix";
@@ -54,6 +55,14 @@ export const vsFs: ProjectFs<vscode.Uri> = {
 };
 
 export const installedVersions = (dir: vscode.Uri): Promise<Partial<Record<Library, string>>> => installedIn(vsFs, dir);
+
+const uriOf = (doc: vscode.TextDocument, file: string) => (file.includes("://") ? vscode.Uri.parse(file) : doc.uri.with({ path: file }));
+
+function relatedOf(doc: vscode.TextDocument, b: Basis): vscode.DiagnosticRelatedInformation {
+  const line = (b.line ?? 1) - 1;
+  const from = (b.column ?? 1) - 1;
+  return new vscode.DiagnosticRelatedInformation(new vscode.Location(uriOf(doc, b.file), new vscode.Range(line, from, line, from + (b.length ?? 0))), basisText(b));
+}
 
 const projects = new Map<string, Promise<Project>>();
 
@@ -209,8 +218,17 @@ export function registerLint(context: vscode.ExtensionContext, pageVersions: Pag
     const findings = analyze(text, kind, { ...project, installed }, { resolveSrc: pages?.resolveSrc, config, included, ownBaselineOnly: true, mixed });
     const shown = Object.entries(usedIn(text, kind, installed)).map(([lib, v]) => [lib, mixed[lib as Library] ? usesLabel(mixed[lib as Library]!) : shownVersion(v!)]);
     usedLibs.set(key, Object.fromEntries(shown));
+    const find = basisFinder({
+      path,
+      project,
+      pages,
+      liveSrcs: kind.markup ? scriptSrcs(text) : undefined,
+      readText: async (file) => (file === path ? text : vsFs.readText(uriOf(doc, file))),
+    });
+    const bases = await Promise.all(findings.map((f) => find(f).catch(() => undefined)));
+    if (doc.version !== version || doc.isClosed) return showStatus();
     const list: Stored[] = [];
-    const diags = findings.map((f) => {
+    const diags = findings.map((f, i) => {
       const range = new vscode.Range(doc.positionAt(f.start), doc.positionAt(f.end));
       const d = new vscode.Diagnostic(
         range,
@@ -219,6 +237,7 @@ export function registerLint(context: vscode.ExtensionContext, pageVersions: Pag
       );
       d.source = "keydocs";
       d.code = f.docsUrl ? { value: f.code, target: vscode.Uri.parse(f.docsUrl) } : f.code;
+      if (bases[i]) d.relatedInformation = [relatedOf(doc, bases[i])];
       if (f.deprecated) d.tags = [vscode.DiagnosticTag.Deprecated];
       list.push({ range, code: f.code, finding: f });
       return d;

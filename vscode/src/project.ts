@@ -15,7 +15,7 @@ export type ProjectFs<D> = {
   parent(at: D): D | undefined;
 };
 
-export type Project = Pick<LintEnv, "installed" | "types"> & { typed?: Partial<Record<Library, string>>; nextConfig?: string };
+export type Project = Pick<LintEnv, "installed" | "types"> & { typed?: Partial<Record<Library, string>>; nextConfig?: string; sources?: Partial<Record<Library, { file: string; declared?: boolean }>> };
 
 const TYPES_PACKAGE: Partial<Record<Library, string>> = { react: "@types/react", jquery: "@types/jquery" };
 
@@ -45,17 +45,18 @@ export function versionOfRange(range: string): string | undefined {
 }
 
 /** npm install 전에도 버전을 알기 위해 사용 */
-async function declaredVersions<D>(fs: ProjectFs<D>, dir: D): Promise<Record<string, string>> {
-  const out: Record<string, string> = {};
+async function declaredVersions<D>(fs: ProjectFs<D>, dir: D): Promise<Record<string, { version: string; file: string }>> {
+  const out: Record<string, { version: string; file: string }> = {};
   let d: D | undefined = dir;
   for (let i = 0; d !== undefined && i < MAX_UP; i++, d = fs.parent(d)) {
-    const text = await fs.readText(fs.join(d, "package.json"));
+    const at = fs.join(d, "package.json");
+    const text = await fs.readText(at);
     if (text === undefined) continue;
     try {
       const pkg = JSON.parse(text) as { dependencies?: Record<string, string>; devDependencies?: Record<string, string>; peerDependencies?: Record<string, string> };
       for (const [name, range] of Object.entries({ ...pkg.peerDependencies, ...pkg.devDependencies, ...pkg.dependencies })) {
         const version = typeof range === "string" ? versionOfRange(range) : undefined;
-        if (version) out[name] ??= version;
+        if (version) out[name] ??= { version, file: String(at) };
       }
     } catch {
       continue;
@@ -109,15 +110,18 @@ export async function loadProject<D>(fs: ProjectFs<D>, dir: D): Promise<Project>
   const installed: Partial<Record<Library, string>> = {};
   const types: Partial<Record<TypedLib, TypeKeys>> = {};
   const typed: Partial<Record<Library, string>> = {};
+  const sources: NonNullable<Project["sources"]> = {};
   const declared = await declaredVersions(fs, dir);
   await Promise.all(
     (Object.keys(NPM) as Library[]).map(async (lib) => {
       const found = await findPackage(fs, dir, NPM[lib]);
-      const version = found?.version ?? declared[NPM[lib]];
+      const range = declared[NPM[lib]];
+      const version = found?.version ?? range?.version;
       if (!version) return;
       installed[lib] = version;
+      sources[lib] = found ? { file: String(fs.join(found.root, "package.json")) } : { file: range.file, declared: true };
       const own = TYPES_PACKAGE[lib];
-      const typesVersion = own ? ((await findPackage(fs, dir, own))?.version ?? declared[own]) : version;
+      const typesVersion = own ? ((await findPackage(fs, dir, own))?.version ?? declared[own]?.version) : version;
       if (typesVersion) typed[lib] = typesVersion;
       if (found && lib in TYPED_ROOT) {
         const known = (OPTION_SCOPES.get(lib) ?? []).map((e) => e.key);
@@ -126,5 +130,5 @@ export async function loadProject<D>(fs: ProjectFs<D>, dir: D): Promise<Project>
       }
     })
   );
-  return { installed, types, typed, ...(installed.next ? { nextConfig: await nearestNextConfig(fs, dir) } : {}) };
+  return { installed, types, typed, sources, ...(installed.next ? { nextConfig: await nearestNextConfig(fs, dir) } : {}) };
 }

@@ -1,5 +1,6 @@
 import type { Library } from "../../src/types/item";
 import { applyRuleOff, CONFIG_FILE } from "./baseline";
+import { basisFinder, basisText } from "./basis";
 import { analyze, langOf, type FileKind } from "./check";
 import { asVersion, findConfig, type LoadedConfig } from "./config";
 import { disableComment } from "./disable";
@@ -23,7 +24,7 @@ export type EngineHost = {
 };
 
 export type EngineFix = { title: string; edits: FixEdit[] };
-export type EngineFinding = Pick<Finding, "start" | "end" | "severity" | "code" | "message" | "deprecated" | "quiet" | "docsUrl"> & { fixes: EngineFix[] };
+export type EngineFinding = Pick<Finding, "start" | "end" | "severity" | "code" | "message" | "deprecated" | "quiet" | "docsUrl"> & { fixes: EngineFix[]; basis?: string };
 export type EngineResult = {
   versions: string[];
   findings: EngineFinding[];
@@ -101,9 +102,14 @@ export function createEngine(host: EngineHost, roots: string[], lang: DiagLang) 
       const installed = { ...pages?.versionsOf(path, kind.markup ? scriptSrcs(text) : undefined), ...project.installed };
       const mixed = mixedWithout(pages?.mixedOf(path) ?? {}, project.installed);
       const found = analyze(text, kind, { ...project, installed }, { resolveSrc: pages?.resolveSrc, config, included, ownBaselineOnly: true, mixed });
+      const find = basisFinder({ path, project, pages, liveSrcs: kind.markup ? scriptSrcs(text) : undefined, readText: host.readText });
+      const basisLine = async (f: Finding) => {
+        const b = await find(f);
+        return b && `${basisText(b)} (${b.file.split("/").pop()}${b.line ? `:${b.line}` : ""})`;
+      };
       return {
         versions: usedVersions(text, kind, installed, mixed),
-        findings: found.map((f) => ({
+        findings: await Promise.all(found.map(async (f) => ({
           start: f.start,
           end: f.end,
           severity: f.severity,
@@ -112,8 +118,9 @@ export function createEngine(host: EngineHost, roots: string[], lang: DiagLang) 
           deprecated: f.deprecated,
           quiet: f.quiet,
           docsUrl: f.docsUrl,
+          basis: await basisLine(f),
           fixes: fixesOf(text, f, found, kind),
-        })),
+        }))),
         fixAll: fixEdits(text, found),
       };
     },

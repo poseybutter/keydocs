@@ -1,4 +1,4 @@
-import type { CheckResult } from "./check";
+import { basisSuffix, type CheckResult } from "./check";
 
 /** code.claude.com/docs/en/hooks */
 export type HookInput = {
@@ -44,7 +44,7 @@ export function hookMessage(file: string, results: CheckResult[]): string {
   const lines = results.map((r) => {
     const fix = r.fix !== undefined ? ` → ${r.fix}` : "";
     const docs = r.docsUrl ? ` (${r.docsUrl})` : "";
-    return `- ${r.line}:${r.column} ${r.message}${fix} [${r.code}]${docs}`;
+    return `- ${r.line}:${r.column} ${r.message}${fix}${basisSuffix(r)} [${r.code}]${docs}`;
   });
   return [
     `keydocs 검수: ${file}에서 방금 고친 부분에 ${results.length}개. 근거는 공식 마이그레이션 문서 · 프로젝트에서 쓰는 라이브러리 버전 · 기준 버전(keydocs.json)`,

@@ -3,6 +3,6 @@
     "message": "keydocs: Shortcut & Cheat Sheet Search"
   },
   "appDesc": {
-    "message": "Search app shortcuts and front-end library options. You can also press keys to find a shortcut."
+    "message": "Find app shortcuts by what they do, and look up library options, defaults and known vulnerabilities for your version."
   }
 }
