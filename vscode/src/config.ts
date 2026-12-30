@@ -21,7 +21,7 @@ export type LoadedConfig<D> = KeydocsConfig & {
 
 const LEVELS: RuleLevel[] = ["off", "info", "warning"];
 const LIBS = Object.keys(LIB_LABEL) as Library[];
-export const RULE_IDS = [...legacyRules.map((r) => r.id), "unknown-option", "typo", "version", "version-behind", ...A11Y_RULE_IDS];
+export const RULE_IDS = [...legacyRules.map((r) => r.id), "unknown-option", "typo", "version", "version-behind", "vulnerable-version", ...A11Y_RULE_IDS];
 const VERSION = /^\d+(?:\.\d+){0,2}$/;
 const MAX_UP = 30;
 

@@ -11,6 +11,7 @@ import { LIB_LABEL, lint, markupFindings, scriptOnly, type Finding, type LintLan
 import { nextFindings } from "./next";
 import type { Project } from "./project";
 import { tailwindFindings } from "./tailwind";
+import { VULNERABLE, vulnerableFindings, withoutMarkupComments } from "./vulnerable";
 import { scriptSrcsAt, shownVersion, VENDOR_LIBS, type Detected, type Found, type VendorLib } from "./vendor";
 
 const EXT: Record<string, FileKind> = {
@@ -99,7 +100,7 @@ export type FileKind = { lang: LintLang; ts?: boolean; markup?: boolean; role?: 
 
 function behindFindings(text: string, resolveSrc: (src: string) => Found | undefined, config: KeydocsConfig | undefined, ownBaselineOnly = false): Finding[] {
   const out: Finding[] = [];
-  for (const { src, start, end } of scriptSrcsAt(text)) {
+  for (const { src, start, end } of scriptSrcsAt(withoutMarkupComments(text))) {
     const found = resolveSrc(src);
     if (!found) continue;
     const own = config?.baseline[found.lib];
@@ -145,7 +146,11 @@ export function analyze(text: string, kind: FileKind, project: Project = {}, opt
   const checked = checkMixed(lintWith(installed), opts.mixed ?? {}, (lib, version) => lintWith({ ...installed, [lib]: version }));
   const findings = kind.ts && opts.upgrading === undefined ? checked.filter((f) => !shownByTypes(f, project.typed)) : checked;
   if (kind.lang === "js" || kind.lang === "jsx") findings.push(...a11yFindings(text, script, opts.included));
-  if (kind.markup && opts.resolveSrc) findings.push(...behindFindings(text, opts.resolveSrc, opts.config, opts.ownBaselineOnly));
+  if (kind.lang !== "css" && kind.lang !== "scss" && opts.upgrading === undefined) findings.push(...vulnerableFindings(text, script, !!kind.markup, opts.resolveSrc));
+  if (kind.markup && opts.resolveSrc) {
+    const vulnerable = new Set(findings.filter((f) => f.code === VULNERABLE).map((f) => f.start));
+    findings.push(...behindFindings(text, opts.resolveSrc, opts.config, opts.ownBaselineOnly).filter((f) => !f.quiet || !vulnerable.has(f.start)));
+  }
   return withoutDisabled(text, applyRules(findings, opts.config?.rules ?? {}));
 }
 

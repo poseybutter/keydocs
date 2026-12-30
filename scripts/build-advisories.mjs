@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
 const OUT = new URL("../src/data/advisories.json", import.meta.url);
+const RELEASES = new URL("../src/data/releases.json", import.meta.url);
 const PACKAGES = {
   swiper: ["swiper"],
   gsap: ["gsap"],
@@ -54,6 +55,28 @@ async function load(library, name) {
     .filter((v) => v.ranges.length);
 }
 
+const parts = (v) => v.split(".").map(Number);
+const byVersion = (a, b) => parts(a)[0] - parts(b)[0] || parts(a)[1] - parts(b)[1] || parts(a)[2] - parts(b)[2];
+
+/** 마이너마다 마지막 정식 버전 */
+async function releasesOf(names) {
+  const docs = await Promise.all(
+    names.map(async (n) => {
+      const res = await fetch(`https://registry.npmjs.org/${n.replace("/", "%2F")}`, { headers: { accept: "application/vnd.npm.install-v1+json" } });
+      if (!res.ok) throw new Error(`npm ${res.status} (${n})`);
+      return res.json();
+    })
+  );
+  const last = new Map();
+  const stableVersions = docs.flatMap((d) => Object.keys(d.versions)).filter((v) => /^\d+\.\d+\.\d+$/.test(v));
+  for (const v of stableVersions.sort(byVersion)) last.set(parts(v).slice(0, 2).join("."), v);
+  return { latest: docs[0]["dist-tags"].latest, minors: [...last.values()] };
+}
+
+const releases = Object.fromEntries(
+  await Promise.all(Object.entries(PACKAGES).map(async ([lib, names]) => [lib, await releasesOf(names.filter((n) => !["react-dom", "react-server-dom-webpack"].includes(n)))]))
+);
+
 const items = (await Promise.all(Object.entries(PACKAGES).flatMap(([lib, names]) => names.map((n) => load(lib, n))))).flat().sort((a, b) => (a.id < b.id ? -1 : 1));
 
 if (process.argv.includes("--check")) {
@@ -68,7 +91,10 @@ if (process.argv.includes("--check")) {
     process.exit(1);
   }
   console.log(`취약점 기록 최신 (${items.length}건)`);
+  const savedReleases = JSON.parse(readFileSync(RELEASES, "utf8"));
+  for (const lib in releases) if (savedReleases[lib]?.latest !== releases[lib].latest) console.log(`참고: ${lib} 안정 버전 ${savedReleases[lib]?.latest} → ${releases[lib].latest}`);
 } else {
   writeFileSync(OUT, JSON.stringify({ checkedAt: new Date().toISOString().slice(0, 10), items }, null, 1) + "\n");
-  console.log(`취약점 ${items.length}건 저장`);
+  writeFileSync(RELEASES, JSON.stringify(releases) + "\n");
+  console.log(`취약점 ${items.length}건, 안정 버전 저장`);
 }

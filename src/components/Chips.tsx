@@ -1,6 +1,7 @@
 import type { CategoryId, Keymap, Tool } from "../types/item";
 import { t } from "../lib/i18n";
-import { ADVISORY_DATE, advisoriesFor, allPatched, type LibVersions } from "../lib/libVersion";
+import { ADVISORY_DATE } from "../lib/advisories";
+import { advisoriesFor, allPatched, releaseOf, supportOf, type LibVersions } from "../lib/libVersion";
 import type { VersionChoice } from "../lib/version";
 import { changesAfter } from "../lib/versionDiff";
 import { RichText } from "./RichText";
@@ -64,7 +65,11 @@ export function VersionBar({ lib, choice, onChange }: { lib: LibVersions; choice
   const changes = choice ? changesAfter(lib.name, choice, lib.base) : [];
   const advisories = advisoriesFor(lib, choice);
   const patched = allPatched(lib, advisories, choice);
-  const latest = lib.name === "jquery" ? `v${lib.latest!.min} ~ ${lib.base}` : t().versionLatest(lib.latest ? t().versionChoice(lib.latest) : `v${lib.base}`);
+  const release = releaseOf(lib, choice);
+  const support = supportOf(lib, choice);
+  const newest = releaseOf(lib);
+  const from = lib.latest?.min ?? lib.base;
+  const latest = newest && !newest.stable ? `v${from} ~ ${newest.version.split(".").slice(0, 2).join(".")}` : t().versionLatest(lib.latest ? t().versionChoice(lib.latest) : `v${from}`);
   return (
     <div className="ver">
       <div className="ver__pick">
@@ -78,6 +83,17 @@ export function VersionBar({ lib, choice, onChange }: { lib: LibVersions; choice
           </select>
         </span>
       </div>
+      {release && (
+        <span className="ver__release">
+          {release.stable ? t().stableVersion : t().lastVersion} <strong>{release.version}</strong>
+        </span>
+      )}
+      {support && (
+        <a className="ver__release ver__support" href="https://jquery.com/support/" target="_blank" rel="noreferrer">
+          {t().support[support]}
+          <span className="blind">{t().newWindow}</span>
+        </a>
+      )}
       {advisories.length > 0 ? (
         <details className={`vdiff${patched ? "" : " vdiff--security"}`} key={`security-${choice?.value}`}>
           <summary className="vdiff__title">{t().advisories(advisories.length, patched)}</summary>

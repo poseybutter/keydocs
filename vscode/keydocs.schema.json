@@ -840,6 +840,13 @@
             "warning"
           ]
         },
+        "vulnerable-version": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
         "a11y-motion-stop": {
           "enum": [
             "off",

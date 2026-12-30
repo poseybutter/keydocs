@@ -3,7 +3,7 @@ import { allItems } from "../data";
 import { VERSION_EDITS } from "../data/by-version";
 import { categories } from "../data/categories";
 import type { Item } from "../types/item";
-import { advisoriesFor, allPatched, applyVersion, libVersions } from "./libVersion";
+import { advisoriesFor, allPatched, applyVersion, libVersions, releaseOf, supportOf } from "./libVersion";
 import { changesAfter } from "./versionDiff";
 
 const libs = categories.flatMap((c) => {
@@ -61,7 +61,7 @@ describe("버전별 내용", () => {
     expect(at("swiper-sk-import", "10").code).toContain('"swiper/modules"');
     expect(at("swiper-modules", "6").name).toBe("SwiperCore.use()");
     expect(at("swiper-modules", "5").avail).toBe("missing");
-    expect(at("react-ref-prop", "18", "en").title).toBe("Receive a ref from the parent");
+    expect(at("react-ref-prop", "18", "en").title).toBe("Expose a DOM node to the parent component");
     expect(at("gsap-sk-st", "<3.3").avail).toBe("missing");
     expect(at("gsap-split", "3.12").name).toBe("new SplitText()");
   });
@@ -101,5 +101,23 @@ describe("버전별 보안 취약점", () => {
   it("고른 범위의 수정 버전만 표시", () => {
     const lib = libVersions("react")!;
     expect(advisoriesFor(lib).find((a) => a.advisory.cve === "CVE-2025-55182")?.fixed).toEqual(["19.0.1", "19.1.2", "19.2.1"]);
+  });
+});
+
+describe("안정 버전과 지원 상태", () => {
+  const at = (category: "swiper" | "jquery" | "scss", value?: string) => {
+    const lib = libVersions(category)!;
+    const choice = lib.choices.find((c) => c.value === value);
+    return [releaseOf(lib, choice), supportOf(lib, choice)] as const;
+  };
+  it("npm latest면 안정 버전, 아니면 그 버전대의 마지막 버전", () => {
+    expect(at("swiper")[0]?.stable).toBe(true);
+    expect(at("swiper", "8")[0]).toEqual({ version: "8.4.7", stable: false });
+    expect(at("scss")[0]?.stable).toBe(false);
+  });
+  it("jQuery 공식 지원 정책", () => {
+    expect(at("jquery")[1]).toBe("securityOnly");
+    expect(at("jquery", "1.12")).toEqual([{ version: "1.12.4", stable: false }, "ended"]);
+    expect(at("swiper", "4")[1]).toBeUndefined();
   });
 });

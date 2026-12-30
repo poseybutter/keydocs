@@ -96,11 +96,12 @@
         <tr><td>Misspelled options</td><td><code>slidesPerVeiw</code></td><td>Warning</td></tr>
         <tr><td>Deprecated syntax</td><td><code>.bind()</code>, Sass <code>@import</code>, <code>darken()</code></td><td>Strikethrough</td></tr>
         <tr><td>Syntax replaced in newer versions</td><td><code>TweenMax</code>, <code>Power3.easeInOut</code></td><td>Strikethrough</td></tr>
+        <tr><td>Versions with known vulnerabilities</td><td>A page that loads Swiper 11. The message shows the version that fixes it.</td><td>Warning for critical and high, information for the rest</td></tr>
         <tr><td>Motion that cannot be stopped</td><td>See <a href="#a11y">Accessibility check</a></td><td>Information</td></tr>
       </tbody>
     </table></div>
     <p>In TypeScript files, keydocs does not repeat problems that TypeScript already reports.</p>
-    <p>Rules follow each library's official documentation.</p>
+    <p>Rules follow each library's official documentation. Vulnerabilities come from the GitHub Advisory Database and are checked on <code>&lt;script src&gt;</code> tags and CDN imports. For npm packages, use <code>npm audit</code>.</p>
     <h3>How versions are found</h3>
     <ol>
       <li>The version installed in <code>node_modules</code>, or the one in <code>package.json</code> before you install</li>
@@ -226,7 +227,7 @@ $(".menu").bind("click", openMenu);</code></pre>
     <div class="table"><table>
       <thead><tr><th>Name</th><th>Default</th><th>Description</th></tr></thead>
       <tbody>
-        <tr><td><code>keydocs.language</code></td><td><code>auto</code></td><td>Display language. Set <code>en</code> or <code>ko</code> to fix it.</td></tr>
+        <tr><td><code>keydocs.language</code></td><td><code>auto</code></td><td>Display language. Set <code>en</code> or <code>ko</code> to always use that language.</td></tr>
         <tr><td><code>keydocs.lint.enable</code></td><td><code>true</code></td><td>Turns the code check on or off.</td></tr>
         <tr><td><code>keydocs.highlight</code></td><td><code>true</code></td><td>Highlights code with a problem.</td></tr>
         <tr><td><code>keydocs.baseline.&lt;library&gt;</code></td><td>none</td><td>Version to use when none is found.</td></tr>

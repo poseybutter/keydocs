@@ -217,6 +217,15 @@
     color: var(--label-alternative);
     @include type(label1);
   }
+  &__support {
+    text-decoration: underline;
+    @include focus-ring;
+  }
+  &__release strong {
+    color: var(--label-normal);
+    font-weight: 600;
+  }
+  &__release,
   &__safe {
     color: var(--label-alternative);
     @include type(label1);

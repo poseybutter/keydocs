@@ -2,6 +2,7 @@
 
 ## 0.0.10
 
+- Pages that load a library version with known security vulnerabilities are reported, with the version that fixes them
 - Added Next.js and Tailwind CSS
 - Upgrade previews support Tailwind CSS 4 and Next.js 16, and cover more of GSAP 3
 - More removed jQuery 4 features found in minified plugins

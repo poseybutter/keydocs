@@ -16,6 +16,7 @@ keydocs finds front-end code that passes type checking and builds fine, but brea
 | jQuery | `$("#agree").removeAttr("checked")` | No longer unchecks the box in jQuery 3.0. Use `.prop("checked", false)` |
 | GSAP | `gsap.to(".box", { className: "+=on" })` | Removed in GSAP 3.0. Animate the properties directly |
 | Swiper | `slidesPerVeiw: 3` | Did you mean `slidesPerView`? |
+| Security | `swiper@11` in a `<script src>` | Known vulnerability. Update to 12.1.2 or later |
 | Accessibility | `repeat: -1` | No pause button for a looping animation (WCAG 2.2.2) |
 
 Sass and Lenis are supported too. Each message links to the official docs.

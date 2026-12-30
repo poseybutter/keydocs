@@ -72,19 +72,19 @@ describe("기준 버전 · 규칙 적용", () => {
   });
 
   const resolveSrc = (src: string) => versionFromName(src);
-  const swiper11 = '<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>';
+  const jquery36 = '<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>';
 
   it("baseline이 있으면 낮은 버전 경고도 그 기준", () => {
-    const def = checkText("a.html", swiper11, {}, { resolveSrc });
-    expect(def[0].message).toContain("keydocs 기준 v14");
+    const def = checkText("a.html", jquery36, {}, { resolveSrc });
+    expect(def[0].message).toContain("keydocs 기준 v3.7");
     expect(def[0].message).toContain("keydocs.json");
-    expect(checkText("a.html", swiper11, {}, { resolveSrc, config: { baseline: { swiper: "11" }, rules: {} } })).toEqual([]);
-    const own = checkText("a.html", swiper11, {}, { resolveSrc, config: { baseline: { swiper: "12" }, rules: {} } });
-    expect(own[0].message).toContain("keydocs.json 기준 v12");
+    expect(checkText("a.html", jquery36, {}, { resolveSrc, config: { baseline: { jquery: "3.6" }, rules: {} } })).toEqual([]);
+    const own = checkText("a.html", jquery36, {}, { resolveSrc, config: { baseline: { jquery: "3.7" }, rules: {} } });
+    expect(own[0].message).toContain("keydocs.json 기준 v3.7");
   });
 
   it("rules로 끄기", () => {
-    expect(checkText("a.html", swiper11, {}, { resolveSrc, config: { baseline: {}, rules: { "version-behind": "off" } } })).toEqual([]);
+    expect(checkText("a.html", jquery36, {}, { resolveSrc, config: { baseline: {}, rules: { "version-behind": "off" } } })).toEqual([]);
   });
 
   it("버전을 못 찾으면 baseline 버전으로 검사, 찾은 버전이 우선", () => {

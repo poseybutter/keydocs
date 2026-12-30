@@ -68,7 +68,7 @@ describe("에디터에서 낮은 버전 알림", () => {
   const codes = (baseline: Record<string, string>) =>
     analyze(page, { lang: "js", markup: true }, {}, {
       resolveSrc: versionsFromIndex({ pages: [], scripts: [], vendors: [], roots: [] }).resolveSrc,
-      config: { baseline, rules: {} },
+      config: { baseline, rules: { "vulnerable-version": "off" } },
       ownBaselineOnly: true,
     });
 

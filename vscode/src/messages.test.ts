@@ -50,11 +50,11 @@ describe("항목 설명 언어: Hover · 자동완성 · 검색 선택창", () =
   it("Hover: 영어면 설명 · 기본값 · 문서 링크 모두 영어", () => {
     setDiagLang("en");
     const docs = entryDocs(delay(), "win");
-    expect(docs).toContain("**Time between slides (ms)**");
+    expect(docs).toContain("**Delay between slides (ms)**");
     expect(docs).toContain("Default `3000`");
     expect(docs).toContain("[Official docs](");
     expect(docs).not.toMatch(/[가-힣]/);
-    expect(itemTitle(delay().item)).toBe("Time between slides (ms)");
+    expect(itemTitle(delay().item)).toBe("Delay between slides (ms)");
     setDiagLang("ko");
     expect(entryDocs(delay(), "win")).toContain("**자동재생 간격(ms)**");
   });
@@ -62,7 +62,7 @@ describe("항목 설명 언어: Hover · 자동완성 · 검색 선택창", () =
   it("선택창: 언어를 바꾸면 바로 바뀌고, 한국어 검색어도 계속 찾음", () => {
     setDiagLang("en");
     const pick = (q: string) => findPicks(q, "win", { languageId: "javascript" })[0];
-    expect(pick("autoplay.delay")).toMatchObject({ label: "autoplay.delay", description: "Time between slides (ms)" });
+    expect(pick("autoplay.delay")).toMatchObject({ label: "autoplay.delay", description: "Delay between slides (ms)" });
     expect(pick("autoplay.delay").detail).toContain("Default 3000");
     expect(pick("duplicate line").label).toBe("Duplicate line");
     expect(pick("줄 복제").label).toBe("Duplicate line");

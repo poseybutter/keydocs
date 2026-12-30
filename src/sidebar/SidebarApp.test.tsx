@@ -211,7 +211,7 @@ describe("사이드바 영어 화면", () => {
     act(() => root.render(<SidebarApp />));
     send({ focusId: "swiper-loop", cats: ["swiper"] });
     expect(host.textContent).toContain("Infinite loop");
-    expect(host.textContent).toContain("Needs at least slidesPerView + slidesPerGroup slides");
+    expect(host.textContent).toContain("Requires at least slidesPerView + slidesPerGroup slides");
     expect(host.textContent).not.toContain("무한 반복");
   });
 });

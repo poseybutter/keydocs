@@ -182,7 +182,7 @@ describe("기준보다 낮은 버전 불러옴 (version-behind)", () => {
 
   it("CDN으로 낮은 버전을 불러오면 그 주소에 정보 하나", () => {
     const html = '<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>\n<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>\n';
-    const r = checkText("a.html", html, {}, { resolveSrc });
+    const r = checkText("a.html", html, {}, { resolveSrc, config: { baseline: { swiper: "14" }, rules: { "vulnerable-version": "off" } } });
     expect(r).toHaveLength(1);
     expect(r[0]).toMatchObject({ line: 2, severity: "info", code: "version-behind" });
     expect(r[0].message).toContain("Swiper 11.x");
@@ -196,8 +196,8 @@ describe("기준보다 낮은 버전 불러옴 (version-behind)", () => {
     expect(checkText("a.html", old, {}, { resolveSrc }).map((x) => x.code)).toEqual(["version-behind"]);
   });
 
-  it("resolveSrc 없이(VS Code 확장 등)는 이 검사 안 함", () => {
-    expect(checkText("a.html", '<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>')).toEqual([]);
+  it("resolveSrc 없이는 이 검사 안 함", () => {
+    expect(checkText("a.html", '<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>')).toEqual([]);
   });
 });
 

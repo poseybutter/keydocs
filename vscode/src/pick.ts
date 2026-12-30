@@ -20,7 +20,7 @@ export type Pick = { id: string; kind: Resolved["kind"]; label: string; descript
 
 const catName = (id: Resolved["category"]) => {
   const c = categories.find((x) => x.id === id);
-  return c ? tr(c.label, c.en?.label ?? c.label) : id;
+  return c ? tr(c.label, c.en ?? c.label) : id;
 };
 
 export function keyLabel(tokens: string[], os: Os): string {

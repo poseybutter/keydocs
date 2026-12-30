@@ -1,19 +1,16 @@
 import { allItems } from "../data";
-import data from "../data/advisories.json";
+import releases from "../data/releases.json";
 import { VERSION_EDITS } from "../data/by-version";
 import type { CategoryId, Item, Library, OptionItem } from "../types/item";
+import { ADVISORIES, bySeverity, type Advisory } from "./advisories";
 import type { Lang } from "./i18n";
-import { availability, compareVersions, UNRELEASED_MAJORS, versionChoices, versionLabel, type VersionChoice } from "./version";
+import { availability, compareVersions, parseRange, UNRELEASED_MAJORS, versionChoices, versionLabel, type VersionChoice } from "./version";
 import { optionAvailability } from "./versionDiff";
-
-export type Advisory = { id: string; cve?: string; library: string; package: string; severity: string; type: string; summary: string; ranges: (string | null)[][] };
-const ADVISORIES = data.items as Advisory[];
-export const ADVISORY_DATE = data.checkedAt;
 
 const FLOOR: Partial<Record<Library, string>> = { swiper: "4", gsap: "3", jquery: "1.7", react: "16", sass: "1.23" };
 const EXTRA: Partial<Record<Library, string[]>> = { jquery: ["2.0"] };
 
-export type LibVersions = { name: Library; base: string; latest?: VersionChoice; choices: VersionChoice[] };
+export type LibVersions = { name: Library; base: string; end: string; latest?: VersionChoice; choices: VersionChoice[] };
 
 function build(category: CategoryId): LibVersions | undefined {
   const items = allItems.filter((i) => i.category === category && i.kind !== "shortcut");
@@ -30,7 +27,7 @@ function build(category: CategoryId): LibVersions | undefined {
   ].filter(inData);
   if (!points.length) return undefined;
   const all = versionChoices(points, lib.versionRange, { skip: UNRELEASED_MAJORS[lib.name], minor: lib.name === "jquery" });
-  return { name: lib.name, base, latest: all.find((c) => c.top), choices: all.filter((c) => !c.top && (c.below ? compareVersions(c.min, floor) > 0 : inData(c.min))) };
+  return { name: lib.name, base, end: parseRange(lib.versionRange)!.max, latest: all.find((c) => c.top), choices: all.filter((c) => !c.top && (c.below ? compareVersions(c.min, floor) > 0 : inData(c.min))) };
 }
 
 const CACHE = new Map<CategoryId, LibVersions | undefined>();
@@ -53,8 +50,6 @@ const below = (span: Span, version: string) => {
   return span.max.endsWith("-") ? compareVersions(span.max.slice(0, -1), version) <= 0 : compareVersions(span.max, version) < 0;
 };
 
-const SEVERITY = ["critical", "high", "moderate", "low"];
-
 export type AdvisoryHit = { advisory: Advisory; fixed: string[] };
 export function advisoriesFor(lib: LibVersions, choice?: VersionChoice): AdvisoryHit[] {
   const span = spanOf(lib, choice);
@@ -63,7 +58,7 @@ export function advisoriesFor(lib: LibVersions, choice?: VersionChoice): Advisor
       const hit = advisory.ranges.filter(([from, fixed]) => !below(span, from!) && (fixed === null || compareVersions(fixed, span.min) > 0));
       return hit.length ? [{ advisory, fixed: hit.flatMap(([, f]) => (f ? [f] : [])).sort(compareVersions) }] : [];
     })
-    .sort((a, b) => SEVERITY.indexOf(a.advisory.severity) - SEVERITY.indexOf(b.advisory.severity) || compareVersions(b.fixed.at(-1) ?? "0", a.fixed.at(-1) ?? "0"));
+    .sort((a, b) => bySeverity(a.advisory, b.advisory) || compareVersions(b.fixed.at(-1) ?? "0", a.fixed.at(-1) ?? "0"));
 }
 
 /** 고른 버전의 마지막 패치에서 모두 수정됐는지 */
@@ -71,6 +66,22 @@ export function allPatched(lib: LibVersions, hits: AdvisoryHit[], choice?: Versi
   const span = spanOf(lib, choice);
   return hits.every(({ fixed }) => fixed.length > 0 && !below(span, fixed.at(-1)!));
 }
+
+const RELEASES = releases as Partial<Record<Library, { latest: string; minors: string[] }>>;
+
+export type Release = { version: string; stable: boolean };
+/** stable: npm latest, 아니면 그 버전대의 마지막 릴리스 */
+export function releaseOf(lib: LibVersions, choice?: VersionChoice): Release | undefined {
+  const known = RELEASES[lib.name];
+  const span = spanOf(lib, choice);
+  const version = known?.minors.filter((v) => compareVersions(v, span.min) >= 0 && compareVersions(v, lib.end) < 0 && !(span.max && (span.max.endsWith("-") ? compareVersions(v, span.max.slice(0, -1)) >= 0 : compareVersions(v, span.max) > 0))).at(-1);
+  return version ? { version, stable: version === known!.latest } : undefined;
+}
+
+export type Support = "ended" | "securityOnly";
+/** jquery.com/support */
+export const supportOf = (lib: LibVersions, choice?: VersionChoice): Support | undefined =>
+  lib.name === "jquery" ? (compareVersions(spanOf(lib, choice).min, "3.0") < 0 ? "ended" : "securityOnly") : undefined;
 
 const OLD_DOCS: Partial<Record<Library, (url: string, major: string) => string>> = {
   swiper: (url, major) => (["6", "7", "8", "9"].includes(major) ? url.replace("https://swiperjs.com/", `https://v${major}.swiperjs.com/`) : url),

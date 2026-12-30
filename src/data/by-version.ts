@@ -68,7 +68,7 @@ export const VERSION_EDITS: Record<string, VersionEdit[]> = {
   ],
   "swiper-loop": [
     { before: "9.0.0", note: "" },
-    { before: "11.0.0", note: "슬라이드가 slidesPerView의 2배 이상 필요", en: { note: "Needs at least twice as many slides as slidesPerView" } },
+    { before: "11.0.0", note: "슬라이드가 slidesPerView의 2배 이상 필요", en: { note: "Requires at least twice as many slides as slidesPerView" } },
   ],
   "swiper-sk-init": [{ before: "7.0.0", code: `const swiper = new Swiper(".swiper-container", {\n  $0\n});` }],
   "swiper-sk-nav": [
@@ -101,12 +101,12 @@ export const VERSION_EDITS: Record<string, VersionEdit[]> = {
   ],
 
   "react-ref-prop": [
-    { before: "19.0.0", name: "forwardRef", title: "부모에게 ref 전달받기", type: "method", note: "", docsUrl: "https://react.dev/reference/react/forwardRef", en: { title: "Receive a ref from the parent" } },
+    { before: "19.0.0", name: "forwardRef", title: "부모에게 ref 전달받기", type: "method", note: "", docsUrl: "https://react.dev/reference/react/forwardRef", en: { title: "Expose a DOM node to the parent component" } },
   ],
   "react-context-provider": [{ before: "19.0.0", name: "<Context.Provider value={…}>", note: "", docsUrl: "https://react.dev/reference/react/createContext#provider" }],
   "react-create-root": [{ before: "18.0.0", name: "ReactDOM.render()", docsUrl: "https://17.reactjs.org/docs/react-dom.html#render" }],
   "react-strict-mode": [{ before: "18.0.0", note: "" }],
 
   "scss-import": [{ before: "1.80.0", note: "" }],
-  "scss-math-div": [{ before: "1.33.0", name: "/", title: "나누기", note: "괄호로 감싸기: ($a / 2)", en: { title: "Divide", note: "Wrap it in parentheses: ($a / 2)" } }],
+  "scss-math-div": [{ before: "1.33.0", name: "/", title: "나누기", note: "괄호로 감싸기: ($a / 2)", en: { title: "Division", note: "Wrap it in parentheses: ($a / 2)" } }],
 };

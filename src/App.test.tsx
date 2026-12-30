@@ -212,7 +212,7 @@ describe("다국어 화면 문구", () => {
     setLang("en");
     root = createRoot(host);
     mount();
-    expect(q(".hero__title")?.textContent).toBe("Shortcut and Code Search");
+    expect(q(".hero__title")?.textContent).toBe("Find shortcuts and code");
     expect(all(".card__label").map((e) => e.textContent)).toContain("Editor");
     click(all(".home .chip").find((c) => c.textContent === "autoplay"));
     expect(all(".opt").length).toBeGreaterThan(0);

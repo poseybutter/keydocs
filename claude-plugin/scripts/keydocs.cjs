@@ -6349,7 +6349,7 @@ var LEGACY_EN = {
 	"gsap-throwprops": "ThrowPropsPlugin is now InertiaPlugin",
 	"gsap-bezier-plugin": "Use MotionPathPlugin instead of BezierPlugin",
 	"gsap-bezier-key": "Use motionPath (MotionPathPlugin) instead of bezier",
-	"gsap-add-callback": "Use .call() instead of timeline.addCallback() (argument order differs)",
+	"gsap-add-callback": "Use .call() instead of timeline.addCallback() (the argument order is different)",
 	"gsap-gstransform": "Use gsap.getProperty() instead of _gsTransform",
 	"gsap-ticker-events": "Use gsap.ticker.add(fn) and remove(fn) instead of ticker.addEventListener(). useRAF() was removed with no replacement",
 	"gsap-global-controls": "Use pause(), resume(), clear() or timeScale() on gsap.globalTimeline instead of pauseAll(), killAll() and similar",
@@ -6365,8 +6365,8 @@ var LEGACY_EN = {
 	"gsap-splittext-position": "SplitText no longer supports position: \"absolute\". Animate x and y instead of top and left",
 	"gsap-splittext-special-chars": "SplitText specialChars can no longer be a function. An array of characters still works",
 	"gsap-yoyo-ease": "Use easeReverse instead of yoyoEase",
-	"swiper-watch-visibility": "Merged into watchSlidesProgress; use that instead",
-	"swiper-slides-per-column": "Moved to the Grid module; use grid: { rows }",
+	"swiper-watch-visibility": "Use watchSlidesProgress instead",
+	"swiper-slides-per-column": "Use grid: { rows } (Grid module)",
 	"swiper-lazy": "Use loading=\"lazy\" on images instead of the Lazy module",
 	"swiper-modules-import": "Import modules from \"swiper/modules\"",
 	"swiper-looped-slides": "loopedSlides was removed. If it breaks the loop, use loopAdditionalSlides",
@@ -6378,14 +6378,14 @@ var LEGACY_EN = {
 	"lenis-naive-dimensions": "Renamed to naiveDimensions",
 	"jquery-bind": "Use .on() instead of .bind()",
 	"jquery-unbind": "Use .off() instead of .unbind()",
-	"jquery-delegate": "Use .on() instead of .delegate() (argument order differs: events, selector, handler)",
+	"jquery-delegate": "Use .on() instead of .delegate() (argument order: events, selector, handler)",
 	"jquery-undelegate": "Use .off() instead of .undelegate()",
 	"jquery-live": "Use .on() and .off() instead of .live() and .die()",
 	"jquery-and-self": "Use .addBack() instead of .andSelf()",
 	"jquery-size": "Use .length instead of .size()",
 	"jquery-ajax-success": "Use .done(), .fail() and .always() instead of .success(), .error() and .complete() after $.ajax() (the success option still works)",
-	"jquery-remove-attr-checked": "Does not uncheck or unselect anymore, and no error is shown. Use .prop(\"checked\", false)",
-	"jquery-ready-event": "The \"ready\" event was removed, so the handler never runs and no error is shown. Use $(handler)",
+	"jquery-remove-attr-checked": "No longer unchecks or deselects the element, and fails silently. Use .prop(\"checked\", false)",
+	"jquery-ready-event": "The \"ready\" event was removed, so the handler silently never runs. Use $(handler)",
 	"jquery-hash-selector": "$(\"#\") is a syntax error and stops the script. Use $() for an empty set",
 	"jquery-browser": "Check for the feature itself instead of $.browser (e.g. \"IntersectionObserver\" in window)",
 	"jquery-toggle-functions": "Use .on(\"click\") and keep your own state instead of .toggle(fn, fn)",
@@ -6395,11 +6395,11 @@ var LEGACY_EN = {
 	"sass-map-keys": "Use map.keys() instead of the global map-keys() (needs @use \"sass:map\")",
 	"sass-map-values": "Use map.values() instead of the global map-values() (needs @use \"sass:map\")",
 	"sass-map-remove": "Use map.remove() instead of the global map-remove() (needs @use \"sass:map\")",
-	"sass-slash-div": "Use math.div() for division (needs @use \"sass:math\"). From 2.0 the / is printed as is, with no error",
+	"sass-slash-div": "Use math.div() for division (needs @use \"sass:math\"). Since 2.0, / is output as is without an error",
 	"sass-if-function": "Use the CSS if() syntax, if(sass($condition): a; else: b), or @if instead of the Sass if() function",
 	"sass-feature-exists": "feature-exists() was removed. Use the new feature directly",
 	"swiper-framework-import": "The Angular, Svelte and Solid components were removed. Use Swiper Element (swiper/element)",
-	"jquery-load-shorthand": "Use .on(\"load\", handler); the event shorthand is gone",
+	"jquery-load-shorthand": "Use .on(\"load\", handler) instead of the event shorthand",
 	"jquery-event-shorthand": "Use .on(\"click\", handler) instead of shorthands such as .click(handler)",
 	"jquery-hover": "Use .on(\"mouseenter\", …).on(\"mouseleave\", …) instead of .hover()",
 	"jquery-is-array": "Use Array.isArray()",
@@ -6429,13 +6429,13 @@ var LEGACY_EN = {
 	"react-string-ref": "String refs were removed. Use useRef() or a ref callback",
 	"react-create-factory": "createFactory was removed. Use JSX",
 	"react-test-utils": "Import act from \"react\"",
-	"react-forward-ref": "forwardRef is unnecessary since React 19; accept ref as a prop (to be deprecated later)",
+	"react-forward-ref": "forwardRef is no longer needed in React 19. Accept ref as a prop (forwardRef will be deprecated)",
 	"sass-import": "Use @use or @forward instead of @import (removal planned in Dart Sass 3.0)",
 	"sass-map-get": "Use map.get() instead of the global map-get() (requires @use \"sass:map\")",
 	"sass-map-merge": "Use map.merge() instead of the global map-merge() (requires @use \"sass:map\")",
 	"sass-map-has-key": "Use map.has-key() instead of the global map-has-key() (requires @use \"sass:map\")",
 	"sass-color-functions": "Use color.scale() or color.adjust() (@use \"sass:color\")",
-	"tailwind-opacity": "Opacity utilities were removed. Put it on the color instead, such as bg-black/50",
+	"tailwind-opacity": "Opacity utilities were removed. Set opacity on the color instead, such as bg-black/50",
 	"tailwind-transition-transform": "Listing only transform no longer transitions scale, rotate or translate. List them, such as transition-[opacity,scale]",
 	"tailwind-transform-none": "This no longer resets scale, rotate or translate. Use scale-none, rotate-none or translate-none",
 	"tailwind-apply-reference": "@apply in CSS modules and Vue or Svelte <style> blocks needs @reference \"path/to/main.css\" (the build fails without it)",
@@ -6446,7 +6446,7 @@ var LEGACY_EN = {
 	"tailwind-hidden-display": "The hidden attribute now wins over classes such as flex and block. Remove it if the element should be visible",
 	"next-sync-params": "params and searchParams are Promises. Reading them without await gives undefined (use() in client components)",
 	"next-sync-request-api": "cookies(), headers() and draftMode() return Promises. Using them without await throws at runtime",
-	"next-image-quality": "Values not listed in images.qualities in next.config (default [75]) fail with a 400"
+	"next-image-quality": "Values not listed in images.qualities in next.config (default [75]) fail with a 400 error"
 };
 // src/messages.ts
 var lang = "ko";
@@ -7301,6 +7301,7 @@ var RULE_IDS = [
 	"typo",
 	"version",
 	"version-behind",
+	"vulnerable-version",
 	...A11Y_RULE_IDS
 ];
 var VERSION = /^\d+(?:\.\d+){0,2}$/;
@@ -7751,7 +7752,7 @@ function nextFindings(text, kind, version, config = "") {
 }
 // src/tailwind.ts
 var RULES$2 = new Map(legacyRules.filter((r) => r.library === "tailwind").map((r) => [r.id, r]));
-var blank = (s) => s.replace(/[^\n]/g, " ");
+var blank$1 = (s) => s.replace(/[^\n]/g, " ");
 var HEAD = String.raw`(?<![\w\-./[])`;
 var TAIL = String.raw`(?![\w\-/.])`;
 var OPACITY = new RegExp(String.raw`${HEAD}(?:bg|text|border|divide|ring|placeholder)-opacity-(?:\d+${TAIL}|\[[^\]\s]+\])`, "g");
@@ -7787,7 +7788,7 @@ var applies = (css, offset = 0) => [...css.matchAll(/@apply\s+([^;}]+)/g)].map((
 	start: offset + m.index + m[0].length - m[1].length,
 	text: m[1]
 }));
-var withoutCssComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, blank);
+var withoutCssComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, blank$1);
 var all = (region, re, keep = () => true) => [...region.text.matchAll(re)].filter(keep).map((m) => ({
 	start: region.start + m.index,
 	end: region.start + m.index + m[0].length
@@ -7813,7 +7814,7 @@ function configKeys(text) {
 }
 function hiddenTags(text) {
 	return [...text.matchAll(/<[a-zA-Z][^<>]*>/g)].flatMap((tag) => {
-		const attr = /(?<=\s)hidden(?=[\s=/>])/.exec(tag[0].replace(/"[^"]*"|'[^']*'/g, blank));
+		const attr = /(?<=\s)hidden(?=[\s=/>])/.exec(tag[0].replace(/"[^"]*"|'[^']*'/g, blank$1));
 		if (!attr || /^hidden\s*=\s*(?:\{\s*false\s*\}|["']until-found)/.test(tag[0].slice(attr.index))) return [];
 		if (!classAttributes(tag[0]).some((r) => DISPLAY.test(r.text))) return [];
 		return [{
@@ -7864,10 +7865,10 @@ function tailwindFindings(text, kind, version, upgrading = false) {
 		add("tailwind-resolve-config", literals.flatMap((r) => all(r, /^tailwindcss\/resolveConfig(?:\.js)?$/g)));
 		for (const r of literals) add("tailwind-assembled-class", assembled(script, r));
 		if (kind.role === "config") add("tailwind-config-options", configKeys(text));
-		const html = kind.markup ? text.replace(/<!--[\s\S]*?-->|<%--[\s\S]*?--%>/g, blank) : mask(text, true);
+		const html = kind.markup ? text.replace(/<!--[\s\S]*?-->|<%--[\s\S]*?--%>/g, blank$1) : mask(text, true);
 		add("tailwind-hidden-display", hiddenTags(html));
 		if (kind.markup) {
-			const outside = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, blank);
+			const outside = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, blank$1);
 			const attributes = classAttributes(outside);
 			regions.push(...attributes);
 			for (const r of attributes) add("tailwind-assembled-class", assembled(outside, r));
@@ -7895,6 +7896,349 @@ function tailwindFindings(text, kind, version, upgrading = false) {
 		}));
 	}
 	return out.sort((a, b) => a.start - b.start);
+}
+var advisories_default = {
+	checkedAt: "2026-12-30",
+	items: [
+		{
+			"id": "GHSA-2m3v-v2m8-q956",
+			"cve": "CVE-2025-55184",
+			"library": "react",
+			"package": "react-server-dom-webpack",
+			"severity": "high",
+			"type": "dos",
+			"summary": "Denial of Service Vulnerability in React Server Components",
+			"ranges": [
+				["19.0.0", "19.0.2"],
+				["19.1.0", "19.1.3"],
+				["19.2.0", "19.2.2"]
+			]
+		},
+		{
+			"id": "GHSA-2pqj-h3vj-pqgw",
+			"cve": "CVE-2012-6708",
+			"library": "jquery",
+			"package": "jquery",
+			"severity": "moderate",
+			"type": "xss",
+			"summary": "Cross-Site Scripting in jquery",
+			"ranges": [["0.0.0", "1.9.0"]]
+		},
+		{
+			"id": "GHSA-479c-33wc-g2pg",
+			"cve": "CVE-2026-23869",
+			"library": "react",
+			"package": "react-server-dom-webpack",
+			"severity": "high",
+			"type": "dos",
+			"summary": "React Server Components have a Denial of Service Vulnerability",
+			"ranges": [
+				["19.0.0", "19.0.5"],
+				["19.1.0", "19.1.6"],
+				["19.2.0", "19.2.5"]
+			]
+		},
+		{
+			"id": "GHSA-579v-mp3v-rrw5",
+			"cve": "CVE-2011-4969",
+			"library": "jquery",
+			"package": "jquery",
+			"severity": "moderate",
+			"type": "xss",
+			"summary": "jQuery vulnerable to Cross-Site Scripting (XSS)",
+			"ranges": [["0.0.0", "1.6.3"]]
+		},
+		{
+			"id": "GHSA-6c3j-c64m-qhgq",
+			"cve": "CVE-2019-11358",
+			"library": "jquery",
+			"package": "jquery",
+			"severity": "moderate",
+			"type": "xss",
+			"summary": "XSS in jQuery as used in Drupal, Backdrop CMS, and other products",
+			"ranges": [["1.1.4", "3.4.0"]]
+		},
+		{
+			"id": "GHSA-6g8v-hpgw-h2v7",
+			"cve": "CVE-2020-28478",
+			"library": "gsap",
+			"package": "gsap",
+			"severity": "high",
+			"type": "prototype",
+			"summary": "Prototype pollution in gsap",
+			"ranges": [["0.0.0", "3.6.0"]]
+		},
+		{
+			"id": "GHSA-7gmr-mq3h-m5h9",
+			"cve": "CVE-2025-67779",
+			"library": "react",
+			"package": "react-server-dom-webpack",
+			"severity": "high",
+			"type": "dos",
+			"summary": "Denial of Service Vulnerability in React Server Components",
+			"ranges": [
+				["19.0.2", "19.0.3"],
+				["19.1.3", "19.1.4"],
+				["19.2.2", "19.2.3"]
+			]
+		},
+		{
+			"id": "GHSA-83fc-fqcc-2hmg",
+			"cve": "CVE-2026-23864",
+			"library": "react",
+			"package": "react-server-dom-webpack",
+			"severity": "high",
+			"type": "dos",
+			"summary": "React Server Components have multiple Denial of Service Vulnerabilities",
+			"ranges": [
+				["19.2.0", "19.2.4"],
+				["19.1.0", "19.1.5"],
+				["19.0.0", "19.0.4"]
+			]
+		},
+		{
+			"id": "GHSA-925w-6v3x-g4j4",
+			"cve": "CVE-2025-55183",
+			"library": "react",
+			"package": "react-server-dom-webpack",
+			"severity": "moderate",
+			"type": "exposure",
+			"summary": "Source Code Exposure Vulnerability in React Server Components",
+			"ranges": [
+				["19.0.0", "19.0.2"],
+				["19.1.0", "19.1.3"],
+				["19.2.0", "19.2.2"]
+			]
+		},
+		{
+			"id": "GHSA-fv66-9v8q-g76r",
+			"cve": "CVE-2025-55182",
+			"library": "react",
+			"package": "react-server-dom-webpack",
+			"severity": "critical",
+			"type": "rce",
+			"summary": "React Server Components are Vulnerable to RCE",
+			"ranges": [
+				["19.0.0", "19.0.1"],
+				["19.1.0", "19.1.2"],
+				["19.2.0", "19.2.1"]
+			]
+		},
+		{
+			"id": "GHSA-g53w-52xc-2j85",
+			"cve": "CVE-2013-7035",
+			"library": "react",
+			"package": "react",
+			"severity": "moderate",
+			"type": "xss",
+			"summary": "Cross-Site Scripting in react",
+			"ranges": [["0.4.0", "0.4.2"], ["0.5.0", "0.5.2"]]
+		},
+		{
+			"id": "GHSA-gxr4-xjj5-5px2",
+			"cve": "CVE-2020-11022",
+			"library": "jquery",
+			"package": "jquery",
+			"severity": "moderate",
+			"type": "xss",
+			"summary": "Potential XSS vulnerability in jQuery",
+			"ranges": [["1.12.0", "3.5.0"]]
+		},
+		{
+			"id": "GHSA-hg79-j56m-fxgv",
+			"library": "react",
+			"package": "react",
+			"severity": "high",
+			"type": "xss",
+			"summary": "Cross-Site Scripting in react",
+			"ranges": [["0.0.1", "0.14.0"]]
+		},
+		{
+			"id": "GHSA-hmx5-qpq5-p643",
+			"cve": "CVE-2026-27212",
+			"library": "swiper",
+			"package": "swiper",
+			"severity": "critical",
+			"type": "prototype",
+			"summary": "Prototype pollution in swiper",
+			"ranges": [["6.5.1", "12.1.2"]]
+		},
+		{
+			"id": "GHSA-jpcq-cgw6-v4j6",
+			"cve": "CVE-2020-11023",
+			"library": "jquery",
+			"package": "jquery",
+			"severity": "moderate",
+			"type": "xss",
+			"summary": "Potential XSS vulnerability in jQuery",
+			"ranges": [["1.0.3", "3.5.0"]]
+		},
+		{
+			"id": "GHSA-mvjj-gqq2-p4hw",
+			"cve": "CVE-2018-6341",
+			"library": "react",
+			"package": "react-dom",
+			"severity": "moderate",
+			"type": "xss",
+			"summary": "Cross-Site Scripting in react-dom",
+			"ranges": [
+				["16.0.0", "16.0.1"],
+				["16.1.0", "16.1.2"],
+				["16.2.0", "16.2.1"],
+				["16.3.0", "16.3.3"],
+				["16.4.0", "16.4.2"]
+			]
+		},
+		{
+			"id": "GHSA-p3hc-fv2j-rp68",
+			"cve": "CVE-2021-23370",
+			"library": "swiper",
+			"package": "swiper",
+			"severity": "critical",
+			"type": "prototype",
+			"summary": "Prototype Pollution in swiper",
+			"ranges": [["0.0.0", "6.5.1"]]
+		},
+		{
+			"id": "GHSA-q4m3-2j7h-f7xw",
+			"cve": "CVE-2020-7656",
+			"library": "jquery",
+			"package": "jquery",
+			"severity": "moderate",
+			"type": "xss",
+			"summary": "Cross-Site Scripting in jquery",
+			"ranges": [["1.2.1", "1.9.0"]]
+		},
+		{
+			"id": "GHSA-rmxg-73gg-4p98",
+			"cve": "CVE-2015-9251",
+			"library": "jquery",
+			"package": "jquery",
+			"severity": "moderate",
+			"type": "xss",
+			"summary": "Cross-Site Scripting (XSS) in jquery",
+			"ranges": [["0.0.0", "1.12.2"], ["1.12.3", "3.0.0"]]
+		},
+		{
+			"id": "GHSA-rv78-f8rc-xrxh",
+			"cve": "CVE-2026-23870",
+			"library": "react",
+			"package": "react-server-dom-webpack",
+			"severity": "high",
+			"type": "dos",
+			"summary": "Facebook React has a Denial of Service Vulnerability in React Server Components",
+			"ranges": [
+				["19.0.0", "19.0.6"],
+				["19.1.0", "19.1.7"],
+				["19.2.0", "19.2.6"]
+			]
+		},
+		{
+			"id": "GHSA-wx67-qw84-cm4g",
+			"cve": "CVE-2026-44907",
+			"library": "react",
+			"package": "react-server-dom-webpack",
+			"severity": "high",
+			"type": "dos",
+			"summary": "react-server-dom: Denial of Service in Server Functions",
+			"ranges": [
+				["19.0.0", "19.0.8"],
+				["19.1.0", "19.1.9"],
+				["19.2.0", "19.2.8"]
+			]
+		},
+		{
+			"id": "GHSA-xqc2-xf4c-x3h3",
+			"cve": "CVE-2026-126187",
+			"library": "react",
+			"package": "react-server-dom-webpack",
+			"severity": "critical",
+			"type": "rce",
+			"summary": "React: Unauthenticated Remote Code Execution in React Server Components",
+			"ranges": [
+				["19.0.0", "19.0.9"],
+				["19.1.0", "19.1.10"],
+				["19.2.0", "19.2.9"],
+				["19.3.0", "19.3.1"]
+			]
+		}
+	]
+};
+// ../src/lib/advisories.ts
+var ADVISORIES = advisories_default.items;
+advisories_default.checkedAt;
+var SEVERITY = [
+	"critical",
+	"high",
+	"moderate",
+	"low"
+];
+var bySeverity = (a, b) => SEVERITY.indexOf(a.severity) - SEVERITY.indexOf(b.severity);
+var affects = (a, version) => a.ranges.find(([from, fixed]) => compareVersions(version, from) >= 0 && (fixed === null || compareVersions(version, fixed) < 0));
+/** safe: 취약점이 하나도 없는 가장 가까운 다음 버전 */
+function vulnerabilitiesOf(library, version) {
+	const all = ADVISORIES.filter((a) => a.library === library);
+	const advisories = all.filter((a) => affects(a, version)).sort(bySeverity);
+	if (!advisories.length) return void 0;
+	let safe = version;
+	for (;;) {
+		const range = all.map((a) => affects(a, safe)).find((r) => r !== void 0);
+		if (!range) return {
+			advisories,
+			safe
+		};
+		if (range[1] === null) return { advisories };
+		safe = range[1];
+	}
+}
+// src/vulnerable.ts
+var VULNERABLE = "vulnerable-version";
+var TYPE_NAME = (a) => ({
+	rce: tr("원격 코드 실행", "remote code execution"),
+	dos: tr("서비스 거부", "denial of service"),
+	prototype: tr("프로토타입 오염", "prototype pollution"),
+	xss: "XSS",
+	exposure: tr("소스 코드 노출", "source code exposure")
+})[a.type] ?? a.summary;
+var blank = (s) => s.replace(/[^\n]/g, " ");
+var withoutMarkupComments = (text) => text.replace(/<!--[\s\S]*?-->|<%--[\s\S]*?--%>/g, blank);
+var withoutCodeComments = (text) => text.replace(/\/\*[\s\S]*?\*\/|^[ \t]*\/\/.*$/gm, blank);
+function cdnImportsAt(script) {
+	return [...withoutCodeComments(script).matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*|"[^"\n]+"\s*:\s*)(["'])(https?:\/\/[^"'\n]+)\1/dg)].map((m) => {
+		const [start, end] = m.indices[2];
+		return {
+			src: m[2],
+			start,
+			end
+		};
+	});
+}
+/** CDN의 swiper@12.1은 12.1의 마지막 패치 */
+var servedVersion = (src, version) => /@v?\d+\.\d+(?![\d.])/.test(src) && version.split(".").length === 2 ? `${version}.999` : version;
+function vulnerableFindings(text, script, markup, resolveSrc = versionFromName) {
+	return [...markup ? scriptSrcsAt(withoutMarkupComments(text)).map((s) => ({
+		...s,
+		found: resolveSrc(s.src)
+	})) : [], ...cdnImportsAt(markup ? withoutMarkupComments(script) : script).map((s) => ({
+		...s,
+		found: versionFromName(s.src)
+	}))].flatMap(({ src, start, end, found }) => {
+		const hit = found && vulnerabilitiesOf(found.lib, servedVersion(src, found.version));
+		if (!hit) return [];
+		const [worst] = hit.advisories;
+		const n = hit.advisories.length;
+		const lib = `${LIB_LABEL[found.lib]} ${shownVersion(found.version)}`;
+		const kinds = [...new Set(hit.advisories.map(TYPE_NAME))].join(", ");
+		const update = hit.safe ? tr(`. ${hit.safe} 이상으로 업데이트`, `. Update to ${hit.safe} or later`) : tr(". 아직 수정된 버전 없음", ". No fixed version yet");
+		return [{
+			start,
+			end,
+			severity: worst.severity === "critical" || worst.severity === "high" ? "warning" : "info",
+			code: VULNERABLE,
+			message: tr(`${lib}에 알려진 보안 취약점 ${n}건 (${kinds})${update}`, `${lib} has ${n} known ${n === 1 ? "vulnerability" : "vulnerabilities"} (${kinds})${update}`),
+			docsUrl: `https://github.com/advisories/${worst.id}`
+		}];
+	});
 }
 // src/check.ts
 var EXT = {
@@ -7996,7 +8340,7 @@ var DATA_BASELINE = (() => {
 })();
 function behindFindings(text, resolveSrc, config, ownBaselineOnly = false) {
 	const out = [];
-	for (const { src, start, end } of scriptSrcsAt(text)) {
+	for (const { src, start, end } of scriptSrcsAt(withoutMarkupComments(text))) {
 		const found = resolveSrc(src);
 		if (!found) continue;
 		const own = config?.baseline[found.lib];
@@ -8048,7 +8392,11 @@ function analyze(text, kind, project = {}, opts = {}) {
 	}));
 	const findings = kind.ts && opts.upgrading === void 0 ? checked.filter((f) => !shownByTypes(f, project.typed)) : checked;
 	if (kind.lang === "js" || kind.lang === "jsx") findings.push(...a11yFindings(text, script, opts.included));
-	if (kind.markup && opts.resolveSrc) findings.push(...behindFindings(text, opts.resolveSrc, opts.config, opts.ownBaselineOnly));
+	if (kind.lang !== "css" && kind.lang !== "scss" && opts.upgrading === void 0) findings.push(...vulnerableFindings(text, script, !!kind.markup, opts.resolveSrc));
+	if (kind.markup && opts.resolveSrc) {
+		const vulnerable = new Set(findings.filter((f) => f.code === VULNERABLE).map((f) => f.start));
+		findings.push(...behindFindings(text, opts.resolveSrc, opts.config, opts.ownBaselineOnly).filter((f) => !f.quiet || !vulnerable.has(f.start)));
+	}
 	return withoutDisabled(text, applyRules(findings, opts.config?.rules ?? {}));
 }
 function checkText(file, raw, project = {}, opts = {}) {
