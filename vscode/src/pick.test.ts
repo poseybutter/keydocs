@@ -68,7 +68,7 @@ describe("keyLabel · plainText", () => {
 describe("에디터 · 파일 종류", () => {
   it("파일 종류에 맞는 라이브러리가 위로 와요", () => {
     expect(findPicks("자동", "win", { languageId: "typescriptreact" })[0].id).toBe("swiper-autoplay");
-    expect(findPicks("상태", "win", { languageId: "typescriptreact" })[0].id).toBe("react-use-reducer");
+    expect(findPicks("상태", "win", { languageId: "typescriptreact" })[0].id).toBe("react-use-state");
     const scss = findPicks("색", "win", { languageId: "scss" }).slice(0, 3);
     expect(scss.every((p) => p.id.startsWith("scss-"))).toBe(true);
   });

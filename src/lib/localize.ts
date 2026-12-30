@@ -14,7 +14,7 @@ function localizeOverrides(overrides: ShortcutItem["overrides"], en: EnText): Sh
 export function localizeItem<T extends Item>(item: T, lang: Lang): T {
   const en = lang === "en" ? EN_ITEMS[item.id] : undefined;
   if (!en) return item;
-  const base = { ...item, title: en.title, note: en.note, tip: en.tip, keywords: [...item.keywords, item.title] };
+  const base = { ...item, title: en.title, note: en.note, keywords: [...item.keywords, item.title] };
   if (item.kind === "shortcut") return { ...base, overrides: localizeOverrides(item.overrides, en) };
   const group = item.group && (EN_GROUPS[item.group] ?? item.group);
   if (item.kind === "snippet") return { ...base, group, code: en.code ?? item.code, preview: en.preview ?? item.preview };

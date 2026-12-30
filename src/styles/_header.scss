@@ -27,6 +27,10 @@
   }
 }
 
+.header__nav {
+  display: flex;
+}
+
 .header__link {
   display: inline-flex;
   align-items: center;

@@ -30,7 +30,7 @@ const nameOf = (id: CategoryId) => {
 const insertable = (i: Resolved) => i.kind === "snippet" || (i.kind === "option" && !i.name.includes(" · "));
 
 function hasDetail(i: Resolved): boolean {
-  if (i.note || i.tip) return true;
+  if (i.note) return true;
   if (i.kind === "snippet") return true;
   if (i.kind === "option") return !!(i.docsUrl || i.default !== undefined || i.since || (i.type && i.type !== "method"));
   return !!(i.resolvedNote ?? i.note);
@@ -427,11 +427,6 @@ function SbRow(props: {
           {(i.kind === "shortcut" ? (i.resolvedNote ?? i.note) : i.note) && (
             <p className="sb-note">
               <RichText text={(i.kind === "shortcut" ? (i.resolvedNote ?? i.note) : i.note)!} />
-            </p>
-          )}
-          {i.tip && (
-            <p className="sb-note sb-note--tip">
-              <span className="sb-note__label">{t().tip}</span> <RichText text={i.tip} />
             </p>
           )}
           {"docsUrl" in i && i.docsUrl && (

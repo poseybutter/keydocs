@@ -42,7 +42,21 @@ const type = (text: string) => {
 
 describe("App 흐름", () => {
   it("헤더에서 도움말 페이지로", () => {
-    expect(document.querySelector(".header__link")?.getAttribute("href")).toBe("ko/help/");
+    expect(document.querySelector("a.header__link")?.getAttribute("href")).toBe("ko/help/");
+  });
+
+  it("언어 버튼으로 바꾸면 화면, 항목 설명, 도움말 주소가 함께 바뀌고 저장", () => {
+    const button = () => q("button.header__link");
+    type("spaceBetween");
+    expect(q(".row")?.textContent).toContain("슬라이드 사이 간격");
+    click(button());
+    expect(q(".row")?.textContent).toContain("Space between slides");
+    expect(button()?.textContent).toBe("한국어");
+    expect(document.documentElement.lang).toBe("en");
+    expect(q("a.header__link")?.getAttribute("href")).toBe("help/");
+    expect(localStorage.getItem("keydocs:lang")).toBe('"en"');
+    click(button());
+    expect(q(".row")?.textContent).toContain("슬라이드 사이 간격");
   });
 
   it("첫 화면은 전부 늘어놓지 않고 카테고리 카드를 보여줘요", () => {
@@ -60,13 +74,13 @@ describe("App 흐름", () => {
   it("태블릿 이하 메뉴: 현재 위치 버튼을 누르면 시트가 열리고, 고르면 이동하고 닫혀요", () => {
     click(all(".card").find((c) => c.textContent?.includes("Swiper")));
     const btn = q(".cat-menu")!;
-    expect(btn.textContent).toContain("옵션 · 문법");
+    expect(btn.textContent).toContain("옵션, 문법");
     expect(btn.textContent).toContain("Swiper");
     click(btn);
     const sheet = q(".sheet") as HTMLDialogElement;
     expect(sheet.hasAttribute("open")).toBe(true);
     expect(btn.getAttribute("aria-expanded")).toBe("true");
-    expect(all(".sheet__group-title").map((e) => e.textContent)).toEqual(["단축키", "옵션 · 문법", "스니펫"]);
+    expect(all(".sheet__group-title").map((e) => e.textContent)).toEqual(["단축키", "옵션, 문법", "스니펫"]);
     expect(all('.sheet__item[aria-pressed="true"]').map((e) => e.textContent)).toEqual(["Swiper"]);
     click(all(".sheet__item").find((e) => e.textContent === "Excel"));
     expect(q(".hero__title")?.textContent).toBe("Excel");
@@ -90,7 +104,7 @@ describe("App 흐름", () => {
     click(head);
     expect(head.getAttribute("aria-expanded")).toBe("true");
     expect(body.hidden).toBe(false);
-    expect(body.querySelector(".tip")?.textContent).toContain("팝업존");
+    expect(body.textContent).toContain("함께 사용 불가");
     expect(body.querySelector("[aria-pressed]")).toBeNull();
     const star = row.querySelector(".row__fav") as HTMLButtonElement;
     expect(star.getAttribute("aria-pressed")).toBe("false");
@@ -116,7 +130,7 @@ describe("App 흐름", () => {
     const old = all(".row").find((r) => r.textContent?.includes("math.div()"))!;
     expect(old.querySelector(".badge--since")).toBeNull();
     click(old.querySelector(".row__toggle"));
-    expect(old.querySelector(".spec")?.textContent).toContain("있는 버전v1.33.0 ~ 최신");
+    expect(old.querySelector(".spec")?.textContent).toContain("지원 버전v1.33.0 ~ 최신");
   });
 
   it("내 버전을 고르면 그 버전에 없는 옵션은 옅게, 중간 버전부터면 배지만", () => {
@@ -130,11 +144,11 @@ describe("App 흐름", () => {
       select.dispatchEvent(new Event("change", { bubbles: true }));
     });
     expect(row("rewind").classList).toContain("is-missing");
-    expect(row("rewind").querySelector(".blind")?.textContent).toContain("이 버전에 없음");
+    expect(row("rewind").querySelector(".blind")?.textContent).toContain("v7.4.0부터 지원");
     expect(row("slidesPerView").classList).not.toContain("is-missing");
     expect(row("autoplay.pauseOnMouseEnter").classList).not.toContain("is-missing");
     expect(row("autoplay.pauseOnMouseEnter").querySelector(".badge--since")).not.toBeNull();
-    expect(q(".vdiff__title")?.textContent).toBe("v6 → v14 바뀐 것 8개");
+    expect(q(".vdiff__title")?.textContent).toBe("v6 → v14 변경 사항 8개");
     const changes = all(".vdiff__item").map((a) => a.textContent);
     expect(changes[0]).toContain("v7.0");
     const joined = changes.join(" | ");
@@ -142,7 +156,7 @@ describe("App 흐름", () => {
     expect(joined).toContain('class="swiper-container"');
     expect(joined).toContain("loopedSlides");
     expect(all(".vdiff__item").every((a) => a.getAttribute("target") === "_blank")).toBe(true);
-    expect(q(".vdiff__hint")?.textContent).toMatch(/새로 생긴 옵션 \d+개/);
+    expect(q(".vdiff__hint")?.textContent).toMatch(/이 버전에 없는 옵션 \d+개/);
     expect(JSON.parse(localStorage.getItem("keydocs:libVersion")!)).toEqual({ swiper: "6" });
   });
 
@@ -157,7 +171,7 @@ describe("App 흐름", () => {
   it("지금 카테고리에 없으면 전체로 넘어가는 버튼을 보여줘요", () => {
     click(all(".card").find((c) => c.textContent?.includes("Swiper")));
     type("@use");
-    expect(q(".empty__title")?.textContent).toContain("Swiper에는 없음");
+    expect(q(".empty__title")?.textContent).toContain("Swiper 검색 결과 없음");
     click(q(".chip--primary"));
     expect(all(".row").length).toBeGreaterThan(0);
   });
@@ -206,7 +220,7 @@ describe("다국어 화면 문구", () => {
     setLang("en");
     root = createRoot(host);
     mount();
-    expect(q(".hero__title")?.textContent).toBe("Shortcut & Code Search");
+    expect(q(".hero__title")?.textContent).toBe("Shortcut and Code Search");
     expect(all(".card__label").map((e) => e.textContent)).toContain("Editor");
     click(all(".home .chip").find((c) => c.textContent === "autoplay"));
     expect(all(".row").length).toBeGreaterThan(0);

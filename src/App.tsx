@@ -8,7 +8,7 @@ import { searchItems, suggest } from "./lib/search";
 import { OS_LABEL, OS_ORDER, matchesCombo } from "./lib/keys";
 import { detectOs, isExtension, load, save } from "./lib/storage";
 import { currentSection } from "./lib/scroll";
-import { getLang, catDesc, catLabel, t } from "./lib/i18n";
+import { changeLang, getLang, catDesc, catLabel, t } from "./lib/i18n";
 import { UNRELEASED_MAJORS, versionChoices, versionLabel, type VersionChoice } from "./lib/version";
 import { optionAvailability } from "./lib/versionDiff";
 import { Header } from "./components/Header";
@@ -69,6 +69,7 @@ const blockId = (cat: CategoryId, i: number) => `sg-${cat}-${i}`;
 
 export default function App() {
   const [os] = useState<Os>(detectOs);
+  const [lang, setLangState] = useState(getLang);
   const [tool, setTool] = useState<Tool>(() => load("keydocs:tool", "vscode"));
   const [keymap, setKeymap] = useState<Keymap>(() => load("keydocs:keymap", "vscode"));
   const [scope, setScope] = useState<Scope>(() => scopeFromHash() ?? load("keydocs:scope", "all"));
@@ -145,8 +146,8 @@ export default function App() {
     setFavs((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]));
 
   const resolved = useMemo(
-    () => allItems.map((i) => resolveForTool(localizeItem(i, getLang()), targetOf(tool, keymap))).filter((i): i is Resolved => i !== null),
-    [tool, keymap]
+    () => allItems.map((i) => resolveForTool(localizeItem(i, lang), targetOf(tool, keymap))).filter((i): i is Resolved => i !== null),
+    [tool, keymap, lang]
   );
 
   const inScope = useCallback(
@@ -280,7 +281,13 @@ export default function App() {
   return (
     <>
       <a className="skip" href="#results">{s.skip}</a>
-      <Header onHome={goHome} />
+      <Header
+        onHome={goHome}
+        onLang={(l) => {
+          changeLang(l);
+          setLangState(l);
+        }}
+      />
 
       <div className="layout">
         <Lnb

@@ -48,7 +48,7 @@ const IJ: Record<string, { keys: ShortcutItem["keys"]; note?: string }> = {
   "tab-switch": { keys: keys("ctrl+Tab"), note: "Switcher. Mac도 Control" },
 };
 
-type Opt = Partial<Pick<ShortcutItem, "note" | "tip" | "tools" | "overrides">>;
+type Opt = Partial<Pick<ShortcutItem, "note" | "tools" | "overrides">>;
 const s = (id: string, title: string, k: ShortcutItem["keys"], keywords: string[], opt: Opt = {}): ShortcutItem => {
   const ij = IJ[id];
   return {
@@ -72,7 +72,7 @@ export const editor: ShortcutItem[] = [
   s("quick-open", "파일 빠르게 열기", keys("mod+P"), ["quick open", "파일 찾기", "go to file"]),
   s("find-all", "전체 파일에서 검색", keys("mod+shift+F"), ["find in files", "전역 검색", "global search"]),
   s("move-line", "줄 위/아래로 이동", keys("alt+↓"), ["move line", "줄 옮기기", "라인 이동"], {
-    note: "↑ 로 바꾸면 위로 이동",
+    note: "↑로 바꾸면 위로 이동",
   }),
   s("dup-line", "줄 복제", keys("shift+alt+↓"), ["duplicate", "copy line", "줄 복사", "라인 복사"]),
   s("del-line", "줄 삭제", keys("mod+shift+K"), ["delete line", "라인 삭제"]),
@@ -93,29 +93,22 @@ export const editor: ShortcutItem[] = [
   s("close-tab", "탭 닫기", keys("mod+W"), ["close", "탭 닫기"]),
   s("reopen-tab", "닫은 탭 다시 열기", keys("mod+shift+T"), ["reopen", "되살리기"]),
   s("word-wrap", "자동 줄바꿈 토글", keys("alt+Z"), ["word wrap", "줄바꿈", "긴 줄"]),
-  s("expand-sel", "선택 영역 넓히기", keys("ctrl+shift+meta+→", "shift+alt+→"), ["expand selection", "태그 선택", "smart select"], {
-    note: "태그 안쪽 → 태그 전체 → 부모 순으로 넓어짐",
-  }),
+  s("expand-sel", "선택 영역 넓히기", keys("ctrl+shift+meta+→", "shift+alt+→"), ["expand selection", "태그 선택", "smart select"]),
 
 
   s("new-line-below", "아래에 새 줄 (커서 위치 상관없이)", keys("mod+Enter"), ["insert line below", "새 줄", "줄 추가"], {
     note: "[[mod+shift+Enter]]는 위에 새 줄",
   }),
-  s("indent", "들여쓰기 · 내어쓰기", keys("mod+]"), ["indent", "outdent", "들여쓰기", "탭"], { note: "[[mod+[]]는 내어쓰기" }),
+  s("indent", "들여쓰기, 내어쓰기", keys("mod+]"), ["indent", "outdent", "들여쓰기", "탭"], { note: "[[mod+[]]는 내어쓰기" }),
   s("bracket", "짝 괄호로 이동", keys("mod+shift+\\"), ["bracket", "괄호", "짝", "matching"]),
-  s("fold", "코드 접기", keys("mod+alt+[", "ctrl+shift+["), ["fold", "접기", "collapse"], { note: "] 로 바꾸면 펼치기" }),
+  s("fold", "코드 접기", keys("mod+alt+[", "ctrl+shift+["), ["fold", "접기", "collapse"], { note: "]로 바꾸면 펼치기" }),
   s("select-line", "줄 선택", keys("mod+L"), ["select line", "줄 선택", "한 줄"], {
     tools: ["vscode", "intellij"],
     note: "누를 때마다 다음 줄까지 늘어남",
   }),
-  s("cursor-undo", "커서 위치 되돌리기", keys("mod+U"), ["cursor undo", "멀티 커서 취소", "되돌리기"], {
-    note: "[[mod+D]]로 너무 많이 골랐을 때 마지막 것만 빼기",
-  }),
+  s("cursor-undo", "커서 위치 되돌리기", keys("mod+U"), ["cursor undo", "멀티 커서 취소", "되돌리기"]),
   s("alt-click", "원하는 곳에 커서 추가", keys("alt"), ["alt click", "멀티 커서", "여러 곳 수정"], { note: "누른 채로 클릭" }),
-  s("box-select", "세로로 박스 선택", keys("shift+alt"), ["column selection", "박스 선택", "세로 선택", "블록 선택"], {
-    note: "누른 채로 드래그",
-    tip: "여러 줄 앞에 같은 클래스나 따옴표를 한 번에 붙일 때 유용",
-  }),
+  s("box-select", "세로로 박스 선택", keys("shift+alt"), ["column selection", "박스 선택", "세로 선택", "블록 선택"], { note: "누른 채로 드래그" }),
   s("del-word", "단어 단위로 지우기", keys("alt+Backspace", "ctrl+Backspace"), ["delete word", "단어 삭제"]),
   s("suggest", "자동완성 목록 열기", keys("ctrl+Space"), ["trigger suggest", "자동완성", "intellisense"], { note: "Mac도 Control" }),
   s("param-hint", "매개변수 힌트 보기", keys("mod+shift+Space"), ["parameter hints", "인자", "파라미터"]),
@@ -128,9 +121,9 @@ export const editor: ShortcutItem[] = [
   s("references", "이 함수를 쓰는 곳 찾기", keys("shift+F12"), ["find references", "참조", "사용처", "usages"]),
   s("peek", "정의 미리보기 (이동 안 하고)", keys("alt+F12"), ["peek definition", "엿보기", "미리보기"]),
   s("nav-back", "이전 위치로 돌아가기", keys("ctrl+-", "alt+←"), ["go back", "뒤로", "이전 위치"], {
-    note: "정의로 이동([[F12]])했다가 원래 자리로 돌아올 때. 앞으로는 [[ctrl+shift+-|alt+→]]",
+    note: "앞으로는 [[ctrl+shift+-|alt+→]]",
   }),
-  s("next-error", "다음 오류·경고로", keys("F8"), ["next problem", "다음 에러", "오류"]),
+  s("next-error", "다음 오류, 경고로", keys("F8"), ["next problem", "다음 에러", "오류"]),
   s("problems", "문제(Problems) 패널", keys("mod+shift+M"), ["problems", "오류 목록", "에러 목록"]),
 
   s("panel", "아래 패널 열기/닫기", keys("mod+J"), ["panel", "패널", "터미널 영역"]),
@@ -140,21 +133,18 @@ export const editor: ShortcutItem[] = [
   s("extensions", "확장 프로그램 패널", keys("mod+shift+X"), ["extensions", "확장", "플러그인"]),
   s("settings", "설정 열기", keys("mod+,"), ["settings", "설정", "preferences"]),
   s("md-preview", "마크다운 미리보기", keys("mod+shift+V"), ["markdown preview", "md", "미리보기", "readme"]),
-  s("tab-switch", "최근 탭 오가기", keys("ctrl+Tab"), ["switch tab", "탭 이동", "최근 파일"], { note: "Mac도 Control. 누른 채로 [[Tab]]을 여러 번" }),
-  s("group-focus", "분할한 에디터로 포커스", keys("mod+1"), ["editor group", "분할 이동", "왼쪽 화면"], { note: "2, 3으로 바꾸면 두 번째·세 번째" }),
+  s("tab-switch", "최근 탭 오가기", keys("ctrl+Tab"), ["switch tab", "탭 이동", "최근 파일"], { note: "Mac도 Control" }),
+  s("group-focus", "분할한 에디터로 포커스", keys("mod+1"), ["editor group", "분할 이동", "왼쪽 화면"], { note: "숫자를 바꾸면 두 번째, 세 번째" }),
   s("zoom", "화면 확대", keys("mod+="), ["zoom in", "확대", "글자 크게"], { note: "[[mod+-]]는 축소" }),
 
-  s("cursor-inline", "AI 인라인 편집", keys("mod+K"), ["cursor", "ai", "inline edit", "코드 수정 요청"], {
-    tools: ["cursor"],
-    note: "VS Code에선 [[mod+K]]가 연속 단축키 시작 키라 동작이 다름",
-  }),
+  s("cursor-inline", "AI 인라인 편집", keys("mod+K"), ["cursor", "ai", "inline edit", "코드 수정 요청"], { tools: ["cursor"] }),
   s("cursor-chat", "AI 채팅 열기", keys("mod+L"), ["cursor", "ai", "chat", "질문"], { tools: ["cursor"] }),
   s("cursor-agent", "에이전트 열기", keys("mod+I"), ["cursor", "ai", "agent", "composer"], { tools: ["cursor"] }),
   s("cursor-tab", "AI 자동완성 수락", keys("Tab"), ["cursor", "tab", "자동완성", "suggestion"], { tools: ["cursor"] }),
 
   s("cursor-terminal", "터미널에서 AI로 명령어 만들기", keys("mod+K"), ["cursor", "ai", "terminal", "명령어 생성"], {
     tools: ["cursor"],
-    note: "터미널에 포커스가 있을 때 누르기",
+    note: "터미널에 포커스가 있을 때",
   }),
 
   s("ij-everywhere", "어디서나 검색", keys("shift+shift"), ["search everywhere", "전체 검색", "쉬프트 두번"], {
@@ -180,11 +170,7 @@ export const editor: ShortcutItem[] = [
     tools: IJ_BOTH,
     overrides: vsk(keys("alt+shift+O")),
   }),
-  s("ij-intention", "빠른 수정·제안 (Show Intention)", keys("alt+Enter"), ["intention", "quick fix", "import 추가", "알트 엔터"], {
-    tools: IJ_BOTH,
-    overrides: vsk(keys("mod+."), "Mac은 [[mac:alt+Enter]]도 가능"),
-    tip: "빨간 줄이 보이면 일단 이것부터 누르기. import 추가, 타입 변환 같은 걸 대부분 제안해 줌",
-  }),
+  s("ij-intention", "빠른 수정, 제안 (Show Intention)", keys("alt+Enter"), ["intention", "quick fix", "import 추가", "알트 엔터"], { tools: IJ_BOTH, overrides: vsk(keys("mod+."), "Mac은 [[mac:alt+Enter]]도 가능") }),
   s("ij-recent-loc", "최근 수정한 위치", keys("mod+shift+E", "ctrl+shift+E"), ["recent locations", "최근 위치", "방금 고친 곳"], {
     tools: IJ_BOTH,
     overrides: NO_KEY,
@@ -192,7 +178,7 @@ export const editor: ShortcutItem[] = [
   s("ij-class", "클래스로 이동", keys("mod+O", "ctrl+N"), ["go to class", "클래스 찾기"], { tools: IJ_BOTH, overrides: NO_KEY }),
   s("ij-extract-var", "변수로 추출", keys("mod+alt+V", "ctrl+alt+V"), ["extract variable", "변수 추출", "리팩토링"], { tools: IJ_BOTH }),
   s("ij-extract-method", "메서드로 추출", keys("mod+alt+M", "ctrl+alt+M"), ["extract method", "함수 추출", "리팩토링"], { tools: IJ_BOTH }),
-  s("ij-surround", "감싸기 (if · try 등)", keys("mod+alt+T", "ctrl+alt+T"), ["surround with", "감싸기", "try catch"], {
+  s("ij-surround", "감싸기 (if, try 등)", keys("mod+alt+T", "ctrl+alt+T"), ["surround with", "감싸기", "try catch"], {
     tools: IJ_BOTH,
     overrides: vsk(keys("mod+alt+T", "ctrl+alt+T"), "Mac VS Code 키맵은 [[mac:meta+alt+T]]가 '다른 탭 모두 닫기'와 겹침. 안 되면 Find Action에서 Surround With"),
   }),

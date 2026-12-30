@@ -24,7 +24,7 @@ export const emmet: SnippetItem[] = [
 <body>
 
 </body>
-</html>`, ["boilerplate", "doctype", "html5", "기본 틀"], "lang은 ko로 바꾸기"),
+</html>`, ["boilerplate", "doctype", "html5", "기본 틀"]),
   e("wrap", "래퍼 + 이너", ".wrap>.inner", `<div class="wrap">
   <div class="inner"></div>
 </div>`, ["div", "class", "자식", "중첩"]),
@@ -44,7 +44,7 @@ export const emmet: SnippetItem[] = [
 <main></main>
 <footer></footer>`, ["그룹", "괄호", "layout", "레이아웃"]),
   e("text", "텍스트 넣기", 'a[href="#"]{더보기}', `<a href="#">더보기</a>`, ["텍스트", "중괄호", "내용"]),
-  e("table", "표 (caption 포함)", "table>caption+thead>tr>th*3^^tbody>tr*2>td*3", `<table>
+  e("table", "표", "table>caption+thead>tr>th*3^^tbody>tr*2>td*3", `<table>
   <caption></caption>
   <thead>
     <tr>
@@ -61,10 +61,10 @@ export const emmet: SnippetItem[] = [
       <td></td><td></td><td></td>
     </tr>
   </tbody>
-</table>`, ["table", "표", "테이블", "climb", "^"], "^는 한 단계 위로 올라감. caption은 웹 접근성 필수"),
+</table>`, ["table", "표", "테이블", "climb", "^"], "^는 한 단계 위로 이동"),
   e("img", "이미지", "img", `<img src="" alt="">`, ["image", "이미지", "alt"]),
   e("input", "텍스트 입력", "input:t", `<input type="text" name="" id="">`, ["input", "form", "폼"]),
-  e("lorem", "더미 텍스트", "lorem10", `Lorem ipsum dolor sit amet consectetur adipisicing elit. ...`, ["lorem", "더미", "placeholder"], "숫자가 단어 개수"),
+  e("lorem", "더미 텍스트", "lorem10", `Lorem ipsum dolor sit amet consectetur adipisicing elit. ...`, ["lorem", "더미", "placeholder"], "숫자는 단어 개수"),
   e("css-margin", "CSS: margin 두 값", "m10-20", `margin: 10px 20px;`, ["css", "margin", "여백"], undefined, "emmet"),
   e("css-width", "CSS: width 100%", "w100p", `width: 100%;`, ["css", "width", "퍼센트"]),
   e("css-flex", "CSS: display flex", "d:f", `display: flex;`, ["css", "flex", "플렉스"]),

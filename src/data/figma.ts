@@ -1,7 +1,7 @@
 import type { ShortcutItem } from "../types/item";
 import { keys } from "../lib/keys";
 
-const s = (id: string, title: string, k: ShortcutItem["keys"], keywords: string[], note?: string, tip?: string): ShortcutItem => ({
+const s = (id: string, title: string, k: ShortcutItem["keys"], keywords: string[], note?: string): ShortcutItem => ({
   kind: "shortcut",
   verified: true,
   category: "figma",
@@ -10,7 +10,6 @@ const s = (id: string, title: string, k: ShortcutItem["keys"], keywords: string[
   keys: k,
   keywords,
   note,
-  tip,
 });
 
 export const figma: ShortcutItem[] = [
@@ -49,7 +48,7 @@ export const figma: ShortcutItem[] = [
   s("eyedropper", "스포이드 (색 뽑기)", keys("I"), ["eyedropper", "색 추출", "color picker"]),
   s("image", "이미지 넣기", keys("mod+shift+K"), ["place image", "이미지 삽입", "사진"]),
 
-  s("deep-select", "그룹 안쪽 요소 바로 선택", keys("mod"), ["deep select", "안쪽 선택", "그룹 무시"], "누른 채로 클릭", "시안에서 텍스트 하나만 재고 싶을 때 그룹을 여러 번 더블클릭할 필요 없음"),
+  s("deep-select", "그룹 안쪽 요소 바로 선택", keys("mod"), ["deep select", "안쪽 선택", "그룹 무시"], "누른 채로 클릭"),
   s("select-child", "자식 레이어 선택", keys("Enter"), ["select children", "하위 선택", "안으로"]),
   s("select-parent", "부모 레이어 선택", keys("shift+Enter"), ["select parent", "상위 선택", "밖으로"]),
   s("next-layer", "다음 레이어 선택", keys("Tab"), ["next layer", "형제 선택"], "[[shift+Tab]]은 이전 레이어"),
@@ -75,8 +74,8 @@ export const figma: ShortcutItem[] = [
   s("assets-panel", "에셋 패널 보기", keys("alt+2"), ["assets", "컴포넌트 목록", "라이브러리"]),
   s("hide-ui", "UI 숨기기 (캔버스만 보기)", keys("mod+\\"), ["hide ui", "패널 숨기기", "전체 화면"]),
   s("rulers", "눈금자 보기", keys("shift+R"), ["rulers", "룰러", "자"]),
-  s("outline", "아웃라인 모드", keys("mod+Y"), ["outline", "윤곽선", "와이어프레임"], undefined, "겹친 요소나 투명한 레이어 위치를 볼 때 유용"),
-  s("find", "찾기 (레이어·텍스트)", keys("mod+F"), ["find", "검색", "텍스트 찾기"]),
+  s("outline", "아웃라인 모드", keys("mod+Y"), ["outline", "윤곽선", "와이어프레임"]),
+  s("find", "찾기 (레이어, 텍스트)", keys("mod+F"), ["find", "검색", "텍스트 찾기"]),
   s("next-frame", "다음 프레임으로", keys("N"), ["next frame", "다음 화면"], "[[shift+N]]은 이전 프레임"),
   s("present", "프로토타입 보기", keys("mod+alt+Enter"), ["present", "prototype", "프레젠테이션", "재생"]),
 ];

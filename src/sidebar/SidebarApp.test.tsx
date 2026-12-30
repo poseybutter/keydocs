@@ -57,7 +57,7 @@ describe("사이드바", () => {
 
   it("커서가 Swiper 옵션 객체 안이면 그 옵션이 맨 위, 나머지는 접힘", () => {
     send({ scope: "swiper.autoplay", scopeIds: ["swiper-autoplay-delay"], cats: ["swiper"] });
-    expect(titles()[0]).toBe("커서 위치 · Swiper › autoplay 옵션");
+    expect(titles()[0]).toBe("커서 위치: Swiper › autoplay 옵션");
     const heads = host.querySelectorAll(".sb-sec__head");
     expect(heads[0].getAttribute("aria-expanded")).toBe("true");
     expect(heads[1].getAttribute("aria-expanded")).toBe("false");
@@ -125,7 +125,7 @@ describe("사이드바", () => {
 
   it("설치 버전보다 나중에 들어온 옵션은 배지", () => {
     send({ cats: ["swiper"], versions: { swiper: "3.0.0" } });
-    expect(host.querySelector(".sb-sec__meta")?.textContent).toBe("v3.0.0 기준");
+    expect(host.querySelector(".sb-sec__meta")?.textContent).toBe("v3.0.0");
     expect(host.querySelectorAll(".sb-row.is-missing").length).toBeGreaterThan(0);
   });
 });
@@ -170,7 +170,7 @@ describe("IntelliJ 키맵 따라가기", () => {
     await mount();
     send({ tool: "intellij", keymap: "other", keymapName: "Eclipse", hasEditor: false });
     expect(pressed()).toBe("기본 키맵");
-    expect(host.textContent).toContain("지금 키맵(Eclipse) 데이터 없음");
+    expect(host.textContent).toContain("Eclipse 키맵 미지원");
 
     click(km()?.querySelector('[aria-label="기본 키맵"]'));
     expect(host.textContent).not.toContain("데이터 없음");
@@ -211,8 +211,8 @@ describe("사이드바 영어 화면", () => {
     act(() => root.render(<SidebarApp />));
     send({ focusId: "swiper-loop", cats: ["swiper"] });
     expect(host.textContent).toContain("Infinite loop");
-    expect(host.textContent).toContain("Since v9, slides are rearranged");
-    expect(host.textContent).not.toContain("무한 루프");
+    expect(host.textContent).toContain("Needs at least slidesPerView + slidesPerGroup slides");
+    expect(host.textContent).not.toContain("무한 반복");
   });
 });
 
@@ -253,6 +253,6 @@ describe("파일 버전에 없는 옵션", () => {
     expect(host.querySelector(".sb-badge")?.textContent).toMatch(/^v[\d.]+\+/);
     send({ scope: "swiper", scopeIds: ["swiper-rewind", "swiper-speed"], cats: ["swiper"], versions: { swiper: "14.999.999" } });
     expect(rows().map(([n]) => n)).toEqual(["rewind", "speed"]);
-    expect(host.querySelector(".sb-sec__meta")?.textContent).toBe("v14.x 기준");
+    expect(host.querySelector(".sb-sec__meta")?.textContent).toBe("v14.x");
   });
 });

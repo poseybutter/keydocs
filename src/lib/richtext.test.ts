@@ -48,10 +48,10 @@ describe("메모 안의 키 [[...]]", () => {
     expect(keyParts("[[mod+[]]는 내어쓰기")[0]?.combo.win).toEqual(["ctrl", "["]);
   });
 
-  it("데이터 note·tip에 글자로 쓴 키(⌘ ⌥ ⇧ ⌃)가 남아 있지 않아요", async () => {
+  it("데이터 note에 글자로 쓴 키(⌘ ⌥ ⇧ ⌃)가 남아 있지 않아요", async () => {
     const { allItems } = await import("../data");
     const raw = allItems
-      .flatMap((i) => [i.note, i.tip, ...(i.kind === "shortcut" ? Object.values(i.overrides ?? {}).map((o) => o?.note) : [])])
+      .flatMap((i) => [i.note, ...(i.kind === "shortcut" ? Object.values(i.overrides ?? {}).map((o) => o?.note) : [])])
       .filter((t): t is string => !!t);
     const left = raw.map((t) => t.replace(/\[\[.+?\]\](?!\])/g, "")).filter((t) => /[⌘⌥⇧⌃]/.test(t));
     expect(left).toEqual([]);

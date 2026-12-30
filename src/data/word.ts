@@ -1,7 +1,7 @@
 import type { ShortcutItem } from "../types/item";
 import { keys } from "../lib/keys";
 
-const s = (id: string, title: string, k: ShortcutItem["keys"], keywords: string[], note?: string, tip?: string): ShortcutItem => ({
+const s = (id: string, title: string, k: ShortcutItem["keys"], keywords: string[], note?: string): ShortcutItem => ({
   kind: "shortcut",
   verified: true,
   category: "word",
@@ -10,7 +10,6 @@ const s = (id: string, title: string, k: ShortcutItem["keys"], keywords: string[
   keys: k,
   keywords,
   note,
-  tip,
 });
 
 export const word: ShortcutItem[] = [
@@ -22,15 +21,15 @@ export const word: ShortcutItem[] = [
   s("right", "오른쪽 정렬", keys("mod+R"), ["align right", "정렬"]),
   s("justify", "양쪽 정렬", keys("mod+J"), ["justify", "정렬"]),
   s("page-break", "페이지 나누기", keys("mod+Enter"), ["page break", "쪽 나누기", "다음 페이지"]),
-  s("line-break", "문단 안에서 줄바꿈", keys("shift+Enter"), ["line break", "줄바꿈", "개행"], "새 문단을 만들지 않아서 문단 간격이 안 생김"),
+  s("line-break", "문단 안에서 줄바꿈", keys("shift+Enter"), ["line break", "줄바꿈", "개행"]),
   s("bigger", "글자 크게", keys("mod+shift+."), ["font size", "크기 키우기", "글씨 크게"]),
   s("smaller", "글자 작게", keys("mod+shift+,"), ["font size", "크기 줄이기", "글씨 작게"]),
   s("sup", "위 첨자", keys("mod+shift+="), ["superscript", "윗첨자"]),
   s("sub", "아래 첨자", keys("mod+="), ["subscript", "아랫첨자"]),
-  s("clear", "글자 서식 지우기", keys("ctrl+Space"), ["clear formatting", "서식 지우기", "초기화"], "Mac은 입력 소스 전환 단축키랑 겹칠 수 있음"),
+  s("clear", "글자 서식 지우기", keys("ctrl+Space"), ["clear formatting", "서식 지우기", "초기화"], "Mac은 입력 소스 전환 단축키와 겹칠 수 있음"),
   s("copy-fmt", "서식 복사", keys("mod+shift+C"), ["copy format", "서식 복사", "스타일 복사"]),
   s("paste-fmt", "서식 붙여넣기", keys("mod+shift+V"), ["paste format", "서식 붙여넣기"]),
-  s("h1", "제목 1 스타일", keys("mod+alt+1"), ["heading 1", "제목", "스타일"], "2, 3도 같은 방식"),
+  s("h1", "제목 1 스타일", keys("mod+alt+1"), ["heading 1", "제목", "스타일"], "숫자를 바꾸면 제목 2, 3"),
   s("normal", "표준 스타일", keys("mod+shift+N"), ["normal style", "본문", "스타일"]),
   s("marks", "편집 기호 보기", keys("meta+8", "ctrl+shift+8"), ["show formatting marks", "문단 기호", "¶"]),
   s("find", "찾기", keys("mod+F"), ["find", "검색"]),
@@ -40,15 +39,15 @@ export const word: ShortcutItem[] = [
   s("font", "글꼴 창 열기", keys("mod+D"), ["font dialog", "글꼴", "폰트"]),
   s("spacing1", "줄 간격 1줄", keys("mod+1"), ["line spacing", "줄 간격", "행간"], "[[mod+2]]는 2줄, [[mod+5]]는 1.5줄"),
   s("bullet", "글머리 기호", keys("mod+shift+L"), ["bullet", "목록", "리스트"]),
-  s("case", "대소문자 바꾸기", keys("shift+F3"), ["change case", "대문자", "소문자"], "누를 때마다 바뀜"),
+  s("case", "대소문자 바꾸기", keys("shift+F3"), ["change case", "대문자", "소문자"]),
   s("paste-special", "선택하여 붙여넣기", keys("meta+ctrl+V", "ctrl+alt+V"), ["paste special", "서식 없이 붙여넣기", "텍스트만"]),
-  s("word-select", "단어 단위로 선택", keys("alt+shift+→", "ctrl+shift+→"), ["select word", "단어 선택"], "←도 가능"),
+  s("word-select", "단어 단위로 선택", keys("alt+shift+→", "ctrl+shift+→"), ["select word", "단어 선택"]),
   s("word-delete", "단어 단위로 지우기", keys("alt+Backspace", "ctrl+Backspace"), ["delete word", "단어 삭제"]),
-  s("doc-end", "문서 맨 끝으로", keys("mod+End"), ["end of document", "맨 아래", "끝으로"], "Mac 키보드에 End가 없으면 [[mac:fn+→]]. 맨 처음은 [[mod+Home]]"),
+  s("doc-end", "문서 맨 끝으로", keys("mod+End"), ["end of document", "맨 아래", "끝으로"], "맨 처음은 [[mod+Home]]. Mac에 End가 없으면 [[mac:fn+→]]"),
   s("goto", "페이지로 이동", keys("meta+alt+G", "ctrl+G"), ["go to page", "쪽 이동", "페이지 이동"], "Windows는 [[win:F5]]도 가능"),
   s("track", "변경 내용 추적", keys("mod+shift+E"), ["track changes", "수정 기록", "검토"]),
   s("comment", "메모 넣기", keys("meta+alt+A", "ctrl+alt+M"), ["comment", "메모", "댓글"]),
   s("count", "단어 수 세기", keys("mod+shift+G"), ["word count", "글자 수", "단어 수"]),
-  s("update-field", "목차·필드 업데이트", keys("F9"), ["update field", "update toc", "목차 갱신", "목차 업데이트"], "목차를 클릭하고 누르기. 전체를 갱신하려면 전체 선택 뒤 누르기"),
-  s("indent", "들여쓰기", keys("ctrl+shift+M", "ctrl+M"), ["indent", "들여쓰기"], "내어쓰기는 [[meta+shift+M|ctrl+shift+M]]. Mac과 Windows가 헷갈리기 쉬움"),
+  s("update-field", "목차, 필드 업데이트", keys("F9"), ["update field", "update toc", "목차 갱신", "목차 업데이트"], "목차를 클릭한 뒤"),
+  s("indent", "들여쓰기", keys("ctrl+shift+M", "ctrl+M"), ["indent", "들여쓰기"], "내어쓰기는 [[meta+shift+M|ctrl+shift+M]]"),
 ];

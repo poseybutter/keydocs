@@ -27,8 +27,8 @@ describe("데이터 스키마", () => {
     expect(JSON.parse(JSON.stringify(allItems))).toEqual(allItems);
   });
 
-  it("note·tip에 '확인 필요'가 있으면 verified: false, 아니면 true", () => {
-    const wrong = allItems.filter((i) => /확인 필요/.test(`${i.note ?? ""} ${i.tip ?? ""}`) === i.verified);
+  it("note에 '확인 필요'가 있으면 verified: false, 아니면 true", () => {
+    const wrong = allItems.filter((i) => /확인 필요/.test(i.note ?? "") === i.verified);
     expect(wrong.map((i) => i.id)).toEqual([]);
   });
 

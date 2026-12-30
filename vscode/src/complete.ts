@@ -42,7 +42,6 @@ export function entryDocs(e: OptionEntry, os: Os): string {
     `**${item.title}**${name}`,
     meta.join(" · "),
     item.note && markdownText(item.note, os),
-    item.tip && `💡 ${markdownText(item.tip, os)}`,
     item.docsUrl && `[${tr("공식 문서", "Official docs")}](${item.docsUrl})`,
   ]
     .filter(Boolean)

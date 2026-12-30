@@ -1,7 +1,8 @@
-import { getLang, t } from "../lib/i18n";
+import { getLang, t, type Lang } from "../lib/i18n";
 import { isExtension } from "../lib/storage";
 
-export function Header({ onHome }: { onHome: () => void }) {
+export function Header({ onHome, onLang }: { onHome: () => void; onLang: (l: Lang) => void }) {
+  const other: Lang = getLang() === "ko" ? "en" : "ko";
   const path = getLang() === "ko" ? "ko/help/" : "help/";
   const popup = isExtension();
   return (
@@ -25,10 +26,15 @@ export function Header({ onHome }: { onHome: () => void }) {
           </svg>
           <span className="logo__text">keydocs</span>
         </a>
-        <a className="header__link" href={popup ? `https://keydocs.netlify.app/${path}` : path} {...(popup && { target: "_blank", rel: "noreferrer" })}>
-          {t().help}
-          {popup && <span className="blind"> {t().newWindow}</span>}
-        </a>
+        <nav className="header__nav">
+          <button type="button" className="header__link" lang={other} onClick={() => onLang(other)}>
+            {t().otherLang}
+          </button>
+          <a className="header__link" href={popup ? `https://keydocs.netlify.app/${path}` : path} {...(popup && { target: "_blank", rel: "noreferrer" })}>
+            {t().help}
+            {popup && <span className="blind"> {t().newWindow}</span>}
+          </a>
+        </nav>
       </div>
     </header>
   );

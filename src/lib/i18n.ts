@@ -2,6 +2,7 @@ import type { Category } from "../types/item";
 import type { VersionChoice } from "./version";
 import type { Presence } from "./versionDiff";
 import type { LegacyStatus } from "../data/legacy";
+import { load, save } from "./storage";
 
 export type Lang = "ko" | "en";
 
@@ -9,6 +10,8 @@ export function detectLang(): Lang {
   try {
     const host = typeof document === "undefined" ? undefined : document.querySelector<HTMLMetaElement>('meta[name="keydocs-lang"]')?.content;
     if (host === "ko" || host === "en") return host;
+    const saved = load<string>("keydocs:lang", "");
+    if (saved === "ko" || saved === "en") return saved;
     const list = navigator.languages?.length ? navigator.languages : [navigator.language];
     return list.some((l) => l?.toLowerCase().startsWith("ko")) ? "ko" : "en";
   } catch {
@@ -23,22 +26,29 @@ export const setLang = (l: Lang) => {
   current = l;
 };
 
+export function changeLang(l: Lang) {
+  current = l;
+  save("keydocs:lang", l);
+  document.documentElement.lang = l;
+}
+
 const ko = {
   all: "전체",
   fav: "즐겨찾기",
   favOff: "즐겨찾기 해제",
   favOf: (title: string) => `${title} 즐겨찾기`,
-  groups: { shortcut: "단축키", option: "옵션 · 문법", snippet: "스니펫" },
+  groups: { shortcut: "단축키", option: "옵션, 문법", snippet: "스니펫" },
   categoryNav: "카테고리",
   close: "닫기",
 
-  heroTitle: "단축키 · 코드 검색",
-  heroSub: "업무 프로그램 단축키부터 코딩 옵션까지 한곳에. 이름이 기억 안 나면 하고 싶은 동작 그대로 검색",
-  favSub: "별을 누른 항목만 모아 보기",
+  heroTitle: "단축키, 코드 검색",
+  heroSub: "프로그램 단축키와 라이브러리 옵션",
+  favSub: "별을 누른 항목",
   skip: "결과로 바로가기",
   home: "keydocs 홈",
-  help: "확장 · 도움말",
-  popularTitle: "많이 찾는 것",
+  help: "도움말",
+  otherLang: "English",
+  popularTitle: "자주 찾는 검색어",
   popular: ["자동재생", "줄 복제", "가운데 정렬", "모달 스크롤", "@use"],
 
   placeholder: "자동재생, 줄 복제, slidesPerView…",
@@ -49,26 +59,26 @@ const ko = {
   capture: "키로 찾기",
   captureOff: "끄기",
   captureNone: "이 카테고리는 단축키 없음",
-  captureLabel: "찾고 싶은 키 조합 누르기. Esc를 누르면 글자 검색으로 돌아감.",
+  captureLabel: "찾을 키 누르기. Esc로 끝내기",
   capturePlaceholder: "찾을 키 누르기",
-  captureHint: "누른 조합과 같은 단축키 검색. 브라우저가 먼저 쓰는 키(⌘W, ⌘T 등)는 잡히지 않음. Esc로 끝내기",
+  captureHint: "⌘W처럼 브라우저가 사용하는 키는 검색 불가. Esc로 끝내기",
 
   found: (n: number) => `${n}개 찾음`,
   pressToSearch: "키를 누르면 바로 검색",
   queryStatus: (q: string, where: string | null, n: number) => `‘${q}’ ${where ? `${where}에서 ` : ""}${n}개`,
   copied: "복사 완료",
   copyFailed: "복사 실패. 코드를 직접 선택해 복사",
-  inserted: "편집기에 넣기 완료",
-  noEditor: "넣을 편집기 없음. 파일을 먼저 열기",
+  inserted: "입력 완료",
+  noEditor: "열린 파일 없음",
 
-  emptyCapture: "찾고 싶은 단축키를 그대로 누르기",
+  emptyCapture: "찾을 단축키 누르기",
   emptyCaptureEx: "예: ⌘ + D, Shift + Alt + ↓",
-  emptyFav: "아직 즐겨찾기 없음",
-  emptyFavSub: "자주 쓰는 항목의 별을 눌러 모아 두기",
-  notHere: (label: string) => `${label}에는 없음`,
-  foundElsewhere: (n: number) => `다른 곳에서 ${n}개 찾음`,
+  emptyFav: "즐겨찾기 없음",
+  emptyFavSub: "항목 옆의 별을 눌러 추가",
+  notHere: (label: string) => `${label} 검색 결과 없음`,
+  foundElsewhere: (n: number) => `다른 카테고리에 ${n}개`,
   seeAll: (n: number) => `전체에서 ${n}개 보기`,
-  noCombo: "이 조합으로 등록된 단축키 없음",
+  noCombo: "일치하는 단축키 없음",
   noResult: "검색 결과 없음",
 
   colFeature: "기능",
@@ -81,7 +91,6 @@ const ko = {
   hitFilter: "검색 결과 거르기",
   jumpNav: "이 페이지 목차",
 
-  tip: "팁",
   detail: (title: string) => `${title} 상세 설명`,
   copyName: "이름 복사",
   copyNameOf: (name: string) => `${name} 이름 복사`,
@@ -91,17 +100,17 @@ const ko = {
   default: "기본값",
   since: "추가 버전",
   sinceOf: (v: string) => `v${v}부터 지원`,
-  missingOf: (v: string) => `이 버전에 없음. v${v}부터 지원`,
+  missingOf: (v: string) => `v${v}부터 지원`,
   versionLabel: "내 버전",
   versionLatest: (v: string) => `최신 (v${v} 기준)`,
   versionChoice: (c: VersionChoice) =>
     c.below ? `v${c.min} 미만` : c.top ? `v${c.min} 이상` : c.max ? `v${c.min} ~ ${c.max}` : `v${c.min}`,
-  presence: "있는 버전",
+  presence: "지원 버전",
   presenceText: (p: Presence) => `${p.fromBefore ? `v${p.from} 이전` : `v${p.from}`} ~ ${p.to ? `v${p.to}` : "최신"}`,
-  changesTitle: (from: string, to: string, n: number) => `${from} → v${to} 바뀐 것 ${n}개`,
-  noChanges: (from: string, to: string) => `${from} → v${to} 바뀐 것 없음 (공식 마이그레이션 문서 기준)`,
-  newOptions: (n: number) => `새로 생긴 옵션 ${n}개는 아래 목록에서 흐리게 표시`,
-  changeStatus: { removed: "삭제", deprecated: "사용 중단 예정", legacy: "옛 방식" } as Record<LegacyStatus, string>,
+  changesTitle: (from: string, to: string, n: number) => `${from} → v${to} 변경 사항 ${n}개`,
+  noChanges: (from: string, to: string) => `${from} → v${to} 변경 사항 없음`,
+  newOptions: (n: number) => `이 버전에 없는 옵션 ${n}개는 흐리게 표시`,
+  changeStatus: { removed: "삭제", deprecated: "사용 중단 예정", legacy: "이전 문법" } as Record<LegacyStatus, string>,
   docs: "공식 문서",
   newWindow: "(새 창)",
   expandsTo: "펼치면",
@@ -113,16 +122,16 @@ const ko = {
   sbSearch: "검색 (예: 자동재생, 간격, 줄 복제)",
   sbView: "보기",
   sbOs: "단축키 OS",
-  sbAuto: "지금 파일에 맞춰",
-  sbScope: (lib: string, sub?: string) => `커서 위치 · ${lib}${sub ? ` › ${sub}` : ""} 옵션`,
+  sbAuto: "현재 파일",
+  sbScope: (lib: string, sub?: string) => `커서 위치: ${lib}${sub ? ` › ${sub}` : ""} 옵션`,
   sbEditorKeys: "에디터 단축키",
   sbAtCursor: "커서 위치",
-  sbNoEditor: "파일을 열면 맞는 항목을 먼저 표시",
-  sbNoFile: "이 파일에 맞는 라이브러리 없음. 검색하거나 보기에서 고르기",
+  sbNoEditor: "파일을 열면 관련 항목 표시",
+  sbNoFile: "이 파일에서 찾은 라이브러리 없음",
   sbKmDefault: "기본",
-  sbKeymapOther: (name: string) => `지금 키맵(${name}) 데이터 없음. IntelliJ 기본 키맵 기준`,
-  sbInsertOf: (name: string) => `${name} 편집기에 넣기`,
-  sbVersion: (v: string) => `v${v} 기준`,
+  sbKeymapOther: (name: string) => `${name} 키맵 미지원. IntelliJ 기본 키맵으로 표시`,
+  sbInsertOf: (name: string) => `${name} 입력`,
+  sbVersion: (v: string) => `v${v}`,
   sbMore: (n: number) => `${n}개 더 보기`,
   sbRetroOn: "C:\\> 레트로 모드 켬 (386 한 번 더 입력하면 끔)",
   sbRetroOff: "레트로 모드 끔",
@@ -136,16 +145,17 @@ const en: Strings = {
   fav: "Favorites",
   favOff: "Remove from favorites",
   favOf: (title) => `Favorite ${title}`,
-  groups: { shortcut: "Shortcuts", option: "Options & Syntax", snippet: "Snippets" },
+  groups: { shortcut: "Shortcuts", option: "Options, syntax", snippet: "Snippets" },
   categoryNav: "Categories",
   close: "Close",
 
-  heroTitle: "Shortcut & Code Search",
-  heroSub: "Shortcuts for work apps and options for coding, all in one place. Can't remember the name? Search for what you want to do.",
-  favSub: "Only the items you starred",
+  heroTitle: "Shortcut and Code Search",
+  heroSub: "App shortcuts and library options",
+  favSub: "Items you starred",
   skip: "Skip to results",
   home: "keydocs home",
-  help: "Extension & help",
+  help: "Help",
+  otherLang: "한국어",
   popularTitle: "Popular",
   popular: ["autoplay", "duplicate", "align center", "modal", "@use"],
 
@@ -157,9 +167,9 @@ const en: Strings = {
   capture: "Search by keys",
   captureOff: "Stop",
   captureNone: "No shortcuts in this category",
-  captureLabel: "Press the key combination to find. Press Esc to go back to text search.",
+  captureLabel: "Press the keys to find. Press Esc to stop",
   capturePlaceholder: "Press keys",
-  captureHint: "Finds shortcuts that match the keys you press. Keys the browser uses first (⌘W, ⌘T, etc.) can't be captured. Press Esc to stop",
+  captureHint: "Keys the browser uses, such as ⌘W, cannot be searched. Press Esc to stop",
 
   found: (n) => `${n} ${n === 1 ? "result" : "results"}`,
   pressToSearch: "Press keys to search",
@@ -167,7 +177,7 @@ const en: Strings = {
   copied: "Copied",
   copyFailed: "Copy failed. Select the code and copy it manually",
   inserted: "Inserted into the editor",
-  noEditor: "No editor to insert into. Open a file first",
+  noEditor: "No open file",
 
   emptyCapture: "Press the shortcut you're looking for",
   emptyCaptureEx: "e.g. ⌘ + D, Shift + Alt + ↓",
@@ -189,7 +199,6 @@ const en: Strings = {
   hitFilter: "Filter results",
   jumpNav: "On this page",
 
-  tip: "Tip",
   detail: (title) => `${title} details`,
   copyName: "Copy name",
   copyNameOf: (name) => `Copy ${name}`,
@@ -199,7 +208,7 @@ const en: Strings = {
   default: "Default",
   since: "Added in",
   sinceOf: (v) => `Added in v${v}`,
-  missingOf: (v) => `Not in this version. Added in v${v}`,
+  missingOf: (v) => `Added in v${v}`,
   versionLabel: "Your version",
   versionLatest: (v) => `Latest (v${v})`,
   versionChoice: (c) =>
@@ -207,7 +216,7 @@ const en: Strings = {
   presence: "Available in",
   presenceText: (p) => `${p.fromBefore ? `v${p.from} or earlier` : `v${p.from}`} – ${p.to ? `v${p.to}` : "latest"}`,
   changesTitle: (from, to, n) => `${n} ${n === 1 ? "change" : "changes"} from ${from} to v${to}`,
-  noChanges: (from, to) => `No changes from ${from} to v${to} (per official migration guides)`,
+  noChanges: (from, to) => `No changes from ${from} to v${to}`,
   newOptions: (n) => `${n} newer ${n === 1 ? "option is" : "options are"} dimmed below`,
   changeStatus: { removed: "Removed", deprecated: "Deprecated", legacy: "Old syntax" },
   docs: "Docs",
@@ -222,15 +231,15 @@ const en: Strings = {
   sbView: "View",
   sbOs: "Shortcut OS",
   sbAuto: "Match current file",
-  sbScope: (lib, sub) => `At cursor · ${lib}${sub ? ` › ${sub}` : ""} options`,
+  sbScope: (lib, sub) => `At cursor: ${lib}${sub ? ` › ${sub}` : ""} options`,
   sbEditorKeys: "Editor shortcuts",
   sbAtCursor: "At cursor",
-  sbNoEditor: "Open a file to see matching items first",
-  sbNoFile: "No matching library in this file. Search or pick a view",
+  sbNoEditor: "Open a file to see related items",
+  sbNoFile: "No library found in this file",
   sbKmDefault: "Default",
-  sbKeymapOther: (name: string) => `No data for keymap ${name}. Showing IntelliJ default keymap`,
+  sbKeymapOther: (name: string) => `The ${name} keymap is not supported. Showing the IntelliJ default`,
   sbInsertOf: (name) => `Insert ${name} into editor`,
-  sbVersion: (v) => `For v${v}`,
+  sbVersion: (v) => `v${v}`,
   sbMore: (n) => `Show ${n} more`,
   sbRetroOn: "C:\\> Retro mode on (type 386 again to turn off)",
   sbRetroOff: "Retro mode off",

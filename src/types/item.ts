@@ -30,7 +30,6 @@ type Base = {
   title: string;
   keywords: string[];
   note?: string;
-  tip?: string;
   verified: boolean;
   /** YYYY-MM-DD */
   verifiedAt?: string;

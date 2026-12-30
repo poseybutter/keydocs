@@ -52,7 +52,6 @@ function scoreTerm(item: Resolved, term: string, os: Os): number {
     item.kind === "shortcut" ? "" : (item.library?.name ?? ""),
     item.kind === "option" ? (item.group ?? "") : "",
     item.kind === "shortcut" ? (item.resolvedNote ?? "") : (item.note ?? ""),
-    item.tip ?? "",
   ].join(" ");
   if (m.at(meta) >= 0) return 25;
 

@@ -186,7 +186,7 @@ var editor = [
 		"move line",
 		"줄 옮기기",
 		"라인 이동"
-	], { note: "↑ 로 바꾸면 위로 이동" }),
+	], { note: "↑로 바꾸면 위로 이동" }),
 	s$6("dup-line", "줄 복제", keys("shift+alt+↓"), [
 		"duplicate",
 		"copy line",
@@ -262,13 +262,13 @@ var editor = [
 		"expand selection",
 		"태그 선택",
 		"smart select"
-	], { note: "태그 안쪽 → 태그 전체 → 부모 순으로 넓어짐" }),
+	]),
 	s$6("new-line-below", "아래에 새 줄 (커서 위치 상관없이)", keys("mod+Enter"), [
 		"insert line below",
 		"새 줄",
 		"줄 추가"
 	], { note: "[[mod+shift+Enter]]는 위에 새 줄" }),
-	s$6("indent", "들여쓰기 · 내어쓰기", keys("mod+]"), [
+	s$6("indent", "들여쓰기, 내어쓰기", keys("mod+]"), [
 		"indent",
 		"outdent",
 		"들여쓰기",
@@ -284,7 +284,7 @@ var editor = [
 		"fold",
 		"접기",
 		"collapse"
-	], { note: "] 로 바꾸면 펼치기" }),
+	], { note: "]로 바꾸면 펼치기" }),
 	s$6("select-line", "줄 선택", keys("mod+L"), [
 		"select line",
 		"줄 선택",
@@ -297,7 +297,7 @@ var editor = [
 		"cursor undo",
 		"멀티 커서 취소",
 		"되돌리기"
-	], { note: "[[mod+D]]로 너무 많이 골랐을 때 마지막 것만 빼기" }),
+	]),
 	s$6("alt-click", "원하는 곳에 커서 추가", keys("alt"), [
 		"alt click",
 		"멀티 커서",
@@ -308,10 +308,7 @@ var editor = [
 		"박스 선택",
 		"세로 선택",
 		"블록 선택"
-	], {
-		note: "누른 채로 드래그",
-		tip: "여러 줄 앞에 같은 클래스나 따옴표를 한 번에 붙일 때 유용"
-	}),
+	], { note: "누른 채로 드래그" }),
 	s$6("del-word", "단어 단위로 지우기", keys("alt+Backspace", "ctrl+Backspace"), ["delete word", "단어 삭제"]),
 	s$6("suggest", "자동완성 목록 열기", keys("ctrl+Space"), [
 		"trigger suggest",
@@ -358,8 +355,8 @@ var editor = [
 		"go back",
 		"뒤로",
 		"이전 위치"
-	], { note: "정의로 이동([[F12]])했다가 원래 자리로 돌아올 때. 앞으로는 [[ctrl+shift+-|alt+→]]" }),
-	s$6("next-error", "다음 오류·경고로", keys("F8"), [
+	], { note: "앞으로는 [[ctrl+shift+-|alt+→]]" }),
+	s$6("next-error", "다음 오류, 경고로", keys("F8"), [
 		"next problem",
 		"다음 에러",
 		"오류"
@@ -406,12 +403,12 @@ var editor = [
 		"switch tab",
 		"탭 이동",
 		"최근 파일"
-	], { note: "Mac도 Control. 누른 채로 [[Tab]]을 여러 번" }),
+	], { note: "Mac도 Control" }),
 	s$6("group-focus", "분할한 에디터로 포커스", keys("mod+1"), [
 		"editor group",
 		"분할 이동",
 		"왼쪽 화면"
-	], { note: "2, 3으로 바꾸면 두 번째·세 번째" }),
+	], { note: "숫자를 바꾸면 두 번째, 세 번째" }),
 	s$6("zoom", "화면 확대", keys("mod+="), [
 		"zoom in",
 		"확대",
@@ -422,10 +419,7 @@ var editor = [
 		"ai",
 		"inline edit",
 		"코드 수정 요청"
-	], {
-		tools: ["cursor"],
-		note: "VS Code에선 [[mod+K]]가 연속 단축키 시작 키라 동작이 다름"
-	}),
+	], { tools: ["cursor"] }),
 	s$6("cursor-chat", "AI 채팅 열기", keys("mod+L"), [
 		"cursor",
 		"ai",
@@ -451,7 +445,7 @@ var editor = [
 		"명령어 생성"
 	], {
 		tools: ["cursor"],
-		note: "터미널에 포커스가 있을 때 누르기"
+		note: "터미널에 포커스가 있을 때"
 	}),
 	s$6("ij-everywhere", "어디서나 검색", keys("shift+shift"), [
 		"search everywhere",
@@ -484,15 +478,14 @@ var editor = [
 		tools: IJ_BOTH,
 		overrides: vsk(keys("alt+shift+O"))
 	}),
-	s$6("ij-intention", "빠른 수정·제안 (Show Intention)", keys("alt+Enter"), [
+	s$6("ij-intention", "빠른 수정, 제안 (Show Intention)", keys("alt+Enter"), [
 		"intention",
 		"quick fix",
 		"import 추가",
 		"알트 엔터"
 	], {
 		tools: IJ_BOTH,
-		overrides: vsk(keys("mod+."), "Mac은 [[mac:alt+Enter]]도 가능"),
-		tip: "빨간 줄이 보이면 일단 이것부터 누르기. import 추가, 타입 변환 같은 걸 대부분 제안해 줌"
+		overrides: vsk(keys("mod+."), "Mac은 [[mac:alt+Enter]]도 가능")
 	}),
 	s$6("ij-recent-loc", "최근 수정한 위치", keys("mod+shift+E", "ctrl+shift+E"), [
 		"recent locations",
@@ -516,7 +509,7 @@ var editor = [
 		"함수 추출",
 		"리팩토링"
 	], { tools: IJ_BOTH }),
-	s$6("ij-surround", "감싸기 (if · try 등)", keys("mod+alt+T", "ctrl+alt+T"), [
+	s$6("ij-surround", "감싸기 (if, try 등)", keys("mod+alt+T", "ctrl+alt+T"), [
 		"surround with",
 		"감싸기",
 		"try catch"
@@ -542,7 +535,7 @@ var editor = [
 	})
 ];
 // ../src/data/figma.ts
-var s$5 = (id, title, k, keywords, note, tip) => ({
+var s$5 = (id, title, k, keywords, note) => ({
 	kind: "shortcut",
 	verified: true,
 	category: "figma",
@@ -550,8 +543,7 @@ var s$5 = (id, title, k, keywords, note, tip) => ({
 	title,
 	keys: k,
 	keywords,
-	note,
-	tip
+	note
 });
 var figma = [
 	s$5("measure", "요소 간 간격 보기", keys("alt"), [
@@ -663,7 +655,7 @@ var figma = [
 		"deep select",
 		"안쪽 선택",
 		"그룹 무시"
-	], "누른 채로 클릭", "시안에서 텍스트 하나만 재고 싶을 때 그룹을 여러 번 더블클릭할 필요 없음"),
+	], "누른 채로 클릭"),
 	s$5("select-child", "자식 레이어 선택", keys("Enter"), [
 		"select children",
 		"하위 선택",
@@ -731,8 +723,8 @@ var figma = [
 		"outline",
 		"윤곽선",
 		"와이어프레임"
-	], void 0, "겹친 요소나 투명한 레이어 위치를 볼 때 유용"),
-	s$5("find", "찾기 (레이어·텍스트)", keys("mod+F"), [
+	]),
+	s$5("find", "찾기 (레이어, 텍스트)", keys("mod+F"), [
 		"find",
 		"검색",
 		"텍스트 찾기"
@@ -746,7 +738,7 @@ var figma = [
 	])
 ];
 // ../src/data/devtools.ts
-var s$4 = (id, title, k, keywords, note, tip) => ({
+var s$4 = (id, title, k, keywords, note) => ({
 	kind: "shortcut",
 	verified: true,
 	category: "devtools",
@@ -754,8 +746,7 @@ var s$4 = (id, title, k, keywords, note, tip) => ({
 	title,
 	keys: k,
 	keywords,
-	note,
-	tip
+	note
 });
 var devtools = [
 	s$4("open", "개발자 도구 열기", keys("meta+alt+I", "F12"), [
@@ -798,9 +789,9 @@ var devtools = [
 		"강력 새로고침",
 		"캐시 삭제"
 	]),
-	s$4("hide-el", "선택 요소 숨기기", keys("H"), ["hide element", "visibility"], "Elements 패널에서 요소를 고른 상태로"),
-	s$4("edit-html", "HTML로 편집", keys("F2"), ["edit as html", "마크업 수정"], "Elements 패널에서 요소를 고른 상태로"),
-	s$4("find-el", "Elements에서 찾기 (텍스트·선택자·XPath)", keys("mod+F"), [
+	s$4("hide-el", "선택 요소 숨기기", keys("H"), ["hide element", "visibility"], "Elements 패널에서"),
+	s$4("edit-html", "HTML로 편집", keys("F2"), ["edit as html", "마크업 수정"], "Elements 패널에서"),
+	s$4("find-el", "Elements에서 찾기 (텍스트, 선택자, XPath)", keys("mod+F"), [
 		"find",
 		"검색",
 		"선택자 찾기",
@@ -810,18 +801,18 @@ var devtools = [
 		"delete element",
 		"요소 지우기",
 		"팝업 지우기"
-	], "Elements 패널에서 요소를 고른 상태로", "가리는 팝업·쿠키 배너를 잠깐 치우고 볼 때 유용"),
+	], "Elements 패널에서"),
 	s$4("value-10", "CSS 숫자 10씩 바꾸기", keys("shift+↑"), [
 		"값 증가",
 		"숫자 조절",
 		"px 올리기"
-	], "Styles에서 숫자 값을 고른 상태로. [[↑]] [[↓]]는 1씩, [[alt+↑]] [[alt+↓]]는 0.1씩"),
+	], "[[↑]] [[↓]]는 1씩, [[alt+↑]] [[alt+↓]]는 0.1씩"),
 	s$4("console-el", "고른 요소를 콘솔에서 쓰기", keys("Esc"), [
 		"$0",
 		"콘솔",
 		"drawer",
 		"선택 요소"
-	], "Esc로 아래에 콘솔을 열고 $0을 치면 방금 고른 요소"),
+	], "콘솔에 $0 입력"),
 	s$4("search-all", "모든 파일에서 검색", keys("meta+alt+F", "ctrl+shift+F"), [
 		"search all",
 		"전체 검색",
@@ -831,14 +822,14 @@ var devtools = [
 		"go to symbol",
 		"함수 찾기",
 		"메서드"
-	], "Sources에서 파일을 연 상태로"),
-	s$4("goto-line", "줄 번호로 이동", keys("ctrl+G"), ["go to line", "줄 이동"], "Sources에서 파일을 연 상태로 (Mac도 Control)"),
+	], "Sources 패널에서"),
+	s$4("goto-line", "줄 번호로 이동", keys("ctrl+G"), ["go to line", "줄 이동"], "Sources 패널에서. Mac도 Control"),
 	s$4("breakpoint", "중단점 켜기/끄기", keys("mod+B"), [
 		"breakpoint",
 		"브레이크포인트",
 		"중단점"
-	], "Sources에서 커서가 있는 줄에"),
-	s$4("resume", "일시정지 · 계속 실행", keys("F8"), [
+	], "Sources 패널에서"),
+	s$4("resume", "일시정지, 계속 실행", keys("F8"), [
 		"pause",
 		"resume",
 		"계속",
@@ -863,9 +854,9 @@ var devtools = [
 		"multiline",
 		"여러 줄",
 		"줄바꿈"
-	], "Enter는 바로 실행됨"),
+	]),
 	s$4("console-focus", "콘솔로 포커스", keys("ctrl+`"), ["focus console", "콘솔 이동"], "Mac도 Control"),
-	s$4("record", "녹화 시작/정지 (Network·Performance)", keys("mod+E"), [
+	s$4("record", "녹화 시작/정지 (Network, Performance)", keys("mod+E"), [
 		"record",
 		"녹화",
 		"네트워크 기록",
@@ -885,7 +876,7 @@ var devtools = [
 	])
 ];
 // ../src/data/excel.ts
-var s$3 = (id, title, k, keywords, note, tip) => ({
+var s$3 = (id, title, k, keywords, note) => ({
 	kind: "shortcut",
 	verified: true,
 	category: "excel",
@@ -893,8 +884,7 @@ var s$3 = (id, title, k, keywords, note, tip) => ({
 	title,
 	keys: k,
 	keywords,
-	note,
-	tip
+	note
 });
 var winOnly$1 = (spec) => ({
 	mac: [],
@@ -905,7 +895,7 @@ var excel = [
 		"edit cell",
 		"셀 수정",
 		"편집 모드"
-	], "Mac도 [[mac:F2]] 가능 (키보드 설정에 따라 fn을 같이 눌러야 함)"),
+	], "Mac도 [[mac:F2]] 가능"),
 	s$3("newline", "셀 안에서 줄바꿈", keys("ctrl+alt+Enter", "alt+Enter"), [
 		"line break",
 		"new line",
@@ -952,27 +942,27 @@ var excel = [
 		"$",
 		"참조 고정",
 		"달러"
-	], "수식을 고치는 중에 누르기. Mac도 [[mac:F4]] 가능"),
+	], "수식을 고치는 중에. Mac도 [[mac:F4]] 가능"),
 	s$3("show-formula", "수식 보기 전환", keys("ctrl+`"), ["show formulas", "수식 표시"]),
 	s$3("jump", "데이터 끝으로 이동", keys("mod+↓"), [
 		"ctrl arrow",
 		"끝으로",
 		"마지막 행",
 		"jump"
-	], "방향키 4개 다 가능"),
+	], "방향키 4개 모두 가능"),
 	s$3("select-end", "데이터 끝까지 선택", keys("mod+shift+↓"), [
 		"select to end",
 		"범위 선택",
 		"끝까지"
-	], "방향키 4개 다 가능"),
+	], "방향키 4개 모두 가능"),
 	s$3("select-row", "행 전체 선택", keys("shift+Space"), ["select row", "줄 선택"]),
-	s$3("select-col", "열 전체 선택", keys("ctrl+Space"), ["select column", "칸 선택"], "Mac은 입력 소스 전환 단축키랑 겹칠 수 있음"),
+	s$3("select-col", "열 전체 선택", keys("ctrl+Space"), ["select column", "칸 선택"], "Mac은 입력 소스 전환 단축키와 겹칠 수 있음"),
 	s$3("insert", "행/열 삽입", keys("mod+shift+="), [
 		"insert row",
 		"insert column",
 		"행 추가",
 		"열 추가"
-	], "행이나 열을 선택한 상태로 누르기"),
+	], "행이나 열을 선택한 뒤"),
 	s$3("delete", "행/열 삭제", keys("mod+-"), [
 		"delete row",
 		"delete column",
@@ -1007,13 +997,13 @@ var excel = [
 		"동시 입력",
 		"여러 셀 입력",
 		"일괄 입력"
-	], "범위를 잡고 값을 친 뒤 누르기. Mac은 [[mac:ctrl+Enter]]도 가능"),
+	], "범위를 선택하고 값을 입력한 뒤. Mac은 [[mac:ctrl+Enter]]도 가능"),
 	{
 		...s$3("flash-fill", "빠른 채우기", winOnly$1("ctrl+E"), [
 			"flash fill",
 			"자동 채우기",
 			"패턴 채우기"
-		], "Mac 키는 확인 필요", "이름·전화번호 쪼개기처럼 옆 열에 예시 한두 개만 쓰고 누르면 나머지를 채움"),
+		], "Mac 키는 확인 필요"),
 		verified: false
 	},
 	s$3("paste-special", "선택하여 붙여넣기", keys("meta+ctrl+V", "ctrl+alt+V"), [
@@ -1026,7 +1016,7 @@ var excel = [
 		"repeat",
 		"반복",
 		"다시 실행"
-	], "수식을 고치는 중에는 [[win:F4]]가 참조 바꾸기로 동작"),
+	]),
 	s$3("goto", "이동", keys("ctrl+G", "F5"), [
 		"go to",
 		"셀 이동",
@@ -1037,13 +1027,13 @@ var excel = [
 		"숨긴 행 빼고",
 		"필터 복사",
 		"보이는 셀"
-	], void 0, "필터·숨기기 한 표를 복사할 때 먼저 누르면 숨은 행이 같이 안 딸려옴"),
+	]),
 	s$3("dropdown", "드롭다운 목록 열기", keys("alt+↓"), [
 		"dropdown",
 		"목록",
 		"필터 열기",
 		"유효성 목록"
-	], "필터 머리글이나 목록이 있는 셀에서"),
+	]),
 	s$3("hide-row", "행 숨기기", keys("ctrl+9"), ["hide row", "줄 숨기기"]),
 	s$3("hide-col", "열 숨기기", keys("ctrl+0"), ["hide column", "칸 숨기기"]),
 	s$3("group", "그룹(개요) 묶기", keys("meta+shift+K", "alt+shift+→"), [
@@ -1080,7 +1070,7 @@ var excel = [
 		"쉼표",
 		"콤마",
 		"숫자 서식"
-	], "소수점 둘째 자리까지 표시"),
+	]),
 	s$3("border", "바깥쪽 테두리", keys("meta+alt+0", "ctrl+shift+7"), [
 		"border",
 		"테두리",
@@ -1088,7 +1078,7 @@ var excel = [
 	])
 ];
 // ../src/data/powerpoint.ts
-var s$2 = (id, title, k, keywords, note, tip) => ({
+var s$2 = (id, title, k, keywords, note) => ({
 	kind: "shortcut",
 	verified: true,
 	category: "powerpoint",
@@ -1096,8 +1086,7 @@ var s$2 = (id, title, k, keywords, note, tip) => ({
 	title,
 	keys: k,
 	keywords,
-	note,
-	tip
+	note
 });
 var winOnly = (spec) => ({
 	mac: [],
@@ -1109,7 +1098,7 @@ var powerpoint = [
 		"duplicate",
 		"복사",
 		"슬라이드 복제"
-	], "도형이나 슬라이드를 고른 상태로 누르기"),
+	]),
 	s$2("show", "처음부터 슬라이드 쇼", keys("mod+shift+Enter", "F5"), [
 		"slide show",
 		"발표",
@@ -1165,37 +1154,37 @@ var powerpoint = [
 		"keep ratio",
 		"비율 고정",
 		"정비율"
-	], "누른 채로 모서리 끌기"),
+	], "누른 채로 모서리 드래그"),
 	s$2("drag-copy", "끌어서 복제", keys("alt", "ctrl"), [
 		"drag copy",
 		"복사",
 		"드래그 복제"
-	], "누른 채로 도형 끌기"),
+	], "누른 채로 도형 드래그"),
 	s$2("left", "왼쪽 정렬", keys("mod+L"), ["align left", "정렬"]),
 	s$2("right", "오른쪽 정렬", keys("mod+R"), ["align right", "정렬"]),
 	s$2("link", "하이퍼링크", keys("mod+K"), ["hyperlink", "링크"]),
-	s$2("straight", "수평·수직으로만 이동", keys("shift"), [
+	s$2("straight", "수평, 수직으로만 이동", keys("shift"), [
 		"straight",
 		"일직선",
 		"수평 이동",
 		"수직 이동"
-	], "누른 채로 도형 끌기"),
+	], "누른 채로 도형 드래그"),
 	s$2("rotate15", "15도씩 회전", keys("shift"), [
 		"rotate",
 		"회전",
 		"각도"
-	], "누른 채로 회전 핸들 끌기"),
+	], "누른 채로 회전 핸들 드래그"),
 	s$2("from-center", "가운데 기준으로 크기 조절", keys("alt", "ctrl"), [
 		"resize from center",
 		"중심",
 		"가운데 기준"
-	], "누른 채로 모서리 끌기. [[shift]]까지 누르면 비율도 유지"),
+	], "누른 채로 모서리 드래그"),
 	{
 		...s$2("nudge", "조금씩 움직이기", winOnly("ctrl+→"), [
 			"nudge",
 			"미세 이동",
 			"1픽셀"
-		], "방향키 4개 다 가능. Mac 키는 확인 필요"),
+		], "방향키 4개 모두 가능. Mac 키는 확인 필요"),
 		verified: false
 	},
 	s$2("guides", "안내선 보기", keys("meta+alt+ctrl+G", "alt+F9"), [
@@ -1207,7 +1196,7 @@ var powerpoint = [
 		"go to slide",
 		"슬라이드 이동",
 		"번호"
-	], "슬라이드 번호를 누른 다음 [[Enter]]"),
+	], "슬라이드 번호를 누른 뒤 [[Enter]]"),
 	s$2("presenter", "발표자 보기로 쇼 시작", keys("alt+Enter", "alt+F5"), [
 		"presenter view",
 		"발표자 도구",
@@ -1217,11 +1206,11 @@ var powerpoint = [
 		"pen",
 		"필기",
 		"그리기"
-	], "[[mod+A]]로 다시 화살표"),
+	], "[[mod+A]]는 화살표로 돌아가기"),
 	s$2("laser", "쇼 중에 레이저 포인터", keys("mod+L"), ["laser pointer", "포인터"])
 ];
 // ../src/data/word.ts
-var s$1 = (id, title, k, keywords, note, tip) => ({
+var s$1 = (id, title, k, keywords, note) => ({
 	kind: "shortcut",
 	verified: true,
 	category: "word",
@@ -1229,8 +1218,7 @@ var s$1 = (id, title, k, keywords, note, tip) => ({
 	title,
 	keys: k,
 	keywords,
-	note,
-	tip
+	note
 });
 var word = [
 	s$1("bold", "굵게", keys("mod+B"), [
@@ -1253,7 +1241,7 @@ var word = [
 		"line break",
 		"줄바꿈",
 		"개행"
-	], "새 문단을 만들지 않아서 문단 간격이 안 생김"),
+	]),
 	s$1("bigger", "글자 크게", keys("mod+shift+."), [
 		"font size",
 		"크기 키우기",
@@ -1270,7 +1258,7 @@ var word = [
 		"clear formatting",
 		"서식 지우기",
 		"초기화"
-	], "Mac은 입력 소스 전환 단축키랑 겹칠 수 있음"),
+	], "Mac은 입력 소스 전환 단축키와 겹칠 수 있음"),
 	s$1("copy-fmt", "서식 복사", keys("mod+shift+C"), [
 		"copy format",
 		"서식 복사",
@@ -1281,7 +1269,7 @@ var word = [
 		"heading 1",
 		"제목",
 		"스타일"
-	], "2, 3도 같은 방식"),
+	], "숫자를 바꾸면 제목 2, 3"),
 	s$1("normal", "표준 스타일", keys("mod+shift+N"), [
 		"normal style",
 		"본문",
@@ -1323,19 +1311,19 @@ var word = [
 		"change case",
 		"대문자",
 		"소문자"
-	], "누를 때마다 바뀜"),
+	]),
 	s$1("paste-special", "선택하여 붙여넣기", keys("meta+ctrl+V", "ctrl+alt+V"), [
 		"paste special",
 		"서식 없이 붙여넣기",
 		"텍스트만"
 	]),
-	s$1("word-select", "단어 단위로 선택", keys("alt+shift+→", "ctrl+shift+→"), ["select word", "단어 선택"], "←도 가능"),
+	s$1("word-select", "단어 단위로 선택", keys("alt+shift+→", "ctrl+shift+→"), ["select word", "단어 선택"]),
 	s$1("word-delete", "단어 단위로 지우기", keys("alt+Backspace", "ctrl+Backspace"), ["delete word", "단어 삭제"]),
 	s$1("doc-end", "문서 맨 끝으로", keys("mod+End"), [
 		"end of document",
 		"맨 아래",
 		"끝으로"
-	], "Mac 키보드에 End가 없으면 [[mac:fn+→]]. 맨 처음은 [[mod+Home]]"),
+	], "맨 처음은 [[mod+Home]]. Mac에 End가 없으면 [[mac:fn+→]]"),
 	s$1("goto", "페이지로 이동", keys("meta+alt+G", "ctrl+G"), [
 		"go to page",
 		"쪽 이동",
@@ -1356,16 +1344,16 @@ var word = [
 		"글자 수",
 		"단어 수"
 	]),
-	s$1("update-field", "목차·필드 업데이트", keys("F9"), [
+	s$1("update-field", "목차, 필드 업데이트", keys("F9"), [
 		"update field",
 		"update toc",
 		"목차 갱신",
 		"목차 업데이트"
-	], "목차를 클릭하고 누르기. 전체를 갱신하려면 전체 선택 뒤 누르기"),
-	s$1("indent", "들여쓰기", keys("ctrl+shift+M", "ctrl+M"), ["indent", "들여쓰기"], "내어쓰기는 [[meta+shift+M|ctrl+shift+M]]. Mac과 Windows가 헷갈리기 쉬움")
+	], "목차를 클릭한 뒤"),
+	s$1("indent", "들여쓰기", keys("ctrl+shift+M", "ctrl+M"), ["indent", "들여쓰기"], "내어쓰기는 [[meta+shift+M|ctrl+shift+M]]")
 ];
 // ../src/data/hangul.ts
-var s = (id, title, k, keywords, note, tip) => ({
+var s = (id, title, k, keywords, note) => ({
 	kind: "shortcut",
 	verified: true,
 	category: "hangul",
@@ -1373,8 +1361,7 @@ var s = (id, title, k, keywords, note, tip) => ({
 	title,
 	keys: k,
 	keywords,
-	note,
-	tip
+	note
 });
 var win = (spec) => ({
 	mac: [],
@@ -1394,12 +1381,12 @@ var hangul = [
 		"들여쓰기",
 		"여백"
 	]),
-	s("style", "스타일", keys("F6"), ["style", "개요"], "Mac은 키보드 설정에 따라 fn 같이 누르기"),
+	s("style", "스타일", keys("F6"), ["style", "개요"]),
 	s("copy-shape", "모양 복사", keys("alt+C"), [
 		"copy format",
 		"서식 복사",
 		"스타일 복사"
-	], "글자·문단 모양을 다른 곳에 그대로 입히기"),
+	]),
 	s("bigger", "글자 크게", keys("mod+shift+E", "alt+shift+E"), [
 		"font size",
 		"크기 키우기",
@@ -1420,23 +1407,23 @@ var hangul = [
 		"select",
 		"선택",
 		"영역"
-	], "[[win:F3]]을 누르고 방향키로 늘리기. Mac은 키보드 설정에 따라 fn 같이 누르기"),
+	], "[[win:F3]]을 누른 뒤 방향키로 선택"),
 	s("cell-block", "표에서 셀 블록", keys("F5"), [
 		"table cell",
 		"셀 선택",
 		"표"
-	], "[[win:F5]]를 한 번 더 누르면 방향키로 범위를 늘릴 수 있음. Mac은 키보드 설정에 따라 fn 같이 누르기"),
+	], "[[win:F5]]를 한 번 더 누른 뒤 방향키로 범위 선택"),
 	s("merge", "셀 합치기", keys("M"), [
 		"merge cells",
 		"병합",
 		"셀 병합",
 		"표"
-	], "[[F5]]로 셀 블록을 잡은 상태에서 누르기"),
+	], "[[F5]]로 셀을 선택한 뒤"),
 	s("split", "셀 나누기", keys("S"), [
 		"split cell",
 		"분할",
 		"표"
-	], "[[F5]]로 셀 블록을 잡은 상태에서 누르기"),
+	], "[[F5]]로 셀을 선택한 뒤"),
 	s("find", "찾기", keys("mod+F", "ctrl+F"), ["find", "검색"]),
 	s("replace", "찾아 바꾸기", keys("mod+shift+H", "ctrl+H"), [
 		"replace",
@@ -1451,20 +1438,20 @@ var hangul = [
 		"프린트",
 		"출력"
 	]),
-	s("spell", "맞춤법 검사", keys("F8"), ["spelling", "오타"], "Mac은 키보드 설정에 따라 fn 같이 누르기"),
-	s("hanja", "한자로 바꾸기", keys("mod+F9", "F9"), ["hanja", "한자 변환"], "키보드의 한자 키도 가능. Mac은 키보드 설정에 따라 fn 같이 누르기"),
+	s("spell", "맞춤법 검사", keys("F8"), ["spelling", "오타"]),
+	s("hanja", "한자로 바꾸기", keys("mod+F9", "F9"), ["hanja", "한자 변환"], "한자 키도 가능"),
 	s("symbols", "문자표", keys("mod+F10", "ctrl+F10"), [
 		"symbol",
 		"특수문자",
 		"기호"
-	], "Mac은 키보드 설정에 따라 fn 같이 누르기"),
+	]),
 	s("new", "새 문서", keys("mod+N", "alt+N"), ["new document", "새 파일"]),
 	s("page-setup", "편집 용지", keys("F7"), [
 		"page setup",
 		"용지 설정",
 		"여백",
 		"가로 세로"
-	], "Mac은 키보드 설정에 따라 fn 같이 누르기"),
+	]),
 	s("italic", "기울임", keys("mod+I", "ctrl+I"), ["italic", "이탤릭"]),
 	s("underline", "밑줄", keys("mod+U", "ctrl+U"), ["underline"]),
 	s("align-center", "가운데 정렬", keys("ctrl+shift+C"), ["align center", "정렬"]),
@@ -1475,13 +1462,13 @@ var hangul = [
 		"line spacing",
 		"줄 간격",
 		"행간"
-	], "누를 때마다 조금씩"),
+	]),
 	s("line-narrower", "줄 간격 좁게", keys("ctrl+shift+Q", "alt+shift+A"), [
 		"line spacing",
 		"줄 간격",
 		"행간"
-	], "누를 때마다 조금씩"),
-	s("spacing-narrow", "자간 좁게", keys("mod+shift+N", "alt+shift+N"), ["letter spacing", "자간"], "블록을 잡고 누르기. 한 줄 넘치는 글자 넣을 때 유용"),
+	]),
+	s("spacing-narrow", "자간 좁게", keys("mod+shift+N", "alt+shift+N"), ["letter spacing", "자간"]),
 	s("spacing-wide", "자간 넓게", keys("mod+shift+W", "alt+shift+W"), ["letter spacing", "자간"]),
 	s("width-narrow", "장평 좁게", keys("mod+shift+J", "alt+shift+J"), [
 		"width",
@@ -1493,25 +1480,25 @@ var hangul = [
 		"장평",
 		"글자 폭"
 	]),
-	s("row-add", "표 줄·칸 추가", keys("ctrl+I", "alt+Insert"), [
+	s("row-add", "표 줄, 칸 추가", keys("ctrl+I", "alt+Insert"), [
 		"insert row",
 		"insert column",
 		"행 추가",
 		"열 추가",
 		"표"
-	], "표 안에서 누르기"),
-	s("row-del", "표 줄·칸 지우기", keys("ctrl+D", "alt+Delete"), [
+	], "표 안에서"),
+	s("row-del", "표 줄, 칸 지우기", keys("ctrl+D", "alt+Delete"), [
 		"delete row",
 		"delete column",
 		"행 삭제",
 		"열 삭제",
 		"표"
-	], "표 안에서 누르기"),
+	], "표 안에서"),
 	s("table", "표 만들기", keys("ctrl+N, T"), [
 		"table",
 		"표 넣기",
 		"테이블"
-	], "[[win:ctrl+N]]을 누르고 손을 뗀 다음 [[T]]"),
+	], "[[win:ctrl+N]]을 누른 뒤 [[T]]"),
 	s("image", "그림 넣기", keys("ctrl+N, I"), [
 		"image",
 		"picture",
@@ -1537,7 +1524,7 @@ var hangul = [
 			"고치기",
 			"표 속성",
 			"그림 속성"
-		], "표·그림을 고른 상태에서 누르기. Mac 키는 확인 필요"),
+		], "표나 그림을 선택한 뒤. Mac 키는 확인 필요"),
 		verified: false
 	},
 	s("page-view", "쪽 윤곽 보기", keys("ctrl+G, L"), [
@@ -1545,7 +1532,7 @@ var hangul = [
 		"쪽 윤곽",
 		"인쇄 모양",
 		"여백 보기"
-	], "켜면 용지 모양 그대로 보임")
+	])
 ];
 // ../src/data/emmet.ts
 var e = (id, title, code, preview, keywords, note, lang = "emmet") => ({
@@ -1576,7 +1563,7 @@ var emmet = [
 		"doctype",
 		"html5",
 		"기본 틀"
-	], "lang은 ko로 바꾸기"),
+	]),
 	e("wrap", "래퍼 + 이너", ".wrap>.inner", `<div class="wrap">
   <div class="inner"></div>
 </div>`, [
@@ -1620,7 +1607,7 @@ var emmet = [
 		"중괄호",
 		"내용"
 	]),
-	e("table", "표 (caption 포함)", "table>caption+thead>tr>th*3^^tbody>tr*2>td*3", `<table>
+	e("table", "표", "table>caption+thead>tr>th*3^^tbody>tr*2>td*3", `<table>
   <caption></caption>
   <thead>
     <tr>
@@ -1643,7 +1630,7 @@ var emmet = [
 		"테이블",
 		"climb",
 		"^"
-	], "^는 한 단계 위로 올라감. caption은 웹 접근성 필수"),
+	], "^는 한 단계 위로 이동"),
 	e("img", "이미지", "img", `<img src="" alt="">`, [
 		"image",
 		"이미지",
@@ -1658,7 +1645,7 @@ var emmet = [
 		"lorem",
 		"더미",
 		"placeholder"
-	], "숫자가 단어 개수"),
+	], "숫자는 단어 개수"),
 	e("css-margin", "CSS: margin 두 값", "m10-20", `margin: 10px 20px;`, [
 		"css",
 		"margin",
@@ -1750,7 +1737,6 @@ var make$6 = (group) => (id, name, title, o = {}) => ({
 	default: o.def,
 	since: SINCE$5[id],
 	note: o.note,
-	tip: o.tip,
 	keywords: o.kw ?? [],
 	group,
 	library: {
@@ -1760,14 +1746,14 @@ var make$6 = (group) => (id, name, title, o = {}) => ({
 	docsUrl: docsUrl(id, name)
 });
 var base = make$6("기본");
-var auto = make$6("자동재생 · autoplay");
-var page = make$6("페이지네이션 · 내비게이션");
-var etc = make$6("기능 · 이벤트");
+var auto = make$6("자동재생");
+var page = make$6("페이지네이션, 내비게이션");
+var etc = make$6("기능, 이벤트");
 var options$2 = [
 	{
-		...base("container-class", ".swiper", "바깥 컨테이너 클래스 (v7 전에는 .swiper-container)", {
+		...base("container-class", ".swiper", "바깥 컨테이너 클래스", {
 			type: "CSS 클래스",
-			note: "v7부터 swiper-container → swiper. swiper-wrapper · swiper-slide는 그대로. <swiper-container> 태그와는 다른 것",
+			note: "v7 전에는 .swiper-container",
 			kw: [
 				"swiper-container",
 				"컨테이너",
@@ -1784,7 +1770,7 @@ var options$2 = [
 	base("per-view", "slidesPerView", "한 화면에 보이는 슬라이드 수", {
 		type: "number | \"auto\"",
 		def: "1",
-		note: "\"auto\"면 .swiper-slide 너비를 CSS로 지정",
+		note: "\"auto\"는 CSS로 슬라이드 너비 지정",
 		kw: [
 			"개수",
 			"몇 개",
@@ -1831,26 +1817,24 @@ var options$2 = [
 			"방향"
 		]
 	}),
-	base("loop", "loop", "무한 루프", {
+	base("loop", "loop", "무한 반복", {
 		type: "boolean",
 		def: "false",
-		note: "슬라이드 수는 slidesPerView + slidesPerGroup 이상 (centeredSlides면 하나 더). v9부터 복제 대신 순서를 재배치하는 방식",
+		note: "슬라이드가 slidesPerView + slidesPerGroup개 이상 필요",
 		kw: [
 			"무한",
 			"반복",
 			"순환"
 		]
 	}),
-	base("rewind", "rewind", "끝에서 다음 누르면 처음으로 되감기", {
+	base("rewind", "rewind", "마지막에서 처음으로 돌아가기", {
 		type: "boolean",
 		def: "false",
-		note: "loop와 달리 슬라이드를 재배치하지 않음",
 		kw: ["되감기", "처음으로"]
 	}),
-	base("centered", "centeredSlides", "활성 슬라이드를 가운데에 두기", {
+	base("centered", "centeredSlides", "현재 슬라이드를 가운데에 표시", {
 		type: "boolean",
 		def: "false",
-		note: "slidesPerView: \"auto\"랑 같이 쓰면 양옆이 살짝 보임",
 		kw: [
 			"가운데",
 			"센터",
@@ -1860,8 +1844,7 @@ var options$2 = [
 	base("center-insufficient", "centerInsufficientSlides", "슬라이드가 slidesPerView보다 적으면 가운데 정렬", {
 		type: "boolean",
 		def: "false",
-		note: "loop, grid.rows랑은 같이 쓰지 않음",
-		tip: "팝업존처럼 등록 개수가 바뀌는 곳에. slidesPerView보다 적어도 왼쪽으로 안 쏠리고 가운데에 모임",
+		note: "loop, grid.rows와 함께 사용 불가",
 		kw: [
 			"가운데",
 			"센터",
@@ -1874,12 +1857,12 @@ var options$2 = [
 			"cms"
 		]
 	}),
-	base("auto-height", "autoHeight", "슬라이드마다 높이 맞추기", {
+	base("auto-height", "autoHeight", "현재 슬라이드에 높이 맞추기", {
 		type: "boolean",
 		def: "false",
 		kw: ["높이", "height"]
 	}),
-	base("grab", "grabCursor", "마우스 올리면 잡는 손 커서", {
+	base("grab", "grabCursor", "마우스를 올리면 손 모양 커서", {
 		type: "boolean",
 		def: "false",
 		kw: [
@@ -1888,7 +1871,7 @@ var options$2 = [
 			"손"
 		]
 	}),
-	base("touch", "allowTouchMove", "드래그·스와이프로 넘기기 허용", {
+	base("touch", "allowTouchMove", "드래그, 스와이프로 넘기기 허용", {
 		type: "boolean",
 		def: "true",
 		kw: [
@@ -1901,7 +1884,7 @@ var options$2 = [
 	base("effect", "effect", "전환 효과", {
 		type: "\"slide\" | \"fade\" | \"cube\" | \"coverflow\" | \"flip\" | \"creative\" | \"cards\"",
 		def: "\"slide\"",
-		note: "fade는 fadeEffect: { crossFade: true }를 같이 줘야 겹쳐 보이지 않음",
+		note: "fade는 fadeEffect: { crossFade: true } 필요",
 		kw: [
 			"페이드",
 			"fade",
@@ -1911,7 +1894,7 @@ var options$2 = [
 	}),
 	base("breakpoints", "breakpoints", "화면 너비별로 옵션 바꾸기", {
 		type: "object",
-		note: "min-width 기준(모바일 퍼스트). 데스크톱 퍼스트 SCSS랑 방향이 반대!",
+		note: "min-width 기준",
 		kw: [
 			"반응형",
 			"responsive",
@@ -1927,10 +1910,10 @@ var options$2 = [
 			"관성"
 		]
 	}),
-	base("css-mode", "cssMode", "CSS scroll-snap으로 넘기기 (가벼운 모드)", {
+	base("css-mode", "cssMode", "CSS scroll-snap으로 넘기기", {
 		type: "boolean",
 		def: "false",
-		note: "브라우저 기본 스크롤을 써서 모바일에서 부드러움. 대신 loop, 일부 effect는 사용 불가",
+		note: "loop 사용 불가",
 		kw: [
 			"scroll snap",
 			"가볍게",
@@ -1947,10 +1930,9 @@ var options$2 = [
 			"보이는 만큼"
 		]
 	}),
-	base("watch-overflow", "watchOverflow", "슬라이드가 부족하면 Swiper 끄기 (화살표·페이지네이션 숨김)", {
+	base("watch-overflow", "watchOverflow", "슬라이드가 부족하면 화살표와 페이지네이션 숨기기", {
 		type: "boolean",
 		def: "true",
-		tip: "팝업존 배너가 1개만 등록됐을 때 화살표가 저절로 사라짐. centerInsufficientSlides랑 같이 쓰면 좋음",
 		kw: [
 			"1개",
 			"부족",
@@ -1958,10 +1940,9 @@ var options$2 = [
 			"팝업존"
 		]
 	}),
-	base("bp-base", "breakpointsBase", "breakpoints 기준을 창 너비 · Swiper 너비 중에서 고르기", {
+	base("bp-base", "breakpointsBase", "breakpoints 기준 (창 또는 컨테이너 너비)", {
 		type: "\"window\" | \"container\"",
 		def: "\"window\"",
-		note: "\"container\"면 사이드바 안처럼 좁은 영역에서도 자기 너비 기준으로 바뀜",
 		kw: [
 			"breakpoints",
 			"컨테이너",
@@ -1986,10 +1967,9 @@ var options$2 = [
 			"nested"
 		]
 	}),
-	base("resistance", "resistanceRatio", "끝에서 더 당길 때 버티는 정도", {
+	base("resistance", "resistanceRatio", "끝에서 더 당길 때의 저항", {
 		type: "number",
 		def: "0.85",
-		note: "0이면 끝에서 안 끌려감",
 		kw: [
 			"바운스",
 			"끝",
@@ -1999,7 +1979,6 @@ var options$2 = [
 	base("enabled", "enabled · swiper.enable() · disable()", "Swiper 켜고 끄기", {
 		type: "boolean",
 		def: "true",
-		tip: "breakpoints 안에 enabled: false를 넣으면 PC에서만 슬라이드를 끌 수 있음",
 		kw: [
 			"끄기",
 			"비활성",
@@ -2007,10 +1986,10 @@ var options$2 = [
 			"모바일에서만"
 		]
 	}),
-	base("observer", "observer · observeParents", "DOM이 바뀌면 알아서 다시 계산", {
+	base("observer", "observer · observeParents", "DOM이 바뀌면 다시 계산", {
 		type: "boolean",
 		def: "false",
-		note: "탭·모달처럼 숨긴 상태로 초기화해서 깨질 때 사용. 아니면 보여준 뒤 swiper.update()",
+		note: "숨겨진 탭이나 모달 안에서 사용",
 		kw: [
 			"탭",
 			"display none",
@@ -2029,13 +2008,12 @@ var options$2 = [
 		def: "3000",
 		kw: ["간격", "시간"]
 	}),
-	auto("autoplay-interaction", "autoplay.disableOnInteraction", "사용자가 만지면 자동재생 끄기", {
+	auto("autoplay-interaction", "autoplay.disableOnInteraction", "사용자가 조작하면 자동재생 중지", {
 		type: "boolean",
 		def: "true",
-		note: "false로 두면 터치해도 계속 돌아감",
 		kw: ["터치", "계속"]
 	}),
-	auto("autoplay-hover", "autoplay.pauseOnMouseEnter", "마우스 올리면 잠깐 멈춤", {
+	auto("autoplay-hover", "autoplay.pauseOnMouseEnter", "마우스를 올리면 일시 정지", {
 		type: "boolean",
 		def: "false",
 		kw: [
@@ -2052,12 +2030,12 @@ var options$2 = [
 	auto("autoplay-last", "autoplay.stopOnLastSlide", "마지막 슬라이드에서 자동재생 멈추기", {
 		type: "boolean",
 		def: "false",
-		note: "loop일 때는 효과 없음",
+		note: "loop에서는 효과 없음",
 		kw: ["마지막", "멈춤"]
 	}),
-	auto("play-stop", "swiper.autoplay.start() · stop()", "자동재생 시작·정지 (메서드)", {
+	auto("play-stop", "swiper.autoplay.start() · stop()", "자동재생 시작, 정지", {
 		type: "method",
-		note: "자동으로 움직이는 콘텐츠는 멈출 수 있어야 함 (KWCAG 2.2). 재생/정지 버튼에 연결",
+		note: "자동재생에는 정지 버튼 필요 (WCAG 2.2.2)",
 		kw: [
 			"정지",
 			"일시정지",
@@ -2076,15 +2054,14 @@ var options$2 = [
 			"dots"
 		]
 	}),
-	page("pagination-click", "pagination.clickable", "불릿 눌러서 이동", {
+	page("pagination-click", "pagination.clickable", "불릿을 눌러 이동", {
 		type: "boolean",
 		def: "false",
 		kw: ["클릭", "불릿"]
 	}),
-	page("pagination-type", "pagination.type", "페이지네이션 모양", {
+	page("pagination-type", "pagination.type", "페이지네이션 종류", {
 		type: "\"bullets\" | \"fraction\" | \"progressbar\" | \"custom\"",
 		def: "\"bullets\"",
-		note: "fraction은 \"1 / 5\" 같은 숫자, progressbar는 진행 바",
 		kw: [
 			"페이지 번호",
 			"숫자",
@@ -2093,14 +2070,13 @@ var options$2 = [
 			"progressbar"
 		]
 	}),
-	page("pagination-dynamic", "pagination.dynamicBullets", "불릿이 많을 때 주변 몇 개만 보이기", {
+	page("pagination-dynamic", "pagination.dynamicBullets", "불릿이 많으면 일부만 표시", {
 		type: "boolean",
 		def: "false",
 		kw: ["불릿 많을 때"]
 	}),
-	page("navigation", "navigation.nextEl · prevEl", "다음·이전 버튼 선택자", {
+	page("navigation", "navigation.nextEl · prevEl", "다음, 이전 버튼 선택자", {
 		type: "string | HTMLElement",
-		note: "div 대신 button으로 두면 키보드 접근이 쉬움",
 		kw: [
 			"화살표",
 			"버튼",
@@ -2109,7 +2085,7 @@ var options$2 = [
 			"이전"
 		]
 	}),
-	page("scrollbar", "scrollbar.el · scrollbar.draggable", "스크롤바 표시 · 드래그로 이동", {
+	page("scrollbar", "scrollbar.el · scrollbar.draggable", "스크롤바 표시, 드래그", {
 		type: "string | boolean",
 		kw: [
 			"스크롤바",
@@ -2119,7 +2095,6 @@ var options$2 = [
 	}),
 	etc("a11y", "a11y", "스크린리더 안내 문구", {
 		type: "object",
-		note: "prevSlideMessage, nextSlideMessage, paginationBulletMessage 등을 한글로 바꾸기",
 		kw: [
 			"접근성",
 			"웹접근성",
@@ -2145,16 +2120,15 @@ var options$2 = [
 	}),
 	etc("thumbs", "thumbs.swiper", "썸네일 Swiper 연결", {
 		type: "Swiper",
-		note: "썸네일 Swiper를 먼저 만들고 watchSlidesProgress: true 지정",
+		note: "썸네일 Swiper에 watchSlidesProgress: true 필요",
 		kw: [
 			"썸네일",
 			"갤러리",
 			"상품 상세"
 		]
 	}),
-	etc("modules", "modules", "npm으로 쓸 때 쓰는 모듈 등록", {
+	etc("modules", "modules", "npm에서 사용할 모듈 등록", {
 		type: "array",
-		note: "Navigation, Pagination, Autoplay 등은 swiper/modules에서 가져와 등록해야 동작. CDN 번들은 필요 없음",
 		kw: [
 			"npm",
 			"import",
@@ -2162,7 +2136,7 @@ var options$2 = [
 			"번들러"
 		]
 	}),
-	etc("event", "on", "이벤트 콜백 (slideChange, init …)", {
+	etc("event", "on", "이벤트 (slideChange, init 등)", {
 		type: "object",
 		kw: [
 			"이벤트",
@@ -2170,9 +2144,8 @@ var options$2 = [
 			"slideChange"
 		]
 	}),
-	etc("real-index", "swiper.realIndex", "loop여도 실제 슬라이드 순서 (속성)", {
+	etc("real-index", "swiper.realIndex", "loop에서의 실제 슬라이드 순서", {
 		type: "number",
-		note: "loop는 슬라이드 순서를 계속 재배치해서 activeIndex가 원래 순서와 다름",
 		kw: [
 			"순서",
 			"인덱스",
@@ -2180,9 +2153,9 @@ var options$2 = [
 			"activeIndex"
 		]
 	}),
-	etc("grid", "grid.rows · grid.fill", "여러 줄 그리드 슬라이드 (Grid 모듈)", {
+	etc("grid", "grid.rows · grid.fill", "여러 줄로 배치", {
 		type: "number · \"row\" | \"column\"",
-		note: "loop랑 같이 사용 불가. centerInsufficientSlides도 grid.rows에선 안 됨",
+		note: "loop와 함께 사용 불가",
 		kw: [
 			"여러 줄",
 			"2줄",
@@ -2190,16 +2163,15 @@ var options$2 = [
 			"grid"
 		]
 	}),
-	etc("creative", "effect: \"creative\" · creativeEffect", "직접 정하는 전환 효과 (이전·다음 슬라이드 위치)", {
+	etc("creative", "effect: \"creative\" · creativeEffect", "직접 만드는 전환 효과", {
 		type: "object",
-		note: "creativeEffect: { prev: { translate: [...] }, next: { ... } }처럼 prev·next 상태 지정",
 		kw: [
 			"효과",
 			"creative",
 			"커스텀 효과"
 		]
 	}),
-	etc("cards", "effect: \"cards\"", "카드 겹쳐 넘기는 효과", {
+	etc("cards", "effect: \"cards\"", "카드가 겹치는 효과", {
 		type: "string",
 		kw: [
 			"카드",
@@ -2207,7 +2179,7 @@ var options$2 = [
 			"효과"
 		]
 	}),
-	etc("virtual", "virtual", "슬라이드가 수백 개일 때 보이는 것만 그리기", {
+	etc("virtual", "virtual", "보이는 슬라이드만 렌더링", {
 		type: "boolean | object",
 		def: "false",
 		kw: [
@@ -2216,19 +2188,19 @@ var options$2 = [
 			"많을 때"
 		]
 	}),
-	etc("zoom", "zoom", "더블탭·핀치로 이미지 확대", {
+	etc("zoom", "zoom", "더블탭, 핀치로 확대", {
 		type: "boolean | object",
 		def: "false",
-		note: "이미지를 <div class=\"swiper-zoom-container\">로 감싸야 함",
+		note: "이미지를 .swiper-zoom-container로 감싸기",
 		kw: [
 			"확대",
 			"핀치",
 			"상품 이미지"
 		]
 	}),
-	etc("lazy", "loading=\"lazy\"", "이미지 지연 로딩 (v9부터 Lazy 모듈 대신)", {
+	etc("lazy", "loading=\"lazy\"", "이미지 지연 로딩", {
 		type: "HTML 속성",
-		note: "img에 loading=\"lazy\"를 주고, 로딩 표시는 <div class=\"swiper-lazy-preloader\">",
+		note: "v9 전에는 Lazy 모듈",
 		kw: [
 			"lazy",
 			"지연 로딩",
@@ -2236,7 +2208,7 @@ var options$2 = [
 			"성능"
 		]
 	}),
-	etc("hash", "hashNavigation · history", "슬라이드마다 주소(#, URL) 바꾸기", {
+	etc("hash", "hashNavigation · history", "슬라이드마다 주소 변경", {
 		type: "boolean | object",
 		def: "false",
 		kw: [
@@ -2246,15 +2218,15 @@ var options$2 = [
 			"주소"
 		]
 	}),
-	etc("parallax", "parallax", "슬라이드 안 요소를 다른 속도로 움직이기", {
+	etc("parallax", "parallax", "슬라이드 안 요소를 다른 속도로 이동", {
 		type: "boolean",
 		def: "false",
-		note: "data-swiper-parallax=\"-300\" 속성을 준 요소가 움직임",
+		note: "요소에 data-swiper-parallax 속성 필요",
 		kw: ["패럴랙스", "메인 비주얼"]
 	}),
-	etc("element", "<swiper-container>", "Swiper Element (웹 컴포넌트)", {
+	etc("element", "<swiper-container>", "Swiper 웹 컴포넌트", {
 		type: "HTML",
-		note: "register()를 한 번 부르고 옵션은 slides-per-view=\"3\"처럼 속성으로. 스타일은 injectStyles · ::part()로. 옛 .swiper-container 클래스와는 다른 것",
+		note: "먼저 register() 호출",
 		kw: [
 			"web component",
 			"웹 컴포넌트",
@@ -2262,37 +2234,35 @@ var options$2 = [
 			"swiper element"
 		]
 	}),
-	etc("init-false", "init: false · swiper.init()", "만들어 두고 나중에 시작", {
+	etc("init-false", "init: false · swiper.init()", "나중에 초기화", {
 		type: "boolean",
 		def: "true",
-		note: "이벤트를 먼저 다 붙이고 시작하고 싶을 때 사용",
 		kw: [
 			"초기화",
 			"나중에",
 			"init"
 		]
 	}),
-	etc("slide-to", "swiper.slideTo() · slideToLoop()", "원하는 슬라이드로 이동 (메서드)", {
+	etc("slide-to", "swiper.slideTo() · slideToLoop()", "원하는 슬라이드로 이동", {
 		type: "method",
-		note: "loop일 때는 slideToLoop(실제 순서) 사용",
+		note: "loop에서는 slideToLoop()",
 		kw: [
 			"이동",
 			"몇 번째",
 			"메서드"
 		]
 	}),
-	etc("update", "swiper.update()", "크기·슬라이드 수 다시 계산 (메서드)", {
+	etc("update", "swiper.update()", "크기와 슬라이드 수 다시 계산", {
 		type: "method",
-		note: "슬라이드를 동적으로 넣고 뺀 뒤, 숨겨 뒀다 보여준 뒤 호출",
+		note: "슬라이드를 추가하거나 지운 뒤 호출",
 		kw: [
 			"다시 계산",
 			"깨짐",
 			"ajax 후"
 		]
 	}),
-	etc("destroy", "swiper.destroy(true, true)", "Swiper 없애기 (메서드)", {
+	etc("destroy", "swiper.destroy(true, true)", "Swiper 제거", {
 		type: "method",
-		note: "인자는 (인스턴스 정리, 인라인 스타일 정리). 반응형으로 켰다 껐다 할 때 사용",
 		kw: [
 			"삭제",
 			"제거",
@@ -2301,7 +2271,6 @@ var options$2 = [
 	}),
 	etc("time-left", "autoplayTimeLeft", "자동재생 남은 시간 이벤트", {
 		type: "event",
-		note: "on: { autoplayTimeLeft(s, time, progress) {} }로 원형 진행 바 그리기",
 		kw: [
 			"진행 바",
 			"남은 시간",
@@ -2309,7 +2278,7 @@ var options$2 = [
 			"progress"
 		]
 	}),
-	etc("transition-end", "slideChangeTransitionEnd · reachEnd", "넘김이 끝났을 때 · 마지막에 닿았을 때 이벤트", {
+	etc("transition-end", "slideChangeTransitionEnd · reachEnd", "전환 완료, 마지막 도달 이벤트", {
 		type: "event",
 		kw: [
 			"이벤트",
@@ -2328,7 +2297,7 @@ var sk$2 = (id, title, code, keywords, o = {}) => ({
 	code,
 	keywords,
 	note: o.note,
-	group: "뼈대 코드",
+	group: "기본 코드",
 	prefix: `sw-${id}`,
 	library: {
 		name: "swiper",
@@ -2337,7 +2306,7 @@ var sk$2 = (id, title, code, keywords, o = {}) => ({
 	docsUrl: `https://swiperjs.com/get-started#${o.anchor ?? "initialize-swiper"}`
 });
 var swiper$1 = [...[
-	sk$2("init", "Swiper 기본 뼈대", `const swiper = new Swiper(".swiper", {
+	sk$2("init", "Swiper 기본 코드", `const swiper = new Swiper(".swiper", {
   $0
 });`, [
 		"시작",
@@ -2346,7 +2315,7 @@ var swiper$1 = [...[
 		"기본",
 		"뼈대"
 	]),
-	sk$2("nav", "Swiper 페이지네이션 · 화살표 뼈대", `const swiper = new Swiper(".swiper", {
+	sk$2("nav", "Swiper 페이지네이션, 화살표", `const swiper = new Swiper(".swiper", {
   modules: [Navigation, Pagination],
   pagination: {
     el: ".swiper-pagination",
@@ -2362,8 +2331,8 @@ var swiper$1 = [...[
 		"내비게이션",
 		"점",
 		"뼈대"
-	], { note: "npm으로 쓸 때 Navigation · Pagination 모듈 import 필요 (sw-import)" }),
-	sk$2("import", "Swiper npm import (모듈 · CSS)", `import Swiper from "swiper";
+	], { note: "npm에서는 Navigation, Pagination 모듈 필요" }),
+	sk$2("import", "Swiper npm import", `import Swiper from "swiper";
 import { Navigation, Pagination } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
@@ -2374,7 +2343,7 @@ import "swiper/css/pagination";`, [
 		"모듈",
 		"css"
 	], {
-		note: "CDN swiper-bundle은 모든 모듈 포함이라 modules · import 불필요",
+		note: "CDN의 swiper-bundle을 쓰면 필요 없음",
 		anchor: "install-from-npm"
 	}),
 	sk$2("html", "Swiper HTML 구조", `<div class="swiper">
@@ -2394,7 +2363,6 @@ import "swiper/css/pagination";`, [
 		"slide"
 	], {
 		lang: "html",
-		note: "swiper · swiper-wrapper · swiper-slide 클래스는 필수. v7 전에는 바깥 클래스가 swiper-container (wrapper · slide는 그대로)",
 		anchor: "add-swiper-html-layout"
 	})
 ], ...options$2];
@@ -2483,7 +2451,6 @@ var make$5 = (group) => (id, name, title, o = {}) => ({
 	default: o.def,
 	since: SINCE$4[id],
 	note: o.note,
-	tip: o.tip,
 	keywords: o.kw ?? [],
 	group,
 	library: {
@@ -2501,7 +2468,7 @@ var options$1 = [
 		def: "0.5",
 		kw: ["시간", "속도"]
 	}),
-	tw("delay", "delay", "시작 전 기다리는 시간(초)", {
+	tw("delay", "delay", "시작 전 대기 시간(초)", {
 		type: "number",
 		def: "0",
 		kw: ["지연", "대기"]
@@ -2509,14 +2476,14 @@ var options$1 = [
 	tw("ease", "ease", "속도 곡선", {
 		type: "string",
 		def: "\"power1.out\"",
-		note: "\"none\"이면 일정한 속도라 scrub이랑 잘 맞음",
+		note: "\"none\"은 일정한 속도",
 		kw: [
 			"이징",
 			"easing",
 			"곡선"
 		]
 	}),
-	tw("stagger", "stagger", "여러 요소를 차례로 시작하는 간격(초)", {
+	tw("stagger", "stagger", "여러 요소의 시작 간격(초)", {
 		type: "number | object",
 		kw: [
 			"순차",
@@ -2527,37 +2494,34 @@ var options$1 = [
 	tw("repeat", "repeat", "반복 횟수", {
 		type: "number",
 		def: "0",
-		note: "-1이면 무한 반복",
+		note: "-1은 무한 반복",
 		kw: ["반복", "무한"]
 	}),
-	tw("yoyo", "yoyo", "반복할 때 왔다 갔다", {
+	tw("yoyo", "yoyo", "왕복 재생", {
 		type: "boolean",
 		def: "false",
 		kw: ["왕복", "되돌아오기"]
 	}),
-	tw("overwrite", "overwrite", "같은 대상의 기존 트윈과 겹칠 때 처리", {
+	tw("overwrite", "overwrite", "같은 대상의 애니메이션이 겹칠 때 처리 방법", {
 		type: "boolean | \"auto\"",
 		def: "false",
-		note: "\"auto\"면 겹치는 속성만 끊어 줌",
 		kw: ["겹침", "충돌"]
 	}),
-	tw("paused", "paused", "멈춘 상태로 만들어 두기", {
+	tw("paused", "paused", "멈춘 상태로 만들기", {
 		type: "boolean",
 		def: "false",
 		kw: ["정지", "나중에 재생"]
 	}),
 	tw("transform", "x · y · xPercent · yPercent", "이동 (transform)", {
 		type: "number",
-		note: "transform이라 레이아웃을 다시 계산하지 않아서 가벼움",
 		kw: [
 			"이동",
 			"translate",
 			"위치"
 		]
 	}),
-	tw("auto-alpha", "autoAlpha", "opacity + visibility 같이", {
+	tw("auto-alpha", "autoAlpha", "opacity와 visibility를 함께 변경", {
 		type: "number",
-		note: "0이 되면 visibility: hidden까지 줘서 클릭·포커스 안 됨",
 		kw: [
 			"투명도",
 			"opacity",
@@ -2565,7 +2529,7 @@ var options$1 = [
 			"페이드"
 		]
 	}),
-	tw("callback", "onStart · onUpdate · onComplete", "시작·진행·끝날 때 콜백", {
+	tw("callback", "onStart · onUpdate · onComplete", "시작, 진행, 완료 콜백", {
 		type: "function",
 		kw: [
 			"콜백",
@@ -2573,7 +2537,7 @@ var options$1 = [
 			"끝나면"
 		]
 	}),
-	tw("repeat-delay", "repeatDelay · repeatRefresh", "반복 사이 쉬는 시간 · 반복마다 값 다시 계산", {
+	tw("repeat-delay", "repeatDelay · repeatRefresh", "반복 간격, 반복마다 값 다시 계산", {
 		type: "number · boolean",
 		kw: [
 			"반복",
@@ -2581,18 +2545,16 @@ var options$1 = [
 			"랜덤"
 		]
 	}),
-	tw("keyframes", "keyframes", "한 트윈 안에서 여러 단계 애니메이션", {
+	tw("keyframes", "keyframes", "여러 단계 애니메이션", {
 		type: "array | object",
-		note: "keyframes: { \"0%\": {...}, \"50%\": {...}, \"100%\": {...} }처럼 CSS 키프레임처럼도 사용 가능",
 		kw: [
 			"키프레임",
 			"단계",
 			"keyframe"
 		]
 	}),
-	tw("stagger-obj", "stagger: { each, from, grid }", "순차 등장 세부 설정", {
+	tw("stagger-obj", "stagger: { each, from, grid }", "순차 재생 세부 설정", {
 		type: "object",
-		note: "from: \"center\" · \"end\" · \"random\"으로 시작 위치 지정",
 		kw: [
 			"순차",
 			"가운데부터",
@@ -2600,44 +2562,40 @@ var options$1 = [
 			"그리드"
 		]
 	}),
-	tw("clear-props", "clearProps", "끝나면 인라인 스타일 지우기", {
+	tw("clear-props", "clearProps", "완료 후 인라인 스타일 제거", {
 		type: "string",
-		note: "clearProps: \"all\" 또는 \"transform\"처럼 사용",
 		kw: [
 			"인라인 스타일",
 			"초기화",
 			"정리"
 		]
 	}),
-	tw("immediate", "immediateRender", "만들자마자 시작값 적용", {
+	tw("immediate", "immediateRender", "시작값을 바로 적용", {
 		type: "boolean",
-		note: "from()·fromTo()는 기본으로 켜져 있어서, 같은 요소에 from을 여러 번 쓰면 깜빡일 수 있음",
 		kw: [
 			"깜빡임",
 			"시작값",
 			"from"
 		]
 	}),
-	fn$1("to", "gsap.to()", "지금 상태 → 지정한 값으로", {
+	fn$1("to", "gsap.to()", "현재 상태에서 지정한 값으로", {
 		type: "method",
 		kw: ["애니메이션"]
 	}),
-	fn$1("from", "gsap.from()", "지정한 값 → 지금 상태로", {
+	fn$1("from", "gsap.from()", "지정한 값에서 현재 상태로", {
 		type: "method",
-		note: "등장 애니메이션에 많이 씀",
 		kw: ["등장", "fade up"]
 	}),
-	fn$1("from-to", "gsap.fromTo()", "시작값과 끝값 둘 다 지정", {
+	fn$1("from-to", "gsap.fromTo()", "시작값과 끝값 지정", {
 		type: "method",
 		kw: ["시작 끝"]
 	}),
-	fn$1("set", "gsap.set()", "애니메이션 없이 바로 값 넣기", {
+	fn$1("set", "gsap.set()", "애니메이션 없이 값 설정", {
 		type: "method",
 		kw: ["초기값", "즉시"]
 	}),
-	fn$1("timeline", "gsap.timeline()", "여러 트윈을 순서대로 묶기", {
+	fn$1("timeline", "gsap.timeline()", "여러 애니메이션을 순서대로 재생", {
 		type: "method",
-		note: "defaults로 공통 옵션을 주고, 위치 값 \"<\"(동시) \"-=0.3\"(겹치게)으로 타이밍 조절",
 		kw: [
 			"타임라인",
 			"순서",
@@ -2645,9 +2603,8 @@ var options$1 = [
 			"메인 비주얼"
 		]
 	}),
-	fn$1("match-media", "gsap.matchMedia()", "미디어쿼리별로 애니메이션 나누기", {
+	fn$1("match-media", "gsap.matchMedia()", "화면 크기별 애니메이션", {
 		type: "method",
-		note: "조건이 바뀌면 안의 애니메이션을 알아서 되돌림. prefers-reduced-motion 대응에도 씀",
 		kw: [
 			"반응형",
 			"reduced motion",
@@ -2655,7 +2612,7 @@ var options$1 = [
 			"모바일"
 		]
 	}),
-	fn$1("to-array", "gsap.utils.toArray()", "선택자를 배열로", {
+	fn$1("to-array", "gsap.utils.toArray()", "선택자를 배열로 변환", {
 		type: "method",
 		kw: [
 			"배열",
@@ -2663,14 +2620,13 @@ var options$1 = [
 			"forEach"
 		]
 	}),
-	fn$1("register", "gsap.registerPlugin()", "플러그인 등록 (ScrollTrigger 등)", {
+	fn$1("register", "gsap.registerPlugin()", "플러그인 등록", {
 		type: "method",
-		note: "플러그인 쓰기 전에 한 번 호출",
 		kw: ["플러그인", "등록"]
 	}),
-	fn$1("context", "gsap.context() · ctx.revert()", "애니메이션 묶어서 한 번에 정리", {
+	fn$1("context", "gsap.context() · ctx.revert()", "애니메이션을 묶어서 정리", {
 		type: "method",
-		note: "컴포넌트가 사라질 때 ctx.revert()로 트윈·ScrollTrigger를 전부 되돌림. SPA에서 필수",
+		note: "컴포넌트가 사라질 때 revert() 호출",
 		kw: [
 			"정리",
 			"cleanup",
@@ -2680,7 +2636,6 @@ var options$1 = [
 	}),
 	fn$1("use-gsap", "useGSAP()", "React용 훅 (@gsap/react)", {
 		type: "hook",
-		note: "useEffect 대신 사용. 언마운트 때 알아서 정리해 줌",
 		kw: [
 			"react",
 			"훅",
@@ -2688,9 +2643,8 @@ var options$1 = [
 			"useEffect"
 		]
 	}),
-	fn$1("quick-to", "gsap.quickTo()", "자주 바뀌는 값을 빠르게 따라가기", {
+	fn$1("quick-to", "gsap.quickTo()", "마우스 따라가기처럼 자주 바뀌는 값에 사용", {
 		type: "method",
-		tip: "마우스 따라다니는 커서처럼 mousemove마다 gsap.to를 만들면 느림. quickTo 함수를 한 번 만들어 두고 값만 넘기기",
 		kw: [
 			"마우스",
 			"커서",
@@ -2699,7 +2653,7 @@ var options$1 = [
 			"quickSetter"
 		]
 	}),
-	fn$1("utils", "gsap.utils.clamp() · mapRange() · random() · wrap()", "자주 쓰는 계산 함수 모음", {
+	fn$1("utils", "gsap.utils.clamp() · mapRange() · random() · wrap()", "계산 함수", {
 		type: "method",
 		kw: [
 			"유틸",
@@ -2710,7 +2664,6 @@ var options$1 = [
 	}),
 	fn$1("tl-control", "tl.play() · pause() · reverse() · progress() · timeScale()", "타임라인 재생 제어", {
 		type: "method",
-		tip: "호버 애니메이션은 타임라인을 paused: true로 만들어 두고 mouseenter에 play, mouseleave에 reverse를 걸면 깔끔함",
 		kw: [
 			"재생",
 			"정지",
@@ -2719,9 +2672,9 @@ var options$1 = [
 			"hover"
 		]
 	}),
-	fn$1("label", "tl.addLabel() · 위치 값", "타임라인 위치 지정 (\"<\", \">\", \"-=0.3\", 라벨)", {
+	fn$1("label", "tl.addLabel() · 위치 값", "타임라인 위치 지정", {
 		type: "method",
-		note: "\"<\"는 바로 앞과 동시에, \">\"는 앞이 끝난 뒤, \"+=0.5\"는 0.5초 뒤",
+		note: "\"<\"는 이전과 동시에, \">\"는 이전이 끝난 뒤",
 		kw: [
 			"위치",
 			"position",
@@ -2729,9 +2682,8 @@ var options$1 = [
 			"동시에"
 		]
 	}),
-	fn$1("free", "모든 플러그인 무료", "GSAP 3.13부터 SplitText·MorphSVG·ScrollSmoother 등 전부 무료", {
+	fn$1("free", "모든 플러그인 무료", "GSAP 3.13부터 모든 플러그인 무료", {
 		type: "info",
-		note: "npm i gsap 하나로 gsap/SplitText처럼 바로 불러옴",
 		kw: [
 			"무료",
 			"플러그인",
@@ -2739,10 +2691,8 @@ var options$1 = [
 			"라이선스"
 		]
 	}),
-	fn$1("split", "SplitText.create()", "글자·단어·줄 단위로 쪼개서 애니메이션", {
+	fn$1("split", "SplitText.create()", "글자, 단어, 줄 단위로 나누기", {
 		type: "plugin",
-		note: "type: \"words,chars\"로 쪼개기. autoSplit: true면 폰트 로드·리사이즈 때 다시 쪼갬",
-		tip: "쪼갠 글자도 스크린리더는 한 문장으로 읽음 (aria 옵션)",
 		kw: [
 			"텍스트",
 			"글자",
@@ -2751,9 +2701,8 @@ var options$1 = [
 			"한 글자씩"
 		]
 	}),
-	fn$1("flip", "Flip.getState() · Flip.from()", "레이아웃이 바뀔 때 부드럽게 이어주기", {
+	fn$1("flip", "Flip.getState() · Flip.from()", "레이아웃 변경을 부드럽게 연결", {
 		type: "plugin",
-		note: "바꾸기 전 상태를 저장하고, DOM·클래스를 바꾼 뒤 from으로 애니메이션. 필터·정렬·그리드 전환에 유용",
 		kw: [
 			"flip",
 			"레이아웃 전환",
@@ -2761,9 +2710,8 @@ var options$1 = [
 			"정렬"
 		]
 	}),
-	fn$1("observer", "Observer.create()", "휠·터치·포인터 방향 감지", {
+	fn$1("observer", "Observer.create()", "휠, 터치, 포인터 방향 감지", {
 		type: "plugin",
-		note: "스크롤 없이 한 번에 한 섹션씩 넘기는 풀페이지에 사용",
 		kw: [
 			"휠",
 			"스와이프",
@@ -2771,18 +2719,17 @@ var options$1 = [
 			"방향"
 		]
 	}),
-	fn$1("scroll-to", "scrollTo (ScrollToPlugin)", "원하는 위치로 부드럽게 스크롤", {
+	fn$1("scroll-to", "scrollTo (ScrollToPlugin)", "원하는 위치로 스크롤", {
 		type: "plugin",
-		note: "gsap.to(window, { scrollTo: { y: \"#section\", offsetY: 80 } })",
 		kw: [
 			"앵커",
 			"스크롤 이동",
 			"헤더 높이"
 		]
 	}),
-	fn$1("smoother", "ScrollSmoother", "GSAP 자체 스무스 스크롤 (Lenis 대안)", {
+	fn$1("smoother", "ScrollSmoother", "GSAP 부드러운 스크롤 플러그인", {
 		type: "plugin",
-		note: "#smooth-wrapper > #smooth-content 구조 필요. data-speed로 패럴랙스도 가능",
+		note: "#smooth-wrapper, #smooth-content 구조 필요",
 		kw: [
 			"smooth scroll",
 			"부드러운 스크롤",
@@ -2794,29 +2741,28 @@ var options$1 = [
 		type: "string | Element",
 		kw: ["기준", "대상"]
 	}),
-	st$2("start", "start", "시작 지점 (요소 기준 + 화면 기준)", {
+	st$2("start", "start", "시작 위치", {
 		type: "string | number | function",
 		def: "\"top bottom\"",
 		note: "\"top 80%\"는 요소 위쪽이 화면 80% 지점에 닿을 때",
 		kw: ["시작", "위치"]
 	}),
-	st$2("end", "end", "끝 지점", {
+	st$2("end", "end", "끝 위치", {
 		type: "string | number | function",
 		def: "\"bottom top\"",
-		note: "\"+=1000\"이면 시작부터 1000px. 함수로 두면 리사이즈 때 다시 계산됨",
+		note: "\"+=1000\"은 시작부터 1000px",
 		kw: [
 			"끝",
 			"위치",
 			"길이"
 		]
 	}),
-	st$2("scrub", "scrub", "스크롤에 맞춰 진행", {
+	st$2("scrub", "scrub", "스크롤에 맞춰 재생", {
 		type: "boolean | number",
 		def: "false",
-		note: "숫자면 그 시간(초)만큼 늦게 따라와서 부드러움",
 		kw: ["스크롤 연동", "진행"]
 	}),
-	st$2("pin", "pin", "진행하는 동안 요소 고정", {
+	st$2("pin", "pin", "스크롤하는 동안 요소 고정", {
 		type: "boolean | string | Element",
 		def: "false",
 		kw: [
@@ -2825,44 +2771,43 @@ var options$1 = [
 			"가로 스크롤"
 		]
 	}),
-	st$2("pin-spacing", "pinSpacing", "고정하는 동안 아래에 여백 넣기", {
+	st$2("pin-spacing", "pinSpacing", "고정한 만큼 아래 여백 추가", {
 		type: "boolean | \"margin\"",
 		def: "true",
 		kw: ["여백", "겹침"]
 	}),
-	st$2("toggle-actions", "toggleActions", "지점을 지날 때 동작", {
+	st$2("toggle-actions", "toggleActions", "구간을 지날 때의 동작", {
 		type: "string",
 		def: "\"play none none none\"",
-		note: "순서는 onEnter onLeave onEnterBack onLeaveBack. 위로 가면 되감으려면 \"play none none reverse\"",
+		note: "onEnter, onLeave, onEnterBack, onLeaveBack 순서",
 		kw: [
 			"reverse",
 			"되감기",
 			"반복"
 		]
 	}),
-	st$2("once", "once", "한 번 실행하고 끝", {
+	st$2("once", "once", "한 번만 실행", {
 		type: "boolean",
 		def: "false",
 		kw: ["한 번만", "카운트업"]
 	}),
-	st$2("toggle-class", "toggleClass", "구간 안에 있을 때 클래스 붙이기", {
+	st$2("toggle-class", "toggleClass", "구간 안에 있을 때 클래스 추가", {
 		type: "string | object",
 		kw: ["클래스", "active"]
 	}),
-	st$2("markers", "markers", "시작·끝 위치 표시 (디버그)", {
+	st$2("markers", "markers", "시작, 끝 위치 표시", {
 		type: "boolean | object",
 		def: "false",
-		note: "배포 전에 꼭 지우기",
+		note: "배포 전에 제거",
 		kw: ["디버그", "위치 확인"]
 	}),
-	st$2("invalidate", "invalidateOnRefresh", "리사이즈 때 시작값 다시 계산", {
+	st$2("invalidate", "invalidateOnRefresh", "창 크기가 바뀌면 시작값 다시 계산", {
 		type: "boolean",
 		def: "false",
 		kw: ["리사이즈", "반응형"]
 	}),
-	st$2("snap", "snap", "스크롤 멈추면 가까운 지점으로 맞추기", {
+	st$2("snap", "snap", "스크롤이 멈추면 가까운 지점으로 이동", {
 		type: "number | array | object",
-		note: "snap: 1 / (섹션 수 - 1)이면 섹션 단위로 딱딱 맞음",
 		kw: [
 			"스냅",
 			"맞추기",
@@ -2871,7 +2816,6 @@ var options$1 = [
 	}),
 	st$2("callbacks", "onEnter · onLeave · onToggle · onUpdate", "구간 콜백", {
 		type: "function",
-		note: "onUpdate(self)의 self.progress(0~1), self.direction(1 · -1)을 자주 씀",
 		kw: [
 			"콜백",
 			"진행률",
@@ -2879,25 +2823,23 @@ var options$1 = [
 			"progress"
 		]
 	}),
-	st$2("container-anim", "containerAnimation", "가로 스크롤 안에서 개별 요소 트리거", {
+	st$2("container-anim", "containerAnimation", "가로 스크롤 안의 요소에 트리거 적용", {
 		type: "Tween",
-		note: "가로로 움직이는 트윈을 넘기면, 그 안의 요소가 화면에 들어올 때 따로 애니메이션됨",
 		kw: [
 			"가로 스크롤",
 			"horizontal",
 			"안쪽 요소"
 		]
 	}),
-	st$2("anticipate", "anticipatePin", "고정될 때 살짝 튀는 것 줄이기", {
+	st$2("anticipate", "anticipatePin", "고정될 때 튀는 현상 줄이기", {
 		type: "number",
-		note: "보통 1 정도",
 		kw: [
 			"pin",
 			"튐",
 			"덜컹"
 		]
 	}),
-	st$2("fast-end", "fastScrollEnd · preventOverlaps", "빠르게 스크롤할 때 애니메이션 겹침 막기", {
+	st$2("fast-end", "fastScrollEnd · preventOverlaps", "빠르게 스크롤할 때 겹침 방지", {
 		type: "boolean | number · boolean | string",
 		kw: [
 			"빠른 스크롤",
@@ -2905,18 +2847,16 @@ var options$1 = [
 			"끊김"
 		]
 	}),
-	st$2("create", "ScrollTrigger.create()", "애니메이션 없이 트리거만 만들기", {
+	st$2("create", "ScrollTrigger.create()", "애니메이션 없이 트리거만 생성", {
 		type: "method",
-		note: "클래스 토글·헤더 상태 바꾸기처럼 콜백만 필요할 때 사용",
 		kw: [
 			"트리거만",
 			"콜백",
 			"헤더"
 		]
 	}),
-	st$2("normalize", "ScrollTrigger.normalizeScroll()", "모바일 주소창 때문에 덜컹이는 것 막기", {
+	st$2("normalize", "ScrollTrigger.normalizeScroll()", "모바일 주소창 때문에 화면이 흔들리는 현상 방지", {
 		type: "method",
-		note: "ScrollTrigger.config({ ignoreMobileResize: true })도 같이 많이 씀",
 		kw: [
 			"모바일",
 			"주소창",
@@ -2926,16 +2866,15 @@ var options$1 = [
 	}),
 	st$2("refresh", "ScrollTrigger.refresh()", "위치 다시 계산", {
 		type: "method",
-		note: "이미지가 늦게 로드돼서 위치가 틀어질 때 load 이벤트에서 호출",
+		note: "이미지가 늦게 로드된 뒤 호출",
 		kw: [
 			"위치 틀어짐",
 			"이미지",
 			"로드"
 		]
 	}),
-	st$2("batch", "ScrollTrigger.batch()", "여러 요소를 들어오는 대로 묶어서 처리", {
+	st$2("batch", "ScrollTrigger.batch()", "화면에 들어온 요소를 묶어서 처리", {
 		type: "method",
-		note: "같이 들어온 것끼리 묶어서 순차 재생할 때 유용",
 		kw: [
 			"카드",
 			"리스트",
@@ -2954,7 +2893,7 @@ var sk$1 = (id, title, code, keywords, o = {}) => ({
 	code,
 	keywords,
 	note: o.note,
-	group: "뼈대 코드",
+	group: "기본 코드",
 	prefix: `gs-${id}`,
 	library: {
 		name: "gsap",
@@ -2963,7 +2902,7 @@ var sk$1 = (id, title, code, keywords, o = {}) => ({
 	docsUrl: o.docsUrl ?? DOCS$3[id === "fromto" ? "from-to" : id === "tl" ? "timeline" : id]
 });
 var gsap = [...[
-	sk$1("to", "gsap.to() 뼈대 (지금 상태 → 값)", `gsap.to("\${1:.box}", {
+	sk$1("to", "gsap.to() 기본 코드", `gsap.to("\${1:.box}", {
   $0
 });`, [
 		"to",
@@ -2971,7 +2910,7 @@ var gsap = [...[
 		"트윈",
 		"뼈대"
 	]),
-	sk$1("from", "gsap.from() 뼈대 (값 → 지금 상태)", `gsap.from("\${1:.box}", {
+	sk$1("from", "gsap.from() 기본 코드", `gsap.from("\${1:.box}", {
   $0
 });`, [
 		"from",
@@ -2979,7 +2918,7 @@ var gsap = [...[
 		"트윈",
 		"뼈대"
 	]),
-	sk$1("fromto", "gsap.fromTo() 뼈대 (시작 값 → 끝 값)", `gsap.fromTo("\${1:.box}", { $2 }, {
+	sk$1("fromto", "gsap.fromTo() 기본 코드", `gsap.fromTo("\${1:.box}", { $2 }, {
   $0
 });`, [
 		"fromTo",
@@ -2987,7 +2926,7 @@ var gsap = [...[
 		"트윈",
 		"뼈대"
 	]),
-	sk$1("tl", "타임라인 뼈대", `const tl = gsap.timeline();
+	sk$1("tl", "타임라인 기본 코드", `const tl = gsap.timeline();
 
 tl.to("\${1:.box}", {
   $0
@@ -2998,7 +2937,7 @@ tl.to("\${1:.box}", {
 		"연속",
 		"뼈대"
 	]),
-	sk$1("st", "ScrollTrigger 트윈 뼈대", `gsap.to("\${1:.box}", {
+	sk$1("st", "ScrollTrigger 기본 코드", `gsap.to("\${1:.box}", {
   scrollTrigger: {
     trigger: "\${2:.box}",
     $0
@@ -3009,10 +2948,10 @@ tl.to("\${1:.box}", {
 		"스크롤 애니메이션",
 		"뼈대"
 	], {
-		note: "gsap.registerPlugin(ScrollTrigger) 먼저 (gs-import)",
+		note: "gsap.registerPlugin(ScrollTrigger) 필요",
 		docsUrl: `${ST}#simple-example`
 	}),
-	sk$1("import", "GSAP · ScrollTrigger import + 등록", `import gsap from "gsap";
+	sk$1("import", "GSAP import와 플러그인 등록", `import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);`, [
@@ -3060,7 +2999,6 @@ var make$4 = (group) => (id, name, title, o = {}) => ({
 	default: o.def,
 	since: SINCE$3[id],
 	note: o.note,
-	tip: o.tip,
 	keywords: [
 		"smooth scroll",
 		"부드러운 스크롤",
@@ -3074,9 +3012,9 @@ var make$4 = (group) => (id, name, title, o = {}) => ({
 	docsUrl: `${GH}#${ANCHOR[id] ?? "settings"}`
 });
 var op = make$4("옵션");
-var fn = make$4("메서드 · 연동");
-var pv = make$4("스크롤 막기 · 예외");
-var st$1 = make$4("설치 · 설정");
+var fn = make$4("메서드, 연동");
+var pv = make$4("스크롤 제외");
+var st$1 = make$4("설치, 설정");
 var options = [
 	op("lerp", "lerp", "부드러운 정도 (0~1, 작을수록 부드러움)", {
 		type: "number",
@@ -3085,31 +3023,30 @@ var options = [
 	}),
 	op("duration", "duration", "스크롤 시간(초)", {
 		type: "number",
-		note: "`lerp`를 주면 무시됨",
+		note: "lerp를 지정하면 무시됨",
 		kw: ["시간", "속도"]
 	}),
-	op("wheel", "smoothWheel", "휠 스크롤 부드럽게", {
+	op("wheel", "smoothWheel", "휠 스크롤을 부드럽게", {
 		type: "boolean",
 		def: "true",
 		kw: ["휠", "wheel"]
 	}),
-	op("multiplier", "wheelMultiplier", "휠 스크롤 속도 배율", {
+	op("multiplier", "wheelMultiplier", "휠 스크롤 속도", {
 		type: "number",
 		def: "1",
 		kw: ["속도", "휠"]
 	}),
-	fn("setup", "lenis.on(\"scroll\", ScrollTrigger.update)", "GSAP ScrollTrigger랑 연결", {
+	fn("setup", "lenis.on(\"scroll\", ScrollTrigger.update)", "ScrollTrigger와 연결", {
 		type: "method",
-		note: "gsap.ticker에서 lenis.raf()도 불러야 위치가 안 어긋남",
 		kw: [
 			"연동",
 			"scrolltrigger",
 			"gsap"
 		]
 	}),
-	fn("anchor", "lenis.scrollTo()", "특정 위치·요소로 이동", {
+	fn("anchor", "lenis.scrollTo()", "원하는 위치로 이동", {
 		type: "method",
-		note: "offset: -80처럼 고정 헤더 높이만큼 빼기",
+		note: "고정 헤더가 있으면 offset: -80처럼 높이 지정",
 		kw: [
 			"앵커",
 			"anchor",
@@ -3117,9 +3054,8 @@ var options = [
 			"헤더"
 		]
 	}),
-	fn("stop", "lenis.stop() · start()", "스크롤 멈추기·다시 켜기", {
+	fn("stop", "lenis.stop() · start()", "스크롤 정지, 다시 시작", {
 		type: "method",
-		note: "모달 열 때 stop, 닫을 때 start",
 		kw: [
 			"modal",
 			"모달",
@@ -3127,10 +3063,9 @@ var options = [
 			"body scroll"
 		]
 	}),
-	pv("prevent", "data-lenis-prevent", "이 요소 안에서는 Lenis 끄고 기본 스크롤 쓰기", {
+	pv("prevent", "data-lenis-prevent", "이 요소에서는 기본 스크롤 사용", {
 		type: "HTML 속성",
-		note: "모달 본문 · 드롭다운 목록처럼 안쪽에 따로 스크롤이 있는 요소에",
-		tip: "모달 안 스크롤이 안 되거나 뒤 페이지가 같이 움직일 때 이것 하나로 대부분 해결",
+		note: "모달처럼 안에 스크롤이 있는 요소에 사용",
 		kw: [
 			"prevent",
 			"모달 스크롤",
@@ -3140,7 +3075,7 @@ var options = [
 			"스크롤 안 됨"
 		]
 	}),
-	pv("prevent-wheel-touch", "data-lenis-prevent-wheel · data-lenis-prevent-touch", "휠만 · 터치만 골라서 막기", {
+	pv("prevent-wheel-touch", "data-lenis-prevent-wheel · data-lenis-prevent-touch", "휠 또는 터치만 제외", {
 		type: "HTML 속성",
 		kw: [
 			"휠",
@@ -3148,27 +3083,25 @@ var options = [
 			"prevent"
 		]
 	}),
-	pv("prevent-fn", "prevent: (node) => boolean", "스크롤을 막을 요소를 함수로 고르기 (옵션)", {
+	pv("prevent-fn", "prevent: (node) => boolean", "제외할 요소를 함수로 지정", {
 		type: "function",
-		note: "prevent: (node) => node.classList.contains(\"modal\")처럼 속성 대신 코드로 지정",
 		kw: [
 			"prevent",
 			"예외",
 			"옵션"
 		]
 	}),
-	pv("stopped-class", ".lenis-stopped", "lenis.stop() 했을 때 html에 붙는 클래스", {
+	pv("stopped-class", ".lenis-stopped", "lenis.stop() 상태일 때 html에 붙는 클래스", {
 		type: "CSS 클래스",
-		note: "lenis.css에 overflow: hidden이 들어 있어서 stop()만 해도 스크롤이 잠김. 추가로 막을 스타일이 있으면 여기에 걸기",
 		kw: [
 			"stop",
 			"클래스",
 			"스크롤 잠금"
 		]
 	}),
-	st$1("package", "npm i lenis", "패키지 이름이 lenis로 바뀜", {
+	st$1("package", "npm i lenis", "설치", {
 		type: "info",
-		note: "예전 이름 @studio-freight/lenis는 더 이상 업데이트 없음",
+		note: "이전 이름은 @studio-freight/lenis",
 		kw: [
 			"설치",
 			"npm",
@@ -3176,46 +3109,43 @@ var options = [
 			"패키지"
 		]
 	}),
-	st$1("css", "import \"lenis/dist/lenis.css\"", "Lenis 기본 CSS 불러오기", {
+	st$1("css", "import \"lenis/dist/lenis.css\"", "기본 CSS", {
 		type: "CSS",
-		note: "html.lenis 관련 기본 스타일(높이, data-lenis-prevent 처리 등)이 들어 있음. 빠지면 스크롤이 이상해질 수 있음",
 		kw: [
 			"css",
 			"스타일",
 			"설치"
 		]
 	}),
-	st$1("auto-raf", "autoRaf", "requestAnimationFrame을 Lenis가 알아서 돌리기", {
+	st$1("auto-raf", "autoRaf", "requestAnimationFrame 자동 실행", {
 		type: "boolean",
 		def: "false",
-		note: "GSAP ticker로 lenis.raf()를 직접 돌릴 때는 끄기 (두 번 돌아감)",
+		note: "gsap.ticker로 실행할 때는 끄기",
 		kw: [
 			"raf",
 			"requestAnimationFrame",
 			"자동"
 		]
 	}),
-	st$1("anchors", "anchors", "<a href=\"#id\"> 앵커 클릭을 Lenis로 부드럽게", {
+	st$1("anchors", "anchors", "앵커 링크를 부드럽게 이동", {
 		type: "boolean | object",
 		def: "false",
-		note: "{ offset: -80 }처럼 객체로 주면 scrollTo 옵션이 그대로 들어감",
 		kw: [
 			"앵커",
 			"anchor",
 			"헤더 높이"
 		]
 	}),
-	st$1("sync-touch", "syncTouch", "모바일 터치 스크롤도 부드럽게", {
+	st$1("sync-touch", "syncTouch", "터치 스크롤도 부드럽게", {
 		type: "boolean",
 		def: "false",
-		note: "iOS에서 어색할 수 있어서 기본은 꺼져 있음",
 		kw: [
 			"모바일",
 			"터치",
 			"ios"
 		]
 	}),
-	st$1("infinite", "infinite", "끝없이 반복 스크롤", {
+	st$1("infinite", "infinite", "무한 스크롤", {
 		type: "boolean",
 		def: "false",
 		kw: [
@@ -3224,9 +3154,8 @@ var options = [
 			"루프"
 		]
 	}),
-	st$1("react", "<ReactLenis root>", "React에서 쓰기 (lenis/react)", {
+	st$1("react", "<ReactLenis root>", "React에서 사용", {
 		type: "component",
-		note: "useLenis() 훅으로 인스턴스 받기",
 		kw: [
 			"react",
 			"컴포넌트",
@@ -3244,7 +3173,7 @@ var sk = (id, title, code, keywords, o = {}) => ({
 	code,
 	keywords,
 	note: o.note,
-	group: "뼈대 코드",
+	group: "기본 코드",
 	prefix: `ln-${id}`,
 	library: {
 		name: "lenis",
@@ -3253,7 +3182,7 @@ var sk = (id, title, code, keywords, o = {}) => ({
 	docsUrl: o.docsUrl ?? "https://github.com/darkroomengineering/lenis#setup"
 });
 var lenis = [...[
-	sk("init", "Lenis 기본 뼈대", `const lenis = new Lenis({
+	sk("init", "Lenis 기본 코드", `const lenis = new Lenis({
   autoRaf: true,
   $0
 });`, [
@@ -3264,7 +3193,7 @@ var lenis = [...[
 		"뼈대",
 		"부드러운 스크롤"
 	]),
-	sk("gsap", "Lenis + ScrollTrigger 연동 뼈대", `const lenis = new Lenis();
+	sk("gsap", "Lenis와 ScrollTrigger", `const lenis = new Lenis();
 
 lenis.on("scroll", ScrollTrigger.update);
 
@@ -3278,11 +3207,8 @@ gsap.ticker.lagSmoothing(0);`, [
 		"연동",
 		"ticker",
 		"뼈대"
-	], {
-		note: "GSAP ticker가 raf를 돌려서 autoRaf 안 씀. time은 초 단위라 1000 곱하기",
-		docsUrl: "https://github.com/darkroomengineering/lenis#gsap-scrolltrigger"
-	}),
-	sk("import", "Lenis npm import (CSS 포함)", `import Lenis from "lenis";
+	], { docsUrl: "https://github.com/darkroomengineering/lenis#gsap-scrolltrigger" }),
+	sk("import", "Lenis npm import", `import Lenis from "lenis";
 import "lenis/dist/lenis.css";`, [
 		"import",
 		"설치",
@@ -3404,7 +3330,6 @@ var make$3 = (group) => (id, name, title, o = {}) => ({
 	title,
 	since: SINCE$2[id],
 	note: o.note,
-	tip: o.tip,
 	keywords: o.kw ?? [],
 	group,
 	library: {
@@ -3415,205 +3340,153 @@ var make$3 = (group) => (id, name, title, o = {}) => ({
 });
 var mod = make$3("모듈");
 var sel = make$3("선택자");
-var mix = make$3("믹스인 · 함수");
+var mix = make$3("믹스인, 함수");
 var ctl = make$3("제어문");
-var val = make$3("값 · 내장 모듈");
-var clr = make$3("색 · CSS Color 4");
-var css = make$3("최신 CSS랑 같이 쓰기");
-var tool = make$3("도구 · 빌드");
+var val = make$3("값, 내장 모듈");
+var clr = make$3("색");
+var css = make$3("최신 CSS");
+var tool = make$3("도구, 빌드");
 var scss = [
-	mod("use", "@use", "다른 SCSS 파일을 모듈로 불러오기", {
-		note: "불러온 변수·믹스인은 tokens.$bg처럼 파일 이름(네임스페이스)을 붙여서 사용. @forward 말고는 다른 규칙보다 위에 둬야 함",
+	mod("use", "@use", "다른 파일 불러오기", {
+		note: "다른 규칙보다 위에 작성",
 		kw: [
 			"import",
 			"불러오기",
 			"모듈"
 		]
 	}),
-	mod("use-as-star", "@use \"파일\" as *", "네임스페이스 없이 바로 쓰기", {
-		note: "토큰·믹스인 파일처럼 이름이 겹칠 일 없는 곳에만 사용",
-		kw: [
-			"as",
-			"네임스페이스 생략",
-			"전역처럼"
-		]
-	}),
-	mod("use-as", "@use \"파일\" as 이름", "네임스페이스 이름 바꾸기", { kw: [
+	mod("use-as-star", "@use \"파일\" as *", "네임스페이스 없이 사용", { kw: [
+		"as",
+		"네임스페이스 생략",
+		"전역처럼"
+	] }),
+	mod("use-as", "@use \"파일\" as 이름", "네임스페이스 이름 변경", { kw: [
 		"별칭",
 		"alias",
 		"as"
 	] }),
-	mod("use-with", "@use \"파일\" with (...)", "모듈의 !default 변수 값을 바꿔서 불러오기", {
-		note: "처음 불러올 때 한 번만 설정 가능",
-		kw: [
-			"설정",
-			"config",
-			"with",
-			"테마"
-		]
-	}),
-	mod("default", "!default", "값이 아직 없을 때만 넣기", {
-		note: "라이브러리에서 쓰면 바깥에서 with ()로 덮어쓰기 가능",
-		kw: ["기본값", "덮어쓰기"]
-	}),
-	mod("forward", "@forward", "불러온 모듈을 다시 내보내기", {
-		tip: "_index.scss에서 토큰·믹스인을 @forward로 모아 두면 다른 파일은 @use 한 줄로 끝",
-		kw: [
-			"내보내기",
-			"export",
-			"index"
-		]
-	}),
-	mod("forward-show", "@forward ... show · hide", "일부만 골라서 내보내기 · 빼고 내보내기", {
-		note: "show btn, $radius처럼 믹스인·변수 이름을 나열",
-		kw: [
-			"일부만",
-			"공개",
-			"숨기기"
-		]
-	}),
-	mod("forward-prefix", "@forward \"파일\" as 접두사-*", "내보낼 때 이름 앞에 접두사 붙이기", {
-		note: "@forward \"button\" as btn-*이면 btn-primary처럼 사용",
-		kw: [
-			"prefix",
-			"접두사",
-			"이름 충돌"
-		]
-	}),
-	mod("partial", "_파일.scss", "파셜: 따로 CSS 파일로 만들지 않는 조각", {
-		note: "불러올 때는 밑줄과 확장자를 빼고 @use \"tokens\"처럼 사용",
-		kw: [
-			"partial",
-			"파셜",
-			"밑줄",
-			"언더스코어"
-		]
-	}),
-	mod("index", "_index.scss", "폴더 이름만으로 불러오기", {
-		note: "@use \"styles\"라고 쓰면 styles/_index.scss를 불러옴",
-		kw: ["index", "폴더"]
-	}),
-	mod("private", "$-변수 · $_변수", "모듈 밖에서 못 쓰는 비공개 멤버", {
-		note: "이름이 - 나 _ 로 시작하면 그 파일 안에서만 사용",
-		kw: [
-			"private",
-			"비공개",
-			"숨기기"
-		]
-	}),
-	mod("import", "@import", "옛날 방식 불러오기 (deprecated)", {
-		note: "Dart Sass 1.80부터 경고 발생. 전부 전역으로 섞여서 이름이 충돌하기 쉬워서 @use로 바꾸기",
+	mod("use-with", "@use \"파일\" with (...)", "변수 기본값을 바꿔서 불러오기", { kw: [
+		"설정",
+		"config",
+		"with",
+		"테마"
+	] }),
+	mod("default", "!default", "값이 없을 때만 적용되는 기본값", { kw: ["기본값", "덮어쓰기"] }),
+	mod("forward", "@forward", "불러온 파일을 다시 내보내기", { kw: [
+		"내보내기",
+		"export",
+		"index"
+	] }),
+	mod("forward-show", "@forward ... show · hide", "일부만 내보내기, 제외하기", { kw: [
+		"일부만",
+		"공개",
+		"숨기기"
+	] }),
+	mod("forward-prefix", "@forward \"파일\" as 접두사-*", "이름 앞에 접두사 붙여서 내보내기", { kw: [
+		"prefix",
+		"접두사",
+		"이름 충돌"
+	] }),
+	mod("partial", "_파일.scss", "따로 CSS로 만들지 않는 파일", { kw: [
+		"partial",
+		"파셜",
+		"밑줄",
+		"언더스코어"
+	] }),
+	mod("index", "_index.scss", "폴더 이름으로 불러오는 파일", { kw: ["index", "폴더"] }),
+	mod("private", "$-변수 · $_변수", "파일 밖에서 쓸 수 없는 변수", { kw: [
+		"private",
+		"비공개",
+		"숨기기"
+	] }),
+	mod("import", "@import", "이전 불러오기 방식", {
+		note: "1.80부터 사용 중단 예정. @use 사용",
 		kw: [
 			"import",
 			"deprecated",
 			"마이그레이션"
 		]
 	}),
-	sel("amp", "&", "부모 선택자", {
-		note: "&:hover, &::before, &.is-active처럼 붙여 쓰기",
-		kw: [
-			"부모",
-			"ampersand",
-			"중첩",
-			"nesting"
-		]
-	}),
-	sel("bem", "&__요소 · &--수식어", "BEM 클래스 이름 이어 붙이기", {
-		tip: "완성된 클래스 이름(.snip__title)으로 검색하면 코드에서 안 나옴. 파일을 블록 단위로 나눠 두면 찾기 쉬움",
-		kw: [
-			"bem",
-			"element",
-			"modifier",
-			"이어 붙이기"
-		]
-	}),
-	sel("sibling", "& + &", "같은 요소가 연달아 올 때만", {
-		note: "목록 사이 간격처럼 첫 번째만 빼고 줄 때 사용",
-		kw: [
-			"형제",
-			"사이 간격",
-			"인접"
-		]
-	}),
-	sel("context", ".상위 &", "상위 조건이 붙었을 때 스타일", {
-		note: ".is-dark &는 .is-dark .btn처럼 앞에 붙음",
-		kw: [
-			"상위",
-			"조건",
-			"다크모드",
-			"부모 클래스"
-		]
-	}),
-	sel("at-root", "@at-root", "중첩 밖(최상위)으로 빼서 출력", { kw: ["최상위", "중첩 해제"] }),
-	sel("placeholder", "%이름", "@extend 전용 선택자 (혼자서는 CSS에 안 나옴)", { kw: [
+	sel("amp", "&", "부모 선택자", { kw: [
+		"부모",
+		"ampersand",
+		"중첩",
+		"nesting"
+	] }),
+	sel("bem", "&__요소 · &--수식어", "BEM 클래스 이름 이어 쓰기", { kw: [
+		"bem",
+		"element",
+		"modifier",
+		"이어 붙이기"
+	] }),
+	sel("sibling", "& + &", "같은 요소가 이어질 때", { kw: [
+		"형제",
+		"사이 간격",
+		"인접"
+	] }),
+	sel("context", ".상위 &", "상위 요소 조건", { kw: [
+		"상위",
+		"조건",
+		"다크모드",
+		"부모 클래스"
+	] }),
+	sel("at-root", "@at-root", "중첩 밖으로 출력", { kw: ["최상위", "중첩 해제"] }),
+	sel("placeholder", "%이름", "@extend 전용 선택자", { kw: [
 		"placeholder",
 		"플레이스홀더",
 		"extend"
 	] }),
-	sel("extend", "@extend", "다른 선택자의 스타일 물려받기", {
-		note: "@media 안에서는 바깥 선택자를 @extend할 수 없음",
-		tip: "선택자가 예상 못 한 곳까지 묶여 나와서, 보통은 믹스인을 더 많이 씀",
+	sel("extend", "@extend", "다른 선택자의 스타일 상속", {
+		note: "@media 안에서 바깥 선택자 사용 불가",
 		kw: [
 			"상속",
 			"extend",
 			"물려받기"
 		]
 	}),
-	mix("mixin", "@mixin · @include", "스타일 묶음 만들기 · 넣기", { kw: [
+	mix("mixin", "@mixin · @include", "스타일 묶음", { kw: [
 		"믹스인",
 		"include",
 		"재사용"
 	] }),
-	mix("content", "@content", "@include 할 때 넘긴 블록이 들어갈 자리", {
-		note: "@include mq(tablet) { ... }처럼 미디어쿼리 믹스인에 많이 씀",
-		kw: [
-			"블록",
-			"content",
-			"미디어쿼리"
-		]
-	}),
-	mix("content-using", "@content(값) · using ($인자)", "믹스인이 @content 블록에 값 넘겨주기", {
-		note: "@include each-bp using ($bp) { ... }처럼 받기",
-		kw: [
-			"content 인자",
-			"using",
-			"콜백"
-		]
-	}),
-	mix("apply", "meta.get-mixin() · meta.apply()", "믹스인을 값처럼 넘겨서 실행", {
-		note: "@use \"sass:meta\" 필요. 최신 Dart Sass에서 들어온 기능",
-		kw: [
-			"믹스인 넘기기",
-			"first-class mixin",
-			"동적"
-		]
-	}),
-	mix("call", "meta.get-function() · meta.call()", "함수를 값처럼 넘겨서 실행", { kw: [
+	mix("content", "@content", "@include에 넘긴 스타일이 들어갈 자리", { kw: [
+		"블록",
+		"content",
+		"미디어쿼리"
+	] }),
+	mix("content-using", "@content(값) · using ($인자)", "@content에 값 넘기기", { kw: [
+		"content 인자",
+		"using",
+		"콜백"
+	] }),
+	mix("apply", "meta.get-mixin() · meta.apply()", "믹스인을 값으로 넘기기", { kw: [
+		"믹스인 넘기기",
+		"first-class mixin",
+		"동적"
+	] }),
+	mix("call", "meta.get-function() · meta.call()", "함수를 값으로 넘기기", { kw: [
 		"함수 넘기기",
 		"동적 호출",
 		"콜백"
 	] }),
-	mix("arg-default", "$인자: 기본값", "인자 기본값", { kw: [
+	mix("arg-default", "$인자: 기본값", "매개변수 기본값", { kw: [
 		"기본값",
 		"default",
 		"파라미터"
 	] }),
 	mix("keyword-arg", "이름($인자: 값)", "키워드 인자 (순서 상관없이 넘기기)", { kw: ["named", "이름 붙은 인자"] }),
-	mix("rest-arg", "$인자...", "가변 인자 (개수 상관없이 받기)", { kw: [
+	mix("rest-arg", "$인자...", "가변 매개변수", { kw: [
 		"rest",
 		"가변",
 		"여러 개"
 	] }),
-	mix("function", "@function · @return", "값을 계산해서 돌려주는 함수", {
-		note: "스타일은 못 넣고 값만 돌려줌",
-		kw: [
-			"함수",
-			"return",
-			"계산"
-		]
-	}),
-	mix("debug", "@debug · @warn · @error", "컴파일할 때 메시지 띄우기", {
-		note: "@error는 컴파일을 멈춤. 믹스인 인자 검사할 때 유용",
+	mix("function", "@function · @return", "값을 반환하는 함수", { kw: [
+		"함수",
+		"return",
+		"계산"
+	] }),
+	mix("debug", "@debug · @warn · @error", "컴파일 메시지 출력", {
+		note: "@error는 컴파일 중단",
 		kw: [
 			"디버그",
 			"로그",
@@ -3621,25 +3494,19 @@ var scss = [
 			"console"
 		]
 	}),
-	ctl("if", "@if · @else if · @else", "조건 분기", {
-		note: "붙여 쓴 @elseif는 deprecated. 띄어서 @else if",
-		kw: [
-			"조건",
-			"if",
-			"elseif"
-		]
-	}),
-	ctl("each", "@each", "리스트·맵 하나씩 돌기", {
-		note: "맵은 @each $key, $value in $map처럼 두 개로 받기",
-		kw: [
-			"반복",
-			"for each",
-			"루프",
-			"맵"
-		]
-	}),
-	ctl("for", "@for", "숫자 범위 반복", {
-		note: "from 1 through 3은 3까지 포함, from 1 to 3은 3 빼고 2까지",
+	ctl("if", "@if · @else if · @else", "조건문", { kw: [
+		"조건",
+		"if",
+		"elseif"
+	] }),
+	ctl("each", "@each", "리스트, 맵 반복", { kw: [
+		"반복",
+		"for each",
+		"루프",
+		"맵"
+	] }),
+	ctl("for", "@for", "숫자 반복", {
+		note: "through는 끝값 포함, to는 제외",
 		kw: [
 			"반복",
 			"through",
@@ -3647,198 +3514,156 @@ var scss = [
 			"루프"
 		]
 	}),
-	ctl("while", "@while", "조건이 참인 동안 반복", { kw: ["반복", "루프"] }),
-	val("var", "$변수 · !global", "변수 · 전역 변수로 바꾸기", {
-		note: "블록 안에서 선언하면 그 블록 안에서만 사용. 바깥 변수를 바꾸려면 !global",
-		kw: [
-			"변수",
-			"variable",
-			"스코프",
-			"scope"
-		]
-	}),
-	val("interp", "#{}", "보간: 선택자·속성 이름·문자열 안에 값 넣기", {
-		tip: "CSS 변수 값에 Sass 변수를 넣을 때는 --gap: #{$gap}처럼 꼭 #{}로 감싸기. 안 그러면 $gap 글자 그대로 나감",
+	ctl("while", "@while", "조건 반복", { kw: ["반복", "루프"] }),
+	val("var", "$변수 · !global", "변수, 전역 변수", { kw: [
+		"변수",
+		"variable",
+		"스코프",
+		"scope"
+	] }),
+	val("interp", "#{}", "선택자, 속성, 문자열에 값 넣기", {
 		kw: [
 			"interpolation",
 			"보간",
 			"css 변수",
 			"calc"
-		]
+		],
+		note: "CSS 변수에는 --gap: #{$gap}처럼 작성"
 	}),
-	val("math-div", "math.div()", "나누기 (@use \"sass:math\")", {
-		note: "$a / 2처럼 / 로 나누면 deprecated 경고 발생. 숫자끼리 쓴 10px / 2는 나누기가 아니라 10px/2 글자 그대로 나감",
+	val("math-div", "math.div()", "나누기 (sass:math)", {
+		note: "/로 나누는 방식은 사용 중단 예정",
 		kw: [
 			"나누기",
 			"division",
 			"slash"
 		]
 	}),
-	val("map-get", "map.get()", "맵에서 값 꺼내기 (@use \"sass:map\")", {
-		note: "전역 map-get()은 deprecated",
-		kw: [
-			"맵",
-			"map-get",
-			"꺼내기"
-		]
-	}),
-	val("map-merge", "map.merge()", "맵 합치기 (새 맵을 돌려줌)", { kw: [
+	val("map-get", "map.get()", "맵에서 값 가져오기 (sass:map)", { kw: [
+		"맵",
+		"map-get",
+		"꺼내기"
+	] }),
+	val("map-merge", "map.merge()", "맵 합치기", { kw: [
 		"맵",
 		"합치기",
 		"추가"
 	] }),
-	val("map-deep", "map.get($맵, 키1, 키2)", "중첩 맵 바로 꺼내기", {
-		note: "map.get($theme, brand, main)처럼 키를 이어서 넘기기",
-		kw: [
-			"중첩 맵",
-			"nested",
-			"깊이"
-		]
-	}),
-	val("map-set", "map.set()", "중첩 맵 값 바꾸기 (새 맵을 돌려줌)", {
-		note: "map.set($theme, brand, main, red)처럼 키를 이어서 넘기기",
-		kw: [
-			"맵",
-			"바꾸기",
-			"수정"
-		]
-	}),
-	val("map-deep-merge", "map.deep-merge()", "중첩 맵까지 깊게 합치기", {
-		note: "map.merge()는 안쪽 맵을 통째로 덮어씀",
-		kw: [
-			"맵",
-			"합치기",
-			"중첩"
-		]
-	}),
-	val("map-keys", "map.keys() · map.values()", "맵의 키 목록 · 값 목록", { kw: [
+	val("map-deep", "map.get($맵, 키1, 키2)", "중첩 맵에서 값 가져오기", { kw: [
+		"중첩 맵",
+		"nested",
+		"깊이"
+	] }),
+	val("map-set", "map.set()", "중첩 맵의 값 변경", { kw: [
+		"맵",
+		"바꾸기",
+		"수정"
+	] }),
+	val("map-deep-merge", "map.deep-merge()", "중첩 맵까지 합치기", { kw: [
+		"맵",
+		"합치기",
+		"중첩"
+	] }),
+	val("map-keys", "map.keys() · map.values()", "키 목록, 값 목록", { kw: [
 		"맵",
 		"목록",
 		"키"
 	] }),
-	val("map-has", "map.has-key()", "맵에 키가 있는지 확인", { kw: [
+	val("map-has", "map.has-key()", "키가 있는지 확인", { kw: [
 		"맵",
 		"확인",
 		"있는지"
 	] }),
-	val("list-append", "list.append() · list.join()", "리스트에 하나 추가 · 두 리스트 합치기", { kw: [
+	val("list-append", "list.append() · list.join()", "리스트에 추가, 합치기", { kw: [
 		"리스트",
 		"추가",
 		"합치기"
 	] }),
-	val("list-length", "list.length()", "리스트 개수", { kw: [
+	val("list-length", "list.length()", "리스트 길이", { kw: [
 		"리스트",
 		"개수",
 		"length"
 	] }),
-	val("nth", "list.nth()", "리스트 n번째 값 (@use \"sass:list\")", {
-		tip: "인덱스가 0이 아니라 1부터 시작",
+	val("nth", "list.nth()", "리스트의 n번째 값 (sass:list)", {
 		kw: [
 			"리스트",
 			"번째",
 			"index"
-		]
+		],
+		note: "1부터 시작"
 	}),
-	val("math-etc", "math.round() · math.clamp() · math.pow()", "반올림 · 범위 안으로 자르기 · 거듭제곱", {
-		note: "math.clamp(최소, 값, 최대) 순서. math.$pi 같은 상수도 있음",
-		kw: [
-			"반올림",
-			"clamp",
-			"제곱",
-			"수학"
-		]
-	}),
-	val("string", "string.index() · string.slice()", "문자열 위치 찾기 · 자르기 (@use \"sass:string\")", {
-		tip: "문자열 인덱스도 1부터",
+	val("math-etc", "math.round() · math.clamp() · math.pow()", "반올림, 범위 제한, 거듭제곱", { kw: [
+		"반올림",
+		"clamp",
+		"제곱",
+		"수학"
+	] }),
+	val("string", "string.index() · string.slice()", "문자열 위치 찾기, 자르기 (sass:string)", {
 		kw: [
 			"문자열",
 			"자르기",
 			"찾기"
-		]
+		],
+		note: "1부터 시작"
 	}),
-	val("load-css", "meta.load-css()", "다른 파일 CSS를 그 자리에 넣기", {
-		note: "믹스인 안에서도 사용 가능. 예전 @import를 중첩해서 쓰던 자리에 대신 사용",
-		kw: ["불러오기", "중첩 import"]
-	}),
-	clr("color-adjust", "color.adjust()", "색 밝기·투명도를 정한 만큼 바꾸기 (@use \"sass:color\")", {
-		note: "전역 lighten()·darken()은 deprecated. 대신 이걸 사용",
-		kw: [
-			"색",
-			"밝게",
-			"어둡게",
-			"lighten",
-			"darken",
-			"투명도"
-		]
-	}),
-	clr("color-scale", "color.scale()", "남은 범위 대비 %로 바꾸기", {
-		tip: "$lightness: 20%면 지금 밝기에서 흰색까지 남은 거리의 20%만큼 밝아짐. 단계별 팔레트 만들 때 adjust보다 자연스러움",
-		kw: [
-			"색",
-			"팔레트",
-			"단계",
-			"밝게"
-		]
-	}),
-	clr("color-change", "color.change()", "채널 값을 딱 정해서 바꾸기", {
-		note: "color.change($c, $alpha: 0.5)처럼 사용",
-		kw: [
-			"색",
-			"투명도",
-			"alpha"
-		]
-	}),
-	clr("color-channel", "color.channel()", "색에서 채널 값 하나 꺼내기", {
-		note: "color.channel($c, \"lightness\", $space: oklch)처럼 색 공간을 같이 지정",
-		kw: [
-			"채널",
-			"명도",
-			"lightness",
-			"hue"
-		]
-	}),
-	clr("color-space", "color.to-space()", "다른 색 공간으로 바꾸기 (oklch, hsl, display-p3 …)", { kw: [
+	val("load-css", "meta.load-css()", "다른 파일의 CSS 넣기", { kw: ["불러오기", "중첩 import"] }),
+	clr("color-adjust", "color.adjust()", "색 밝기, 투명도 조절 (sass:color)", { kw: [
+		"색",
+		"밝게",
+		"어둡게",
+		"lighten",
+		"darken",
+		"투명도"
+	] }),
+	clr("color-scale", "color.scale()", "색을 비율로 조절", { kw: [
+		"색",
+		"팔레트",
+		"단계",
+		"밝게"
+	] }),
+	clr("color-change", "color.change()", "색 채널 값 지정", { kw: [
+		"색",
+		"투명도",
+		"alpha"
+	] }),
+	clr("color-channel", "color.channel()", "색 채널 값 가져오기", { kw: [
+		"채널",
+		"명도",
+		"lightness",
+		"hue"
+	] }),
+	clr("color-space", "color.to-space()", "다른 색 공간으로 변환", { kw: [
 		"oklch",
 		"색 공간",
 		"p3",
 		"변환"
 	] }),
-	clr("oklch", "oklch() · color-mix()", "CSS 최신 색 함수도 그대로 쓰기", {
-		tip: "oklch는 명도가 눈에 보이는 대로 균일해서, 같은 L 값이면 다른 색끼리도 밝기가 비슷해 보임. 다크모드 토큰 만들 때 유용",
-		kw: [
-			"oklch",
-			"color-mix",
-			"최신 색"
-		]
-	}),
-	clr("color-mix", "color.mix()", "두 색 섞기 (Sass 컴파일 때 계산)", {
-		note: "CSS color-mix()는 브라우저에서 계산하고, color.mix()는 빌드할 때 값이 정해짐",
-		kw: [
-			"색",
-			"섞기",
-			"mix"
-		]
-	}),
-	css("mixed-decls", "속성 → 중첩 규칙 순서", "중첩 규칙 뒤에 쓴 속성은 따로 떨어진 블록으로 나옴", {
-		tip: "CSS 네이티브 중첩이랑 같은 동작. 속성을 먼저 다 쓰고 중첩은 아래에 두면 결과가 깔끔함",
+	clr("oklch", "oklch() · color-mix()", "CSS 색 함수", { kw: [
+		"oklch",
+		"color-mix",
+		"최신 색"
+	] }),
+	clr("color-mix", "color.mix()", "두 색 섞기", { kw: [
+		"색",
+		"섞기",
+		"mix"
+	] }),
+	css("mixed-decls", "속성 → 중첩 규칙 순서", "속성과 중첩 규칙의 순서", {
 		kw: [
 			"mixed-decls",
 			"순서",
 			"중첩",
 			"nesting"
-		]
+		],
+		note: "속성은 중첩 규칙보다 위에 작성"
 	}),
-	css("calc", "calc(100% - $gap)", "calc 안에 Sass 변수 바로 쓰기", {
-		note: "예전처럼 #{}로 안 감싸도 됨. min() · max() · clamp()도 CSS 그대로 나감",
-		kw: [
-			"calc",
-			"min",
-			"max",
-			"clamp"
-		]
-	}),
-	css("container", "@container", "컨테이너 쿼리 (부모 크기 기준 반응형)", {
-		note: "부모에 container-type: inline-size 필요. Sass 안에서 중첩해도 됨",
+	css("calc", "calc(100% - $gap)", "calc()에서 변수 사용", { kw: [
+		"calc",
+		"min",
+		"max",
+		"clamp"
+	] }),
+	css("container", "@container", "컨테이너 쿼리", {
+		note: "부모에 container-type 필요",
 		kw: [
 			"container query",
 			"컨테이너",
@@ -3846,58 +3671,40 @@ var scss = [
 			"카드"
 		]
 	}),
-	css("layer", "@layer", "캐스케이드 레이어 (우선순위 그룹)", {
-		tip: "@layer reset, base, components;처럼 순서를 먼저 선언하면 선택자 우선순위 싸움이 줄어듦",
-		kw: [
-			"layer",
-			"우선순위",
-			"cascade",
-			"specificity"
-		]
-	}),
-	css("has", ":has()", "자식·다음 형제 조건으로 부모 고르기", {
-		note: "&:has(> img)처럼 Sass 중첩 안에서도 사용 가능",
-		kw: [
-			"has",
-			"부모 선택자",
-			"조건"
-		]
-	}),
-	css("property", "@property", "CSS 변수에 타입 지정 (애니메이션 가능)", {
-		note: "syntax: \"<angle>\"처럼 타입을 주면 그라데이션 각도도 transition됨",
-		kw: [
-			"css 변수",
-			"커스텀 속성",
-			"애니메이션"
-		]
-	}),
-	tool("migrator", "sass-migrator module", "@import를 @use로 자동 변환하는 공식 도구", {
-		note: "npx sass-migrator module --migrate-deps main.scss처럼 사용",
-		kw: [
-			"마이그레이션",
-			"import",
-			"변환",
-			"migrator"
-		]
-	}),
-	tool("additional-data", "css.preprocessorOptions.scss.additionalData", "Vite에서 모든 SCSS 파일 맨 위에 코드 넣기", {
-		tip: "@use \"tokens\" as *; 같은 걸 넣어 두면 파일마다 안 써도 됨. 대신 CSS를 출력하는 코드는 넣지 않기 (파일마다 중복됨)",
-		kw: [
-			"vite",
-			"전역",
-			"자동 import"
-		]
-	}),
-	tool("embedded", "sass-embedded", "더 빠른 Sass 패키지 (Dart 네이티브 실행)", {
-		note: "Vite는 sass 대신 sass-embedded를 설치해도 알아서 사용",
-		kw: [
-			"빌드 속도",
-			"vite",
-			"성능"
-		]
-	}),
-	val("comment", "// · /* */", "한 줄 주석 · 여러 줄 주석", {
-		note: "//는 CSS에 안 남고, /* */는 남음 (압축 출력이면 빠짐)",
+	css("layer", "@layer", "스타일 우선순위 묶음", { kw: [
+		"layer",
+		"우선순위",
+		"cascade",
+		"specificity"
+	] }),
+	css("has", ":has()", "자식, 형제 조건으로 선택", { kw: [
+		"has",
+		"부모 선택자",
+		"조건"
+	] }),
+	css("property", "@property", "CSS 변수에 타입 지정", { kw: [
+		"css 변수",
+		"커스텀 속성",
+		"애니메이션"
+	] }),
+	tool("migrator", "sass-migrator module", "@import를 @use로 바꾸는 공식 도구", { kw: [
+		"마이그레이션",
+		"import",
+		"변환",
+		"migrator"
+	] }),
+	tool("additional-data", "css.preprocessorOptions.scss.additionalData", "Vite에서 모든 SCSS 파일 위에 코드 추가", { kw: [
+		"vite",
+		"전역",
+		"자동 import"
+	] }),
+	tool("embedded", "sass-embedded", "더 빠른 Sass 패키지", { kw: [
+		"빌드 속도",
+		"vite",
+		"성능"
+	] }),
+	val("comment", "// · /* */", "한 줄 주석, 여러 줄 주석", {
+		note: "//는 CSS에 남지 않음",
 		kw: ["주석", "comment"]
 	})
 ];
@@ -3960,111 +3767,86 @@ var make$2 = (group) => (id, name, title, o = {}) => ({
 	title,
 	type: "method",
 	note: o.note,
-	tip: o.tip,
 	keywords: o.kw ?? [],
 	group,
 	docsUrl: DOCS$1[id]
 });
-var dom = make$2("찾기 · 순회");
-var edit = make$2("클래스 · 속성 · 내용");
+var dom = make$2("찾기, 순회");
+var edit = make$2("클래스, 속성, 내용");
 var ev$1 = make$2("이벤트");
-var view = make$2("크기 · 스크롤 · 관찰");
-var arr = make$2("배열 · 객체");
-var io = make$2("비동기 · 타이머");
+var view = make$2("크기, 스크롤, 관찰");
+var arr = make$2("배열, 객체");
+var io = make$2("비동기, 타이머");
 var javascript = [
-	dom("qs", ".querySelector() · .querySelectorAll()", "CSS 선택자로 찾기 (첫 번째 · 전부)", {
-		note: "없으면 null · 빈 NodeList. NodeList에 map·filter를 쓰려면 [...list]",
-		kw: [
-			"선택자",
-			"찾기",
-			"$",
-			"getElementById",
-			"nodelist"
-		]
-	}),
-	dom("closest", ".closest()", "가장 가까운 조상 찾기 (자기 포함)", {
-		note: "없으면 null",
-		kw: [
-			"부모",
-			"조상",
-			"상위"
-		]
-	}),
+	dom("qs", ".querySelector() · .querySelectorAll()", "선택자로 찾기 (첫 번째, 전부)", { kw: [
+		"선택자",
+		"찾기",
+		"$",
+		"getElementById",
+		"nodelist"
+	] }),
+	dom("closest", ".closest()", "가장 가까운 조상 찾기 (자신 포함)", { kw: [
+		"부모",
+		"조상",
+		"상위"
+	] }),
 	dom("matches", ".matches()", "선택자에 맞는지 확인", { kw: [
 		"is",
 		"확인",
 		"체크",
 		"선택자"
 	] }),
-	dom("parent", ".parentElement · .children", "부모 요소 · 자식 요소들", {
-		note: "children은 요소만(글자 노드 제외). childNodes는 글자 노드까지",
-		kw: [
-			"부모",
-			"자식",
-			"parent",
-			"children"
-		]
-	}),
-	dom("sibling", ".nextElementSibling · .previousElementSibling", "다음 · 이전 형제 요소", {
-		note: "nextSibling은 줄바꿈 같은 글자 노드도 잡아서 Element 버전 사용",
-		kw: [
-			"형제",
-			"다음",
-			"이전",
-			"next",
-			"prev"
-		]
-	}),
-	edit("class-add", ".classList.add() · .remove()", "클래스 추가 · 제거", {
-		note: "여러 개를 쉼표로 한 번에: add(\"a\", \"b\")",
-		kw: [
-			"클래스",
-			"class",
-			"addClass",
-			"removeClass"
-		]
-	}),
-	edit("class-toggle", ".classList.toggle()", "클래스 넣었다 뺐다", {
-		note: "두 번째 인자로 true/false를 주면 강제로 넣거나 뺌. 돌려주는 값은 클래스가 남았는지(true/false)",
-		kw: [
-			"토글",
-			"active",
-			"toggleClass"
-		]
-	}),
-	edit("class-contains", ".classList.contains()", "클래스 있는지 확인", { kw: [
+	dom("parent", ".parentElement · .children", "부모 요소, 자식 요소", { kw: [
+		"부모",
+		"자식",
+		"parent",
+		"children"
+	] }),
+	dom("sibling", ".nextElementSibling · .previousElementSibling", "다음, 이전 형제 요소", { kw: [
+		"형제",
+		"다음",
+		"이전",
+		"next",
+		"prev"
+	] }),
+	edit("class-add", ".classList.add() · .remove()", "클래스 추가, 제거", { kw: [
+		"클래스",
+		"class",
+		"addClass",
+		"removeClass"
+	] }),
+	edit("class-toggle", ".classList.toggle()", "클래스 추가 또는 제거", { kw: [
+		"토글",
+		"active",
+		"toggleClass"
+	] }),
+	edit("class-contains", ".classList.contains()", "클래스가 있는지 확인", { kw: [
 		"hasClass",
 		"확인",
 		"클래스"
 	] }),
-	edit("attr", ".getAttribute() · .setAttribute()", "HTML 속성 읽기·쓰기", {
-		note: "aria 값도 문자열로: setAttribute(\"aria-expanded\", \"true\"). 지우기는 removeAttribute()",
-		kw: [
-			"속성",
-			"attr",
-			"aria",
-			"웹접근성"
-		]
-	}),
-	edit("dataset", ".dataset", "data-* 값 읽기·쓰기 (속성)", {
-		note: "data-slide-index → dataset.slideIndex처럼 camelCase. 값은 항상 문자열이라 숫자는 Number()로 바꾸기",
+	edit("attr", ".getAttribute() · .setAttribute()", "속성 읽기, 쓰기", { kw: [
+		"속성",
+		"attr",
+		"aria",
+		"웹접근성"
+	] }),
+	edit("dataset", ".dataset", "data-* 값 읽기, 쓰기", {
+		note: "값은 항상 문자열",
 		kw: [
 			"data 속성",
 			"data",
 			"데이터"
 		]
 	}),
-	edit("text", ".textContent", "글자 읽기·쓰기 (속성)", {
-		tip: "사용자 입력을 넣을 때는 innerHTML 말고 textContent (XSS 방지)",
-		kw: [
-			"텍스트",
-			"text",
-			"innerText",
-			"내용"
-		]
-	}),
-	edit("insert-html", ".insertAdjacentHTML()", "HTML 문자열을 지정한 위치에 넣기", {
-		note: "\"beforeend\"처럼 위치를 정해 넣기. innerHTML +=와 달리 기존 요소의 이벤트가 유지됨",
+	edit("text", ".textContent", "텍스트 읽기, 쓰기", { kw: [
+		"텍스트",
+		"text",
+		"innerText",
+		"내용"
+	] }),
+	edit("insert-html", ".insertAdjacentHTML()", "원하는 위치에 HTML 넣기", {
+		note: "사용자 입력에는 사용 금지 (XSS)",
 		kw: [
 			"html 넣기",
 			"append",
@@ -4072,45 +3854,36 @@ var javascript = [
 			"템플릿"
 		]
 	}),
-	edit("append", ".append() · .prepend()", "요소나 글자를 끝 · 앞에 넣기", {
-		note: "여러 개를 한 번에 넣을 수 있고 문자열은 글자로 들어감",
-		kw: [
-			"추가",
-			"appendChild",
-			"넣기"
-		]
-	}),
-	edit("remove", ".remove()", "요소 지우기", { kw: [
+	edit("append", ".append() · .prepend()", "끝 또는 앞에 추가", { kw: [
+		"추가",
+		"appendChild",
+		"넣기"
+	] }),
+	edit("remove", ".remove()", "요소 제거", { kw: [
 		"삭제",
 		"제거",
 		"removeChild"
 	] }),
-	edit("hidden", ".hidden", "숨기기 · 보이기 (속성)", {
-		note: "true면 hidden 속성이 붙어 화면 · 스크린리더 모두에서 숨김. CSS에서 display를 직접 주면 hidden이 안 먹을 수 있음",
-		kw: [
-			"숨기기",
-			"보이기",
-			"show",
-			"hide",
-			"display"
-		]
-	}),
+	edit("hidden", ".hidden", "숨기기, 보이기", { kw: [
+		"숨기기",
+		"보이기",
+		"show",
+		"hide",
+		"display"
+	] }),
 	ev$1("listen", ".addEventListener()", "이벤트 연결", { kw: [
 		"이벤트",
 		"click",
 		"on",
 		"바인딩"
 	] }),
-	ev$1("once", "{ once: true }", "한 번만 실행되는 이벤트", {
-		note: "한 번 실행되면 알아서 해제",
-		kw: [
-			"한 번만",
-			"one",
-			"once"
-		]
-	}),
-	ev$1("passive", "{ passive: true }", "스크롤·터치 성능 옵션", {
-		note: "preventDefault()를 안 쓴다는 약속이라 스크롤이 덜 끊김. scroll · touchmove · wheel에",
+	ev$1("once", "{ once: true }", "한 번만 실행", { kw: [
+		"한 번만",
+		"one",
+		"once"
+	] }),
+	ev$1("passive", "{ passive: true }", "스크롤, 터치 성능 개선", {
+		note: "preventDefault() 사용 불가",
 		kw: [
 			"passive",
 			"스크롤 성능",
@@ -4118,197 +3891,143 @@ var javascript = [
 			"wheel"
 		]
 	}),
-	ev$1("signal", "{ signal } · AbortController", "이벤트 여러 개 한 번에 해제", {
-		note: "addEventListener(type, fn, { signal: ac.signal })로 걸고 ac.abort() 한 번으로 전부 해제",
-		kw: [
-			"해제",
-			"off",
-			"abort",
-			"destroy",
-			"정리"
-		]
-	}),
+	ev$1("signal", "{ signal } · AbortController", "여러 이벤트를 한 번에 해제", { kw: [
+		"해제",
+		"off",
+		"abort",
+		"destroy",
+		"정리"
+	] }),
 	ev$1("unlisten", ".removeEventListener()", "이벤트 해제", {
-		note: "붙일 때와 같은 함수(같은 참조)를 넘겨야 해제됨. 화살표 함수를 바로 쓰면 해제 불가",
+		note: "연결할 때와 같은 함수 필요",
 		kw: [
 			"해제",
 			"off",
 			"remove"
 		]
 	}),
-	ev$1("delegate", "e.target.closest(selector)", "이벤트 위임", {
-		note: "부모에 한 번만 연결하고 눌린 요소를 closest로 확인. 나중에 붙은 요소도 잡힘",
-		kw: [
-			"위임",
-			"동적",
-			"delegate",
-			"부모에 연결"
-		]
-	}),
-	ev$1("prevent", ".preventDefault()", "기본 동작 막기", {
-		note: "링크 이동 · 폼 제출 등. passive: true로 붙인 이벤트에서는 효과 없음",
-		kw: [
-			"기본 동작",
-			"막기",
-			"submit",
-			"링크",
-			"return false"
-		]
-	}),
-	ev$1("ready", "\"DOMContentLoaded\"", "HTML을 다 읽으면 실행", {
-		note: "<script type=\"module\">이나 defer 스크립트는 이미 HTML을 다 읽은 뒤에 실행돼서 필요 없음",
-		kw: [
-			"ready",
-			"로드",
-			"시작",
-			"init",
-			"load"
-		]
-	}),
-	ev$1("custom", "new CustomEvent()", "직접 만든 이벤트 보내기", {
-		note: "detail에 값을 담아 dispatchEvent()로 보내고 addEventListener로 받기. 부모까지 올라가게 하려면 bubbles: true",
-		kw: [
-			"trigger",
-			"dispatchEvent",
-			"커스텀 이벤트",
-			"detail"
-		]
-	}),
-	view("rect", ".getBoundingClientRect()", "화면(뷰포트) 기준 위치 · 크기", {
-		note: "top · left는 지금 스크롤 기준. 문서 기준 위치는 top + window.scrollY",
-		kw: [
-			"위치",
-			"좌표",
-			"offset",
-			"크기"
-		]
-	}),
-	view("into-view", ".scrollIntoView()", "요소가 보이게 스크롤", {
-		note: "{ behavior: \"smooth\", block: \"center\" }처럼 옵션. 고정 헤더에 가리면 CSS scroll-margin-top",
-		kw: [
-			"스크롤 이동",
-			"앵커",
-			"보이게"
-		]
-	}),
-	view("scroll-to", "window.scrollTo({ top, behavior })", "특정 위치로 스크롤", {
-		note: "behavior: \"smooth\"면 부드럽게. CSS scroll-behavior와 같은 효과",
-		kw: [
-			"스크롤 이동",
-			"맨 위로",
-			"top 버튼",
-			"animate"
-		]
-	}),
-	view("scroll-y", "window.scrollY", "세로 스크롤 위치 (속성)", { kw: [
+	ev$1("delegate", "e.target.closest(selector)", "이벤트 위임", { kw: [
+		"위임",
+		"동적",
+		"delegate",
+		"부모에 연결"
+	] }),
+	ev$1("prevent", ".preventDefault()", "기본 동작 막기", { kw: [
+		"기본 동작",
+		"막기",
+		"submit",
+		"링크",
+		"return false"
+	] }),
+	ev$1("ready", "\"DOMContentLoaded\"", "HTML을 모두 읽은 뒤 실행", { kw: [
+		"ready",
+		"로드",
+		"시작",
+		"init",
+		"load"
+	] }),
+	ev$1("custom", "new CustomEvent()", "직접 만든 이벤트", { kw: [
+		"trigger",
+		"dispatchEvent",
+		"커스텀 이벤트",
+		"detail"
+	] }),
+	view("rect", ".getBoundingClientRect()", "화면 기준 위치와 크기", { kw: [
+		"위치",
+		"좌표",
+		"offset",
+		"크기"
+	] }),
+	view("into-view", ".scrollIntoView()", "요소가 보이도록 스크롤", { kw: [
+		"스크롤 이동",
+		"앵커",
+		"보이게"
+	] }),
+	view("scroll-to", "window.scrollTo({ top, behavior })", "원하는 위치로 스크롤", { kw: [
+		"스크롤 이동",
+		"맨 위로",
+		"top 버튼",
+		"animate"
+	] }),
+	view("scroll-y", "window.scrollY", "세로 스크롤 위치", { kw: [
 		"스크롤",
 		"scrollTop",
 		"pageYOffset",
 		"헤더"
 	] }),
-	view("io", "new IntersectionObserver()", "요소가 화면에 들어오는지 관찰", {
-		note: "scroll 이벤트 없이 등장 애니메이션 · 지연 로딩 · 무한 스크롤 구현. threshold · rootMargin 옵션",
-		kw: [
-			"화면에 보이면",
-			"등장",
-			"lazy",
-			"스크롤 애니메이션",
-			"observer"
-		]
-	}),
-	view("ro", "new ResizeObserver()", "요소 크기가 바뀌는지 관찰", {
-		note: "창 크기가 아니라 요소 크기 기준이라 resize 이벤트보다 정확",
-		kw: [
-			"크기 변경",
-			"resize",
-			"observer"
-		]
-	}),
-	view("mq", "window.matchMedia()", "미디어 쿼리 맞는지 확인", {
-		note: ".matches로 지금 상태, change 이벤트로 바뀔 때 실행. (prefers-reduced-motion: reduce)로 움직임 줄이기 설정도 확인",
-		kw: [
-			"반응형",
-			"미디어 쿼리",
-			"모바일",
-			"breakpoint",
-			"reduced motion"
-		]
-	}),
-	view("raf", "requestAnimationFrame()", "다음 화면 그리기 직전에 실행", {
-		note: "스크롤 · 마우스 이벤트 안에서 무거운 계산을 한 프레임에 한 번만 하도록 묶을 때 사용",
-		kw: [
-			"애니메이션",
-			"프레임",
-			"raf",
-			"성능"
-		]
-	}),
-	arr("map", ".map() · .filter()", "배열 바꾸기 · 거르기", {
-		note: "원래 배열은 그대로 두고 새 배열을 돌려줌",
-		kw: [
-			"배열",
-			"변환",
-			"거르기",
-			"반복"
-		]
-	}),
-	arr("find", ".find() · .findIndex()", "조건에 맞는 첫 번째 값 · 위치", {
-		note: "없으면 find는 undefined, findIndex는 -1",
-		kw: [
-			"찾기",
-			"검색",
-			"index"
-		]
-	}),
-	arr("some", ".some() · .every()", "하나라도 맞는지 · 전부 맞는지", { kw: [
+	view("io", "new IntersectionObserver()", "요소가 화면에 보이는지 감지", { kw: [
+		"화면에 보이면",
+		"등장",
+		"lazy",
+		"스크롤 애니메이션",
+		"observer"
+	] }),
+	view("ro", "new ResizeObserver()", "요소 크기 변경 감지", { kw: [
+		"크기 변경",
+		"resize",
+		"observer"
+	] }),
+	view("mq", "window.matchMedia()", "미디어 쿼리 확인", { kw: [
+		"반응형",
+		"미디어 쿼리",
+		"모바일",
+		"breakpoint",
+		"reduced motion"
+	] }),
+	view("raf", "requestAnimationFrame()", "다음 화면을 그리기 전에 실행", { kw: [
+		"애니메이션",
+		"프레임",
+		"raf",
+		"성능"
+	] }),
+	arr("map", ".map() · .filter()", "배열 변환, 필터", { kw: [
+		"배열",
+		"변환",
+		"거르기",
+		"반복"
+	] }),
+	arr("find", ".find() · .findIndex()", "조건에 맞는 첫 번째 값, 위치", { kw: [
+		"찾기",
+		"검색",
+		"index"
+	] }),
+	arr("some", ".some() · .every()", "하나라도 맞는지, 모두 맞는지", { kw: [
 		"확인",
 		"조건",
 		"검사"
 	] }),
-	arr("includes", ".includes()", "값이 들어 있는지", {
-		note: "문자열에도 있음. indexOf() !== -1 대신 사용",
-		kw: [
-			"포함",
-			"있는지",
-			"indexOf"
-		]
-	}),
-	arr("reduce", ".reduce()", "배열을 값 하나로 합치기", {
-		note: "두 번째 인자(시작값)를 꼭 주기. 빈 배열에 시작값이 없으면 에러",
+	arr("includes", ".includes()", "값이 있는지 확인", { kw: [
+		"포함",
+		"있는지",
+		"indexOf"
+	] }),
+	arr("reduce", ".reduce()", "배열을 하나의 값으로 합치기", {
+		note: "초기값이 없으면 빈 배열에서 오류",
 		kw: [
 			"합계",
 			"누적",
 			"sum"
 		]
 	}),
-	arr("from", "Array.from()", "배열처럼 생긴 것을 배열로", {
-		note: "NodeList · 문자열 · Set을 배열로. 두 번째 인자로 바로 map 가능",
-		kw: [
-			"nodelist",
-			"변환",
-			"toArray",
-			"spread"
-		]
-	}),
-	arr("at", ".at()", "n번째 값 (음수면 뒤에서)", {
-		note: "at(-1)이 마지막 값",
-		kw: [
-			"마지막",
-			"last",
-			"인덱스"
-		]
-	}),
-	arr("entries", "Object.entries() · Object.keys()", "객체를 [키, 값] 배열 · 키 배열로", {
-		note: "for (const [key, value] of Object.entries(obj))처럼 돌기",
-		kw: [
-			"객체 반복",
-			"키",
-			"values",
-			"for in"
-		]
-	}),
+	arr("from", "Array.from()", "배열로 변환", { kw: [
+		"nodelist",
+		"변환",
+		"toArray",
+		"spread"
+	] }),
+	arr("at", ".at()", "n번째 값 (음수는 뒤에서부터)", { kw: [
+		"마지막",
+		"last",
+		"인덱스"
+	] }),
+	arr("entries", "Object.entries() · Object.keys()", "객체를 배열로 변환", { kw: [
+		"객체 반복",
+		"키",
+		"values",
+		"for in"
+	] }),
 	arr("clone", "structuredClone()", "객체 깊은 복사", {
-		note: "JSON.parse(JSON.stringify())와 달리 Date · Map · Set도 복사. 함수 · DOM 요소는 복사 못 함",
+		note: "함수, DOM 요소는 복사 불가",
 		kw: [
 			"복사",
 			"deep copy",
@@ -4316,8 +4035,8 @@ var javascript = [
 			"extend"
 		]
 	}),
-	io("fetch", "fetch()", "서버에 요청 보내기", {
-		note: "404 · 500도 에러로 안 넘어감. response.ok로 확인하고 response.json()으로 꺼내기",
+	io("fetch", "fetch()", "서버 요청", {
+		note: "404, 500은 오류가 아니므로 response.ok 확인",
 		kw: [
 			"ajax",
 			"요청",
@@ -4326,17 +4045,14 @@ var javascript = [
 			"json"
 		]
 	}),
-	io("async", "async · await", "Promise를 기다리는 문법", {
-		note: "에러는 try/catch로 잡기. await는 async 함수 안이나 모듈 맨 위에서만",
-		kw: [
-			"비동기",
-			"promise",
-			"then",
-			"await"
-		]
-	}),
-	io("all", "Promise.all()", "여러 요청을 동시에 보내고 다 기다리기", {
-		note: "하나라도 실패하면 바로 실패. 실패해도 나머지 결과가 필요하면 Promise.allSettled()",
+	io("async", "async · await", "비동기 작업 기다리기", { kw: [
+		"비동기",
+		"promise",
+		"then",
+		"await"
+	] }),
+	io("all", "Promise.all()", "여러 요청을 동시에 실행", {
+		note: "하나라도 실패하면 전체 실패",
 		kw: [
 			"동시에",
 			"병렬",
@@ -4344,16 +4060,13 @@ var javascript = [
 			"allSettled"
 		]
 	}),
-	io("timeout", "setTimeout() · clearTimeout()", "잠시 뒤에 실행 · 취소", {
-		note: "돌려받은 id로 clearTimeout(). 입력할 때마다 다시 시작하면 디바운스",
-		kw: [
-			"타이머",
-			"지연",
-			"debounce",
-			"디바운스",
-			"delay"
-		]
-	})
+	io("timeout", "setTimeout() · clearTimeout()", "일정 시간 뒤 실행, 취소", { kw: [
+		"타이머",
+		"지연",
+		"debounce",
+		"디바운스",
+		"delay"
+	] })
 ];
 // ../src/data/jquery.ts
 var API = "https://api.jquery.com/";
@@ -4423,7 +4136,6 @@ var make$1 = (group) => (id, name, title, o = {}) => ({
 	type: "method",
 	since: SINCE$1[id],
 	note: o.note,
-	tip: o.tip,
 	keywords: o.kw ?? [],
 	group,
 	library: {
@@ -4433,65 +4145,53 @@ var make$1 = (group) => (id, name, title, o = {}) => ({
 	docsUrl: DOCS[id] ?? apiPage(name) ?? API
 });
 var ev = make$1("이벤트");
-var tr$1 = make$1("찾기 · 순회");
-var at = make$1("클래스 · 속성");
+var tr$1 = make$1("찾기, 순회");
+var at = make$1("클래스, 속성");
 var fx = make$1("효과");
-var sz = make$1("크기 · 위치");
-var es = make$1("모던 JS랑 같이 쓰기");
+var sz = make$1("크기, 위치");
+var es = make$1("최신 JavaScript 문법");
 var jquery = [
-	ev("ready", "$(function () {})", "DOM 준비되면 실행", { kw: [
+	ev("ready", "$(function () {})", "DOM이 준비되면 실행", { kw: [
 		"ready",
 		"로드",
 		"시작",
 		"init"
 	] }),
-	ev("on", ".on()", "이벤트 연결", {
-		note: "\"click.tab\"처럼 네임스페이스를 붙이면 그것만 따로 해제 가능",
-		kw: [
-			"이벤트",
-			"click",
-			"바인딩"
-		]
-	}),
-	ev("delegate", ".on(event, selector, fn)", "이벤트 위임", {
-		note: "나중에 ajax로 붙은 요소도 잡힘",
-		kw: [
-			"위임",
-			"동적",
-			"ajax 후",
-			"delegate"
-		]
-	}),
-	ev("off", ".off()", "이벤트 해제", {
-		note: ".off(\".gnb\")처럼 네임스페이스 단위로 한 번에 해제. 중복 바인딩 막을 때도 사용",
-		kw: [
-			"해제",
-			"네임스페이스",
-			"namespace",
-			"중복"
-		]
-	}),
+	ev("on", ".on()", "이벤트 연결", { kw: [
+		"이벤트",
+		"click",
+		"바인딩"
+	] }),
+	ev("delegate", ".on(event, selector, fn)", "이벤트 위임", { kw: [
+		"위임",
+		"동적",
+		"ajax 후",
+		"delegate"
+	] }),
+	ev("off", ".off()", "이벤트 해제", { kw: [
+		"해제",
+		"네임스페이스",
+		"namespace",
+		"중복"
+	] }),
 	ev("one", ".one()", "한 번만 실행되는 이벤트", { kw: ["한 번만", "once"] }),
-	ev("trigger", ".trigger()", "이벤트 직접 실행", {
-		note: ".trigger(\"focus\")로 포커스 이동에도 사용. 4에서는 포커스 이벤트 순서가 blur → focusout → focus → focusin으로 바뀜",
-		kw: [
-			"실행",
-			"강제",
-			"focus"
-		]
-	}),
-	tr$1("find", ".find()", "자손 중에서 찾기", { kw: [
+	ev("trigger", ".trigger()", "이벤트 실행", { kw: [
+		"실행",
+		"강제",
+		"focus"
+	] }),
+	tr$1("find", ".find()", "자손 찾기", { kw: [
 		"찾기",
 		"자식",
 		"하위"
 	] }),
-	tr$1("closest", ".closest()", "가장 가까운 조상 찾기 (자기 포함)", { kw: [
+	tr$1("closest", ".closest()", "가장 가까운 조상 찾기 (자신 포함)", { kw: [
 		"부모",
 		"조상",
 		"상위"
 	] }),
-	tr$1("parent", ".parent() · .parents()", "바로 위 부모 · 모든 조상", { kw: ["부모", "상위"] }),
-	tr$1("siblings", ".siblings()", "형제 요소들", { kw: [
+	tr$1("parent", ".parent() · .parents()", "부모, 모든 조상", { kw: ["부모", "상위"] }),
+	tr$1("siblings", ".siblings()", "형제 요소", { kw: [
 		"형제",
 		"나머지",
 		"다른 탭"
@@ -4506,95 +4206,80 @@ var jquery = [
 		"인덱스",
 		"몇 번째"
 	] }),
-	tr$1("filter", ".filter() · .not()", "조건에 맞는 것만 · 맞는 것 빼고", { kw: ["거르기", "제외"] }),
-	tr$1("each", ".each()", "하나씩 돌면서 실행", { kw: [
+	tr$1("filter", ".filter() · .not()", "조건에 맞는 요소, 제외한 요소", { kw: ["거르기", "제외"] }),
+	tr$1("each", ".each()", "하나씩 반복", { kw: [
 		"반복",
 		"forEach",
 		"루프"
 	] }),
-	tr$1("is", ".is()", "조건에 맞는지 확인", {
-		note: ".is(\":visible\"), .is(\".is-active\")처럼 사용",
-		kw: [
-			"확인",
-			"체크",
-			"visible"
-		]
-	}),
-	tr$1("length", ".length", "찾은 요소 개수 (속성)", {
-		note: "요소가 없으면 init에서 바로 빠져나갈 때 사용",
-		kw: [
-			"개수",
-			"있는지",
-			"존재"
-		]
-	}),
-	at("class", ".addClass() · .removeClass()", "클래스 추가 · 제거", { kw: ["클래스", "class"] }),
-	at("toggle-class", ".toggleClass()", "클래스 넣었다 뺐다", {
-		note: "두 번째 인자로 true/false를 주면 강제로 넣거나 뺌. 4에서는 클래스 이름 없이 true/false만 넘기는 방식 삭제",
+	tr$1("is", ".is()", "조건에 맞는지 확인", { kw: [
+		"확인",
+		"체크",
+		"visible"
+	] }),
+	tr$1("length", ".length", "요소 개수", { kw: [
+		"개수",
+		"있는지",
+		"존재"
+	] }),
+	at("class", ".addClass() · .removeClass()", "클래스 추가, 제거", { kw: ["클래스", "class"] }),
+	at("toggle-class", ".toggleClass()", "클래스 추가 또는 제거", {
+		note: "4에서는 클래스 이름 필수",
 		kw: ["토글", "active"]
 	}),
-	at("has-class", ".hasClass()", "클래스 있는지 확인", { kw: ["확인", "클래스"] }),
-	at("attr", ".attr()", "HTML 속성 읽기·쓰기", {
-		note: "aria-expanded, aria-selected 같은 aria-* 속성은 attr로 바꾸기. 4에서는 aria-* 말고 다른 속성에 false를 주면 속성이 지워짐",
+	at("has-class", ".hasClass()", "클래스가 있는지 확인", { kw: ["확인", "클래스"] }),
+	at("attr", ".attr()", "속성 읽기, 쓰기", {
+		note: "checked, disabled는 .prop() 사용",
 		kw: [
 			"속성",
 			"aria",
 			"웹접근성"
 		]
 	}),
-	at("prop", ".prop()", "상태 속성 읽기·쓰기", {
-		note: "checked, disabled, hidden처럼 켜고 끄는 값은 attr 말고 prop",
-		kw: [
-			"checked",
-			"disabled",
-			"hidden",
-			"체크박스"
-		]
-	}),
+	at("prop", ".prop()", "checked, disabled 같은 상태 값", { kw: [
+		"checked",
+		"disabled",
+		"hidden",
+		"체크박스"
+	] }),
 	at("data", ".data()", "data-* 값 읽기", {
-		note: "숫자·true/false·JSON은 알아서 변환됨. 한 번 읽으면 캐시돼서 나중에 HTML 속성을 바꿔도 반영 안 됨",
+		note: "처음 읽은 값이 저장되어 속성을 바꿔도 반영 안 됨",
 		kw: ["data 속성", "데이터"]
 	}),
-	at("val", ".val() · .text() · .html()", "입력값 · 글자 · HTML 읽기·쓰기", { kw: [
+	at("val", ".val() · .text() · .html()", "입력값, 텍스트, HTML", { kw: [
 		"값",
 		"input",
 		"텍스트",
 		"내용"
 	] }),
-	fx("slide", ".slideToggle() · .slideUp() · .slideDown()", "높이로 접고 펼치기", {
-		note: "아코디언이면 aria-expanded도 같이 바꾸기",
-		kw: [
-			"아코디언",
-			"accordion",
-			"faq",
-			"접기",
-			"펼치기"
-		]
-	}),
-	fx("fade", ".fadeIn() · .fadeOut()", "투명도로 보이고 숨기기", { kw: [
+	fx("slide", ".slideToggle() · .slideUp() · .slideDown()", "높이로 펼치기, 접기", { kw: [
+		"아코디언",
+		"accordion",
+		"faq",
+		"접기",
+		"펼치기"
+	] }),
+	fx("fade", ".fadeIn() · .fadeOut()", "서서히 나타내기, 숨기기", { kw: [
 		"페이드",
 		"fade",
 		"숨기기"
 	] }),
-	fx("stop", ".stop()", "진행 중인 애니메이션 멈추기", {
-		note: "연타해서 애니메이션이 쌓일 때 .stop().slideToggle()처럼 앞에 붙이기",
-		kw: [
-			"연타",
-			"쌓임",
-			"멈춤"
-		]
-	}),
-	fx("animate", ".animate()", "CSS 값 애니메이션", { kw: ["애니메이션", "스크롤 이동"] }),
-	sz("scroll-top", ".scrollTop()", "스크롤 위치 읽기·쓰기", { kw: [
+	fx("stop", ".stop()", "애니메이션 멈추기", { kw: [
+		"연타",
+		"쌓임",
+		"멈춤"
+	] }),
+	fx("animate", ".animate()", "CSS 애니메이션", { kw: ["애니메이션", "스크롤 이동"] }),
+	sz("scroll-top", ".scrollTop()", "스크롤 위치", { kw: [
 		"스크롤",
 		"scroll",
 		"헤더",
 		"top"
 	] }),
-	sz("offset", ".offset()", "문서 기준 위치 {top, left}", { kw: ["위치", "좌표"] }),
-	sz("position", ".position()", "기준 부모(offsetParent) 기준 위치", { kw: ["위치", "상대 위치"] }),
-	sz("outer", ".outerHeight() · .outerWidth()", "패딩·보더 포함 크기", {
-		note: "인자로 true를 주면 마진까지 포함. 4에서는 음수 마진도 계산에 포함",
+	sz("offset", ".offset()", "문서 기준 위치", { kw: ["위치", "좌표"] }),
+	sz("position", ".position()", "부모 기준 위치", { kw: ["위치", "상대 위치"] }),
+	sz("outer", ".outerHeight() · .outerWidth()", "padding, border를 포함한 크기", {
+		note: "true를 넘기면 margin 포함",
 		kw: [
 			"높이",
 			"너비",
@@ -4602,24 +4287,19 @@ var jquery = [
 			"margin"
 		]
 	}),
-	sz("size", ".width() · .height()", "내용 영역 크기", { kw: [
+	sz("size", ".width() · .height()", "내용 크기", { kw: [
 		"너비",
 		"높이",
 		"크기"
 	] }),
-	es("const-let", "const · let", "var 대신 쓰는 변수 선언", {
-		note: "안 바꾸면 const, 바꾸면 let. var는 반복문 클릭 핸들러에서 마지막 값만 남는 버그",
-		tip: "jQuery 객체는 $btn처럼 $를 붙이면 DOM 요소와 구분 쉬움",
-		kw: [
-			"var",
-			"변수",
-			"블록 스코프",
-			"es6"
-		]
-	}),
-	es("arrow-this", "(e) => {} 핸들러", "화살표 함수 이벤트 핸들러", {
-		note: "화살표 함수 안의 this는 클릭한 요소가 아님. $(e.currentTarget)으로 받기",
-		tip: "객체 모듈에서 this를 그대로 쓸 때는 오히려 편함 (.bind(this) 불필요)",
+	es("const-let", "const · let", "변수 선언", { kw: [
+		"var",
+		"변수",
+		"블록 스코프",
+		"es6"
+	] }),
+	es("arrow-this", "(e) => {} 핸들러", "화살표 함수 핸들러", {
+		note: "this 대신 e.currentTarget 사용",
 		kw: [
 			"화살표 함수",
 			"arrow function",
@@ -4628,8 +4308,8 @@ var jquery = [
 			"bind"
 		]
 	}),
-	es("each-arrow", ".each((i, el) => {})", "화살표 함수로 .each 돌기", {
-		note: "this 대신 두 번째 인자 el 사용. $(el)로 감싸면 jQuery 메서드 사용 가능",
+	es("each-arrow", ".each((i, el) => {})", "화살표 함수로 반복", {
+		note: "this 대신 두 번째 인자 사용",
 		kw: [
 			"each",
 			"화살표 함수",
@@ -4637,78 +4317,56 @@ var jquery = [
 			"반복"
 		]
 	}),
-	es("method-short", "init() {} · bind() {}", "객체 메서드 축약 문법", {
-		note: "init: function () {} 대신 사용. 팀 모듈 패턴(객체 리터럴 .init())에 그대로 맞음",
-		kw: [
-			"메서드",
-			"축약",
-			"객체 리터럴",
-			"모듈"
-		]
-	}),
-	es("template", "`${변수}`", "템플릿 리터럴로 HTML 조립", {
-		note: "줄바꿈도 그대로 써져서 + 로 이어 붙일 필요 없음",
-		tip: "사용자 입력이 들어가면 .html() 대신 .text()로 넣어야 XSS 방지",
-		kw: [
-			"템플릿 리터럴",
-			"백틱",
-			"문자열",
-			"html 조립"
-		]
-	}),
-	es("destructuring", "const { top } = $el.offset()", "구조 분해 할당", {
-		note: "const [first] = $items.toArray()처럼 배열도 가능",
-		kw: [
-			"구조 분해",
-			"destructuring",
-			"offset"
-		]
-	}),
-	es("spread-config", "{ ...CONFIG, ...options }", "옵션 합치기 (전개 문법)", {
-		note: "$.extend({}, CONFIG, options) 대신 사용. 깊은 합치기가 필요하면 그때만 $.extend(true, ...)",
-		kw: [
-			"spread",
-			"전개",
-			"extend",
-			"옵션 합치기",
-			"CONFIG"
-		]
-	}),
-	es("default-param", "init(options = {})", "기본 매개변수", { kw: [
+	es("method-short", "init() {} · bind() {}", "메서드 축약 문법", { kw: [
+		"메서드",
+		"축약",
+		"객체 리터럴",
+		"모듈"
+	] }),
+	es("template", "`${변수}`", "템플릿 문자열", { kw: [
+		"템플릿 리터럴",
+		"백틱",
+		"문자열",
+		"html 조립"
+	] }),
+	es("destructuring", "const { top } = $el.offset()", "구조 분해 할당", { kw: [
+		"구조 분해",
+		"destructuring",
+		"offset"
+	] }),
+	es("spread-config", "{ ...CONFIG, ...options }", "옵션 합치기", { kw: [
+		"spread",
+		"전개",
+		"extend",
+		"옵션 합치기",
+		"CONFIG"
+	] }),
+	es("default-param", "init(options = {})", "매개변수 기본값", { kw: [
 		"기본값",
 		"매개변수",
 		"default"
 	] }),
-	es("optional", "?. · ??", "옵셔널 체이닝 · 널 병합", {
-		note: "$el[0]?.focus(), $el.data(\"delay\") ?? 300처럼 사용. ||와 달리 0이나 \"\"는 그대로 둠",
-		kw: [
-			"옵셔널 체이닝",
-			"optional chaining",
-			"nullish",
-			"기본값"
-		]
-	}),
-	es("iterate", "for (const el of $items) · [...$items]", "jQuery 객체를 배열처럼 돌기", {
-		note: "jQuery 3부터 for...of로 돌 수 있음. map·filter 같은 배열 메서드가 필요하면 [...$items] 또는 .toArray()",
-		kw: [
-			"for of",
-			"배열",
-			"toArray",
-			"spread"
-		]
-	}),
-	es("await-ajax", "await $.ajax()", "async/await로 ajax 받기", {
-		note: "$.ajax()가 돌려주는 값은 then을 지원해서 await로 기다릴 수 있음. 에러는 try/catch로 잡기",
-		kw: [
-			"async",
-			"await",
-			"promise",
-			"ajax",
-			"비동기"
-		]
-	}),
-	es("passive", "addEventListener(\"scroll\", fn, { passive: true })", "스크롤·터치 성능 옵션", {
-		note: ".on()으로는 passive 옵션을 줄 수 없음. 스크롤·touchmove처럼 자주 불리는 이벤트만 바닐라로 붙이기",
+	es("optional", "?. · ??", "값이 없을 때 처리", { kw: [
+		"옵셔널 체이닝",
+		"optional chaining",
+		"nullish",
+		"기본값"
+	] }),
+	es("iterate", "for (const el of $items) · [...$items]", "배열처럼 반복", { kw: [
+		"for of",
+		"배열",
+		"toArray",
+		"spread"
+	] }),
+	es("await-ajax", "await $.ajax()", "await로 응답 받기", { kw: [
+		"async",
+		"await",
+		"promise",
+		"ajax",
+		"비동기"
+	] }),
+	es("passive", "addEventListener(\"scroll\", fn, { passive: true })", "스크롤, 터치 성능 개선", {
+		note: ".on()은 passive 미지원",
 		kw: [
 			"passive",
 			"스크롤 성능",
@@ -4716,16 +4374,13 @@ var jquery = [
 			"바닐라"
 		]
 	}),
-	es("import", "import $ from \"jquery\"", "npm·번들러에서 jQuery 불러오기", {
-		note: "Vite처럼 전역 $가 없을 때. 플러그인이 전역 jQuery를 찾으면 window.$ = window.jQuery = $. 4에서는 import { $ } from \"jquery\" 권장",
-		kw: [
-			"import",
-			"npm",
-			"vite",
-			"모듈",
-			"esm"
-		]
-	})
+	es("import", "import $ from \"jquery\"", "npm에서 불러오기", { kw: [
+		"import",
+		"npm",
+		"vite",
+		"모듈",
+		"esm"
+	] })
 ];
 // ../src/data/react.ts
 var REF = "https://react.dev/reference/react/";
@@ -4771,7 +4426,6 @@ var make = (group) => (id, name, title, o = {}) => ({
 	type: o.type ?? "method",
 	since: SINCE[id],
 	note: o.note,
-	tip: o.tip,
 	keywords: [
 		"react",
 		"리액트",
@@ -4784,16 +4438,15 @@ var make = (group) => (id, name, title, o = {}) => ({
 	},
 	docsUrl: o.docs ?? `${REF}${name}`
 });
-var st = make("상태 · 기본 Hooks");
+var st = make("Hooks");
 var ef = make("Effect");
 var pf = make("성능");
-var r19 = make("React 19 새 기능");
-var api = make("컴포넌트 · API");
-var jsx = make("JSX (HTML이랑 다른 점)");
+var r19 = make("React 19");
+var api = make("컴포넌트, API");
+var jsx = make("JSX");
 var react = [
-	st("use-state", "useState", "컴포넌트 상태 만들기", {
-		note: "setCount((prev) => prev + 1)처럼 함수로 넘기면 최신 값 기준",
-		tip: "객체·배열은 `{ ...prev, a: 1 }`처럼 새로 만들어 넘기기. 직접 고치면 화면이 안 바뀜",
+	st("use-state", "useState", "상태 만들기", {
+		note: "객체와 배열은 새로 만들어서 전달",
 		kw: [
 			"state",
 			"상태",
@@ -4801,38 +4454,27 @@ var react = [
 			"훅"
 		]
 	}),
-	st("use-reducer", "useReducer", "상태 바뀌는 규칙을 한곳에 모으기", {
-		note: "상태 여러 개가 엮여서 같이 바뀔 때 useState 대신",
-		kw: [
-			"reducer",
-			"dispatch",
-			"상태 관리",
-			"hook"
-		]
-	}),
-	st("use-ref", "useRef", "다시 그려도 유지되는 값 · DOM 참조", {
-		note: "ref.current를 바꿔도 다시 렌더링 안 됨. DOM은 `<div ref={ref}>`로 연결",
-		tip: "Swiper·GSAP처럼 DOM 요소가 필요한 라이브러리에 넘길 때 사용",
-		kw: [
-			"ref",
-			"dom",
-			"참조",
-			"querySelector",
-			"hook"
-		]
-	}),
-	st("use-context", "useContext", "Context 값 꺼내기", {
-		note: "props를 여러 단계 내려보내기(prop drilling) 싫을 때. React 19부터는 use(Context)도 가능",
-		kw: [
-			"context",
-			"전역",
-			"prop drilling",
-			"hook"
-		]
-	}),
+	st("use-reducer", "useReducer", "여러 상태를 함께 관리", { kw: [
+		"reducer",
+		"dispatch",
+		"상태 관리",
+		"hook"
+	] }),
+	st("use-ref", "useRef", "렌더링과 무관한 값, DOM 참조", { kw: [
+		"ref",
+		"dom",
+		"참조",
+		"querySelector",
+		"hook"
+	] }),
+	st("use-context", "useContext", "Context 값 읽기", { kw: [
+		"context",
+		"전역",
+		"prop drilling",
+		"hook"
+	] }),
 	st("use-id", "useId", "고유 id 만들기", {
-		note: "label htmlFor · input id · aria-describedby 연결용. 목록 `key`로는 쓰지 않기",
-		tip: "같은 컴포넌트를 여러 번 써도 id가 안 겹침",
+		note: "목록의 key로 사용 금지",
 		kw: [
 			"id",
 			"label",
@@ -4841,9 +4483,8 @@ var react = [
 			"hook"
 		]
 	}),
-	ef("use-effect", "useEffect", "그린 뒤에 실행 (구독 · 타이머 · 외부 라이브러리)", {
-		note: "빈 배열이면 처음 한 번, 값을 넣으면 그 값이 바뀔 때마다 실행. 정리는 return 함수에서",
-		tip: "Swiper·GSAP는 여기서 만들고 return에서 destroy()·kill(). StrictMode면 개발 중에 두 번 실행돼서 정리 안 하면 두 개 생김",
+	ef("use-effect", "useEffect", "렌더링 후 실행", {
+		note: "정리할 작업은 함수로 반환",
 		kw: [
 			"effect",
 			"마운트",
@@ -4854,95 +4495,68 @@ var react = [
 			"hook"
 		]
 	}),
-	ef("use-layout-effect", "useLayoutEffect", "화면에 그리기 전에 실행", {
-		note: "DOM 크기를 재서 바로 위치를 고칠 때만(깜빡임 방지). 대부분은 useEffect로 충분",
-		kw: [
-			"layout",
-			"깜빡임",
-			"크기 측정",
-			"hook"
-		]
-	}),
-	pf("use-memo", "useMemo", "계산 결과 기억하기", {
-		note: "무거운 계산일 때만. 의존성 배열 값이 바뀔 때만 다시 계산",
-		kw: [
-			"memo",
-			"메모이제이션",
-			"캐시",
-			"최적화",
-			"hook"
-		]
-	}),
-	pf("use-callback", "useCallback", "함수 기억하기", {
-		note: "memo로 감싼 자식에 함수를 넘길 때 의미 있음. 그 밖에는 대부분 필요 없음",
-		kw: [
-			"callback",
-			"함수",
-			"최적화",
-			"hook"
-		]
-	}),
-	pf("memo", "memo", "props가 같으면 다시 그리지 않기", {
-		note: "`memo(Component)`로 감싸기. 객체·함수 props는 매번 새로 만들어지면 소용없음",
-		kw: [
-			"memo",
-			"리렌더링",
-			"최적화",
-			"React.memo"
-		]
-	}),
-	pf("use-transition", "useTransition", "급하지 않은 업데이트 뒤로 미루기", {
-		note: "isPending으로 로딩 표시. 탭 전환처럼 무거운 화면을 바꾸는 동안에도 입력은 바로 반응",
-		kw: [
-			"transition",
-			"startTransition",
-			"로딩",
-			"pending",
-			"hook"
-		]
-	}),
-	pf("use-deferred-value", "useDeferredValue", "값을 한 박자 늦게 반영하기", {
-		note: "검색어로 큰 목록을 거를 때 입력이 버벅이지 않게",
-		kw: [
-			"deferred",
-			"검색",
-			"디바운스",
-			"debounce",
-			"hook"
-		]
-	}),
-	r19("use", "use", "Promise · Context 읽기", {
-		note: "조건문·반복문 안에서도 부를 수 있음 (다른 Hook과 다른 점). Promise면 Suspense와 같이",
-		kw: [
-			"use",
-			"promise",
-			"비동기",
-			"data fetching",
-			"react 19"
-		]
-	}),
-	r19("use-action-state", "useActionState", "폼 제출 결과 · 대기 상태 관리", {
-		note: "`const [state, formAction, isPending] = useActionState(fn, 초기값)`",
-		kw: [
-			"action",
-			"form",
-			"폼",
-			"제출",
-			"pending",
-			"react 19"
-		]
-	}),
-	r19("use-optimistic", "useOptimistic", "응답 오기 전에 화면 먼저 바꾸기", {
-		note: "좋아요·댓글처럼 실패할 일이 적은 것에. 실패하면 원래 값으로 돌아감",
-		kw: [
-			"optimistic",
-			"낙관적 업데이트",
-			"좋아요",
-			"react 19"
-		]
-	}),
-	r19("use-form-status", "useFormStatus", "부모 form이 제출 중인지 알기", {
-		note: "react-dom에서 가져옴. form 안쪽 자식 컴포넌트에서만 동작 (제출 버튼 비활성화 등)",
+	ef("use-layout-effect", "useLayoutEffect", "화면에 그리기 전에 실행", { kw: [
+		"layout",
+		"깜빡임",
+		"크기 측정",
+		"hook"
+	] }),
+	pf("use-memo", "useMemo", "계산 결과 저장", { kw: [
+		"memo",
+		"메모이제이션",
+		"캐시",
+		"최적화",
+		"hook"
+	] }),
+	pf("use-callback", "useCallback", "함수 저장", { kw: [
+		"callback",
+		"함수",
+		"최적화",
+		"hook"
+	] }),
+	pf("memo", "memo", "props가 같으면 다시 렌더링하지 않기", { kw: [
+		"memo",
+		"리렌더링",
+		"최적화",
+		"React.memo"
+	] }),
+	pf("use-transition", "useTransition", "급하지 않은 업데이트 미루기", { kw: [
+		"transition",
+		"startTransition",
+		"로딩",
+		"pending",
+		"hook"
+	] }),
+	pf("use-deferred-value", "useDeferredValue", "값을 늦게 반영하기", { kw: [
+		"deferred",
+		"검색",
+		"디바운스",
+		"debounce",
+		"hook"
+	] }),
+	r19("use", "use", "Promise, Context 읽기", { kw: [
+		"use",
+		"promise",
+		"비동기",
+		"data fetching",
+		"react 19"
+	] }),
+	r19("use-action-state", "useActionState", "폼 결과와 대기 상태", { kw: [
+		"action",
+		"form",
+		"폼",
+		"제출",
+		"pending",
+		"react 19"
+	] }),
+	r19("use-optimistic", "useOptimistic", "응답 전에 화면 먼저 변경", { kw: [
+		"optimistic",
+		"낙관적 업데이트",
+		"좋아요",
+		"react 19"
+	] }),
+	r19("use-form-status", "useFormStatus", "부모 폼의 제출 상태", {
+		note: "form 안의 자식 컴포넌트에서만 동작",
 		kw: [
 			"form",
 			"폼",
@@ -4952,9 +4566,8 @@ var react = [
 		],
 		docs: `${DOM}hooks/useFormStatus`
 	}),
-	r19("form-action", "<form action={fn}>", "폼 제출을 함수로 처리", {
+	r19("form-action", "<form action={fn}>", "함수로 폼 제출 처리", {
 		type: "JSX 속성",
-		note: "함수가 FormData를 받음. 성공하면 비제어 입력은 자동으로 비워짐",
 		kw: [
 			"form action",
 			"formdata",
@@ -4964,9 +4577,9 @@ var react = [
 		],
 		docs: `${DOM}components/form`
 	}),
-	r19("ref-prop", "ref", "함수 컴포넌트가 ref를 props로 받기", {
+	r19("ref-prop", "ref", "ref를 props로 받기", {
 		type: "props",
-		note: "React 19부터 forwardRef 없이 `function Input({ ref })`처럼 바로 받음",
+		note: "19 전에는 forwardRef 필요",
 		kw: [
 			"forwardRef",
 			"ref",
@@ -4975,9 +4588,9 @@ var react = [
 		],
 		docs: BLOG_19
 	}),
-	r19("context-provider", "<Context value={…}>", "Provider 없이 Context로 바로 감싸기", {
+	r19("context-provider", "<Context value={…}>", "Context 값 전달", {
 		type: "JSX 문법",
-		note: "`<ThemeContext value=\"dark\">`처럼 사용. `.Provider`는 앞으로 지원 중단 예정",
+		note: "19 전에는 Context.Provider",
 		kw: [
 			"provider",
 			"context",
@@ -4985,9 +4598,8 @@ var react = [
 		],
 		docs: BLOG_19
 	}),
-	r19("metadata", "<title> · <meta>", "컴포넌트 안에서 문서 제목 · 메타 넣기", {
+	r19("metadata", "<title> · <meta>", "문서 제목, 메타 태그", {
 		type: "JSX 문법",
-		note: "어느 컴포넌트에 써도 head로 올라감",
 		kw: [
 			"title",
 			"meta",
@@ -4997,8 +4609,7 @@ var react = [
 		],
 		docs: `${DOM}components/title`
 	}),
-	api("create-root", "createRoot", "앱 시작 (화면에 붙이기)", {
-		note: "react-dom/client에서 가져옴. `createRoot(el).render(<App />)`",
+	api("create-root", "createRoot", "앱 시작", {
 		kw: [
 			"render",
 			"root",
@@ -5007,13 +4618,10 @@ var react = [
 		],
 		docs: `${DOM}client/createRoot`
 	}),
-	api("create-context", "createContext", "Context 만들기", {
-		note: "컴포넌트 밖(파일 맨 위)에서 만들기",
-		kw: ["context", "전역 상태"]
-	}),
-	api("fragment", "<>…</>", "감싸는 태그 없이 묶기 (Fragment)", {
+	api("create-context", "createContext", "Context 만들기", { kw: ["context", "전역 상태"] }),
+	api("fragment", "<>…</>", "태그 없이 묶기", {
 		type: "JSX 문법",
-		note: "`key`가 필요하면 `<Fragment key={id}>`로",
+		note: "key가 필요하면 `<Fragment key={id}>`",
 		kw: [
 			"fragment",
 			"프래그먼트",
@@ -5022,18 +4630,14 @@ var react = [
 		],
 		docs: `${REF}Fragment`
 	}),
-	api("lazy", "lazy", "컴포넌트를 필요할 때 불러오기", {
-		note: "`lazy(() => import(\"./Page\"))` + Suspense로 감싸기. 번들 나누기(code splitting)",
-		kw: [
-			"lazy",
-			"code splitting",
-			"코드 분할",
-			"dynamic import"
-		]
-	}),
-	api("suspense", "<Suspense fallback={…}>", "불러오는 동안 대신 보여줄 화면", {
+	api("lazy", "lazy", "필요할 때 컴포넌트 불러오기", { kw: [
+		"lazy",
+		"code splitting",
+		"코드 분할",
+		"dynamic import"
+	] }),
+	api("suspense", "<Suspense fallback={…}>", "불러오는 동안 보여 줄 화면", {
 		type: "JSX 문법",
-		note: "lazy 컴포넌트나 use(Promise)가 끝날 때까지 fallback을 보여줌",
 		kw: [
 			"suspense",
 			"로딩",
@@ -5042,9 +4646,7 @@ var react = [
 		],
 		docs: `${REF}Suspense`
 	}),
-	api("portal", "createPortal", "다른 DOM 위치에 그리기 (모달 · 토스트)", {
-		note: "`createPortal(children, document.body)`. react-dom에서 가져옴",
-		tip: "부모의 overflow: hidden · z-index 때문에 모달이 잘리거나 가려질 때",
+	api("portal", "createPortal", "다른 DOM 위치에 렌더링", {
 		kw: [
 			"portal",
 			"모달",
@@ -5054,9 +4656,9 @@ var react = [
 		],
 		docs: `${DOM}createPortal`
 	}),
-	api("strict-mode", "<StrictMode>", "개발 모드에서 실수 찾기", {
+	api("strict-mode", "<StrictMode>", "개발 중 문제 확인", {
 		type: "JSX 문법",
-		note: "개발 중에만 컴포넌트·Effect를 일부러 두 번 실행해서 정리(cleanup) 빠진 곳을 드러냄. 배포 빌드에는 영향 없음",
+		note: "개발 중에는 Effect가 두 번 실행됨",
 		kw: [
 			"strict",
 			"두 번 실행",
@@ -5065,13 +4667,12 @@ var react = [
 		],
 		docs: `${REF}StrictMode`
 	}),
-	jsx("class-name", "className", "class 대신", {
+	jsx("class-name", "className", "HTML의 class", {
 		type: "JSX 속성",
-		note: "class는 JS 예약어라서",
 		kw: ["class", "클래스"],
 		docs: COMMON
 	}),
-	jsx("html-for", "htmlFor", "label의 for 대신", {
+	jsx("html-for", "htmlFor", "label의 for", {
 		type: "JSX 속성",
 		kw: [
 			"for",
@@ -5080,9 +4681,8 @@ var react = [
 		],
 		docs: COMMON
 	}),
-	jsx("style", "style={{ }}", "인라인 스타일은 객체로", {
+	jsx("style", "style={{ }}", "인라인 스타일", {
 		type: "JSX 속성",
-		note: "속성 이름은 camelCase(backgroundColor). 숫자만 쓰면 px가 붙음 (opacity·zIndex처럼 단위 없는 속성은 제외)",
 		kw: [
 			"style",
 			"inline style",
@@ -5091,9 +4691,9 @@ var react = [
 		],
 		docs: COMMON
 	}),
-	jsx("on-click", "onClick={fn}", "이벤트는 camelCase + 함수 그대로 넘기기", {
+	jsx("on-click", "onClick={fn}", "이벤트 연결", {
 		type: "JSX 속성",
-		note: "`onClick={handle}`은 O, `onClick={handle()}`은 X (그릴 때 바로 실행됨). 인자가 필요하면 `onClick={() => handle(id)}`",
+		note: "`handle()`이 아니라 `handle` 전달",
 		kw: [
 			"event",
 			"이벤트",
@@ -5103,9 +4703,8 @@ var react = [
 		],
 		docs: "https://react.dev/learn/responding-to-events"
 	}),
-	jsx("tab-index", "tabIndex", "tabindex 대신", {
+	jsx("tab-index", "tabIndex", "HTML의 tabindex", {
 		type: "JSX 속성",
-		note: "aria-*와 data-*는 HTML처럼 하이픈 그대로 (aria-label, data-id)",
 		kw: [
 			"tabindex",
 			"aria",
@@ -5114,9 +4713,9 @@ var react = [
 		],
 		docs: COMMON
 	}),
-	jsx("value", "value · defaultValue", "제어 / 비제어 입력", {
+	jsx("value", "value · defaultValue", "입력값", {
 		type: "JSX 속성",
-		note: "value를 쓰면 onChange 필수 (없으면 입력이 안 됨). 처음 값만이면 defaultValue (체크박스는 checked · defaultChecked)",
+		note: "value에는 onChange 필요",
 		kw: [
 			"input",
 			"controlled",
@@ -5128,7 +4727,7 @@ var react = [
 	}),
 	jsx("key", "key", "목록 항목 구분", {
 		type: "JSX 속성",
-		note: "배열 index 말고 고유 id로. 순서가 바뀌면 상태가 엉뚱한 항목에 붙음",
+		note: "배열 index 대신 고유 id 사용",
 		kw: [
 			"key",
 			"map",
@@ -5140,7 +4739,7 @@ var react = [
 	}),
 	jsx("and", "{cond && <A />}", "조건부 렌더링", {
 		type: "JSX 문법",
-		note: "cond가 숫자 0이면 화면에 0이 찍힘. `{count > 0 && …}`처럼 boolean으로 만들기",
+		note: "0은 화면에 표시됨. `{count > 0 && …}` 사용",
 		kw: [
 			"조건",
 			"if",
@@ -5150,9 +4749,8 @@ var react = [
 		],
 		docs: "https://react.dev/learn/conditional-rendering"
 	}),
-	jsx("self-closing", "<img />", "빈 태그는 꼭 닫기", {
+	jsx("self-closing", "<img />", "빈 태그 닫기", {
 		type: "JSX 문법",
-		note: "`<br />`, `<input />`도 마찬가지",
 		kw: [
 			"self closing",
 			"닫는 태그",
@@ -5161,9 +4759,9 @@ var react = [
 		],
 		docs: "https://react.dev/learn/writing-markup-with-jsx"
 	}),
-	jsx("inner-html", "dangerouslySetInnerHTML", "HTML 문자열 그대로 넣기", {
+	jsx("inner-html", "dangerouslySetInnerHTML", "HTML 문자열 넣기", {
 		type: "JSX 속성",
-		note: "`{{ __html: html }}` 형태. XSS 위험이라 믿을 수 있는 내용만 (아니면 DOMPurify 같은 걸로 거른 뒤)",
+		note: "사용자 입력에는 사용 금지 (XSS)",
 		kw: [
 			"innerHTML",
 			"html 문자열",
@@ -5341,7 +4939,7 @@ var legacyRules = [
 		status: "legacy",
 		since: "3.0",
 		find: { code: /\b(?<hit>TweenMax|TweenLite)(?=\s*\.\s*(?:to|from|fromTo|set)\s*\()/ },
-		message: "TweenMax · TweenLite 대신 gsap",
+		message: "TweenMax, TweenLite 대신 gsap",
 		fix: "gsap",
 		docsUrl: `${GSAP3}#new-tweentimeline-syntax-optional`
 	},
@@ -5361,7 +4959,7 @@ var legacyRules = [
 		status: "legacy",
 		since: "3.0",
 		find: { code: /(?<!new\s+)\b(?:TweenMax|TweenLite|TimelineMax|TimelineLite)\b(?!\s*\.\s*(?:(?:to|from|fromTo|set|pauseAll|resumeAll|killAll|globalTimeScale)\s*\(|(?:defaultEase|defaultOverwrite|autoSleep|selector|ticker)\b))/ },
-		message: "TweenMax · TimelineMax 같은 옛 클래스 대신 gsap · gsap.timeline()",
+		message: "TweenMax, TimelineMax 같은 옛 클래스 대신 gsap, gsap.timeline()",
 		docsUrl: `${GSAP3}#new-tweentimeline-syntax-optional`
 	},
 	{
@@ -5508,7 +5106,7 @@ var legacyRules = [
 		status: "removed",
 		since: "3.0",
 		find: { code: new RegExp(String.raw`\b(?<hit>(?:TweenMax|TimelineMax|TweenLite|TimelineLite|gsap)\s*\.\s*(?<name>${GSAP2_GLOBAL}))\s*\(`) },
-		message: "pauseAll() · killAll() 같은 전체 제어 대신 gsap.globalTimeline의 pause() · resume() · clear() · timeScale()",
+		message: "pauseAll(), killAll() 같은 전체 제어 대신 gsap.globalTimeline의 pause(), resume(), clear(), timeScale()",
 		fix: (m, text) => {
 			const name = m.groups.name;
 			const empty = /^\s*\)/.test(text.slice(m.index + m[0].length));
@@ -5524,7 +5122,7 @@ var legacyRules = [
 		status: "removed",
 		since: "3.0",
 		find: { code: new RegExp(String.raw`\b(?<hit>(?:(?:TweenMax|TweenLite)\s*\.\s*(?:${GSAP2_DEFAULTS})|CSSPlugin\s*\.\s*(?:defaultTransformPerspective|defaultSmoothOrigin)))\b`) },
-		message: "defaultEase · defaultOverwrite 같은 옛 기본값은 오류 없이 무시됨. gsap.defaults({ … }) 사용",
+		message: "defaultEase, defaultOverwrite 같은 옛 기본값은 오류 없이 무시됨. gsap.defaults({ … }) 사용",
 		docsUrl: `${GSAP3}#defaults`
 	},
 	{
@@ -5534,7 +5132,7 @@ var legacyRules = [
 		status: "removed",
 		since: "3.0",
 		find: { code: /\b(?<hit>(?:TweenMax|TweenLite)\s*\.\s*autoSleep|CSSPlugin\s*\.\s*(?:defaultForce3D|suffixMap))\b/ },
-		message: "autoSleep · defaultForce3D · suffixMap 대신 gsap.config({ autoSleep, force3D, units })",
+		message: "autoSleep, defaultForce3D, suffixMap 대신 gsap.config({ autoSleep, force3D, units })",
 		docsUrl: `${GSAP3}#defaults`
 	},
 	{
@@ -5594,7 +5192,7 @@ var legacyRules = [
 			code: /\boverwrite\s*:\s*["'](?<hit>concurrent|preexisting|allOnStart)["']/,
 			strings: true
 		},
-		message: "overwrite는 \"auto\" · true · false만 가능",
+		message: "overwrite는 \"auto\", true, false만 가능",
 		docsUrl: `${GSAP3}#overwriting`
 	},
 	{
@@ -5629,7 +5227,7 @@ var legacyRules = [
 			code: splitTextOption(String.raw`(?<hit>position)\s*:\s*["']absolute["']`),
 			strings: true
 		},
-		message: "SplitText position: \"absolute\" 삭제. top · left 대신 x · y로 움직이기",
+		message: "SplitText position: \"absolute\" 삭제. top, left 대신 x, y로 움직이기",
 		docsUrl: GSAP_SPLIT
 	},
 	{
@@ -5736,7 +5334,7 @@ var legacyRules = [
 		},
 		test: (m) => /(?:^|\s)swiper-container(?:\s|$)/.test(m.groups.cls) && !/(?:^|\s)swiper(?:\s|$)/.test(m.groups.cls),
 		fix: (m) => m[0].replace(/(["'`\s])swiper-container(?=[\s"'`])/, "$1swiper"),
-		message: "바깥 클래스 swiper-container → swiper (swiper-wrapper · swiper-slide는 그대로)",
+		message: "바깥 클래스 swiper-container → swiper (swiper-wrapper, swiper-slide는 그대로)",
 		docsUrl: `${SWIPER_CHANGELOG}#700-2021-08-25`
 	},
 	{
@@ -5749,7 +5347,7 @@ var legacyRules = [
 			code: /["'](?<hit>swiper\/(?:angular|svelte|solid))["']/,
 			strings: true
 		},
-		message: "Angular · Svelte · Solid 컴포넌트 삭제. Swiper Element(swiper/element) 사용",
+		message: "Angular, Svelte, Solid 컴포넌트 삭제. Swiper Element(swiper/element) 사용",
 		docsUrl: "https://swiperjs.com/migration-guide-v9"
 	},
 	{
@@ -5867,7 +5465,7 @@ var legacyRules = [
 		status: "removed",
 		since: "1.9",
 		find: { code: /\.(?<hit>live|die)\s*\(/ },
-		message: ".live() · .die() 대신 .on() · .off()",
+		message: ".live(), .die() 대신 .on(), .off()",
 		docsUrl: jq("live")
 	},
 	{
@@ -5913,7 +5511,7 @@ var legacyRules = [
 		since: "3.0",
 		find: { code: /\.\s*(?<hit>success|error|complete)\s*\(/ },
 		test: (m, text) => onAjax(text, m.index),
-		message: "$.ajax() 뒤의 .success() · .error() · .complete() 대신 .done() · .fail() · .always() (옵션 객체의 success는 그대로)",
+		message: "$.ajax() 뒤의 .success(), .error(), .complete() 대신 .done(), .fail(), .always() (옵션 객체의 success는 그대로)",
 		fix: (m) => ({
 			success: "done",
 			error: "fail",
@@ -5931,7 +5529,7 @@ var legacyRules = [
 			code: /\.(?<hit>removeAttr\(\s*["'](?<name>checked|selected)["']\s*\))/,
 			strings: true
 		},
-		message: "체크 · 선택이 안 풀림 (오류 없이 무시). .prop(\"checked\", false) 사용",
+		message: "체크, 선택이 안 풀림 (오류 없이 무시). .prop(\"checked\", false) 사용",
 		fix: (m) => `prop("${m.groups.name}", false)`,
 		docsUrl: "https://jquery.com/upgrade-guide/3.0/#breaking-change-removeattr-no-longer-sets-properties-to-false"
 	},
@@ -6175,7 +5773,7 @@ var legacyRules = [
 		status: "removed",
 		since: "4.0",
 		find: { code: /\.(?<hit>toggleClass)\s*\(\s*(?:true|false)?\s*\)/ },
-		message: "boolean만 · 인자 없이 쓰는 형태 삭제. 토글할 클래스 이름을 직접 지정",
+		message: "boolean만, 인자 없이 쓰는 형태 삭제. 토글할 클래스 이름을 직접 지정",
 		docsUrl: "https://jquery.com/upgrade-guide/4.0/#breaking-change-toggleclass-boolean-undefined-signature-removed"
 	},
 	{
@@ -6187,7 +5785,7 @@ var legacyRules = [
 			code: /["'][^"'\n]*?(?<hit>:(?:eq|gt|lt)\(\s*-?\d+\s*\)|:(?:first|last|even|odd)(?![\w-]))/,
 			strings: true
 		},
-		message: ":eq() · :first 같은 jQuery 전용 선택자 대신 .eq() · .first() 메서드",
+		message: ":eq(), :first 같은 jQuery 전용 선택자 대신 .eq(), .first() 메서드",
 		docsUrl: jq("eq-selector")
 	},
 	{
@@ -6213,7 +5811,7 @@ var legacyRules = [
 			code: /\bimport\s*\{[^}]*\b(?<hit>render|hydrate)\b[^}]*\}\s*from\s*["']react-dom["']/,
 			strings: true
 		},
-		message: "render · hydrate 대신 react-dom/client의 createRoot · hydrateRoot",
+		message: "render, hydrate 대신 react-dom/client의 createRoot, hydrateRoot",
 		docsUrl: `${R19}#removed-reactdom-render`
 	},
 	{
@@ -6292,7 +5890,7 @@ var legacyRules = [
 			strings: true
 		},
 		jsxOnly: true,
-		message: "문자열 ref 삭제. useRef() · ref 콜백 사용",
+		message: "문자열 ref 삭제. useRef(), ref 콜백 사용",
 		docsUrl: `${R19}#removed-string-refs`
 	},
 	{
@@ -6360,7 +5958,7 @@ var legacyRules = [
 			code: /(?<hit>@import)\s+(?!url\()["'](?![^"'\n]*\.css["'])(?!https?:)/,
 			strings: true
 		},
-		message: "@import 대신 @use · @forward (Dart Sass 3.0에서 삭제 예정)",
+		message: "@import 대신 @use, @forward (Dart Sass 3.0에서 삭제 예정)",
 		docsUrl: "https://sass-lang.com/documentation/breaking-changes/import/"
 	},
 	...[
@@ -6421,7 +6019,7 @@ var legacyRules = [
 		since: "1.79.0",
 		removedIn: "2.0.0",
 		find: { code: /(?<![\w.$-])(?<hit>darken|lighten|adjust-hue|desaturate|transparentize|fade-out|fade-in|opacify)\s*\(/ },
-		message: "color.scale() · color.adjust() 사용 (@use \"sass:color\")",
+		message: "color.scale(), color.adjust() 사용 (@use \"sass:color\")",
 		docsUrl: "https://sass-lang.com/documentation/breaking-changes/color-functions/#single-channel-adjustment-functions"
 	},
 	{
@@ -6441,7 +6039,7 @@ var legacyRules = [
 		status: "removed",
 		since: "4.0",
 		find: { custom: true },
-		message: "transform만 적으면 scale · rotate · translate가 전환되지 않음. transition-[opacity,scale]처럼 직접 적기",
+		message: "transform만 적으면 scale, rotate, translate가 전환되지 않음. transition-[opacity,scale]처럼 직접 적기",
 		docsUrl: `${TAILWIND4}#individual-transform-properties`
 	},
 	{
@@ -6451,7 +6049,7 @@ var legacyRules = [
 		status: "removed",
 		since: "4.0",
 		find: { custom: true },
-		message: "scale · rotate · translate가 초기화되지 않음. scale-none · rotate-none · translate-none 사용",
+		message: "scale, rotate, translate가 초기화되지 않음. scale-none, rotate-none, translate-none 사용",
 		docsUrl: `${TAILWIND4}#individual-transform-properties`
 	},
 	{
@@ -6461,7 +6059,7 @@ var legacyRules = [
 		status: "removed",
 		since: "4.0",
 		find: { custom: true },
-		message: "CSS 모듈 · Vue · Svelte의 <style>에서 @apply를 쓰려면 @reference \"메인 CSS 경로\" 필요 (없으면 빌드 오류)",
+		message: "CSS 모듈, Vue, Svelte의 <style>에서 @apply를 쓰려면 @reference \"메인 CSS 경로\" 필요 (없으면 빌드 오류)",
 		docsUrl: `${TAILWIND4}#using-apply-with-vue-svelte-or-css-modules`
 	},
 	{
@@ -6471,7 +6069,7 @@ var legacyRules = [
 		status: "removed",
 		since: "4.0",
 		find: { custom: true },
-		message: "Tailwind 4는 Sass · Less · Stylus와 같이 쓸 수 없음. Tailwind를 쓰는 부분은 .css로",
+		message: "Tailwind 4는 Sass, Less, Stylus와 같이 쓸 수 없음. Tailwind를 쓰는 부분은 .css로",
 		docsUrl: `${TAILWIND4}#using-sass-less-and-stylus`
 	},
 	{
@@ -6481,7 +6079,7 @@ var legacyRules = [
 		status: "removed",
 		since: "4.0",
 		find: { custom: true },
-		message: "설정의 corePlugins · safelist · separator 지원 안 함. safelist는 CSS의 @source inline()으로",
+		message: "설정의 corePlugins, safelist, separator 지원 안 함. safelist는 CSS의 @source inline()으로",
 		docsUrl: `${TAILWIND4}#using-a-javascript-config-file`
 	},
 	{
@@ -6491,7 +6089,7 @@ var legacyRules = [
 		status: "removed",
 		since: "4.0",
 		find: { custom: true },
-		message: "resolveConfig 삭제. CSS 변수 var(--color-blue-500) · getComputedStyle() 사용",
+		message: "resolveConfig 삭제. CSS 변수 var(--color-blue-500), getComputedStyle() 사용",
 		docsUrl: `${TAILWIND4}#theme-values-in-javascript`
 	},
 	{
@@ -6501,7 +6099,7 @@ var legacyRules = [
 		since: "4.0",
 		upgradeOnly: true,
 		find: { custom: true },
-		message: "조립한 클래스 이름은 공식 도구가 못 바꿈. shadow · blur · rounded는 크기 이름이 한 칸씩 밀림 (sm → xs, 이름 없음 → sm)",
+		message: "조립한 클래스 이름은 공식 도구가 못 바꿈. shadow, blur, rounded는 크기 이름이 한 칸씩 밀림 (sm → xs, 이름 없음 → sm)",
 		docsUrl: `${TAILWIND4}#renamed-utilities`
 	},
 	{
@@ -6511,7 +6109,7 @@ var legacyRules = [
 		since: "4.0",
 		upgradeOnly: true,
 		find: { custom: true },
-		message: "hidden 속성이 flex · block 클래스보다 우선. 보여야 하는 요소면 hidden 속성 빼기",
+		message: "hidden 속성이 flex, block 클래스보다 우선. 보여야 하는 요소면 hidden 속성 빼기",
 		docsUrl: `${TAILWIND4}#hidden-attribute-takes-priority`
 	},
 	{
@@ -6522,7 +6120,7 @@ var legacyRules = [
 		since: "15.0",
 		removedIn: "16.0",
 		find: { custom: true },
-		message: "params · searchParams는 Promise. await 없이 읽으면 undefined (클라이언트 컴포넌트는 use() 사용)",
+		message: "params, searchParams는 Promise. await 없이 읽으면 undefined (클라이언트 컴포넌트는 use() 사용)",
 		docsUrl: "https://nextjs.org/docs/app/guides/upgrading/version-16#async-request-apis-breaking-change"
 	},
 	{
@@ -6534,7 +6132,7 @@ var legacyRules = [
 		since: "15.0",
 		removedIn: "16.0",
 		find: { custom: true },
-		message: "cookies() · headers() · draftMode()는 Promise. await 없이 쓰면 실행 중 오류",
+		message: "cookies(), headers(), draftMode()는 Promise. await 없이 쓰면 실행 중 오류",
 		docsUrl: "https://nextjs.org/docs/app/guides/upgrading/version-16#async-request-apis-breaking-change"
 	},
 	{

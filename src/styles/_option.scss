@@ -97,24 +97,3 @@
     transform: translateY(sp(2));
   }
 }
-
-.tip {
-  max-width: 40em;
-  padding: sp(3) sp(4);
-  border-radius: $radius-md;
-  background-color: var(--tip-bg);
-
-  &__title {
-    color: var(--label-normal);
-    @include type(label2, 700);
-  }
-  &__text {
-    margin-top: sp(1);
-    color: var(--label-neutral);
-    @include type(label1-reading);
-  }
-
-  .snip > & {
-    margin-top: sp(3);
-  }
-}

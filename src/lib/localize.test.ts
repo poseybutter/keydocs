@@ -14,7 +14,6 @@ const shown = (i: Item) =>
   [
     i.title,
     i.note,
-    i.tip,
     ...overrideNotes(i).map(([, n]) => n),
     ...(i.kind === "option" ? [i.name, i.type, i.default, i.group] : i.kind === "snippet" ? [i.code, i.preview, i.group] : []),
   ].filter((s): s is string => !!s);
@@ -25,8 +24,8 @@ describe("항목 설명 영어", () => {
     expect(left).toEqual([]);
   });
 
-  it("note · tip · 툴별 메모가 한국어와 짝이 맞음", () => {
-    const shape = (i: Item) => [i.id, !!i.note, !!i.tip, overrideNotes(i).map(([t]) => t)];
+  it("메모와 툴별 메모가 한국어와 짝이 맞음", () => {
+    const shape = (i: Item) => [i.id, !!i.note, overrideNotes(i).map(([t]) => t)];
     expect(targets.map((i) => shape(localizeItem(i, "en")))).toEqual(targets.map(shape));
     const extra = Object.entries(EN_ITEMS).flatMap(([id, en]) => {
       const item = allItems.find((i) => i.id === id);
@@ -40,10 +39,9 @@ describe("항목 설명 영어", () => {
     const keysOf = (s = "") => codeParts(s).flatMap((p) => (p.keys ? [p.text] : []));
     const wrong = targets.flatMap((ko) => {
       const en = localizeItem(ko, "en");
-      const source = shown(ko).join("\n").replace("초기값", "initialState");
+      const source = shown(ko).join("\n");
       const pairs = [
         [ko.note, en.note],
-        [ko.tip, en.tip],
         ...overrideNotes(ko).map(([, n], i) => [n, overrideNotes(en)[i]?.[1]]),
       ];
       return pairs.flatMap(([k, e]) => [
@@ -60,9 +58,8 @@ describe("항목 설명 영어", () => {
     expect(Object.keys(EN_GROUPS).filter((g) => !groups.has(g))).toEqual([]);
   });
 
-  it("한국어 화면은 원본 그대로, 번역 없는 항목은 영어 화면에서도 그대로", () => {
+  it("한국어 화면은 원본 그대로, 모든 카테고리에 영어가 있음", () => {
     expect(targets.every((i) => localizeItem(i, "ko") === i)).toBe(true);
-    const excel = allItems.find((i) => i.category === "excel")!;
-    expect(localizeItem(excel, "en")).toBe(excel);
+    expect(allItems.filter((i) => !EN_CATEGORIES.includes(i.category))).toEqual([]);
   });
 });

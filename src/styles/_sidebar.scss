@@ -467,16 +467,6 @@ $retro-bg: #000;
   overflow-wrap: anywhere;
 }
 
-.sb-note--tip {
-  padding: sp(1) sp(2);
-  border-left: 2px solid var(--vscode-textLink-foreground);
-  background-color: var(--vscode-textBlockQuote-background, transparent);
-}
-
-.sb-note__label {
-  font-weight: 700;
-}
-
 .sb-docs {
   align-self: flex-start;
   color: var(--vscode-textLink-foreground);

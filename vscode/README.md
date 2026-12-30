@@ -48,7 +48,7 @@ Click the keydocs icon in the Activity Bar. It shows the option under your curso
 
 ![Demo: the keydocs sidebar describes slidesPerView, then spaceBetween, then autoplay as the cursor moves](media/screenshots/sidebar.gif)
 
-Available in English and Korean. Shortcuts for other apps, such as Excel and Figma, are in Korean only.
+Available in English and Korean.
 
 ## Settings
 

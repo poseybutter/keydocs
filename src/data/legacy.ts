@@ -172,7 +172,7 @@ export const legacyRules: LegacyRule[] = [
     status: "legacy",
     since: "3.0",
     find: { code: /\b(?<hit>TweenMax|TweenLite)(?=\s*\.\s*(?:to|from|fromTo|set)\s*\()/ },
-    message: "TweenMax · TweenLite 대신 gsap",
+    message: "TweenMax, TweenLite 대신 gsap",
     fix: "gsap",
     docsUrl: `${GSAP3}#new-tweentimeline-syntax-optional`,
   },
@@ -192,7 +192,7 @@ export const legacyRules: LegacyRule[] = [
     status: "legacy",
     since: "3.0",
     find: { code: /(?<!new\s+)\b(?:TweenMax|TweenLite|TimelineMax|TimelineLite)\b(?!\s*\.\s*(?:(?:to|from|fromTo|set|pauseAll|resumeAll|killAll|globalTimeScale)\s*\(|(?:defaultEase|defaultOverwrite|autoSleep|selector|ticker)\b))/ },
-    message: "TweenMax · TimelineMax 같은 옛 클래스 대신 gsap · gsap.timeline()",
+    message: "TweenMax, TimelineMax 같은 옛 클래스 대신 gsap, gsap.timeline()",
     docsUrl: `${GSAP3}#new-tweentimeline-syntax-optional`,
   },
   {
@@ -319,7 +319,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "3.0",
     find: { code: new RegExp(String.raw`\b(?<hit>(?:TweenMax|TimelineMax|TweenLite|TimelineLite|gsap)\s*\.\s*(?<name>${GSAP2_GLOBAL}))\s*\(`) },
-    message: "pauseAll() · killAll() 같은 전체 제어 대신 gsap.globalTimeline의 pause() · resume() · clear() · timeScale()",
+    message: "pauseAll(), killAll() 같은 전체 제어 대신 gsap.globalTimeline의 pause(), resume(), clear(), timeScale()",
     // 인자가 있으면 동작이 다름
     fix: (m, text) => {
       const name = m.groups!.name;
@@ -336,7 +336,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "3.0",
     find: { code: new RegExp(String.raw`\b(?<hit>(?:(?:TweenMax|TweenLite)\s*\.\s*(?:${GSAP2_DEFAULTS})|CSSPlugin\s*\.\s*(?:defaultTransformPerspective|defaultSmoothOrigin)))\b`) },
-    message: "defaultEase · defaultOverwrite 같은 옛 기본값은 오류 없이 무시됨. gsap.defaults({ … }) 사용",
+    message: "defaultEase, defaultOverwrite 같은 옛 기본값은 오류 없이 무시됨. gsap.defaults({ … }) 사용",
     docsUrl: `${GSAP3}#defaults`,
   },
   {
@@ -346,7 +346,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "3.0",
     find: { code: /\b(?<hit>(?:TweenMax|TweenLite)\s*\.\s*autoSleep|CSSPlugin\s*\.\s*(?:defaultForce3D|suffixMap))\b/ },
-    message: "autoSleep · defaultForce3D · suffixMap 대신 gsap.config({ autoSleep, force3D, units })",
+    message: "autoSleep, defaultForce3D, suffixMap 대신 gsap.config({ autoSleep, force3D, units })",
     docsUrl: `${GSAP3}#defaults`,
   },
   {
@@ -394,7 +394,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "3.0",
     find: { code: /\boverwrite\s*:\s*["'](?<hit>concurrent|preexisting|allOnStart)["']/, strings: true },
-    message: 'overwrite는 "auto" · true · false만 가능',
+    message: 'overwrite는 "auto", true, false만 가능',
     docsUrl: `${GSAP3}#overwriting`,
   },
   {
@@ -423,7 +423,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "3.13",
     find: { code: splitTextOption(String.raw`(?<hit>position)\s*:\s*["']absolute["']`), strings: true },
-    message: 'SplitText position: "absolute" 삭제. top · left 대신 x · y로 움직이기',
+    message: 'SplitText position: "absolute" 삭제. top, left 대신 x, y로 움직이기',
     docsUrl: GSAP_SPLIT,
   },
   {
@@ -513,7 +513,7 @@ export const legacyRules: LegacyRule[] = [
     find: { code: /\bclass(?:Name)?\s*=\s*\{?\s*["'`](?<cls>[^"'`]*)["'`]/, strings: true, markup: true },
     test: (m) => /(?:^|\s)swiper-container(?:\s|$)/.test(m.groups!.cls) && !/(?:^|\s)swiper(?:\s|$)/.test(m.groups!.cls),
     fix: (m) => m[0].replace(/(["'`\s])swiper-container(?=[\s"'`])/, "$1swiper"),
-    message: "바깥 클래스 swiper-container → swiper (swiper-wrapper · swiper-slide는 그대로)",
+    message: "바깥 클래스 swiper-container → swiper (swiper-wrapper, swiper-slide는 그대로)",
     docsUrl: `${SWIPER_CHANGELOG}#700-2021-08-25`,
   },
   {
@@ -523,7 +523,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "9.0",
     find: { code: /["'](?<hit>swiper\/(?:angular|svelte|solid))["']/, strings: true },
-    message: "Angular · Svelte · Solid 컴포넌트 삭제. Swiper Element(swiper/element) 사용",
+    message: "Angular, Svelte, Solid 컴포넌트 삭제. Swiper Element(swiper/element) 사용",
     docsUrl: "https://swiperjs.com/migration-guide-v9",
   },
   {
@@ -629,7 +629,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "1.9",
     find: { code: /\.(?<hit>live|die)\s*\(/ },
-    message: ".live() · .die() 대신 .on() · .off()",
+    message: ".live(), .die() 대신 .on(), .off()",
     docsUrl: jq("live"),
   },
   {
@@ -676,7 +676,7 @@ export const legacyRules: LegacyRule[] = [
     since: "3.0",
     find: { code: /\.\s*(?<hit>success|error|complete)\s*\(/ },
     test: (m, text) => onAjax(text, m.index!),
-    message: "$.ajax() 뒤의 .success() · .error() · .complete() 대신 .done() · .fail() · .always() (옵션 객체의 success는 그대로)",
+    message: "$.ajax() 뒤의 .success(), .error(), .complete() 대신 .done(), .fail(), .always() (옵션 객체의 success는 그대로)",
     fix: (m) => ({ success: "done", error: "fail", complete: "always" })[m.groups!.hit],
     docsUrl: "https://jquery.com/upgrade-guide/3.0/#breaking-change-special-case-deferred-methods-removed-from-jquery-ajax",
   },
@@ -688,7 +688,7 @@ export const legacyRules: LegacyRule[] = [
     since: "3.0",
     // disabled, readonly는 속성만 지워도 동작
     find: { code: /\.(?<hit>removeAttr\(\s*["'](?<name>checked|selected)["']\s*\))/, strings: true },
-    message: '체크 · 선택이 안 풀림 (오류 없이 무시). .prop("checked", false) 사용',
+    message: '체크, 선택이 안 풀림 (오류 없이 무시). .prop("checked", false) 사용',
     fix: (m) => `prop("${m.groups!.name}", false)`,
     docsUrl: "https://jquery.com/upgrade-guide/3.0/#breaking-change-removeattr-no-longer-sets-properties-to-false",
   },
@@ -927,7 +927,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "4.0",
     find: { code: /\.(?<hit>toggleClass)\s*\(\s*(?:true|false)?\s*\)/ },
-    message: "boolean만 · 인자 없이 쓰는 형태 삭제. 토글할 클래스 이름을 직접 지정",
+    message: "boolean만, 인자 없이 쓰는 형태 삭제. 토글할 클래스 이름을 직접 지정",
     docsUrl: "https://jquery.com/upgrade-guide/4.0/#breaking-change-toggleclass-boolean-undefined-signature-removed",
   },
   {
@@ -937,7 +937,7 @@ export const legacyRules: LegacyRule[] = [
     since: "3.4",
     // CSS의 :first-child 제외
     find: { code: /["'][^"'\n]*?(?<hit>:(?:eq|gt|lt)\(\s*-?\d+\s*\)|:(?:first|last|even|odd)(?![\w-]))/, strings: true },
-    message: ":eq() · :first 같은 jQuery 전용 선택자 대신 .eq() · .first() 메서드",
+    message: ":eq(), :first 같은 jQuery 전용 선택자 대신 .eq(), .first() 메서드",
     docsUrl: jq("eq-selector"),
   },
 
@@ -961,7 +961,7 @@ export const legacyRules: LegacyRule[] = [
     since: "18.0",
     removedIn: "19.0",
     find: { code: /\bimport\s*\{[^}]*\b(?<hit>render|hydrate)\b[^}]*\}\s*from\s*["']react-dom["']/, strings: true },
-    message: "render · hydrate 대신 react-dom/client의 createRoot · hydrateRoot",
+    message: "render, hydrate 대신 react-dom/client의 createRoot, hydrateRoot",
     docsUrl: `${R19}#removed-reactdom-render`,
   },
   {
@@ -1038,7 +1038,7 @@ export const legacyRules: LegacyRule[] = [
     since: "19.0",
     find: { code: /\bref\s*=\s*(?<hit>["'][^"'\n]*["'])/, strings: true },
     jsxOnly: true,
-    message: "문자열 ref 삭제. useRef() · ref 콜백 사용",
+    message: "문자열 ref 삭제. useRef(), ref 콜백 사용",
     docsUrl: `${R19}#removed-string-refs`,
   },
   {
@@ -1099,7 +1099,7 @@ export const legacyRules: LegacyRule[] = [
     since: "1.80.0",
     // 일반 CSS @import 제외
     find: { code: /(?<hit>@import)\s+(?!url\()["'](?![^"'\n]*\.css["'])(?!https?:)/, strings: true },
-    message: "@import 대신 @use · @forward (Dart Sass 3.0에서 삭제 예정)",
+    message: "@import 대신 @use, @forward (Dart Sass 3.0에서 삭제 예정)",
     docsUrl: "https://sass-lang.com/documentation/breaking-changes/import/",
   },
   ...(["get", "merge", "has-key", "keys", "values", "remove"] as const).map(
@@ -1156,7 +1156,7 @@ export const legacyRules: LegacyRule[] = [
     since: "1.79.0",
     removedIn: "2.0.0",
     find: { code: /(?<![\w.$-])(?<hit>darken|lighten|adjust-hue|desaturate|transparentize|fade-out|fade-in|opacify)\s*\(/ },
-    message: "color.scale() · color.adjust() 사용 (@use \"sass:color\")",
+    message: "color.scale(), color.adjust() 사용 (@use \"sass:color\")",
     docsUrl: "https://sass-lang.com/documentation/breaking-changes/color-functions/#single-channel-adjustment-functions",
   },
 
@@ -1177,7 +1177,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "4.0",
     find: { custom: true },
-    message: "transform만 적으면 scale · rotate · translate가 전환되지 않음. transition-[opacity,scale]처럼 직접 적기",
+    message: "transform만 적으면 scale, rotate, translate가 전환되지 않음. transition-[opacity,scale]처럼 직접 적기",
     docsUrl: `${TAILWIND4}#individual-transform-properties`,
   },
   {
@@ -1187,7 +1187,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "4.0",
     find: { custom: true },
-    message: "scale · rotate · translate가 초기화되지 않음. scale-none · rotate-none · translate-none 사용",
+    message: "scale, rotate, translate가 초기화되지 않음. scale-none, rotate-none, translate-none 사용",
     docsUrl: `${TAILWIND4}#individual-transform-properties`,
   },
   {
@@ -1197,7 +1197,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "4.0",
     find: { custom: true },
-    message: 'CSS 모듈 · Vue · Svelte의 <style>에서 @apply를 쓰려면 @reference "메인 CSS 경로" 필요 (없으면 빌드 오류)',
+    message: 'CSS 모듈, Vue, Svelte의 <style>에서 @apply를 쓰려면 @reference "메인 CSS 경로" 필요 (없으면 빌드 오류)',
     docsUrl: `${TAILWIND4}#using-apply-with-vue-svelte-or-css-modules`,
   },
   {
@@ -1207,7 +1207,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "4.0",
     find: { custom: true },
-    message: "Tailwind 4는 Sass · Less · Stylus와 같이 쓸 수 없음. Tailwind를 쓰는 부분은 .css로",
+    message: "Tailwind 4는 Sass, Less, Stylus와 같이 쓸 수 없음. Tailwind를 쓰는 부분은 .css로",
     docsUrl: `${TAILWIND4}#using-sass-less-and-stylus`,
   },
   {
@@ -1217,7 +1217,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "4.0",
     find: { custom: true },
-    message: "설정의 corePlugins · safelist · separator 지원 안 함. safelist는 CSS의 @source inline()으로",
+    message: "설정의 corePlugins, safelist, separator 지원 안 함. safelist는 CSS의 @source inline()으로",
     docsUrl: `${TAILWIND4}#using-a-javascript-config-file`,
   },
   {
@@ -1227,7 +1227,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "4.0",
     find: { custom: true },
-    message: "resolveConfig 삭제. CSS 변수 var(--color-blue-500) · getComputedStyle() 사용",
+    message: "resolveConfig 삭제. CSS 변수 var(--color-blue-500), getComputedStyle() 사용",
     docsUrl: `${TAILWIND4}#theme-values-in-javascript`,
   },
   {
@@ -1237,7 +1237,7 @@ export const legacyRules: LegacyRule[] = [
     since: "4.0",
     upgradeOnly: true,
     find: { custom: true },
-    message: "조립한 클래스 이름은 공식 도구가 못 바꿈. shadow · blur · rounded는 크기 이름이 한 칸씩 밀림 (sm → xs, 이름 없음 → sm)",
+    message: "조립한 클래스 이름은 공식 도구가 못 바꿈. shadow, blur, rounded는 크기 이름이 한 칸씩 밀림 (sm → xs, 이름 없음 → sm)",
     docsUrl: `${TAILWIND4}#renamed-utilities`,
   },
   {
@@ -1247,7 +1247,7 @@ export const legacyRules: LegacyRule[] = [
     since: "4.0",
     upgradeOnly: true,
     find: { custom: true },
-    message: "hidden 속성이 flex · block 클래스보다 우선. 보여야 하는 요소면 hidden 속성 빼기",
+    message: "hidden 속성이 flex, block 클래스보다 우선. 보여야 하는 요소면 hidden 속성 빼기",
     docsUrl: `${TAILWIND4}#hidden-attribute-takes-priority`,
   },
 
@@ -1259,7 +1259,7 @@ export const legacyRules: LegacyRule[] = [
     since: "15.0",
     removedIn: "16.0",
     find: { custom: true },
-    message: "params · searchParams는 Promise. await 없이 읽으면 undefined (클라이언트 컴포넌트는 use() 사용)",
+    message: "params, searchParams는 Promise. await 없이 읽으면 undefined (클라이언트 컴포넌트는 use() 사용)",
     docsUrl: "https://nextjs.org/docs/app/guides/upgrading/version-16#async-request-apis-breaking-change",
   },
   {
@@ -1271,7 +1271,7 @@ export const legacyRules: LegacyRule[] = [
     since: "15.0",
     removedIn: "16.0",
     find: { custom: true },
-    message: "cookies() · headers() · draftMode()는 Promise. await 없이 쓰면 실행 중 오류",
+    message: "cookies(), headers(), draftMode()는 Promise. await 없이 쓰면 실행 중 오류",
     docsUrl: "https://nextjs.org/docs/app/guides/upgrading/version-16#async-request-apis-breaking-change",
   },
   {

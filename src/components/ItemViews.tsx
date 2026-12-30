@@ -35,19 +35,6 @@ function FavButton({ on, onToggle, title }: { on: boolean; onToggle: () => void;
   );
 }
 
-function Tip({ text }: { text: string }) {
-  return (
-    <div className="tip">
-      <p className="tip__title">
-        <span aria-hidden="true">💡</span> {t().tip}
-      </p>
-      <p className="tip__text">
-        <RichText text={text} />
-      </p>
-    </div>
-  );
-}
-
 function Note({ text }: { text: string }) {
   return (
     <p className="row__note">
@@ -128,7 +115,6 @@ export function ShortcutRow({ item, fav, onToggleFav, q }: Omit<Common, "os"> & 
       }
     >
       {note && <Note text={note} />}
-      {item.tip && <Tip text={item.tip} />}
     </Row>
   );
 }
@@ -191,7 +177,6 @@ export function OptionRow({ item, fav, onToggleFav, onCopy, q, version }: Omit<C
         </dl>
       )}
       {item.note && <Note text={item.note} />}
-      {item.tip && <Tip text={item.tip} />}
       {item.docsUrl && (
         <a className="act act--primary" href={item.docsUrl} target="_blank" rel="noreferrer">
           {t().docs}
@@ -253,7 +238,6 @@ export function SnippetCard({ item, fav, onToggleFav, onCopy, q }: Common & { it
         </button>
       )}
 
-      {item.tip && <Tip text={item.tip} />}
 
       {(item.note || item.docsUrl) && (
         <footer className="snip__foot">
