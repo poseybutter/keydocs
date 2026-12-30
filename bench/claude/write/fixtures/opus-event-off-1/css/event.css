@@ -1,0 +1,115 @@
+/* 상단 영상 영역 */
+.event-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 75vh;
+  overflow: hidden;
+  background: #20252b; /* 영상이 없거나 로딩 중일 때 보이는 색 */
+  color: #fff;
+}
+.event-hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.event-hero::after { /* 영상 위 글자 가독성을 위한 어두운 막 */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, .5);
+}
+.event-hero-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 48px 20px 88px;
+}
+.event-hero h1 { margin: 0 0 12px; font-size: clamp(2.25rem, 6vw, 4rem); line-height: 1.15; }
+.event-hero p { margin: 0 0 28px; font-size: 1.125rem; line-height: 1.6; word-break: keep-all; }
+.event-cta {
+  display: inline-block;
+  padding: 14px 28px;
+  background: #fff;
+  color: #20252b;
+  font-weight: bold;
+  text-decoration: none;
+}
+.event-cta:hover { background: #ffd43b; }
+.event-motion-toggle {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2;
+  padding: 10px 14px;
+  border: 1px solid #fff;
+  background: rgba(0, 0, 0, .5);
+  color: #fff;
+  font: inherit;
+  font-size: .875rem;
+  cursor: pointer;
+}
+.event-cta:focus-visible,
+.event-motion-toggle:focus-visible { outline: 3px solid #ffd43b; outline-offset: 3px; }
+
+/* 할인 배지: 바깥 고리만 회전하고 가운데 글자는 고정 */
+.event-badge {
+  position: relative;
+  flex: none;
+  width: clamp(150px, 22vw, 230px);
+  aspect-ratio: 1;
+  color: #20252b;
+}
+.event-badge-ring { display: block; width: 100%; height: 100%; }
+.event-badge-ring circle { fill: #ffd43b; }
+.event-badge-ring text { fill: currentColor; font-size: 15px; font-weight: bold; }
+.event-badge-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(2rem, 4.5vw, 3rem);
+}
+
+/* 상품 슬라이더 */
+.event-products {
+  box-sizing: border-box;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 64px 20px;
+}
+.event-products h2 { margin: 0 0 24px; font-size: 1.75rem; }
+.event-products .swiper {
+  padding-bottom: 40px;
+  --swiper-theme-color: #20252b;
+  --swiper-navigation-size: 28px;
+  --swiper-navigation-top-offset: 42%;
+  --swiper-pagination-bottom: 0;
+}
+.event-products .swiper-slide { margin: 0; }
+.event-products img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.event-products figcaption { padding-top: 12px; font-weight: bold; }
+.event-products .swiper-button-prev,
+.event-products .swiper-button-next {
+  width: 44px;
+  height: 44px;
+  background: #fff;
+}
+.event-products .swiper-button-prev::after,
+.event-products .swiper-button-next::after { font-size: 18px; }

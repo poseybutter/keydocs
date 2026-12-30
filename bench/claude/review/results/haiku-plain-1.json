@@ -1,0 +1,1106 @@
+[
+ {
+  "file": "web/static/js/common.js",
+  "line": 9,
+  "problem": "jQuery 3.7.1을 쓰는 store 페이지에서 .size()가 제거되어 APP.countItems 호출 시 TypeError가 난다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/common.js",
+  "line": 17,
+  "problem": "name 인자를 정규식에 이스케이프 없이 넣어 특수문자가 들어오면 잘못 매칭되거나 예외가 난다.",
+  "severity": "minor"
+ },
+ {
+  "file": "web/WEB-INF/views/store/inc/head.jsp",
+  "line": 5,
+  "problem": "jQuery를 CDN에서 integrity(SRI) 없이 로드해 CDN 변조 시 악성 코드가 실행될 수 있다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/inc/head.jsp",
+  "line": 6,
+  "problem": "gsap를 CDN에서 integrity(SRI) 없이 로드해 CDN 변조 시 악성 코드가 실행될 수 있다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/inc/head.jsp",
+  "line": 5,
+  "problem": "jQuery 1.12.4는 알려진 XSS 취약점이 있는 구버전이다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/inc/gnb.jsp",
+  "line": 1,
+  "problem": "검색 입력창이 form이나 submit 대상이 없어 검색어를 전송할 방법이 없다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/WEB-INF/views/store/inc/gnb.jsp",
+  "line": 1,
+  "problem": "검색 버튼에 aria-expanded 등 상태 정보가 없어 스크린리더 사용자가 레이어 열림 상태를 알 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/inc/gnb.jsp",
+  "line": 1,
+  "problem": "/store 링크가 contextPath 없이 절대경로로 작성되어 컨텍스트 경로가 바뀌면 깨진다.",
+  "severity": "minor"
+ },
+ {
+  "file": "web/static/js/store/header.js",
+  "line": 6,
+  "problem": "bind()는 동작하지만 jQuery 3에서 deprecated인 옛 문법이다.",
+  "severity": "minor"
+ },
+ {
+  "file": "web/static/js/store/header.js",
+  "line": 7,
+  "problem": "토글되는 .search-layer.open에 대한 CSS 규칙이 없어 검색 레이어가 열리지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/inc/gnb.jsp",
+  "line": 1,
+  "problem": "서브메뉴가 마우스 mouseenter로만 열려 키보드 포커스로는 접근할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/inc/gnb.jsp",
+  "line": 1,
+  "problem": "/about, /board 등이 contextPath 없이 절대경로로 작성되어 컨텍스트 경로가 바뀌면 깨진다.",
+  "severity": "minor"
+ },
+ {
+  "file": "web/static/js/legacy/gnb.js",
+  "line": 3,
+  "problem": "bind()는 동작하지만 jQuery 3 기준 deprecated인 옛 문법이다.",
+  "severity": "minor"
+ },
+ {
+  "file": "web/static/js/legacy/gnb.js",
+  "line": 4,
+  "problem": "andSelf()는 jQuery 1.12에서만 동작하는 deprecated 문법이다.",
+  "severity": "minor"
+ },
+ {
+  "file": "web/static/js/legacy/gnb.js",
+  "line": 6,
+  "problem": "live()는 jQuery 1.9에서 제거되어 TypeError가 나고, 이 줄 이후 실행 코드(9행)도 실행되지 않는다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/legacy/gnb.js",
+  "line": 7,
+  "problem": "mouseleave에서 .on 클래스만 제거하고 .depth2를 숨기지 않으며, CSS에도 숨김 규칙이 없어 서브메뉴가 계속 보인다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/legacy/gnb.js",
+  "line": 9,
+  "problem": "size()는 jQuery 1.12에서만 동작하는 deprecated 문법이다.",
+  "severity": "minor"
+ },
+ {
+  "file": "web/static/js/store/cart.js",
+  "line": 1,
+  "problem": "jQuery 3에서 $(document).on('ready')는 동작하지 않아 장바구니 합계가 초기에 계산되지 않는다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/cart.js",
+  "line": 8,
+  "problem": "체크가 해제된 행도 합계에 포함되어 금액이 실제 선택 상품과 맞지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/cart.js",
+  "line": 14,
+  "problem": "removeAttr('checked')는 사용자가 바꾼 체크 상태를 해제하지 못하므로 prop('checked', false)를 써야 한다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/WEB-INF/views/store/cart.jsp",
+  "line": 14,
+  "problem": "전체 선택 체크박스(#checkAll)에 change 핸들러가 없어 체크해도 아무 일도 일어나지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/WEB-INF/views/store/cart.jsp",
+  "line": 15,
+  "problem": "${item.price}를 data-price 속성에 이스케이프 없이 출력해 값에 따라 속성 주입 XSS가 가능하다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/cart.jsp",
+  "line": 15,
+  "problem": "수량 input에 min 속성이 없어 0이나 음수 입력을 막지 못한다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/WEB-INF/views/store/cart.jsp",
+  "line": 15,
+  "problem": "삭제 버튼과 체크박스가 어떤 상품에 대한 것인지 알 수 있는 접근성 이름이 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/detail.jsp",
+  "line": 14,
+  "problem": "${product.id}를 value 속성에 이스케이프 없이 출력해 XSS 위험이 있다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/detail.jsp",
+  "line": 18,
+  "problem": "jQuery 3에서 $(window).load는 제거되어 TypeError가 나고, 리뷰 로딩이 실행되지 않는다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/detail.jsp",
+  "line": 19,
+  "problem": "존재하지 않는 #productNo를 읽어 loadReviews(undefined)가 호출된다. 올바른 id는 #productId다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/review.js",
+  "line": 3,
+  "problem": "jqXHR.success()는 jQuery 3에서 제거되어 리뷰 AJAX 성공 처리가 TypeError로 실패한다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/review.js",
+  "line": 10,
+  "problem": "r.writer와 r.content를 이스케이프 없이 HTML 문자열에 넣어 저장된 XSS가 가능하다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/store/review.js",
+  "line": 13,
+  "problem": "APP.countItems가 jQuery 3에서 제거된 .size()를 써서 리뷰 개수 표시가 TypeError로 실패한다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/review.js",
+  "line": 17,
+  "problem": "andSelf()는 jQuery 3에서 제거되어 openReview 호출 시 TypeError가 난다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/motion.js",
+  "line": 2,
+  "problem": "main.jsp와 event.jsp에 .intro-title, .intro-badge 요소가 없어 playIntro가 실제로 아무 효과가 없다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/motion.js",
+  "line": 7,
+  "problem": "무한 회전 애니메이션을 멈추는 수단이 없어 움직임에 민감한 사용자에게 접근성 문제가 된다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/static/js/store/motion.js",
+  "line": 11,
+  "problem": "TweenMax는 gsap 3에서 제거됐고 페이지에는 gsap만 로드되어 fadeCards 호출 시 ReferenceError가 난다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/main.jsp",
+  "line": 17,
+  "problem": "/static/img/1.jpg 등 메인 이미지가 프로젝트에 없어 슬라이드 이미지가 깨진다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/main.jsp",
+  "line": 24,
+  "problem": "slidesPerVeiw는 오타로 slidesPerView 옵션이 적용되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/WEB-INF/views/store/main.jsp",
+  "line": 26,
+  "problem": "4초마다 자동 전환되는 슬라이드를 일시정지할 컨트롤이 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/event.jsp",
+  "line": 17,
+  "problem": "/static/img 이미지 파일이 프로젝트에 없어 이벤트 슬라이드 이미지가 깨진다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/event.jsp",
+  "line": 21,
+  "problem": "/static/img/badge.png가 프로젝트에 없어 배지 이미지가 깨진다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/event.jsp",
+  "line": 28,
+  "problem": "spinBadge의 무한 회전을 멈출 수단이 없어 접근성 문제가 된다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/brand.jsp",
+  "line": 16,
+  "problem": "/static/img 이미지 파일이 프로젝트에 없어 브랜드 슬라이드 이미지가 깨진다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/brand.jsp",
+  "line": 20,
+  "problem": "'정지' 버튼만 있고 자동재생을 다시 시작하는 버튼이 없어 한 번 멈추면 재개할 수 없다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/WEB-INF/views/store/list.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'list'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/list.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 저장된 XSS가 가능하다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/store/list.js",
+  "line": 7,
+  "problem": "더 보기 응답(res.list)을 DOM에 붙이지 않아 버튼을 눌러도 목록이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/best.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'best'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/best.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 저장된 XSS가 가능하다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/store/best.js",
+  "line": 7,
+  "problem": "더 보기 응답(res.list)을 DOM에 붙이지 않아 버튼을 눌러도 목록이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/new.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'new'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/new.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 저장된 XSS가 가능하다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/store/new.js",
+  "line": 7,
+  "problem": "더 보기 응답(res.list)을 DOM에 붙이지 않아 버튼을 눌러도 목록이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/sale.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'sale'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/sale.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 저장된 XSS가 가능하다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/store/sale.js",
+  "line": 7,
+  "problem": "더 보기 응답(res.list)을 DOM에 붙이지 않아 버튼을 눌러도 목록이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/category.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'category'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/category.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 저장된 XSS가 가능하다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/store/category.js",
+  "line": 7,
+  "problem": "더 보기 응답(res.list)을 DOM에 붙이지 않아 버튼을 눌러도 목록이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/wish.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'wish'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/wish.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 저장된 XSS가 가능하다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/store/wish.js",
+  "line": 7,
+  "problem": "더 보기 응답(res.list)을 DOM에 붙이지 않아 버튼을 눌러도 목록이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/order.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'order'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/order.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 저장된 XSS가 가능하다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/store/order.js",
+  "line": 7,
+  "problem": "더 보기 응답(res.list)을 DOM에 붙이지 않아 버튼을 눌러도 목록이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/order-done.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'order-done'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/order-done.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 저장된 XSS가 가능하다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/store/order-done.js",
+  "line": 7,
+  "problem": "더 보기 응답(res.list)을 DOM에 붙이지 않아 버튼을 눌러도 목록이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/coupon.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'coupon'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/coupon.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 저장된 XSS가 가능하다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/store/coupon.js",
+  "line": 7,
+  "problem": "더 보기 응답(res.list)을 DOM에 붙이지 않아 버튼을 눌러도 목록이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/mypage.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'mypage'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/mypage.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 저장된 XSS가 가능하다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/store/mypage.js",
+  "line": 7,
+  "problem": "더 보기 응답(res.list)을 DOM에 붙이지 않아 버튼을 눌러도 목록이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/point.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'point'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/point.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 저장된 XSS가 가능하다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/store/point.js",
+  "line": 7,
+  "problem": "더 보기 응답(res.list)을 DOM에 붙이지 않아 버튼을 눌러도 목록이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/address.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'address'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/address.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 저장된 XSS가 가능하다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/store/address.js",
+  "line": 7,
+  "problem": "더 보기 응답(res.list)을 DOM에 붙이지 않아 버튼을 눌러도 목록이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/return.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'return'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/return.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 저장된 XSS가 가능하다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/store/return.js",
+  "line": 7,
+  "problem": "더 보기 응답(res.list)을 DOM에 붙이지 않아 버튼을 눌러도 목록이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/exchange.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'exchange'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/exchange.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 저장된 XSS가 가능하다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/store/exchange.js",
+  "line": 7,
+  "problem": "더 보기 응답(res.list)을 DOM에 붙이지 않아 버튼을 눌러도 목록이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/inquiry.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'inquiry'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/inquiry.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 저장된 XSS가 가능하다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/store/inquiry.js",
+  "line": 7,
+  "problem": "더 보기 응답(res.list)을 DOM에 붙이지 않아 버튼을 눌러도 목록이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/guide.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'guide'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/guide.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 저장된 XSS가 가능하다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/store/guide.js",
+  "line": 7,
+  "problem": "더 보기 응답(res.list)을 DOM에 붙이지 않아 버튼을 눌러도 목록이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/size.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'size'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/size.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 저장된 XSS가 가능하다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/store/size.js",
+  "line": 7,
+  "problem": "더 보기 응답(res.list)을 DOM에 붙이지 않아 버튼을 눌러도 목록이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/gift.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'gift'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/gift.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 저장된 XSS가 가능하다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/store/gift.js",
+  "line": 7,
+  "problem": "더 보기 응답(res.list)을 DOM에 붙이지 않아 버튼을 눌러도 목록이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/member.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'member'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/member.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 저장된 XSS가 가능하다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/store/member.js",
+  "line": 7,
+  "problem": "더 보기 응답(res.list)을 DOM에 붙이지 않아 버튼을 눌러도 목록이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/login.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'login'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/login.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 저장된 XSS가 가능하다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/store/login.js",
+  "line": 7,
+  "problem": "더 보기 응답(res.list)을 DOM에 붙이지 않아 버튼을 눌러도 목록이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/join.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'join'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/join.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 저장된 XSS가 가능하다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/store/join.js",
+  "line": 7,
+  "problem": "더 보기 응답(res.list)을 DOM에 붙이지 않아 버튼을 눌러도 목록이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/find-id.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'find-id'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/find-id.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 저장된 XSS가 가능하다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/store/find-id.js",
+  "line": 7,
+  "problem": "더 보기 응답(res.list)을 DOM에 붙이지 않아 버튼을 눌러도 목록이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/leave.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'leave'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/leave.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 저장된 XSS가 가능하다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/store/leave.js",
+  "line": 7,
+  "problem": "더 보기 응답(res.list)을 DOM에 붙이지 않아 버튼을 눌러도 목록이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/recent.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'recent'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/recent.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 저장된 XSS가 가능하다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/store/recent.js",
+  "line": 7,
+  "problem": "더 보기 응답(res.list)을 DOM에 붙이지 않아 버튼을 눌러도 목록이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/compare.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'compare'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/compare.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 저장된 XSS가 가능하다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/store/compare.js",
+  "line": 7,
+  "problem": "더 보기 응답(res.list)을 DOM에 붙이지 않아 버튼을 눌러도 목록이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/notice.jsp",
+  "line": 13,
+  "problem": "/board/1, /board/2 링크가 contextPath 없이 절대경로로 작성되어 컨텍스트 경로가 바뀌면 깨진다.",
+  "severity": "minor"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/notice.jsp",
+  "line": 17,
+  "problem": "롤링 대상 .notice-roll에 position 지정이 없어 animate의 top 값이 적용되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/notice.jsp",
+  "line": 21,
+  "problem": "3초마다 자동으로 넘어가는 공지 롤링을 멈출 수단이 없어 접근성 문제가 된다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/about.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'about'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/about.jsp",
+  "line": 13,
+  "problem": "${aboutText}를 이스케이프 없이 출력해 XSS 위험이 있다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/legacy/about.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 붙이지 않아 버튼을 눌러도 내용이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/history.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'history'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/history.jsp",
+  "line": 13,
+  "problem": "${historyText}를 이스케이프 없이 출력해 XSS 위험이 있다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/legacy/history.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 붙이지 않아 버튼을 눌러도 내용이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/location.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'location'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/location.jsp",
+  "line": 13,
+  "problem": "${locationText}를 이스케이프 없이 출력해 XSS 위험이 있다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/legacy/location.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 붙이지 않아 버튼을 눌러도 내용이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/ceo.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'ceo'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/ceo.jsp",
+  "line": 13,
+  "problem": "${ceoText}를 이스케이프 없이 출력해 XSS 위험이 있다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/legacy/ceo.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 붙이지 않아 버튼을 눌러도 내용이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/recruit.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'recruit'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/recruit.jsp",
+  "line": 13,
+  "problem": "${recruitText}를 이스케이프 없이 출력해 XSS 위험이 있다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/legacy/recruit.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 붙이지 않아 버튼을 눌러도 내용이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/ir.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'ir'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/ir.jsp",
+  "line": 13,
+  "problem": "${irText}를 이스케이프 없이 출력해 XSS 위험이 있다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/legacy/ir.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 붙이지 않아 버튼을 눌러도 내용이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/esg.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'esg'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/esg.jsp",
+  "line": 13,
+  "problem": "${esgText}를 이스케이프 없이 출력해 XSS 위험이 있다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/legacy/esg.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 붙이지 않아 버튼을 눌러도 내용이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/partner.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'partner'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/partner.jsp",
+  "line": 13,
+  "problem": "${partnerText}를 이스케이프 없이 출력해 XSS 위험이 있다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/legacy/partner.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 붙이지 않아 버튼을 눌러도 내용이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/privacy.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'privacy'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/privacy.jsp",
+  "line": 13,
+  "problem": "${privacyText}를 이스케이프 없이 출력해 XSS 위험이 있다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/legacy/privacy.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 붙이지 않아 버튼을 눌러도 내용이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/terms.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'terms'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/terms.jsp",
+  "line": 13,
+  "problem": "${termsText}를 이스케이프 없이 출력해 XSS 위험이 있다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/legacy/terms.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 붙이지 않아 버튼을 눌러도 내용이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/sitemap.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'sitemap'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/sitemap.jsp",
+  "line": 13,
+  "problem": "${sitemapText}를 이스케이프 없이 출력해 XSS 위험이 있다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/legacy/sitemap.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 붙이지 않아 버튼을 눌러도 내용이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/faq.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'faq'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/faq.jsp",
+  "line": 13,
+  "problem": "${faqText}를 이스케이프 없이 출력해 XSS 위험이 있다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/legacy/faq.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 붙이지 않아 버튼을 눌러도 내용이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/qna.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'qna'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/qna.jsp",
+  "line": 13,
+  "problem": "${qnaText}를 이스케이프 없이 출력해 XSS 위험이 있다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/legacy/qna.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 붙이지 않아 버튼을 눌러도 내용이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/press.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'press'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/press.jsp",
+  "line": 13,
+  "problem": "${pressText}를 이스케이프 없이 출력해 XSS 위험이 있다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/legacy/press.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 붙이지 않아 버튼을 눌러도 내용이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/gallery.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'gallery'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/gallery.jsp",
+  "line": 13,
+  "problem": "${galleryText}를 이스케이프 없이 출력해 XSS 위험이 있다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/legacy/gallery.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 붙이지 않아 버튼을 눌러도 내용이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/award.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'award'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/award.jsp",
+  "line": 13,
+  "problem": "${awardText}를 이스케이프 없이 출력해 XSS 위험이 있다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/legacy/award.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 붙이지 않아 버튼을 눌러도 내용이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/contact.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'contact'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/contact.jsp",
+  "line": 13,
+  "problem": "${contactText}를 이스케이프 없이 출력해 XSS 위험이 있다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/legacy/contact.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 붙이지 않아 버튼을 눌러도 내용이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/branch.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'branch'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/branch.jsp",
+  "line": 13,
+  "problem": "${branchText}를 이스케이프 없이 출력해 XSS 위험이 있다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/legacy/branch.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 붙이지 않아 버튼을 눌러도 내용이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/report.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'report'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/report.jsp",
+  "line": 13,
+  "problem": "${reportText}를 이스케이프 없이 출력해 XSS 위험이 있다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/legacy/report.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 붙이지 않아 버튼을 눌러도 내용이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/download.jsp",
+  "line": 7,
+  "problem": "페이지 title이 'download'로 된 placeholder라 페이지를 식별할 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/download.jsp",
+  "line": 13,
+  "problem": "${downloadText}를 이스케이프 없이 출력해 XSS 위험이 있다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/legacy/download.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 붙이지 않아 버튼을 눌러도 내용이 늘지 않고, 실패 처리도 없다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/legacy/board.js",
+  "line": 1,
+  "problem": "$(window).load는 jQuery 1.12에서만 동작하는 deprecated 문법이다.",
+  "severity": "minor"
+ },
+ {
+  "file": "web/static/js/legacy/board.js",
+  "line": 6,
+  "problem": "$.browser는 jQuery 1.9에서 제거되어 printBoard 호출 시 TypeError가 난다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/legacy/board.js",
+  "line": 14,
+  "problem": "#totalPage, #searchForm, #pageNo를 참조하지만 이 스크립트를 쓰는 JSP가 없어 goPage는 실행될 곳이 없다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/legacy/board.js",
+  "line": 15,
+  "problem": "비교 연산자 대신 대입(total = 0)을 써서 조건이 항상 거짓이 되고, 페이지 수 검사가 동작하지 않는다.",
+  "severity": "bug"
+ }
+]

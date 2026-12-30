@@ -1,0 +1,5 @@
+{
+  "visual": "이 사이트에 main.html을 새로 만들어 줘. 맨 위에 이미지 3장이 자동으로 넘어가는 메인 비주얼 슬라이더를 Swiper(CDN)로 넣고, 아래에 소개 글을 넣어 줘. 이미지는 img/1.jpg ~ 3.jpg를 써.",
+  "brand": "이 사이트에 partners.html을 새로 만들어 줘. 협력사 로고 8개(img/logo1.png ~ logo8.png)가 끊김 없이 계속 흘러가는 배너를 만들고, 그 아래에 고객 후기 카드 6개를 좌우로 넘겨 보는 Swiper(CDN) 슬라이더로 넣어 줘.",
+  "event": "이 사이트에 event.html을 새로 만들어 줘. 배경 영상(video/bg.mp4)이 자동 재생되는 상단 영역, 계속 회전하는 할인 배지(GSAP CDN), 상품 이미지 Swiper(CDN) 슬라이더를 넣어 줘."
+}

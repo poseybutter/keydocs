@@ -1,0 +1,70 @@
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 70vh;
+  overflow: hidden;
+  background: #222;
+  color: #fff;
+  text-align: center;
+}
+.hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* 영상 위의 글자가 읽히도록 어둡게 덮음 */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+}
+.hero-text, .badge, .hero-controls { z-index: 1; }
+.hero-text { position: relative; padding: 0 20px; }
+
+.badge {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  border: 3px dashed #fff;
+  background: #d6002a;
+  line-height: 1.3;
+}
+.badge strong { font-size: 28px; }
+
+.hero-controls {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  gap: 8px;
+}
+.control {
+  padding: 8px 14px;
+  border: 1px solid #555;
+  border-radius: 4px;
+  background: #fff;
+  color: #222;
+  cursor: pointer;
+}
+
+.products { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+.product-swiper { padding-bottom: 36px; }
+.product-swiper figure { margin: 0; text-align: center; }
+.product-swiper img { display: block; width: 100%; height: auto; }
+.slider-controls { display: flex; justify-content: center; gap: 8px; }
+
+@media (max-width: 600px) {
+  .badge { top: 12px; right: 12px; width: 84px; height: 84px; font-size: 13px; }
+  .badge strong { font-size: 20px; }
+}

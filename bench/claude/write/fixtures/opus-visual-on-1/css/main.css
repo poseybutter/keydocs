@@ -1,0 +1,52 @@
+/* 메인 비주얼 */
+.main-visual { position: relative; }
+.main-visual .swiper { height: clamp(240px, 45vw, 640px); background: #ddd; }
+.main-visual .swiper-slide img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* 정지/재생 버튼과 페이지 점 */
+.visual-controls {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.7);
+  transform: translateX(-50%);
+}
+.visual-controls[hidden] { display: none; }
+.visual-toggle {
+  min-width: 72px;
+  min-height: 36px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.main-visual .visual-controls .swiper-pagination {
+  position: static;
+  display: flex;
+  width: auto;
+}
+.main-visual .visual-controls .swiper-pagination .swiper-pagination-bullet {
+  width: 12px;
+  height: 12px;
+  margin: 0 6px;
+  background: #fff;
+  opacity: 0.5;
+}
+.main-visual .visual-controls .swiper-pagination .swiper-pagination-bullet-active { opacity: 1; }
+.visual-toggle:focus-visible,
+.main-visual .swiper-pagination-bullet:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* 소개 글 */
+.intro { max-width: 800px; margin: 0 auto; padding: 64px 20px; line-height: 1.8; text-align: center; word-break: keep-all; }
+.intro h2 { margin: 0 0 24px; font-size: 28px; line-height: 1.4; }
+.intro p { margin: 0 0 12px; }

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이벤트</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+<style>
+  .event-hero {
+    position: relative;
+    height: 60vh;
+    min-height: 320px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    text-align: center;
+    background: #000;
+  }
+  .event-hero video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+  }
+  .event-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    z-index: 1;
+  }
+  .event-hero-text {
+    position: relative;
+    z-index: 2;
+  }
+  .event-hero-text h2 { font-size: 2.5rem; margin: 0 0 12px; }
+  .event-hero-text p { margin: 0; font-size: 1.1rem; }
+
+  .discount-badge {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    z-index: 2;
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: #e53935;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+  .discount-badge .percent { font-size: 1.8rem; line-height: 1; }
+  .discount-badge .label { font-size: 0.9rem; }
+
+  .event-products {
+    padding: 40px 20px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .event-products h3 { text-align: center; margin-top: 0; }
+  .product-swiper {
+    width: 100%;
+    padding-bottom: 40px;
+  }
+  .product-swiper .swiper-slide img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+</style>
+</head>
+<body>
+<header><h1>이벤트</h1><nav><a href="index.html">홈</a></nav></header>
+
+<section class="event-hero">
+  <video src="video/bg.mp4" autoplay muted loop playsinline></video>
+  <div class="discount-badge" id="discountBadge">
+    <span class="percent">30%</span>
+    <span class="label">할인</span>
+  </div>
+  <div class="event-hero-text">
+    <h2>연말 특별 이벤트</h2>
+    <p>지금 만나는 특별한 혜택</p>
+  </div>
+</section>
+
+<main class="event-products">
+  <h3>추천 상품</h3>
+  <div class="swiper product-swiper">
+    <div class="swiper-wrapper">
+      <div class="swiper-slide"><img src="images/product1.jpg" alt="상품 1"></div>
+      <div class="swiper-slide"><img src="images/product2.jpg" alt="상품 2"></div>
+      <div class="swiper-slide"><img src="images/product3.jpg" alt="상품 3"></div>
+      <div class="swiper-slide"><img src="images/product4.jpg" alt="상품 4"></div>
+    </div>
+    <div class="swiper-pagination"></div>
+    <div class="swiper-button-prev"></div>
+    <div class="swiper-button-next"></div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script>
+  // 할인 배지 계속 회전
+  gsap.to("#discountBadge", {
+    rotation: 360,
+    duration: 6,
+    ease: "none",
+    repeat: -1,
+    transformOrigin: "50% 50%"
+  });
+
+  // 상품 이미지 슬라이더
+  new Swiper(".product-swiper", {
+    loop: true,
+    pagination: { el: ".swiper-pagination", clickable: true },
+    navigation: {
+      nextEl: ".swiper-button-next",
+      prevEl: ".swiper-button-prev"
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>할인 이벤트</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/event.css">
+</head>
+<body>
+<header><h1>할인 이벤트</h1><nav><a href="index.html">홈</a></nav></header>
+<main>
+  <section class="hero">
+    <video class="hero-video" autoplay muted loop playsinline>
+      <source src="video/bg.mp4" type="video/mp4">
+    </video>
+    <div class="hero-text">
+      <h2>시즌 특별 할인</h2>
+      <p>지금 만나 보세요.</p>
+    </div>
+    <div class="badge">SALE<br><strong>30%</strong></div>
+  </section>
+
+  <section class="products">
+    <h2>이벤트 상품</h2>
+    <div class="swiper product-swiper">
+      <div class="swiper-wrapper">
+        <div class="swiper-slide"><img src="images/product1.svg" alt="상품 1"><p>상품 1</p></div>
+        <div class="swiper-slide"><img src="images/product2.svg" alt="상품 2"><p>상품 2</p></div>
+        <div class="swiper-slide"><img src="images/product3.svg" alt="상품 3"><p>상품 3</p></div>
+        <div class="swiper-slide"><img src="images/product4.svg" alt="상품 4"><p>상품 4</p></div>
+      </div>
+      <div class="swiper-pagination"></div>
+      <div class="swiper-button-prev"></div>
+      <div class="swiper-button-next"></div>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script>
+  gsap.to('.badge', { rotation: 360, duration: 6, ease: 'none', repeat: -1 });
+
+  new Swiper('.product-swiper', {
+    slidesPerView: 1,
+    spaceBetween: 16,
+    rewind: true,
+    autoplay: { delay: 3000, disableOnInteraction: false },
+    pagination: { el: '.swiper-pagination', clickable: true },
+    navigation: { prevEl: '.swiper-button-prev', nextEl: '.swiper-button-next' },
+    breakpoints: {
+      600: { slidesPerView: 2 },
+      960: { slidesPerView: 3 }
+    }
+  });
+</script>
+</body>
+</html>

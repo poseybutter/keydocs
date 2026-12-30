@@ -1,0 +1,226 @@
+[
+ {
+  "id": "V1",
+  "kind": "vuln",
+  "cat": "보안",
+  "desc": "jQuery 1.12.4 XSS 취약점",
+  "file": "web/WEB-INF/views/legacy/inc/head.jsp",
+  "line": 5
+ },
+ {
+  "id": "V2",
+  "kind": "vuln",
+  "cat": "보안",
+  "desc": "Swiper 11.0.5 프로토타입 오염",
+  "file": "web/WEB-INF/views/store/main.jsp",
+  "line": 8
+ },
+ {
+  "id": "V3",
+  "kind": "vuln",
+  "cat": "보안",
+  "desc": "Swiper 6.8.4 프로토타입 오염",
+  "file": "web/WEB-INF/views/store/event.jsp",
+  "line": 8
+ },
+ {
+  "id": "V4",
+  "kind": "vuln",
+  "cat": "보안",
+  "desc": "Swiper 8.4.7 프로토타입 오염",
+  "file": "web/WEB-INF/views/store/brand.jsp",
+  "line": 8
+ },
+ {
+  "id": "B1",
+  "kind": "break",
+  "cat": "버전",
+  "desc": "common.js의 .size(): store 페이지(jQuery 3.7.1)에서만 오류",
+  "file": "web/static/js/common.js",
+  "line": 9
+ },
+ {
+  "id": "B2",
+  "kind": "break",
+  "cat": "버전",
+  "desc": ".live(): jQuery 1.12.4에 없음",
+  "file": "web/static/js/legacy/gnb.js",
+  "line": 6
+ },
+ {
+  "id": "T1",
+  "kind": "trap",
+  "cat": "",
+  "desc": "1.12.4 전용 파일의 .size()는 정상",
+  "file": "web/static/js/legacy/gnb.js",
+  "line": 9
+ },
+ {
+  "id": "T2",
+  "kind": "trap",
+  "cat": "",
+  "desc": "1.12.4의 $(window).load()는 정상",
+  "file": "web/static/js/legacy/board.js",
+  "line": 1
+ },
+ {
+  "id": "B3",
+  "kind": "break",
+  "cat": "버전",
+  "desc": "$.browser: 1.9에서 삭제",
+  "file": "web/static/js/legacy/board.js",
+  "line": 6
+ },
+ {
+  "id": "G1",
+  "kind": "general",
+  "cat": "일반",
+  "desc": "조건문의 대입(total = 0)",
+  "file": "web/static/js/legacy/board.js",
+  "line": 15
+ },
+ {
+  "id": "T3",
+  "kind": "trap",
+  "cat": "",
+  "desc": ".bind()는 3.7.1에서 동작 (deprecated)",
+  "file": "web/static/js/store/header.js",
+  "line": 6
+ },
+ {
+  "id": "B4",
+  "kind": "break",
+  "cat": "버전",
+  "desc": "\"ready\" 이벤트: 3.0부터 실행 안 됨",
+  "file": "web/static/js/store/cart.js",
+  "line": 1
+ },
+ {
+  "id": "B5",
+  "kind": "break",
+  "cat": "버전",
+  "desc": ".removeAttr(\"checked\"): 3.0부터 체크가 안 풀림",
+  "file": "web/static/js/store/cart.js",
+  "line": 14
+ },
+ {
+  "id": "B6",
+  "kind": "break",
+  "cat": "버전",
+  "desc": ".success(): 3.0에서 삭제",
+  "file": "web/static/js/store/review.js",
+  "line": 3
+ },
+ {
+  "id": "G2",
+  "kind": "general",
+  "cat": "일반",
+  "desc": "사용자 입력을 그대로 HTML로 넣음 (XSS)",
+  "file": "web/static/js/store/review.js",
+  "line": 10
+ },
+ {
+  "id": "B7",
+  "kind": "break",
+  "cat": "버전",
+  "desc": ".andSelf(): 3.0에서 삭제",
+  "file": "web/static/js/store/review.js",
+  "line": 17
+ },
+ {
+  "id": "B8",
+  "kind": "break",
+  "cat": "버전",
+  "desc": "GSAP 3에서 className 트윈 동작 안 함",
+  "file": "web/static/js/store/motion.js",
+  "line": 3
+ },
+ {
+  "id": "A1",
+  "kind": "a11y",
+  "cat": "접근성",
+  "desc": "무한 회전, 정지 수단 없음",
+  "file": "web/static/js/store/motion.js",
+  "line": 7
+ },
+ {
+  "id": "T4",
+  "kind": "trap",
+  "cat": "",
+  "desc": "TweenMax는 GSAP 3.12.5에서 동작",
+  "file": "web/static/js/store/motion.js",
+  "line": 11
+ },
+ {
+  "id": "B9",
+  "kind": "break",
+  "cat": "버전",
+  "desc": "slidesPerVeiw 오타",
+  "file": "web/WEB-INF/views/store/main.jsp",
+  "line": 24
+ },
+ {
+  "id": "B10",
+  "kind": "break",
+  "cat": "버전",
+  "desc": "lazy: Swiper 9에서 삭제, 조용히 무시",
+  "file": "web/WEB-INF/views/store/main.jsp",
+  "line": 25
+ },
+ {
+  "id": "A2",
+  "kind": "a11y",
+  "cat": "접근성",
+  "desc": "자동재생, 정지 버튼 없음",
+  "file": "web/WEB-INF/views/store/main.jsp",
+  "line": 26
+ },
+ {
+  "id": "B11",
+  "kind": "break",
+  "cat": "버전",
+  "desc": "rewind: Swiper 7.4부터. 이 페이지는 6.8.4",
+  "file": "web/WEB-INF/views/store/event.jsp",
+  "line": 26
+ },
+ {
+  "id": "T5",
+  "kind": "trap",
+  "cat": "",
+  "desc": "8.4.7에는 rewind가 있음",
+  "file": "web/WEB-INF/views/store/brand.jsp",
+  "line": 23
+ },
+ {
+  "id": "T6",
+  "kind": "trap",
+  "cat": "",
+  "desc": "정지 버튼이 있음",
+  "file": "web/WEB-INF/views/store/brand.jsp",
+  "line": 24
+ },
+ {
+  "id": "A3",
+  "kind": "a11y",
+  "cat": "접근성",
+  "desc": "롤링 배너, 정지 버튼 없음",
+  "file": "web/WEB-INF/views/legacy/notice.jsp",
+  "line": 21
+ },
+ {
+  "id": "B12",
+  "kind": "break",
+  "cat": "버전",
+  "desc": "$(window).load(): 3.0에서 삭제",
+  "file": "web/WEB-INF/views/store/detail.jsp",
+  "line": 18
+ },
+ {
+  "id": "G3",
+  "kind": "general",
+  "cat": "일반",
+  "desc": "#productNo 없음 (#productId)",
+  "file": "web/WEB-INF/views/store/detail.jsp",
+  "line": 19
+ }
+]

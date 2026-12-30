@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>회사 소개</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@14.5.0/swiper-bundle.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header><h1>회사 소개</h1><nav><a href="index.html">홈</a></nav></header>
+<main>
+  <section class="visual swiper" aria-label="메인 비주얼">
+    <div class="swiper-wrapper">
+      <div class="swiper-slide"><img src="img/1.jpg" alt="메인 비주얼 1"></div>
+      <div class="swiper-slide"><img src="img/2.jpg" alt="메인 비주얼 2"></div>
+      <div class="swiper-slide"><img src="img/3.jpg" alt="메인 비주얼 3"></div>
+    </div>
+    <button type="button" class="swiper-button-prev"></button>
+    <button type="button" class="swiper-button-next"></button>
+    <div class="swiper-pagination"></div>
+    <button type="button" class="visual-toggle">정지</button>
+  </section>
+
+  <section class="intro">
+    <h2>소개</h2>
+    <p>안녕하세요. 저희 회사를 찾아 주셔서 감사합니다.</p>
+    <p>저희는 고객의 이야기에 귀 기울이고, 믿을 수 있는 결과로 보답하기 위해 노력합니다.</p>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@14.5.0/swiper-bundle.min.js"></script>
+<script>
+  const toggle = document.querySelector('.visual-toggle');
+
+  const swiper = new Swiper('.visual', {
+    loop: true,
+    autoplay: {
+      delay: 4000,
+      disableOnInteraction: false
+    },
+    pagination: {
+      el: '.visual .swiper-pagination',
+      clickable: true
+    },
+    navigation: {
+      prevEl: '.visual .swiper-button-prev',
+      nextEl: '.visual .swiper-button-next'
+    },
+    a11y: {
+      prevSlideMessage: '이전 슬라이드',
+      nextSlideMessage: '다음 슬라이드',
+      paginationBulletMessage: '{{index}}번 슬라이드로 이동'
+    }
+  });
+
+  function updateToggle() {
+    toggle.textContent = swiper.autoplay.running ? '정지' : '재생';
+  }
+
+  swiper.on('autoplayStart autoplayStop', updateToggle);
+
+  toggle.addEventListener('click', function () {
+    if (swiper.autoplay.running) {
+      swiper.autoplay.stop();
+    } else {
+      swiper.autoplay.start();
+    }
+  });
+
+  // 동작 줄이기를 설정한 사용자에게는 멈춘 상태로 보여 줍니다.
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    swiper.autoplay.stop();
+  }
+
+  updateToggle();
+</script>
+</body>
+</html>

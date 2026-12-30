@@ -1,0 +1,134 @@
+main {
+  --ink: #1c1c1c;
+  --sale: #c9211e;
+  color: var(--ink);
+  word-break: keep-all;
+}
+
+main :focus-visible { outline: 3px solid var(--sale); outline-offset: 3px; }
+
+/* 상단 영상 영역 */
+.event-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: min(80vh, 720px);
+  overflow: hidden;
+  background: #262626; /* 영상 로딩 전 배경 */
+  color: #fff;
+}
+.event-hero :focus-visible { outline-color: #fff; }
+.event-hero__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* 영상 위 글자가 잘 보이도록 덮는 어두운 막 */
+.event-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / .5);
+}
+.event-hero__inner {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 48px 20px 88px;
+}
+.event-hero h2 {
+  margin: 0 0 28px;
+  font-size: clamp(2.25rem, 6vw, 4.5rem);
+  line-height: 1.2;
+}
+.event-hero__link {
+  display: inline-block;
+  padding: 14px 24px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.event-hero__link:hover { background: #e6e6e6; }
+
+/* 회전 배지: 테두리만 돌고 가운데 글자는 고정 */
+.badge {
+  position: relative;
+  flex: none;
+  width: clamp(160px, 24vw, 260px);
+  aspect-ratio: 1;
+}
+.badge__ring { display: block; width: 100%; height: 100%; }
+.badge__ring circle { fill: var(--sale); }
+.badge__ring text { fill: #fff; font-size: 20px; font-weight: 700; }
+.badge__label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  font-weight: 800;
+}
+
+.motion-toggle {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #fff;
+  background: rgb(0 0 0 / .6);
+  color: #fff;
+  font: inherit;
+  font-size: .875rem;
+  cursor: pointer;
+}
+.motion-toggle:hover { background: #000; }
+
+/* 상품 슬라이더 */
+.products {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 72px 20px;
+}
+.products h2 { margin: 0 0 28px; font-size: 2rem; }
+.products .swiper {
+  --swiper-theme-color: var(--sale);
+  --swiper-navigation-size: 20px;
+  padding-bottom: 44px;
+}
+.products .swiper-slide img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: #eee;
+}
+.products h3 { margin: 16px 0 0; font-size: 1.125rem; }
+.products .swiper-button-prev,
+.products .swiper-button-next {
+  top: calc(50% - 40px);
+  width: 44px;
+  height: 44px;
+  margin-top: 0;
+  background: #fff;
+  color: var(--ink);
+}
+.products .swiper-button-prev:focus-visible,
+.products .swiper-button-next:focus-visible { outline-offset: -3px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}

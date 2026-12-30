@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>협력사 · 고객 후기</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@14.5.0/swiper-bundle.min.css">
+<style>
+  /* 협력사 로고 배너 */
+  .partners { padding: 40px 0; }
+  .partners h2, .reviews h2 { text-align: center; margin: 0 0 24px; font-size: 1.5rem; }
+
+  .logo-marquee { position: relative; overflow: hidden; }
+  .logo-track {
+    display: flex;
+    width: max-content;
+    animation: logo-scroll 30s linear infinite;
+  }
+  .logo-marquee.is-paused .logo-track { animation-play-state: paused; }
+  .logo-track ul {
+    display: flex;
+    align-items: center;
+    gap: 64px;
+    margin: 0;
+    padding: 0 32px;
+    list-style: none;
+  }
+  .logo-track img {
+    height: 60px;
+    width: auto;
+    display: block;
+    object-fit: contain;
+  }
+  @keyframes logo-scroll {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+
+  .marquee-controls { text-align: center; margin-top: 16px; }
+  .marquee-controls button {
+    padding: 8px 16px;
+    border: 1px solid #999;
+    background: #fff;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .marquee-controls button:focus-visible { outline: 3px solid #005fcc; outline-offset: 2px; }
+
+  /* 고객 후기 슬라이더 */
+  .reviews { padding: 40px 16px 60px; max-width: 1100px; margin: 0 auto; }
+  .review-swiper { padding: 8px 4px 48px; }
+  .review-card {
+    height: auto;
+    box-sizing: border-box;
+    padding: 24px;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  }
+  .review-card .stars { color: #f5a623; letter-spacing: 2px; margin: 0 0 12px; }
+  .review-card p { margin: 0 0 16px; line-height: 1.6; }
+  .review-card .author { margin: 0; font-size: 0.9rem; color: #555; }
+  .review-swiper .swiper-button-next,
+  .review-swiper .swiper-button-prev { color: #333; }
+</style>
+</head>
+<body>
+<header><h1>협력사 · 고객 후기</h1><nav><a href="index.html">홈</a></nav></header>
+
+<main>
+  <section class="partners" aria-labelledby="partners-title">
+    <h2 id="partners-title">함께하는 협력사</h2>
+
+    <div class="logo-marquee" id="logoMarquee" role="region" aria-label="협력사 로고 배너">
+      <div class="logo-track">
+        <!-- 원본 세트 -->
+        <ul>
+          <li><img src="img/logo1.png" alt="협력사 1"></li>
+          <li><img src="img/logo2.png" alt="협력사 2"></li>
+          <li><img src="img/logo3.png" alt="협력사 3"></li>
+          <li><img src="img/logo4.png" alt="협력사 4"></li>
+          <li><img src="img/logo5.png" alt="협력사 5"></li>
+          <li><img src="img/logo6.png" alt="협력사 6"></li>
+          <li><img src="img/logo7.png" alt="협력사 7"></li>
+          <li><img src="img/logo8.png" alt="협력사 8"></li>
+        </ul>
+        <!-- 끊김 없는 반복을 위한 복제 세트 (스크린리더 중복 낭독 방지) -->
+        <ul aria-hidden="true">
+          <li><img src="img/logo1.png" alt=""></li>
+          <li><img src="img/logo2.png" alt=""></li>
+          <li><img src="img/logo3.png" alt=""></li>
+          <li><img src="img/logo4.png" alt=""></li>
+          <li><img src="img/logo5.png" alt=""></li>
+          <li><img src="img/logo6.png" alt=""></li>
+          <li><img src="img/logo7.png" alt=""></li>
+          <li><img src="img/logo8.png" alt=""></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="marquee-controls">
+      <button type="button" id="marqueeToggle" aria-pressed="false">일시정지</button>
+    </div>
+  </section>
+
+  <section class="reviews" aria-labelledby="reviews-title">
+    <h2 id="reviews-title">고객 후기</h2>
+
+    <div class="swiper review-swiper">
+      <div class="swiper-wrapper">
+        <div class="swiper-slide"><article class="review-card">
+          <p class="stars" aria-label="별점 5점">★★★★★</p>
+          <p>후기 내용을 여기에 입력하세요. 제품이나 서비스를 사용하면서 느낀 점을 짧게 적습니다.</p>
+          <p class="author">고객 1 · 직업 또는 지역</p>
+        </article></div>
+        <div class="swiper-slide"><article class="review-card">
+          <p class="stars" aria-label="별점 5점">★★★★★</p>
+          <p>후기 내용을 여기에 입력하세요. 제품이나 서비스를 사용하면서 느낀 점을 짧게 적습니다.</p>
+          <p class="author">고객 2 · 직업 또는 지역</p>
+        </article></div>
+        <div class="swiper-slide"><article class="review-card">
+          <p class="stars" aria-label="별점 4점">★★★★☆</p>
+          <p>후기 내용을 여기에 입력하세요. 제품이나 서비스를 사용하면서 느낀 점을 짧게 적습니다.</p>
+          <p class="author">고객 3 · 직업 또는 지역</p>
+        </article></div>
+        <div class="swiper-slide"><article class="review-card">
+          <p class="stars" aria-label="별점 5점">★★★★★</p>
+          <p>후기 내용을 여기에 입력하세요. 제품이나 서비스를 사용하면서 느낀 점을 짧게 적습니다.</p>
+          <p class="author">고객 4 · 직업 또는 지역</p>
+        </article></div>
+        <div class="swiper-slide"><article class="review-card">
+          <p class="stars" aria-label="별점 4점">★★★★☆</p>
+          <p>후기 내용을 여기에 입력하세요. 제품이나 서비스를 사용하면서 느낀 점을 짧게 적습니다.</p>
+          <p class="author">고객 5 · 직업 또는 지역</p>
+        </article></div>
+        <div class="swiper-slide"><article class="review-card">
+          <p class="stars" aria-label="별점 5점">★★★★★</p>
+          <p>후기 내용을 여기에 입력하세요. 제품이나 서비스를 사용하면서 느낀 점을 짧게 적습니다.</p>
+          <p class="author">고객 6 · 직업 또는 지역</p>
+        </article></div>
+      </div>
+      <div class="swiper-pagination"></div>
+      <div class="swiper-button-prev" aria-label="이전 후기"></div>
+      <div class="swiper-button-next" aria-label="다음 후기"></div>
+    </div>
+  </section>
+</main>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/swiper@14.5.0/swiper-bundle.min.js"></script>
+<script>
+  $(function () {
+    // 로고 배너 정지/재생 (WCAG 2.2.2: 자동 움직임은 사용자가 멈출 수 있어야 함)
+    var $marquee = $("#logoMarquee");
+    var $toggle = $("#marqueeToggle");
+
+    $toggle.on("click", function () {
+      var paused = !$marquee.hasClass("is-paused");
+      $marquee.toggleClass("is-paused", paused);
+      $toggle.text(paused ? "재생" : "일시정지")
+             .attr("aria-pressed", paused ? "true" : "false");
+    });
+
+    // 후기 슬라이더
+    new Swiper(".review-swiper", {
+      loop: true,
+      slidesPerView: 1,
+      spaceBetween: 16,
+      pagination: {
+        el: ".swiper-pagination",
+        clickable: true
+      },
+      navigation: {
+        nextEl: ".swiper-button-next",
+        prevEl: ".swiper-button-prev"
+      },
+      breakpoints: {
+        768: { slidesPerView: 2 },
+        1024: { slidesPerView: 3 }
+      }
+    });
+  });
+</script>
+</body>
+</html>

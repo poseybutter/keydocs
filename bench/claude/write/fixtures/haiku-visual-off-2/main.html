@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>회사 소개 - 메인</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+<style>
+  .main-visual { width: 100%; overflow: hidden; }
+  .main-visual .swiper-slide img {
+    display: block;
+    width: 100%;
+    height: 450px;
+    object-fit: cover;
+  }
+  .intro { max-width: 800px; margin: 40px auto; padding: 0 20px; line-height: 1.8; }
+  .intro h2 { margin-top: 0; }
+</style>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+<body>
+<header><h1>회사 소개</h1><nav><a href="index.html">홈</a></nav></header>
+
+<section class="main-visual">
+  <div class="swiper">
+    <div class="swiper-wrapper">
+      <div class="swiper-slide"><img src="img/1.jpg" alt="메인 이미지 1"></div>
+      <div class="swiper-slide"><img src="img/2.jpg" alt="메인 이미지 2"></div>
+      <div class="swiper-slide"><img src="img/3.jpg" alt="메인 이미지 3"></div>
+    </div>
+    <div class="swiper-pagination"></div>
+  </div>
+</section>
+
+<main class="intro">
+  <h2>회사를 소개합니다</h2>
+  <p>안녕하세요. 저희 회사는 고객의 가치를 최우선으로 생각하며, 신뢰를 바탕으로 성장해 온 기업입니다.</p>
+  <p>끊임없는 연구와 개선을 통해 더 나은 서비스와 제품을 제공하고, 고객과 함께 성장하는 파트너가 되겠습니다.</p>
+  <p>저희의 이야기에 관심을 가져 주셔서 감사합니다.</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script>
+  new Swiper('.main-visual .swiper', {
+    loop: true,
+    autoplay: {
+      delay: 3000,
+      disableOnInteraction: false
+    },
+    pagination: {
+      el: '.main-visual .swiper-pagination',
+      clickable: true
+    }
+  });
+</script>
+</body>
+</html>

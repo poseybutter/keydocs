@@ -69,21 +69,15 @@
     <p>The same code can be right or wrong depending on the library version. React 19 ignores <code>defaultProps</code> on function components without any error or warning. keydocs finds the version each page loads and checks against it. You can also use it in JSP, PHP and HTML projects that do not use npm.</p>
     <p>It does not replace ESLint or TypeScript. Use them together.</p>
     <h3 id="ai">Using keydocs with AI assistants</h3>
-    <p>In code written by AI assistants, problems with library versions are more common than outdated syntax. We asked three Claude models to write 90 front-end files, such as sliders, menus, modals and forms, and ran keydocs on them (<a href="https://github.com/poseybutter/keydocs/tree/main/bench/fixtures">files and results</a>).</p>
-    <ul>
-      <li>All 12 files that load Swiper used a version with a critical vulnerability</li>
-      <li>10 sliders, banners and videos moved on their own with no pause button</li>
-      <li>5 places used outdated syntax</li>
-    </ul>
+    <p>When Claude starts working, the Claude Code plugin tells it which library versions the project uses and which have known vulnerabilities. It then checks the changed lines after each edit. We asked three Claude models to build three pages with sliders, twice each (<a href="https://github.com/poseybutter/keydocs/tree/main/bench/claude">prompts and results</a>).</p>
     <div class="table"><table>
-      <thead><tr><th></th><th>AI assistant</th><th>keydocs</th></tr></thead>
+      <thead><tr><th></th><th>Without the plugin</th><th>With the plugin</th></tr></thead>
       <tbody>
-        <tr><td>Version a page loads</td><td>Has to search the project each time</td><td>Follows script tags, includes and <code>node_modules</code> for every file</td></tr>
-        <tr><td>Known vulnerabilities</td><td>Knows those from before its training</td><td>Compares with the GitHub Advisory Database</td></tr>
-        <tr><td>Options in that version</td><td>Answers from memory</td><td>Compares with the official type definitions</td></tr>
-        <tr><td>Checking the same code again</td><td>The answer can change</td><td>Always the same result, without using tokens</td></tr>
+        <tr><td>Pages that load a Swiper version with a critical vulnerability</td><td>18 of 18</td><td>0 of 18</td></tr>
+        <tr><td>Pages where a pause button stops all movement</td><td>3 of 18</td><td>18 of 18</td></tr>
       </tbody>
     </table></div>
+    <p>keydocs does not replace code review. Asked to review existing code, Claude also finds most code that no longer works, and only Claude finds logic errors. It rarely mentioned vulnerable versions unless asked to check them.</p>
     <h3 id="accuracy">Accuracy</h3>
     <p>Each finding shows the version it was checked against and the file and line that load that version. In the Problems panel, open the item under the finding to go there.</p>
     <figure>

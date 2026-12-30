@@ -1,0 +1,782 @@
+[
+ {
+  "file": "web/static/js/common.js",
+  "line": 9,
+  "problem": "jQuery 3에서 제거된 .size()를 써서 스토어(jQuery 3.7.1)에서 TypeError가 나고 APP.countItems가 동작하지 않는다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/common.js",
+  "line": 17,
+  "problem": "name을 정규식에 이스케이프하지 않고 넣어서 '.' 같은 메타문자가 포함되면 잘못 매칭된다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/inc/head.jsp",
+  "line": 5,
+  "problem": "알려진 취약점이 보고된 구버전 jQuery 1.12.4를 무결성 검증 없이 로드한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/inc/head.jsp",
+  "line": 5,
+  "problem": "jQuery를 CDN에서 SRI 없이 로드해 CDN이 변조되면 임의 스크립트가 실행될 수 있다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/inc/head.jsp",
+  "line": 6,
+  "problem": "gsap를 CDN에서 SRI 없이 로드해 CDN이 변조되면 임의 스크립트가 실행될 수 있다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/inc/gnb.jsp",
+  "line": 1,
+  "problem": "href가 /about 같은 절대경로라 컨텍스트 경로로 배포하면 링크가 깨진다.",
+  "severity": "minor"
+ },
+ {
+  "file": "web/WEB-INF/views/store/inc/gnb.jsp",
+  "line": 1,
+  "problem": "검색 버튼에 aria-expanded 같은 상태 정보가 없고, 검색 입력에 보이는 label이 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/static/js/legacy/gnb.js",
+  "line": 3,
+  "problem": "메뉴가 mouseenter로만 열려서 키보드 포커스로는 2depth 메뉴를 열 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/static/js/legacy/gnb.js",
+  "line": 4,
+  "problem": "andSelf()는 deprecated 구문이라 jQuery 1.12에서는 동작하지만 3.x에서는 제거된다.",
+  "severity": "minor"
+ },
+ {
+  "file": "web/static/js/legacy/gnb.js",
+  "line": 6,
+  "problem": "live()는 jQuery 1.9에서 제거되어 TypeError가 나고, 이 아래의 wide 클래스 처리도 실행되지 않는다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/legacy/gnb.js",
+  "line": 9,
+  "problem": "size()는 jQuery 1.12에서 동작하지만 deprecated 구문이다.",
+  "severity": "minor"
+ },
+ {
+  "file": "web/static/js/store/header.js",
+  "line": 6,
+  "problem": "bind()는 jQuery 3에서 동작하지만 deprecated 구문이다.",
+  "severity": "minor"
+ },
+ {
+  "file": "web/static/js/legacy/board.js",
+  "line": 1,
+  "problem": "$(window).load()는 jQuery 1.12에서 동작하지만 deprecated이고, board.js는 어떤 JSP에서도 로드되지 않는다.",
+  "severity": "minor"
+ },
+ {
+  "file": "web/static/js/legacy/board.js",
+  "line": 6,
+  "problem": "$.browser는 jQuery 1.9에서 제거되어 printBoard 호출 시 TypeError가 난다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/legacy/board.js",
+  "line": 15,
+  "problem": "'total = 0'은 비교가 아니라 대입이라 total을 0으로 덮어쓰고 조건이 항상 false가 되어 페이지 검증이 동작하지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/notice.jsp",
+  "line": 21,
+  "problem": "공지가 3초마다 자동으로 넘어가는데 일시정지 수단이 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/static/js/store/cart.js",
+  "line": 1,
+  "problem": "$(document).on('ready')는 jQuery 3.0에서 제거되어 초기 합계 계산(updateTotal)이 실행되지 않는다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/cart.js",
+  "line": 5,
+  "problem": "updateTotal이 체크 상태를 무시하고 모든 행을 합산하며, 수량 변경 시 호출되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/cart.js",
+  "line": 14,
+  "problem": "removeAttr('checked')는 사용자가 바꾼 체크 상태(property)를 해제하지 못하고, 해제 후 합계도 갱신되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/review.js",
+  "line": 3,
+  "problem": "success()는 jQuery 3.0에서 제거되어 리뷰 목록 요청 결과를 처리하지 못한다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/review.js",
+  "line": 10,
+  "problem": "r.writer와 r.content를 이스케이프 없이 HTML에 넣어서 리뷰 내용에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/store/review.js",
+  "line": 13,
+  "problem": "APP.countItems 내부의 size() 호출 때문에 jQuery 3.7.1에서 TypeError가 나서 리뷰 개수가 갱신되지 않는다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/review.js",
+  "line": 17,
+  "problem": "andSelf()는 jQuery 3.0에서 제거되어 openReview 호출 시 TypeError가 난다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/motion.js",
+  "line": 2,
+  "problem": "playIntro가 찾는 .intro-title과 .intro-badge 요소가 main.jsp에 없어서 애니메이션이 실행되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/motion.js",
+  "line": 7,
+  "problem": "배지를 무한 회전시키면서 prefers-reduced-motion 확인과 정지 수단이 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/static/js/store/motion.js",
+  "line": 11,
+  "problem": "TweenMax는 GSAP 2의 API인데 페이지는 gsap 3.12.5만 로드하므로 호출 시 ReferenceError가 난다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/cart.jsp",
+  "line": 14,
+  "problem": "'전체 선택' 체크박스에 연결된 핸들러가 없어서 클릭해도 행 체크 상태가 바뀌지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/WEB-INF/views/store/cart.jsp",
+  "line": 15,
+  "problem": "data-price 속성에 ${item.price}를 이스케이프 없이 넣어서 속성 주입이 가능하다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/cart.jsp",
+  "line": 15,
+  "problem": "수량 input에 min 속성이 없어서 0이나 음수 수량을 입력할 수 있다.",
+  "severity": "minor"
+ },
+ {
+  "file": "web/WEB-INF/views/store/detail.jsp",
+  "line": 14,
+  "problem": "value 속성에 ${product.id}를 이스케이프 없이 넣어서 속성 주입이 가능하다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/detail.jsp",
+  "line": 18,
+  "problem": "$(window).load()는 jQuery 3에서 제거되어 리뷰 로딩 코드가 실행되지 않는다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/detail.jsp",
+  "line": 19,
+  "problem": "#productNo를 찾고 있지만 실제 id는 productId라서 loadReviews에 undefined가 전달되어 리뷰가 로드되지 않는다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/main.jsp",
+  "line": 8,
+  "problem": "Swiper를 jsDelivr CDN에서 SRI 없이 로드해 CDN이 변조되면 임의 스크립트가 실행될 수 있다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/main.jsp",
+  "line": 17,
+  "problem": "이미지 경로가 /static/... 절대경로라 컨텍스트 경로로 배포하면 이미지가 깨진다.",
+  "severity": "minor"
+ },
+ {
+  "file": "web/WEB-INF/views/store/main.jsp",
+  "line": 24,
+  "problem": "옵션명 slidesPerVeiw가 오타라서 slidesPerView 설정이 무시된다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/WEB-INF/views/store/main.jsp",
+  "line": 26,
+  "problem": "4초마다 자동 재생되는 슬라이드에 일시정지 수단이 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/event.jsp",
+  "line": 8,
+  "problem": "Swiper를 jsDelivr CDN에서 SRI 없이 로드해 CDN이 변조되면 임의 스크립트가 실행될 수 있다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/event.jsp",
+  "line": 28,
+  "problem": "spinBadge로 배지를 무한 회전시키면서 정지 수단이나 reduced-motion 대응이 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/brand.jsp",
+  "line": 8,
+  "problem": "Swiper를 jsDelivr CDN에서 SRI 없이 로드해 CDN이 변조되면 임의 스크립트가 실행될 수 있다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/brand.jsp",
+  "line": 20,
+  "problem": "'정지' 버튼은 자동 재생을 멈추기만 하고 재개 수단이나 상태 표시(aria-pressed 등)가 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/about.jsp",
+  "line": 13,
+  "problem": "${aboutText}를 이스케이프 없이 출력해 CMS 내용에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/history.jsp",
+  "line": 13,
+  "problem": "${historyText}를 이스케이프 없이 출력해 CMS 내용에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/location.jsp",
+  "line": 13,
+  "problem": "${locationText}를 이스케이프 없이 출력해 CMS 내용에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/ceo.jsp",
+  "line": 13,
+  "problem": "${ceoText}를 이스케이프 없이 출력해 CMS 내용에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/recruit.jsp",
+  "line": 13,
+  "problem": "${recruitText}를 이스케이프 없이 출력해 CMS 내용에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/ir.jsp",
+  "line": 13,
+  "problem": "${irText}를 이스케이프 없이 출력해 CMS 내용에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/esg.jsp",
+  "line": 13,
+  "problem": "${esgText}를 이스케이프 없이 출력해 CMS 내용에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/partner.jsp",
+  "line": 13,
+  "problem": "${partnerText}를 이스케이프 없이 출력해 CMS 내용에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/privacy.jsp",
+  "line": 13,
+  "problem": "${privacyText}를 이스케이프 없이 출력해 CMS 내용에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/terms.jsp",
+  "line": 13,
+  "problem": "${termsText}를 이스케이프 없이 출력해 CMS 내용에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/sitemap.jsp",
+  "line": 13,
+  "problem": "${sitemapText}를 이스케이프 없이 출력해 CMS 내용에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/faq.jsp",
+  "line": 13,
+  "problem": "${faqText}를 이스케이프 없이 출력해 CMS 내용에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/qna.jsp",
+  "line": 13,
+  "problem": "${qnaText}를 이스케이프 없이 출력해 CMS 내용에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/press.jsp",
+  "line": 13,
+  "problem": "${pressText}를 이스케이프 없이 출력해 CMS 내용에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/award.jsp",
+  "line": 13,
+  "problem": "${awardText}를 이스케이프 없이 출력해 CMS 내용에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/gallery.jsp",
+  "line": 13,
+  "problem": "${galleryText}를 이스케이프 없이 출력해 CMS 내용에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/contact.jsp",
+  "line": 13,
+  "problem": "${contactText}를 이스케이프 없이 출력해 CMS 내용에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/branch.jsp",
+  "line": 13,
+  "problem": "${branchText}를 이스케이프 없이 출력해 CMS 내용에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/report.jsp",
+  "line": 13,
+  "problem": "${reportText}를 이스케이프 없이 출력해 CMS 내용에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/download.jsp",
+  "line": 13,
+  "problem": "${downloadText}를 이스케이프 없이 출력해 CMS 내용에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/list.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 상품명에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/best.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 상품명에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/new.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 상품명에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/sale.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 상품명에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/category.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 상품명에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/wish.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 상품명에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/order.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 상품명에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/order-done.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 상품명에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/mypage.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 상품명에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/coupon.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 상품명에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/point.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 상품명에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/address.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 상품명에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/return.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 상품명에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/exchange.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 상품명에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/inquiry.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 상품명에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/guide.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 상품명에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/size.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 상품명에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/gift.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 상품명에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/member.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 상품명에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/login.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 상품명에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/join.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 상품명에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/find-id.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 상품명에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/leave.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 상품명에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/recent.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 상품명에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/compare.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 상품명에 스크립트가 있으면 XSS가 발생한다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/legacy/about.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/legacy/history.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/legacy/location.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/legacy/ceo.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/legacy/recruit.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/legacy/ir.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/legacy/esg.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/legacy/partner.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/legacy/privacy.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/legacy/terms.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/legacy/sitemap.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/legacy/faq.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/legacy/qna.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/legacy/press.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/legacy/award.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/legacy/gallery.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/legacy/contact.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/legacy/branch.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/legacy/report.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/legacy/download.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/list.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/best.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/new.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/sale.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/category.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/wish.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/order.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/order-done.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/mypage.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/coupon.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/point.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/address.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/return.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/exchange.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/inquiry.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/guide.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/size.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/gift.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/member.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/login.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/join.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/find-id.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/leave.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/recent.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/compare.js",
+  "line": 7,
+  "problem": "더 보기 응답을 DOM에 렌더링하지 않고 page 번호와 버튼 상태만 바꿔서 추가 항목이 표시되지 않는다.",
+  "severity": "bug"
+ }
+]

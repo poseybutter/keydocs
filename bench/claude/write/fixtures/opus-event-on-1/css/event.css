@@ -1,0 +1,119 @@
+/* 상단 영상 영역 */
+.event-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 560px;
+  overflow: hidden;
+  color: #fff;
+  background: #222;
+}
+.event-hero__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* 영상 위 글자가 잘 보이도록 어둡게 덮음 */
+.event-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(0, 0, 0, .5);
+}
+.event-hero__content {
+  position: relative;
+  z-index: 2;
+  max-width: 560px;
+  padding: 40px 6vw;
+  word-break: keep-all;
+}
+.event-hero__content h2 {
+  margin: 0 0 16px;
+  font-size: clamp(32px, 5vw, 56px);
+  line-height: 1.2;
+}
+.event-hero__content p { margin: 0 0 28px; font-size: 18px; }
+.event-hero__link {
+  display: inline-block;
+  padding: 14px 28px;
+  color: #222;
+  font-weight: bold;
+  text-decoration: none;
+  background: #fff;
+}
+.event-hero__toggle {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2;
+  min-height: 44px;
+  padding: 0 16px;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  background: rgba(0, 0, 0, .7);
+  border: 1px solid #fff;
+  cursor: pointer;
+}
+.event-hero a:focus-visible,
+.event-hero button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* 할인 배지: 테두리 문구만 회전하고 할인율은 고정 */
+.event-badge {
+  position: absolute;
+  top: 50%;
+  right: 8vw;
+  z-index: 2;
+  width: 220px;
+  height: 220px;
+  margin-top: -110px;
+}
+.event-badge__ring { display: block; width: 100%; height: 100%; }
+.event-badge__ring circle { fill: #c8102e; }
+.event-badge__ring text { fill: #fff; font-size: 20px; font-weight: bold; }
+.event-badge__label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.2;
+}
+.event-badge__label strong { font-size: 46px; line-height: 1; }
+
+/* 상품 슬라이더 */
+.event-products { max-width: 1200px; margin: 0 auto; padding: 72px 20px; }
+.event-products h2 { margin: 0 0 28px; font-size: 30px; }
+.event-products .swiper {
+  --swiper-theme-color: #c8102e;
+  --swiper-navigation-size: 28px;
+  padding-bottom: 44px;
+}
+.event-products .swiper-slide img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: #eee;
+}
+
+@media (max-width: 767px) {
+  .event-hero { flex-direction: column; align-items: flex-start; padding-bottom: 88px; }
+  .event-hero__content { padding: 48px 20px 28px; }
+  .event-badge {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: 180px;
+    height: 180px;
+    margin: 0 auto;
+  }
+  .event-products { padding: 48px 20px; }
+}

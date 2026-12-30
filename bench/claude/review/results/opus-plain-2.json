@@ -1,0 +1,242 @@
+[
+ {
+  "file": "web/static/lib/jquery/jquery.min.js",
+  "line": 2,
+  "problem": "파일 본문이 '이하 생략' 주석으로 비어 있어 이 파일 그대로 배포되면 jQuery와 $가 정의되지 않아 legacy 페이지의 모든 스크립트가 실패하므로 1.12.4 원본인지 확인해야 한다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/common.js",
+  "line": 9,
+  "problem": "jQuery 3.0에서 제거된 .size()를 사용해 jQuery 3.7.1을 쓰는 store 페이지에서 APP.countItems 호출 시 TypeError가 발생하므로 .length로 바꿔야 한다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/legacy/gnb.js",
+  "line": 3,
+  "problem": ".bind()는 폐기 예정(deprecated) 문법이지만 jQuery 1.12.4에서는 동작하므로 .on()으로 바꾸는 것이 좋다.",
+  "severity": "minor"
+ },
+ {
+  "file": "web/static/js/legacy/gnb.js",
+  "line": 3,
+  "problem": "하위 메뉴가 mouseenter로만 열리고 focus 처리가 없어 키보드 사용자는 메뉴를 펼칠 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/static/js/legacy/gnb.js",
+  "line": 4,
+  "problem": ".andSelf()는 폐기 예정 문법이지만 jQuery 1.12.4에서는 동작하므로 .addBack()으로 바꾸는 것이 좋다.",
+  "severity": "minor"
+ },
+ {
+  "file": "web/static/js/legacy/gnb.js",
+  "line": 4,
+  "problem": "다른 메뉴로 이동할 때 형제 항목의 on 클래스를 제거하지 않아 여러 메뉴가 동시에 활성 표시로 남는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/legacy/gnb.js",
+  "line": 6,
+  "problem": "jQuery 1.9에서 제거된 .live()를 호출해 1.12.4에서 TypeError가 발생하고, mouseleave 처리와 그 아래 9행의 wide 클래스 처리가 모두 실행되지 않는다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/legacy/gnb.js",
+  "line": 7,
+  "problem": "mouseleave에서 on 클래스만 제거하고 slideDown으로 펼친 .depth2를 닫지 않아, .live()를 고쳐도 하위 메뉴가 계속 열려 있다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/legacy/gnb.js",
+  "line": 9,
+  "problem": ".size()는 폐기 예정 문법이지만 jQuery 1.12.4에는 존재하므로 .length로 바꾸는 것이 좋다.",
+  "severity": "minor"
+ },
+ {
+  "file": "web/static/js/legacy/board.js",
+  "line": 1,
+  "problem": "$(window).load(fn)은 폐기 예정 문법이지만 jQuery 1.12.4에서는 동작하므로 .on(\"load\", fn)으로 바꾸는 것이 좋다.",
+  "severity": "minor"
+ },
+ {
+  "file": "web/static/js/legacy/board.js",
+  "line": 1,
+  "problem": "이 파일을 불러오는 JSP가 프로젝트에 없고 .board-list, #totalPage, #pageNo, #searchForm 요소도 없어 현재 사용되지 않는 코드로 보인다.",
+  "severity": "minor"
+ },
+ {
+  "file": "web/static/js/legacy/board.js",
+  "line": 6,
+  "problem": "jQuery 1.9에서 제거된 $.browser를 참조해 printBoard() 호출 시 undefined의 msie를 읽다가 TypeError가 발생하고 인쇄되지 않는다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/legacy/board.js",
+  "line": 15,
+  "problem": "비교(===) 대신 대입(=)을 사용해 조건이 항상 거짓이 되므로 전체 페이지가 0이어도 return하지 않고 폼을 제출한다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/legacy/about.js",
+  "line": 7,
+  "problem": "'더 보기' 응답에서 res.last만 사용하고 받은 목록을 화면에 추가하지 않아 버튼을 눌러도 내용이 늘지 않으며, 같은 템플릿을 쓰는 legacy와 store의 .btn-more 스크립트 전체가 동일하다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/legacy/about.js",
+  "line": 7,
+  "problem": "API 주소가 contextPath 없이 /api로 고정되어 앱이 루트가 아닌 경로에 배포되면 404가 발생하며, 다른 .btn-more 스크립트와 review.js 2행도 동일하다.",
+  "severity": "minor"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/inc/gnb.jsp",
+  "line": 1,
+  "problem": "메뉴 링크가 contextPath 없이 절대 경로로 고정되어 앱이 루트가 아닌 경로에 배포되면 깨지며, store/inc/gnb.jsp 1행과 notice.jsp 13행도 동일하다.",
+  "severity": "minor"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/notice.jsp",
+  "line": 17,
+  "problem": ".notice-roll에 position을 지정한 CSS가 프로젝트에 없어 static 요소의 top 애니메이션이 보이지 않고, 3초마다 항목 순서만 갑자기 바뀐다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/notice.jsp",
+  "line": 21,
+  "problem": "공지가 3초마다 자동으로 바뀌는데 정지 버튼이나 hover·focus 시 멈춤 기능이 없어 읽거나 링크를 선택하기 어렵다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/static/js/store/header.js",
+  "line": 6,
+  "problem": ".bind()는 폐기 예정 문법이지만 jQuery 3.7.1에서는 아직 동작하므로 .on()으로 바꾸는 것이 좋다.",
+  "severity": "minor"
+ },
+ {
+  "file": "web/static/js/store/cart.js",
+  "line": 1,
+  "problem": "jQuery 3.0에서 제거된 $(document).on(\"ready\") 이벤트를 사용해 3.7.1에서는 콜백이 실행되지 않으므로 장바구니 초기 합계가 0원으로 남는다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/cart.js",
+  "line": 8,
+  "problem": "체크 여부를 확인하지 않고 모든 행을 합산해 선택을 해제한 상품도 합계에 포함된다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/cart.js",
+  "line": 14,
+  "problem": "jQuery 3에서는 removeAttr(\"checked\")가 checked 프로퍼티를 바꾸지 않아 사용자가 한 번이라도 조작한 체크박스는 해제되지 않으므로 .prop(\"checked\", false)를 써야 한다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/cart.jsp",
+  "line": 14,
+  "problem": "#checkAll에 연결된 change 또는 click 핸들러가 없어 '전체 선택'을 눌러도 개별 상품의 체크 상태가 바뀌지 않는다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/cart.jsp",
+  "line": 15,
+  "problem": "수량 입력과 개별 체크박스에 변경 이벤트가 없어 값을 바꿔도 합계가 갱신되지 않고, 수량에 min이 없어 음수도 입력할 수 있다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/review.js",
+  "line": 3,
+  "problem": "jQuery 3.0에서 제거된 jqXHR .success()를 호출해 TypeError가 발생하고 리뷰가 표시되지 않으므로 .done()을 써야 한다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/review.js",
+  "line": 10,
+  "problem": "사용자가 입력한 writer와 content를 이스케이프 없이 HTML로 이어 붙여 .html()로 삽입하므로 저장형 XSS가 가능하다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/store/review.js",
+  "line": 17,
+  "problem": "jQuery 3.0에서 제거된 .andSelf()를 사용해 openReview() 호출 시 TypeError가 발생하므로 .addBack()을 써야 한다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/review.js",
+  "line": 17,
+  "problem": "renderReviews가 만드는 li에 review-{id} 아이디와 .more 요소가 없어 .andSelf()를 고쳐도 openReview가 대상을 찾지 못한다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/WEB-INF/views/store/detail.jsp",
+  "line": 18,
+  "problem": "jQuery 3.0에서 제거된 $(window).load(fn) 이벤트 단축형을 사용해 3.7.1에서는 Ajax용 .load()로 처리되어 TypeError가 발생하고 리뷰를 불러오지 못한다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/detail.jsp",
+  "line": 19,
+  "problem": "실제 hidden 입력의 id는 productId인데 없는 #productNo를 조회해 상품 번호가 undefined로 전달된다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/motion.js",
+  "line": 2,
+  "problem": "playIntro의 대상인 .intro-title과 3행의 .intro-badge가 어느 JSP에도 없어 main.jsp에서 호출해도 인트로 애니메이션이 실행되지 않는다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/motion.js",
+  "line": 3,
+  "problem": "GSAP 3에서 className 트윈(\"+=클래스\") 지원이 제거되어 is-on 클래스가 정상적으로 추가되지 않으므로 classList.add를 콜백에서 호출해야 한다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/motion.js",
+  "line": 7,
+  "problem": "할인 배지가 무한 회전하는데 정지 수단이나 prefers-reduced-motion 처리가 없어 움직임에 민감한 사용자에게 문제가 된다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/static/js/store/motion.js",
+  "line": 11,
+  "problem": "TweenMax와 duration 인자 방식은 GSAP 2 문법이지만 GSAP 3의 호환 별칭으로 동작하므로 gsap.to()로 바꾸는 것이 좋다.",
+  "severity": "minor"
+ },
+ {
+  "file": "web/WEB-INF/views/store/main.jsp",
+  "line": 17,
+  "problem": "이미지 경로가 contextPath 없이 /static/img로 고정되어 있고 프로젝트에 web/static/img 폴더도 없어 이미지가 깨질 수 있으며, event.jsp 17~19·21행과 brand.jsp 16~18행도 동일하다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/WEB-INF/views/store/main.jsp",
+  "line": 24,
+  "problem": "slidesPerView를 slidesPerVeiw로 잘못 써서 옵션이 무시되며, 지금은 기본값이 1이라 결과가 같을 뿐 값을 바꿔도 적용되지 않는다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/WEB-INF/views/store/main.jsp",
+  "line": 25,
+  "problem": "Swiper 9에서 lazy 모듈이 제거되어 11.0.5에서는 lazy: true가 효과가 없으므로 img에 loading=\"lazy\"를 써야 한다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/main.jsp",
+  "line": 26,
+  "problem": "메인 비주얼이 4초마다 자동 전환되고 조작 후에도 계속되는데 정지 버튼이 없어 사용자가 움직임을 멈출 수 없다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/event.jsp",
+  "line": 26,
+  "problem": "rewind 옵션은 Swiper 7.4.0에서 추가되어 이 페이지의 6.8.4에서는 무시되므로 마지막 슬라이드에서 처음으로 돌아가지 않는다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/address.jsp",
+  "line": 13,
+  "problem": "${i.name}을 이스케이프 없이 출력해 이름에 사용자 입력이 들어가면 XSS가 가능하므로 <c:out>이나 fn:escapeXml을 써야 하며, 같은 템플릿을 쓰는 store 목록 JSP 13행과 legacy JSP 13행의 ${...Text}도 동일하다.",
+  "severity": "security"
+ }
+]

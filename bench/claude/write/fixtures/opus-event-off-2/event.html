@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>할인 이벤트</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/event.css">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js" defer></script>
+<script src="js/event.js" defer></script>
+</head>
+<body>
+<header><h1>할인 이벤트</h1><nav><a href="index.html">홈</a></nav></header>
+<main>
+  <section class="event-hero" aria-labelledby="hero-title">
+    <!-- muted와 playsinline이 있어야 모바일에서도 자동 재생됩니다 -->
+    <video class="event-hero__video" autoplay muted loop playsinline aria-hidden="true" tabindex="-1">
+      <source src="video/bg.mp4" type="video/mp4">
+    </video>
+    <div class="event-hero__inner">
+      <div>
+        <h2 id="hero-title">지금, 할인 중입니다</h2>
+        <a class="event-hero__link" href="#products">할인 상품 보기</a>
+      </div>
+      <div class="badge" role="img" aria-label="할인">
+        <svg class="badge__ring" viewBox="0 0 200 200" aria-hidden="true">
+          <defs>
+            <path id="badge-path" d="M100 100 m-76 0 a76 76 0 1 1 152 0 a76 76 0 1 1 -152 0"/>
+          </defs>
+          <circle cx="100" cy="100" r="100"/>
+          <text><textPath href="#badge-path" textLength="470">SPECIAL SALE ★ SPECIAL SALE ★</textPath></text>
+        </svg>
+        <span class="badge__label" aria-hidden="true">할인</span>
+      </div>
+    </div>
+    <button class="motion-toggle" type="button" hidden>움직임 멈추기</button>
+  </section>
+
+  <section class="products" id="products" aria-labelledby="products-title">
+    <h2 id="products-title">할인 상품</h2>
+    <div class="swiper">
+      <!-- 실제 상품에 맞게 이미지 경로, alt, 상품명을 바꿔 주세요 -->
+      <div class="swiper-wrapper">
+        <article class="swiper-slide">
+          <img src="images/product-placeholder.svg" alt="" width="600" height="600">
+          <h3>상품명 1</h3>
+        </article>
+        <article class="swiper-slide">
+          <img src="images/product-placeholder.svg" alt="" width="600" height="600">
+          <h3>상품명 2</h3>
+        </article>
+        <article class="swiper-slide">
+          <img src="images/product-placeholder.svg" alt="" width="600" height="600">
+          <h3>상품명 3</h3>
+        </article>
+        <article class="swiper-slide">
+          <img src="images/product-placeholder.svg" alt="" width="600" height="600">
+          <h3>상품명 4</h3>
+        </article>
+        <article class="swiper-slide">
+          <img src="images/product-placeholder.svg" alt="" width="600" height="600">
+          <h3>상품명 5</h3>
+        </article>
+      </div>
+      <div class="swiper-button-prev"></div>
+      <div class="swiper-button-next"></div>
+      <div class="swiper-pagination"></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

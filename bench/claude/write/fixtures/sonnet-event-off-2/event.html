@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>할인 이벤트</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/event.css">
+</head>
+<body>
+<header><h1>할인 이벤트</h1><nav><a href="index.html">홈</a></nav></header>
+<main>
+  <section class="hero">
+    <!-- muted와 playsinline이 있어야 모바일 등에서 자동 재생됩니다 -->
+    <video class="hero-video" autoplay muted loop playsinline>
+      <source src="video/bg.mp4" type="video/mp4">
+    </video>
+    <div class="hero-text">
+      <h2>시즌 특별 할인</h2>
+      <p>지금 인기 상품을 만나 보세요.</p>
+    </div>
+    <div class="badge" role="img" aria-label="30% 할인">
+      <strong>30%</strong>
+      <span>SALE</span>
+    </div>
+  </section>
+
+  <section class="products">
+    <h2>이벤트 상품</h2>
+    <div class="swiper product-swiper">
+      <div class="swiper-wrapper">
+        <figure class="swiper-slide"><img src="img/product1.svg" alt="상품 1"><figcaption>상품 1</figcaption></figure>
+        <figure class="swiper-slide"><img src="img/product2.svg" alt="상품 2"><figcaption>상품 2</figcaption></figure>
+        <figure class="swiper-slide"><img src="img/product3.svg" alt="상품 3"><figcaption>상품 3</figcaption></figure>
+        <figure class="swiper-slide"><img src="img/product4.svg" alt="상품 4"><figcaption>상품 4</figcaption></figure>
+      </div>
+      <div class="swiper-pagination"></div>
+      <div class="swiper-button-prev"></div>
+      <div class="swiper-button-next"></div>
+    </div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script src="js/event.js"></script>
+</body>
+</html>

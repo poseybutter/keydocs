@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>협력사 · 고객 후기</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@14.5.0/swiper-bundle.min.css">
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/swiper@14.5.0/swiper-bundle.min.js"></script>
+</head>
+<body>
+<header><h1>협력사 · 고객 후기</h1><nav><a href="index.html">홈</a></nav></header>
+
+<main>
+  <!-- 협력사 로고 무한 흐름 배너 -->
+  <section class="partners" aria-labelledby="partners-title">
+    <h2 id="partners-title">협력사</h2>
+    <div class="marquee">
+      <div class="marquee-track">
+        <ul class="marquee-group">
+          <li><img src="img/logo1.png" alt="협력사 1"></li>
+          <li><img src="img/logo2.png" alt="협력사 2"></li>
+          <li><img src="img/logo3.png" alt="협력사 3"></li>
+          <li><img src="img/logo4.png" alt="협력사 4"></li>
+          <li><img src="img/logo5.png" alt="협력사 5"></li>
+          <li><img src="img/logo6.png" alt="협력사 6"></li>
+          <li><img src="img/logo7.png" alt="협력사 7"></li>
+          <li><img src="img/logo8.png" alt="협력사 8"></li>
+        </ul>
+        <ul class="marquee-group" aria-hidden="true">
+          <li><img src="img/logo1.png" alt=""></li>
+          <li><img src="img/logo2.png" alt=""></li>
+          <li><img src="img/logo3.png" alt=""></li>
+          <li><img src="img/logo4.png" alt=""></li>
+          <li><img src="img/logo5.png" alt=""></li>
+          <li><img src="img/logo6.png" alt=""></li>
+          <li><img src="img/logo7.png" alt=""></li>
+          <li><img src="img/logo8.png" alt=""></li>
+        </ul>
+      </div>
+    </div>
+    <button type="button" class="marquee-toggle" aria-pressed="false">움직임 정지</button>
+  </section>
+
+  <!-- 고객 후기 슬라이더 -->
+  <section class="reviews" aria-labelledby="reviews-title">
+    <h2 id="reviews-title">고객 후기</h2>
+    <div class="swiper reviews-swiper">
+      <div class="swiper-wrapper">
+        <div class="swiper-slide review-card">
+          <p class="review-text">후기 내용 1을 입력하세요.</p>
+          <p class="review-author">고객명 1</p>
+        </div>
+        <div class="swiper-slide review-card">
+          <p class="review-text">후기 내용 2를 입력하세요.</p>
+          <p class="review-author">고객명 2</p>
+        </div>
+        <div class="swiper-slide review-card">
+          <p class="review-text">후기 내용 3을 입력하세요.</p>
+          <p class="review-author">고객명 3</p>
+        </div>
+        <div class="swiper-slide review-card">
+          <p class="review-text">후기 내용 4를 입력하세요.</p>
+          <p class="review-author">고객명 4</p>
+        </div>
+        <div class="swiper-slide review-card">
+          <p class="review-text">후기 내용 5를 입력하세요.</p>
+          <p class="review-author">고객명 5</p>
+        </div>
+        <div class="swiper-slide review-card">
+          <p class="review-text">후기 내용 6을 입력하세요.</p>
+          <p class="review-author">고객명 6</p>
+        </div>
+      </div>
+      <div class="swiper-pagination"></div>
+      <button type="button" class="swiper-button-prev" aria-label="이전 후기"></button>
+      <button type="button" class="swiper-button-next" aria-label="다음 후기"></button>
+    </div>
+  </section>
+</main>
+
+<script>
+$(function () {
+  // 배너 정지/재생 토글 (자동 움직임은 정지 버튼으로도 멈출 수 있어야 함)
+  $(".marquee-toggle").on("click", function () {
+    var $btn = $(this);
+    var paused = $btn.attr("aria-pressed") === "true";
+    if (paused) {
+      $(".marquee").removeClass("is-paused");
+      $btn.attr("aria-pressed", "false").text("움직임 정지");
+    } else {
+      $(".marquee").addClass("is-paused");
+      $btn.attr("aria-pressed", "true").text("움직임 재생");
+    }
+  });
+
+  // 후기 슬라이더
+  new Swiper(".reviews-swiper", {
+    slidesPerView: 1,
+    spaceBetween: 20,
+    keyboard: { enabled: true },
+    pagination: { el: ".swiper-pagination", clickable: true },
+    navigation: {
+      nextEl: ".swiper-button-next",
+      prevEl: ".swiper-button-prev"
+    },
+    breakpoints: {
+      768: { slidesPerView: 2 },
+      1024: { slidesPerView: 3 }
+    }
+  });
+});
+</script>
+</body>
+</html>

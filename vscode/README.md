@@ -8,22 +8,16 @@ keydocs finds front-end code that passes type checking and builds fine, but brea
 
 ## Using keydocs with AI assistants
 
-In code written by AI assistants, problems with library versions are more common than outdated syntax.
+When Claude starts working, the [Claude Code plugin](https://github.com/poseybutter/keydocs/tree/main/claude-plugin) tells it which library versions the project uses and which have known vulnerabilities. It then checks the changed lines after each edit.
 
-We asked three Claude models to write 90 front-end files (sliders, menus, modals, forms), then ran keydocs on them ([files and results](https://github.com/poseybutter/keydocs/tree/main/bench/fixtures)):
+We asked three Claude models to build three pages with sliders, twice each ([prompts and results](https://github.com/poseybutter/keydocs/tree/main/bench/claude)):
 
-- All 12 files that load Swiper used a version with a **critical vulnerability**
-- 10 sliders, banners and videos moved on their own with **no pause button**
-- 5 places used outdated syntax
-
-| | AI assistant | keydocs |
+| | Without the plugin | With the plugin |
 |---|---|---|
-| Version a page loads | Has to search the project each time | Follows script tags, includes and `node_modules` for every file |
-| Known vulnerabilities | Knows those from before its training | Compares with the GitHub Advisory Database |
-| Options in that version | Answers from memory | Compares with the official type definitions |
-| Checking the same code again | The answer can change | Always the same result, without using tokens |
+| Pages that load a Swiper version with a critical vulnerability | 18 of 18 | 0 of 18 |
+| Pages where a pause button stops all movement | 3 of 18 | 18 of 18 |
 
-The [Claude Code plugin](https://github.com/poseybutter/keydocs/tree/main/claude-plugin) sends these findings to Claude after each edit.
+keydocs does not replace code review. Asked to review existing code, Claude also finds most code that no longer works, and only Claude finds logic errors. It rarely mentioned vulnerable versions unless asked to check them.
 
 ## Accuracy
 

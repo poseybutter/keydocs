@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>협력사</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/partners.css">
+</head>
+<body>
+<header><h1>협력사</h1><nav><a href="index.html">홈</a> <a href="partners.html" aria-current="page">협력사</a></nav></header>
+<main>
+
+<section class="partners" aria-labelledby="partners-title">
+  <div class="section-head">
+    <h2 id="partners-title">함께하는 협력사</h2>
+    <button type="button" class="ctrl marquee-toggle">일시정지</button>
+  </div>
+  <div class="marquee">
+    <!-- 로고는 이 목록에서만 수정하세요. 이어지는 복사본은 아래 스크립트가 만듭니다. -->
+    <ul class="marquee-group">
+      <li><img src="img/logo1.png" alt="협력사 1"></li>
+      <li><img src="img/logo2.png" alt="협력사 2"></li>
+      <li><img src="img/logo3.png" alt="협력사 3"></li>
+      <li><img src="img/logo4.png" alt="협력사 4"></li>
+      <li><img src="img/logo5.png" alt="협력사 5"></li>
+      <li><img src="img/logo6.png" alt="협력사 6"></li>
+      <li><img src="img/logo7.png" alt="협력사 7"></li>
+      <li><img src="img/logo8.png" alt="협력사 8"></li>
+    </ul>
+  </div>
+</section>
+
+<section class="reviews" aria-labelledby="reviews-title">
+  <div class="section-head">
+    <h2 id="reviews-title">고객 후기</h2>
+    <div class="reviews-nav">
+      <button type="button" class="ctrl reviews-prev" aria-label="이전 후기">←</button>
+      <button type="button" class="ctrl reviews-next" aria-label="다음 후기">→</button>
+    </div>
+  </div>
+  <!-- 아래 후기는 자리 표시용 문구입니다. 실제 고객 후기로 교체하세요. -->
+  <div class="swiper reviews-swiper">
+    <div class="swiper-wrapper">
+      <figure class="swiper-slide review">
+        <blockquote>첫 번째 고객 후기가 들어갈 자리입니다. 두세 문장 정도의 분량이 가장 읽기 좋습니다.</blockquote>
+        <figcaption><strong>고객명 1</strong><span>회사명 · 직책</span></figcaption>
+      </figure>
+      <figure class="swiper-slide review">
+        <blockquote>두 번째 고객 후기가 들어갈 자리입니다. 후기 길이가 서로 달라도 카드 높이는 똑같이 맞춰집니다. 긴 후기도 잘리지 않고 모두 표시됩니다.</blockquote>
+        <figcaption><strong>고객명 2</strong><span>회사명 · 직책</span></figcaption>
+      </figure>
+      <figure class="swiper-slide review">
+        <blockquote>세 번째 고객 후기가 들어갈 자리입니다.</blockquote>
+        <figcaption><strong>고객명 3</strong><span>회사명 · 직책</span></figcaption>
+      </figure>
+      <figure class="swiper-slide review">
+        <blockquote>네 번째 고객 후기가 들어갈 자리입니다. 실제 고객의 말을 그대로 옮겨 주세요.</blockquote>
+        <figcaption><strong>고객명 4</strong><span>회사명 · 직책</span></figcaption>
+      </figure>
+      <figure class="swiper-slide review">
+        <blockquote>다섯 번째 고객 후기가 들어갈 자리입니다. 어떤 점이 도움이 되었는지 구체적으로 담으면 좋습니다.</blockquote>
+        <figcaption><strong>고객명 5</strong><span>회사명 · 직책</span></figcaption>
+      </figure>
+      <figure class="swiper-slide review">
+        <blockquote>여섯 번째 고객 후기가 들어갈 자리입니다.</blockquote>
+        <figcaption><strong>고객명 6</strong><span>회사명 · 직책</span></figcaption>
+      </figure>
+    </div>
+    <div class="swiper-pagination"></div>
+  </div>
+</section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script>
+  // 로고 목록을 한 벌 복제해 끊김 없이 이어지게 합니다.
+  const marquee = document.querySelector('.marquee');
+  const copy = marquee.querySelector('.marquee-group').cloneNode(true);
+  copy.setAttribute('aria-hidden', 'true');
+  marquee.append(copy);
+
+  const toggle = document.querySelector('.marquee-toggle');
+  toggle.addEventListener('click', () => {
+    const paused = marquee.classList.toggle('is-paused');
+    toggle.textContent = paused ? '재생' : '일시정지';
+  });
+
+  new Swiper('.reviews-swiper', {
+    slidesPerView: 1,
+    spaceBetween: 20,
+    breakpoints: {
+      700: { slidesPerView: 2 },
+      1024: { slidesPerView: 3 }
+    },
+    navigation: { prevEl: '.reviews-prev', nextEl: '.reviews-next' },
+    pagination: { el: '.reviews-swiper .swiper-pagination', clickable: true },
+    keyboard: { enabled: true },
+    a11y: {
+      prevSlideMessage: '이전 후기',
+      nextSlideMessage: '다음 후기',
+      firstSlideMessage: '첫 번째 후기입니다',
+      lastSlideMessage: '마지막 후기입니다',
+      paginationBulletMessage: '{{index}}번째 위치로 이동',
+      slideLabelMessage: '{{slidesLength}}개 중 {{index}}번째 후기'
+    }
+  });
+</script>
+</body>
+</html>

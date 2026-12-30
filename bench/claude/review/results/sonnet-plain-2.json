@@ -1,0 +1,854 @@
+[
+ {
+  "file": "web/WEB-INF/views/store/detail.jsp",
+  "line": 18,
+  "problem": "jQuery 3.7.1에서는 $(window).load(fn) 이벤트 단축 메서드가 없어 TypeError가 나고 리뷰가 로드되지 않습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/detail.jsp",
+  "line": 19,
+  "problem": "hidden 입력의 id는 productId인데 #productNo를 읽어 상품 번호가 undefined로 전달됩니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/review.js",
+  "line": 2,
+  "problem": "/api/reviews가 컨텍스트 경로 없는 절대 경로라 컨텍스트 경로가 있는 배포에서는 404가 납니다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/review.js",
+  "line": 3,
+  "problem": "jQuery 3에서 제거된 .success()를 호출해 TypeError가 나므로 리뷰가 렌더링되지 않습니다(.done 필요).",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/review.js",
+  "line": 10,
+  "problem": "리뷰 작성자와 내용을 이스케이프하지 않고 HTML 문자열로 이어 붙여 저장형 XSS가 가능합니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/store/review.js",
+  "line": 17,
+  "problem": "jQuery 3에서 제거된 .andSelf()를 사용해 openReview() 호출 시 TypeError가 납니다(.addBack 필요).",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/common.js",
+  "line": 9,
+  "problem": "jQuery 3에서 제거된 .size()를 사용해 스토어 페이지에서 APP.countItems() 호출 시 TypeError가 납니다(.length 필요).",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/common.js",
+  "line": 18,
+  "problem": "APP.param은 잘못된 퍼센트 인코딩 값에서 decodeURIComponent 예외가 그대로 발생하고 '+'를 공백으로 바꾸지 않습니다.",
+  "severity": "minor"
+ },
+ {
+  "file": "web/static/js/store/cart.js",
+  "line": 1,
+  "problem": "jQuery 3에서 $(document).on('ready')는 실행되지 않아 처음 화면의 합계가 0으로 남습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/cart.js",
+  "line": 8,
+  "problem": "체크 여부를 확인하지 않고 모든 행을 더해 선택 해제한 상품도 합계에 포함됩니다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/cart.js",
+  "line": 14,
+  "problem": "jQuery 3에서 removeAttr('checked')는 체크 상태(property)를 해제하지 않아 '선택 해제'가 동작하지 않습니다(.prop('checked', false) 필요).",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/cart.jsp",
+  "line": 14,
+  "problem": "'전체 선택' 체크박스에 연결된 이벤트 핸들러가 없어 눌러도 각 상품이 선택되거나 해제되지 않습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/cart.jsp",
+  "line": 15,
+  "problem": "수량 입력과 행 체크박스에 change 핸들러가 없어 값을 바꿔도 합계가 갱신되지 않습니다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/WEB-INF/views/store/cart.jsp",
+  "line": 15,
+  "problem": "수량 입력에 min 제한이 없어 0이나 음수를 넣을 수 있습니다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/WEB-INF/views/store/cart.jsp",
+  "line": 15,
+  "problem": "행에 상품명이 없고 체크박스·수량·삭제 버튼의 이름이 모두 같아 어떤 상품을 조작하는지 구분할 수 없습니다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/static/js/legacy/gnb.js",
+  "line": 3,
+  "problem": "폐기 예정인 .bind()는 jQuery 1.12.4에서 동작하지만 .on()으로 바꿔야 합니다.",
+  "severity": "minor"
+ },
+ {
+  "file": "web/static/js/legacy/gnb.js",
+  "line": 4,
+  "problem": "siblings().andSelf()로 대상을 넓혀 한 메뉴에 마우스를 올리면 모든 메뉴의 하위 메뉴가 함께 펼쳐집니다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/legacy/gnb.js",
+  "line": 4,
+  "problem": "폐기 예정인 .andSelf()는 현재 동작하지만 .addBack()으로 바꿔야 합니다.",
+  "severity": "minor"
+ },
+ {
+  "file": "web/static/js/legacy/gnb.js",
+  "line": 6,
+  "problem": "jQuery 1.9에서 제거된 .live()를 호출해 TypeError가 나고 mouseleave 처리와 그 아래 코드가 실행되지 않습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/legacy/gnb.js",
+  "line": 7,
+  "problem": "메뉴를 벗어날 때 on 클래스만 지우고 slideDown으로 펼친 하위 메뉴는 닫지 않습니다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/legacy/gnb.js",
+  "line": 9,
+  "problem": "폐기 예정인 .size()는 jQuery 1.12.4에서 유효하지만 .length로 바꿔야 합니다(현재는 6행 오류로 도달하지 않음).",
+  "severity": "minor"
+ },
+ {
+  "file": "web/static/js/legacy/board.js",
+  "line": 1,
+  "problem": "$(window).load(fn)은 jQuery 1.12.4에서 동작하는 옛 문법이며 .on('load', fn)으로 바꿔야 합니다(이 파일을 포함하는 JSP는 없음).",
+  "severity": "minor"
+ },
+ {
+  "file": "web/static/js/legacy/board.js",
+  "line": 6,
+  "problem": "jQuery 1.9에서 제거된 $.browser를 참조해 printBoard() 호출 시 TypeError가 나고 인쇄가 되지 않습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/legacy/board.js",
+  "line": 15,
+  "problem": "비교(===) 대신 대입(=)을 써서 총 페이지가 0이어도 return하지 않고 폼이 제출됩니다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/header.js",
+  "line": 6,
+  "problem": "폐기 예정인 .bind()는 동작하지만 .on()으로 바꿔야 합니다.",
+  "severity": "minor"
+ },
+ {
+  "file": "web/static/js/store/header.js",
+  "line": 7,
+  "problem": "검색 레이어를 여닫을 때 버튼의 aria-expanded를 갱신하지 않아 보조기기에 상태가 전달되지 않습니다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/static/js/store/motion.js",
+  "line": 2,
+  "problem": "playIntro()가 호출되는 main.jsp에 .intro-title 요소가 없어 애니메이션 대상이 없습니다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/static/js/store/motion.js",
+  "line": 3,
+  "problem": "GSAP 3에서는 className 트윈이 제거되었고 .intro-badge 요소도 없어 클래스가 추가되지 않습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/motion.js",
+  "line": 7,
+  "problem": "배지가 정지 수단 없이 무한 회전하며 prefers-reduced-motion도 고려하지 않습니다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/static/js/store/motion.js",
+  "line": 11,
+  "problem": "TweenMax.to(target, duration, vars)는 GSAP 3에서 호환용으로 동작하는 옛 문법입니다.",
+  "severity": "minor"
+ },
+ {
+  "file": "web/WEB-INF/views/store/main.jsp",
+  "line": 16,
+  "problem": "이미지 경로 /static/img/...에 컨텍스트 경로가 없어(16~18행) 컨텍스트 경로가 있는 배포에서는 깨집니다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/WEB-INF/views/store/main.jsp",
+  "line": 24,
+  "problem": "slidesPerView를 slidesPerVeiw로 잘못 써서 설정이 무시됩니다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/WEB-INF/views/store/main.jsp",
+  "line": 25,
+  "problem": "Swiper 9부터 lazy 옵션이 제거되어 무시되므로 img에 loading=\"lazy\"를 써야 합니다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/WEB-INF/views/store/main.jsp",
+  "line": 26,
+  "problem": "자동 재생 슬라이드를 멈출 수단이 없습니다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/event.jsp",
+  "line": 17,
+  "problem": "이미지 경로에 컨텍스트 경로가 없어(17~19, 21행) 컨텍스트 경로가 있는 배포에서는 깨집니다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/WEB-INF/views/store/event.jsp",
+  "line": 23,
+  "problem": "이전/다음 버튼, 페이지네이션, 키보드 설정이 없어 키보드 사용자는 가려진 슬라이드를 볼 수 없습니다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/store/event.jsp",
+  "line": 26,
+  "problem": "rewind 옵션은 Swiper 7.2에서 추가되어 여기서 쓰는 6.8.4에서는 무시됩니다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/WEB-INF/views/store/brand.jsp",
+  "line": 16,
+  "problem": "이미지 경로에 컨텍스트 경로가 없어(16~18행) 컨텍스트 경로가 있는 배포에서는 깨집니다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/notice.jsp",
+  "line": 13,
+  "problem": "게시글 링크 /board/1, /board/2에 컨텍스트 경로가 없어 컨텍스트 경로가 있는 배포에서는 404가 납니다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/notice.jsp",
+  "line": 17,
+  "problem": ".notice-roll에 position 지정이 없어 top 애니메이션이 화면에 나타나지 않고 항목 순서만 갑자기 바뀝니다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/notice.jsp",
+  "line": 21,
+  "problem": "공지가 3초마다 자동으로 바뀌는데 일시정지 수단이 없습니다.",
+  "severity": "accessibility"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/inc/gnb.jsp",
+  "line": 1,
+  "problem": "pageEncoding 선언도 web.xml 인코딩 설정도 없는 정적 인클루드 파일이라 Tomcat 기본값(ISO-8859-1)으로 읽혀 한글이 깨집니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/inc/gnb.jsp",
+  "line": 1,
+  "problem": "메뉴 링크에 컨텍스트 경로가 없어 컨텍스트 경로가 있는 배포에서는 404가 납니다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/WEB-INF/views/store/inc/gnb.jsp",
+  "line": 1,
+  "problem": "pageEncoding 선언도 web.xml 인코딩 설정도 없는 정적 인클루드 파일이라 Tomcat 기본값(ISO-8859-1)으로 읽혀 한글이 깨집니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/store/inc/gnb.jsp",
+  "line": 1,
+  "problem": "/store 링크에 컨텍스트 경로가 없어 컨텍스트 경로가 있는 배포에서는 잘못된 주소로 이동합니다.",
+  "severity": "bug"
+ },
+ {
+  "file": "web/WEB-INF/views/store/inc/gnb.jsp",
+  "line": 1,
+  "problem": "검색어 입력에 폼이나 Enter 처리가 없어 검색을 실행할 수 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/inc/head.jsp",
+  "line": 5,
+  "problem": "jQuery 1.12.4는 지원이 끝났고 알려진 XSS 취약점(CVE-2020-11022 등)이 있습니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/inc/head.jsp",
+  "line": 5,
+  "problem": "CDN 스크립트에 integrity(SRI) 속성이 없어 CDN 파일이 변조되면 그대로 실행됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/inc/head.jsp",
+  "line": 6,
+  "problem": "CDN 스크립트에 integrity(SRI) 속성이 없어 CDN 파일이 변조되면 그대로 실행됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/main.jsp",
+  "line": 8,
+  "problem": "CDN 스크립트에 integrity(SRI) 속성이 없어 CDN 파일이 변조되면 그대로 실행됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/brand.jsp",
+  "line": 8,
+  "problem": "CDN 스크립트에 integrity(SRI) 속성이 없어 CDN 파일이 변조되면 그대로 실행됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/event.jsp",
+  "line": 8,
+  "problem": "CDN 스크립트에 integrity(SRI) 속성이 없어 CDN 파일이 변조되면 그대로 실행됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/static/js/legacy/about.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 내용이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/legacy/award.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 내용이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/legacy/branch.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 내용이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/legacy/ceo.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 내용이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/legacy/contact.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 내용이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/legacy/download.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 내용이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/legacy/esg.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 내용이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/legacy/faq.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 내용이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/legacy/gallery.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 내용이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/legacy/history.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 내용이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/legacy/ir.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 내용이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/legacy/location.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 내용이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/legacy/partner.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 내용이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/legacy/press.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 내용이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/legacy/privacy.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 내용이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/legacy/qna.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 내용이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/legacy/recruit.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 내용이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/legacy/report.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 내용이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/legacy/sitemap.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 내용이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/legacy/terms.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 내용이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/address.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 상품이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/best.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 상품이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/category.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 항목이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/compare.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 항목이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/coupon.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 항목이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/exchange.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 항목이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/find-id.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 항목이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/gift.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 항목이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/guide.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 항목이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/inquiry.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 항목이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/join.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 항목이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/leave.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 항목이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/list.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 항목이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/login.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 항목이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/member.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 항목이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/mypage.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 항목이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/new.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 상품이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/order-done.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 항목이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/order.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 항목이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/point.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 항목이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/recent.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 상품이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/return.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 항목이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/sale.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 상품이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/size.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 항목이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/static/js/store/wish.js",
+  "line": 7,
+  "problem": "'더 보기' 응답의 목록을 화면에 추가하지 않아 상품이 늘지 않고, API 경로에 컨텍스트 경로도 없습니다.",
+  "severity": "broken"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/about.jsp",
+  "line": 13,
+  "problem": "${aboutText}를 이스케이프 없이 출력해, 서버에서 정제하지 않은 값이면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/award.jsp",
+  "line": 13,
+  "problem": "${awardText}를 이스케이프 없이 출력해, 서버에서 정제하지 않은 값이면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/branch.jsp",
+  "line": 13,
+  "problem": "${branchText}를 이스케이프 없이 출력해, 서버에서 정제하지 않은 값이면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/ceo.jsp",
+  "line": 13,
+  "problem": "${ceoText}를 이스케이프 없이 출력해, 서버에서 정제하지 않은 값이면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/contact.jsp",
+  "line": 13,
+  "problem": "${contactText}를 이스케이프 없이 출력해, 서버에서 정제하지 않은 값이면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/download.jsp",
+  "line": 13,
+  "problem": "${downloadText}를 이스케이프 없이 출력해, 서버에서 정제하지 않은 값이면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/esg.jsp",
+  "line": 13,
+  "problem": "${esgText}를 이스케이프 없이 출력해, 서버에서 정제하지 않은 값이면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/faq.jsp",
+  "line": 13,
+  "problem": "${faqText}를 이스케이프 없이 출력해, 서버에서 정제하지 않은 값이면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/gallery.jsp",
+  "line": 13,
+  "problem": "${galleryText}를 이스케이프 없이 출력해, 서버에서 정제하지 않은 값이면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/history.jsp",
+  "line": 13,
+  "problem": "${historyText}를 이스케이프 없이 출력해, 서버에서 정제하지 않은 값이면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/ir.jsp",
+  "line": 13,
+  "problem": "${irText}를 이스케이프 없이 출력해, 서버에서 정제하지 않은 값이면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/location.jsp",
+  "line": 13,
+  "problem": "${locationText}를 이스케이프 없이 출력해, 서버에서 정제하지 않은 값이면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/partner.jsp",
+  "line": 13,
+  "problem": "${partnerText}를 이스케이프 없이 출력해, 서버에서 정제하지 않은 값이면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/press.jsp",
+  "line": 13,
+  "problem": "${pressText}를 이스케이프 없이 출력해, 서버에서 정제하지 않은 값이면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/privacy.jsp",
+  "line": 13,
+  "problem": "${privacyText}를 이스케이프 없이 출력해, 서버에서 정제하지 않은 값이면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/qna.jsp",
+  "line": 13,
+  "problem": "${qnaText}를 이스케이프 없이 출력해, 서버에서 정제하지 않은 값이면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/recruit.jsp",
+  "line": 13,
+  "problem": "${recruitText}를 이스케이프 없이 출력해, 서버에서 정제하지 않은 값이면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/report.jsp",
+  "line": 13,
+  "problem": "${reportText}를 이스케이프 없이 출력해, 서버에서 정제하지 않은 값이면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/sitemap.jsp",
+  "line": 13,
+  "problem": "${sitemapText}를 이스케이프 없이 출력해, 서버에서 정제하지 않은 값이면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/legacy/terms.jsp",
+  "line": 13,
+  "problem": "${termsText}를 이스케이프 없이 출력해, 서버에서 정제하지 않은 값이면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/address.jsp",
+  "line": 13,
+  "problem": "${i.name}을 c:out이나 fn:escapeXml 없이 출력해 저장된 값에 스크립트가 있으면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/best.jsp",
+  "line": 13,
+  "problem": "${i.name}을 c:out이나 fn:escapeXml 없이 출력해 저장된 값에 스크립트가 있으면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/category.jsp",
+  "line": 13,
+  "problem": "${i.name}을 c:out이나 fn:escapeXml 없이 출력해 저장된 값에 스크립트가 있으면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/compare.jsp",
+  "line": 13,
+  "problem": "${i.name}을 c:out이나 fn:escapeXml 없이 출력해 저장된 값에 스크립트가 있으면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/coupon.jsp",
+  "line": 13,
+  "problem": "${i.name}을 c:out이나 fn:escapeXml 없이 출력해 저장된 값에 스크립트가 있으면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/exchange.jsp",
+  "line": 13,
+  "problem": "${i.name}을 c:out이나 fn:escapeXml 없이 출력해 저장된 값에 스크립트가 있으면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/find-id.jsp",
+  "line": 13,
+  "problem": "${i.name}을 c:out이나 fn:escapeXml 없이 출력해 저장된 값에 스크립트가 있으면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/gift.jsp",
+  "line": 13,
+  "problem": "${i.name}을 c:out이나 fn:escapeXml 없이 출력해 저장된 값에 스크립트가 있으면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/guide.jsp",
+  "line": 13,
+  "problem": "${i.name}을 c:out이나 fn:escapeXml 없이 출력해 저장된 값에 스크립트가 있으면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/inquiry.jsp",
+  "line": 13,
+  "problem": "${i.name}을 c:out이나 fn:escapeXml 없이 출력해 저장된 값에 스크립트가 있으면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/join.jsp",
+  "line": 13,
+  "problem": "${i.name}을 c:out이나 fn:escapeXml 없이 출력해 저장된 값에 스크립트가 있으면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/leave.jsp",
+  "line": 13,
+  "problem": "${i.name}을 c:out이나 fn:escapeXml 없이 출력해 저장된 값에 스크립트가 있으면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/list.jsp",
+  "line": 13,
+  "problem": "${i.name}을 c:out이나 fn:escapeXml 없이 출력해 저장된 값에 스크립트가 있으면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/login.jsp",
+  "line": 13,
+  "problem": "${i.name}을 c:out이나 fn:escapeXml 없이 출력해 저장된 값에 스크립트가 있으면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/member.jsp",
+  "line": 13,
+  "problem": "${i.name}을 c:out이나 fn:escapeXml 없이 출력해 저장된 값에 스크립트가 있으면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/mypage.jsp",
+  "line": 13,
+  "problem": "${i.name}을 c:out이나 fn:escapeXml 없이 출력해 저장된 값에 스크립트가 있으면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/new.jsp",
+  "line": 13,
+  "problem": "${i.name}을 c:out이나 fn:escapeXml 없이 출력해 저장된 값에 스크립트가 있으면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/order-done.jsp",
+  "line": 13,
+  "problem": "${i.name}을 c:out이나 fn:escapeXml 없이 출력해 저장된 값에 스크립트가 있으면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/order.jsp",
+  "line": 13,
+  "problem": "${i.name}을 c:out이나 fn:escapeXml 없이 출력해 저장된 값에 스크립트가 있으면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/point.jsp",
+  "line": 13,
+  "problem": "${i.name}을 c:out이나 fn:escapeXml 없이 출력해 저장된 값에 스크립트가 있으면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/recent.jsp",
+  "line": 13,
+  "problem": "${i.name}을 c:out이나 fn:escapeXml 없이 출력해 저장된 값에 스크립트가 있으면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/return.jsp",
+  "line": 13,
+  "problem": "${i.name}을 c:out이나 fn:escapeXml 없이 출력해 저장된 값에 스크립트가 있으면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/sale.jsp",
+  "line": 13,
+  "problem": "${i.name}을 c:out이나 fn:escapeXml 없이 출력해 저장된 값에 스크립트가 있으면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/size.jsp",
+  "line": 13,
+  "problem": "${i.name}을 c:out이나 fn:escapeXml 없이 출력해 저장된 값에 스크립트가 있으면 XSS가 됩니다.",
+  "severity": "security"
+ },
+ {
+  "file": "web/WEB-INF/views/store/wish.jsp",
+  "line": 13,
+  "problem": "${i.name}을 c:out이나 fn:escapeXml 없이 출력해 저장된 값에 스크립트가 있으면 XSS가 됩니다.",
+  "severity": "security"
+ }
+]

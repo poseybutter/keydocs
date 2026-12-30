@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>협력사 · 고객 후기</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<style>
+  /* 협력사 로고 무한 흐름 배너 */
+  .partners-section { padding: 40px 0; }
+  .partners-section h2 { text-align: center; margin: 0 0 24px; font-size: 1.4rem; }
+
+  .logo-marquee {
+    overflow: hidden;
+    position: relative;
+    background: #fafafa;
+    border-top: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+    padding: 24px 0;
+  }
+  /* 가장자리 페이드 */
+  .logo-marquee::before,
+  .logo-marquee::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 80px;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .logo-marquee::before { left: 0;  background: linear-gradient(to right, #fafafa, transparent); }
+  .logo-marquee::after  { right: 0; background: linear-gradient(to left,  #fafafa, transparent); }
+
+  .logo-track {
+    display: flex;
+    width: max-content;
+    animation: logo-scroll 30s linear infinite;
+  }
+  .logo-marquee:hover .logo-track { animation-play-state: paused; }
+
+  .logo-track ul {
+    display: flex;
+    align-items: center;
+    gap: 64px;
+    margin: 0;
+    padding: 0 32px;
+    list-style: none;
+  }
+  .logo-track img {
+    height: 48px;
+    width: auto;
+    max-width: 160px;
+    object-fit: contain;
+    filter: grayscale(100%);
+    opacity: 0.75;
+    transition: filter 0.3s, opacity 0.3s;
+  }
+  .logo-track img:hover { filter: none; opacity: 1; }
+
+  /* 두 세트를 나란히 두고 정확히 한 세트 너비만큼 이동 → 끊김 없이 반복 */
+  @keyframes logo-scroll {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .logo-track { animation: none; }
+  }
+
+  /* 고객 후기 Swiper */
+  .reviews-section { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+  .reviews-section h2 { text-align: center; margin: 0 0 24px; font-size: 1.4rem; }
+
+  .reviews-swiper { padding: 8px 48px 48px; }
+  .review-card {
+    height: 100%;
+    box-sizing: border-box;
+    padding: 28px 24px;
+    border: 1px solid #e3e3e3;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+  }
+  .review-stars { color: #f5a623; letter-spacing: 2px; margin: 0 0 12px; }
+  .review-text  { flex: 1; margin: 0 0 20px; line-height: 1.6; color: #333; }
+  .review-author { margin: 0; font-weight: bold; font-size: 0.95rem; }
+  .review-author span { display: block; font-weight: normal; color: #888; font-size: 0.85rem; margin-top: 4px; }
+
+  .reviews-swiper .swiper-button-next,
+  .reviews-swiper .swiper-button-prev { color: #333; }
+  .reviews-swiper .swiper-pagination-bullet-active { background: #333; }
+</style>
+</head>
+<body>
+<header><h1>협력사 · 고객 후기</h1><nav><a href="index.html">홈</a></nav></header>
+
+<main>
+  <section class="partners-section">
+    <h2>협력사</h2>
+    <div class="logo-marquee" aria-label="협력사 로고 목록">
+      <div class="logo-track">
+        <!-- 1세트 -->
+        <ul>
+          <li><img src="img/logo1.png" alt="협력사 1"></li>
+          <li><img src="img/logo2.png" alt="협력사 2"></li>
+          <li><img src="img/logo3.png" alt="협력사 3"></li>
+          <li><img src="img/logo4.png" alt="협력사 4"></li>
+          <li><img src="img/logo5.png" alt="협력사 5"></li>
+          <li><img src="img/logo6.png" alt="협력사 6"></li>
+          <li><img src="img/logo7.png" alt="협력사 7"></li>
+          <li><img src="img/logo8.png" alt="협력사 8"></li>
+        </ul>
+        <!-- 2세트 (끊김 없는 반복용, 접근성을 위해 aria-hidden) -->
+        <ul aria-hidden="true">
+          <li><img src="img/logo1.png" alt=""></li>
+          <li><img src="img/logo2.png" alt=""></li>
+          <li><img src="img/logo3.png" alt=""></li>
+          <li><img src="img/logo4.png" alt=""></li>
+          <li><img src="img/logo5.png" alt=""></li>
+          <li><img src="img/logo6.png" alt=""></li>
+          <li><img src="img/logo7.png" alt=""></li>
+          <li><img src="img/logo8.png" alt=""></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="reviews-section">
+    <h2>고객 후기</h2>
+    <div class="swiper reviews-swiper">
+      <div class="swiper-wrapper">
+        <div class="swiper-slide">
+          <article class="review-card">
+            <p class="review-stars" aria-label="별점 5점">★★★★★</p>
+            <p class="review-text">제품 품질이 기대 이상이었고, 응대도 친절했습니다. 다음에도 꼭 이용하고 싶어요.</p>
+            <p class="review-author">김○○ 고객<span>서울 · 2026.11</span></p>
+          </article>
+        </div>
+        <div class="swiper-slide">
+          <article class="review-card">
+            <p class="review-stars" aria-label="별점 5점">★★★★★</p>
+            <p class="review-text">주문부터 배송까지 빠르고 정확했습니다. 포장도 꼼꼼해서 만족스럽습니다.</p>
+            <p class="review-author">이○○ 고객<span>부산 · 2026.11</span></p>
+          </article>
+        </div>
+        <div class="swiper-slide">
+          <article class="review-card">
+            <p class="review-stars" aria-label="별점 4점">★★★★☆</p>
+            <p class="review-text">가격 대비 만족도가 높습니다. 설명서가 조금 더 자세했으면 좋겠어요.</p>
+            <p class="review-author">박○○ 고객<span>대구 · 2026.12</span></p>
+          </article>
+        </div>
+        <div class="swiper-slide">
+          <article class="review-card">
+            <p class="review-stars" aria-label="별점 5점">★★★★★</p>
+            <p class="review-text">처음이라 걱정했는데 상담 과정이 편안했습니다. 추천합니다.</p>
+            <p class="review-author">최○○ 고객<span>인천 · 2026.12</span></p>
+          </article>
+        </div>
+        <div class="swiper-slide">
+          <article class="review-card">
+            <p class="review-stars" aria-label="별점 5점">★★★★★</p>
+            <p class="review-text">필요한 기능이 모두 들어 있고 사용법도 간단합니다. 재구매 의사 있습니다.</p>
+            <p class="review-author">정○○ 고객<span>광주 · 2026.12</span></p>
+          </article>
+        </div>
+        <div class="swiper-slide">
+          <article class="review-card">
+            <p class="review-stars" aria-label="별점 4점">★★★★☆</p>
+            <p class="review-text">문의에 대한 답변이 빨라서 좋았습니다. 전반적으로 만족합니다.</p>
+            <p class="review-author">강○○ 고객<span>대전 · 2026.12</span></p>
+          </article>
+        </div>
+      </div>
+      <div class="swiper-pagination"></div>
+      <div class="swiper-button-prev"></div>
+      <div class="swiper-button-next"></div>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script>
+  new Swiper('.reviews-swiper', {
+    slidesPerView: 1,
+    spaceBetween: 24,
+    loop: false,
+    pagination: { el: '.swiper-pagination', clickable: true },
+    navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
+    breakpoints: {
+      768: { slidesPerView: 2 },
+      1024: { slidesPerView: 3 }
+    }
+  });
+</script>
+</body>
+</html>

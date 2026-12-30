@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>회사 소개</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header><h1>회사 소개</h1><nav><a href="index.html">홈</a></nav></header>
+<main>
+  <section class="swiper main-visual" aria-label="메인 비주얼">
+    <div class="swiper-wrapper">
+      <div class="swiper-slide"><img src="img/1.jpg" alt="메인 이미지 1"></div>
+      <div class="swiper-slide"><img src="img/2.jpg" alt="메인 이미지 2"></div>
+      <div class="swiper-slide"><img src="img/3.jpg" alt="메인 이미지 3"></div>
+    </div>
+    <div class="swiper-pagination"></div>
+    <button type="button" class="swiper-button-prev"></button>
+    <button type="button" class="swiper-button-next"></button>
+  </section>
+
+  <section class="intro">
+    <h2>소개</h2>
+    <p>안녕하세요. 저희 홈페이지를 찾아 주셔서 감사합니다.</p>
+    <p>저희는 고객의 목소리에 귀 기울이며, 믿을 수 있는 서비스를 만들기 위해 노력하고 있습니다. 앞으로도 많은 관심 부탁드립니다.</p>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script>
+  new Swiper('.main-visual', {
+    loop: true,
+    speed: 800,
+    autoplay: { delay: 4000, disableOnInteraction: false },
+    pagination: { el: '.swiper-pagination', clickable: true },
+    navigation: { prevEl: '.swiper-button-prev', nextEl: '.swiper-button-next' }
+  });
+</script>
+</body>
+</html>

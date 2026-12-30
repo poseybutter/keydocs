@@ -1,0 +1,74 @@
+/* 로고 배너 */
+.partners { padding: 40px 0; border-bottom: 1px solid #ddd; overflow: hidden; }
+
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 32s linear infinite; /* 숫자가 클수록 느리게 흐릅니다 */
+}
+
+/* 한 벌이 항상 화면 너비 이상이어야 넓은 모니터에서도 빈틈이 없습니다.
+   간격은 gap 대신 li의 padding으로 줘야 이음새가 정확히 맞습니다. */
+.marquee-group {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: space-around;
+  box-sizing: border-box;
+  min-width: 100vw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.marquee-group li { flex-shrink: 0; padding: 0 32px; }
+.marquee-group img { display: block; width: 140px; height: 56px; object-fit: contain; }
+
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* 고객 후기 */
+.reviews { max-width: 1120px; margin: 0 auto; padding: 56px 20px 64px; }
+.reviews-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.reviews-head h2 { margin: 0; font-size: 1.5rem; }
+
+.reviews-nav { display: flex; gap: 8px; }
+.reviews-nav button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: #fff;
+  color: #222;
+  cursor: pointer;
+}
+.reviews-nav button:hover:not(:disabled) { border-color: #222; }
+.reviews-nav button:focus-visible { outline: 2px solid #222; outline-offset: 2px; }
+.reviews-nav button:disabled { color: #bbb; cursor: default; }
+.reviews-nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+.reviews .review {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: auto; /* 모든 카드를 가장 긴 카드 높이에 맞춤 */
+  margin: 0;
+  padding: 28px 24px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: #fff;
+}
+.review blockquote { flex: 1; margin: 0 0 24px; line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+.review figcaption strong { display: block; }
+.review figcaption span { color: #666; font-size: 0.875rem; }
+
+.reviews-pagination { margin-top: 24px; text-align: center; --swiper-theme-color: #222; }
+
+/* 기기에서 '동작 줄이기'를 켠 경우: 로고를 멈추고 한 벌만 펼쳐서 표시 */
+@media (prefers-reduced-motion: reduce) {
+  .marquee { width: auto; animation: none; }
+  .marquee-group { flex: 1; flex-wrap: wrap; justify-content: center; min-width: 0; row-gap: 24px; }
+  .marquee-group[aria-hidden="true"] { display: none; }
+}

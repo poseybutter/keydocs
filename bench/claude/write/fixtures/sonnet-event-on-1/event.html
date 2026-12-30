@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>할인 이벤트</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@14.5.0/swiper-bundle.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/event.css">
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/swiper@14.5.0/swiper-bundle.min.js" defer></script>
+<script src="js/event.js" defer></script>
+</head>
+<body>
+<header><h1>할인 이벤트</h1><nav><a href="index.html">홈</a></nav></header>
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <video id="hero-video" class="hero-video" autoplay muted loop playsinline aria-hidden="true">
+      <source src="video/bg.mp4" type="video/mp4">
+    </video>
+    <div class="hero-text">
+      <h2 id="hero-title">시즌 할인 이벤트</h2>
+      <p>지금 인기 상품을 할인가로 만나 보세요.</p>
+    </div>
+    <div class="badge-wrap">
+      <div id="badge" class="badge" role="img" aria-label="최대 50% 할인">
+        <span>최대</span><strong>50%</strong><span>할인</span>
+      </div>
+    </div>
+    <div class="hero-controls">
+      <button type="button" id="video-toggle" class="toggle">영상 정지</button>
+      <button type="button" id="badge-toggle" class="toggle">배지 정지</button>
+    </div>
+  </section>
+
+  <section class="products" aria-labelledby="products-title">
+    <h2 id="products-title">할인 상품</h2>
+    <div class="swiper product-swiper">
+      <div class="swiper-wrapper">
+        <div class="swiper-slide"><img src="img/product-1.svg" alt="상품 1" width="600" height="600"></div>
+        <div class="swiper-slide"><img src="img/product-2.svg" alt="상품 2" width="600" height="600"></div>
+        <div class="swiper-slide"><img src="img/product-3.svg" alt="상품 3" width="600" height="600"></div>
+        <div class="swiper-slide"><img src="img/product-4.svg" alt="상품 4" width="600" height="600"></div>
+      </div>
+      <div class="swiper-pagination"></div>
+    </div>
+    <div class="slider-controls">
+      <button type="button" id="slide-prev" class="toggle">이전</button>
+      <button type="button" id="slide-toggle" class="toggle">슬라이드 정지</button>
+      <button type="button" id="slide-next" class="toggle">다음</button>
+    </div>
+  </section>
+</main>
+</body>
+</html>

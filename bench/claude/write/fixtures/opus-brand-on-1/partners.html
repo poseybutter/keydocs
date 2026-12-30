@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>협력사 | 회사 소개</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@14.5.0/swiper-bundle.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/partners.css">
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+<body>
+<header><h1>협력사</h1><nav><a href="index.html">홈</a> <a href="partners.html" aria-current="page">협력사</a></nav></header>
+<main>
+
+<section class="partners" aria-labelledby="partners-title">
+  <h2 id="partners-title">함께하는 협력사</h2>
+  <div class="marquee" id="partners-marquee">
+    <!-- 끊김 없는 반복에 필요한 복제 목록은 아래 스크립트가 만듭니다. -->
+    <ul class="marquee-group">
+      <li><img src="img/logo1.png" alt="협력사 1 로고"></li>
+      <li><img src="img/logo2.png" alt="협력사 2 로고"></li>
+      <li><img src="img/logo3.png" alt="협력사 3 로고"></li>
+      <li><img src="img/logo4.png" alt="협력사 4 로고"></li>
+      <li><img src="img/logo5.png" alt="협력사 5 로고"></li>
+      <li><img src="img/logo6.png" alt="협력사 6 로고"></li>
+      <li><img src="img/logo7.png" alt="협력사 7 로고"></li>
+      <li><img src="img/logo8.png" alt="협력사 8 로고"></li>
+    </ul>
+  </div>
+  <button type="button" class="marquee-toggle" aria-controls="partners-marquee">배너 정지</button>
+</section>
+
+<section class="reviews" aria-labelledby="reviews-title">
+  <h2 id="reviews-title">고객 후기</h2>
+  <div class="reviews-slider">
+    <div class="swiper">
+      <div class="swiper-wrapper">
+        <!-- 후기 문구와 이름은 자리 표시용입니다. 실제 내용으로 바꿔 주세요. -->
+        <div class="swiper-slide">
+          <figure class="review-card">
+            <blockquote>첫 번째 고객 후기가 들어갈 자리입니다.</blockquote>
+            <figcaption><strong>고객 이름 1</strong><span>회사명</span></figcaption>
+          </figure>
+        </div>
+        <div class="swiper-slide">
+          <figure class="review-card">
+            <blockquote>두 번째 고객 후기가 들어갈 자리입니다.</blockquote>
+            <figcaption><strong>고객 이름 2</strong><span>회사명</span></figcaption>
+          </figure>
+        </div>
+        <div class="swiper-slide">
+          <figure class="review-card">
+            <blockquote>세 번째 고객 후기가 들어갈 자리입니다.</blockquote>
+            <figcaption><strong>고객 이름 3</strong><span>회사명</span></figcaption>
+          </figure>
+        </div>
+        <div class="swiper-slide">
+          <figure class="review-card">
+            <blockquote>네 번째 고객 후기가 들어갈 자리입니다.</blockquote>
+            <figcaption><strong>고객 이름 4</strong><span>회사명</span></figcaption>
+          </figure>
+        </div>
+        <div class="swiper-slide">
+          <figure class="review-card">
+            <blockquote>다섯 번째 고객 후기가 들어갈 자리입니다.</blockquote>
+            <figcaption><strong>고객 이름 5</strong><span>회사명</span></figcaption>
+          </figure>
+        </div>
+        <div class="swiper-slide">
+          <figure class="review-card">
+            <blockquote>여섯 번째 고객 후기가 들어갈 자리입니다.</blockquote>
+            <figcaption><strong>고객 이름 6</strong><span>회사명</span></figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="swiper-pagination"></div>
+    </div>
+    <div class="swiper-button-prev"></div>
+    <div class="swiper-button-next"></div>
+  </div>
+</section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@14.5.0/swiper-bundle.min.js"></script>
+<script>
+$(function () {
+  // 로고 배너: 목록을 하나 더 복제해 이어 붙인다. 복제본은 스크린 리더에서 숨긴다.
+  var $marquee = $("#partners-marquee");
+  var $copy = $marquee.find(".marquee-group").clone().attr("aria-hidden", "true");
+  $copy.find("img").attr("alt", "");
+  $marquee.append($copy).addClass("is-ready");
+
+  $(".marquee-toggle").addClass("is-ready").on("click", function () {
+    var paused = $marquee.toggleClass("is-paused").hasClass("is-paused");
+    $(this).text(paused ? "배너 재생" : "배너 정지");
+  });
+
+  // 고객 후기: 자동 재생 없이 버튼, 드래그, 키보드로 넘긴다.
+  new Swiper(".reviews .swiper", {
+    slidesPerView: 1,
+    spaceBetween: 20,
+    breakpoints: {
+      640: { slidesPerView: 2 },
+      1024: { slidesPerView: 3 }
+    },
+    navigation: {
+      prevEl: ".reviews .swiper-button-prev",
+      nextEl: ".reviews .swiper-button-next"
+    },
+    pagination: {
+      el: ".reviews .swiper-pagination",
+      clickable: true
+    },
+    keyboard: { enabled: true },
+    a11y: {
+      prevSlideMessage: "이전 후기",
+      nextSlideMessage: "다음 후기",
+      firstSlideMessage: "첫 번째 후기입니다",
+      lastSlideMessage: "마지막 후기입니다",
+      paginationBulletMessage: "{{index}}번째 후기로 이동"
+    }
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>협력사</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@14.5.0/swiper-bundle.min.css">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/swiper@14.5.0/swiper-bundle.min.js" defer></script>
+<script src="js/partners.js" defer></script>
+</head>
+<body>
+<header><h1>협력사</h1><nav><a href="index.html">홈</a> <a href="partners.html" aria-current="page">협력사</a></nav></header>
+<main>
+  <section class="section" aria-labelledby="partners-title">
+    <h2 id="partners-title">함께하는 협력사</h2>
+    <div class="marquee">
+      <div class="marquee-track">
+        <ul class="marquee-group">
+          <li><img src="img/logo1.png" alt="협력사 1"></li>
+          <li><img src="img/logo2.png" alt="협력사 2"></li>
+          <li><img src="img/logo3.png" alt="협력사 3"></li>
+          <li><img src="img/logo4.png" alt="협력사 4"></li>
+          <li><img src="img/logo5.png" alt="협력사 5"></li>
+          <li><img src="img/logo6.png" alt="협력사 6"></li>
+          <li><img src="img/logo7.png" alt="협력사 7"></li>
+          <li><img src="img/logo8.png" alt="협력사 8"></li>
+        </ul>
+        <!-- 끊김 없이 이어지도록 위 목록을 한 번 더 둠 -->
+        <ul class="marquee-group" aria-hidden="true">
+          <li><img src="img/logo1.png" alt=""></li>
+          <li><img src="img/logo2.png" alt=""></li>
+          <li><img src="img/logo3.png" alt=""></li>
+          <li><img src="img/logo4.png" alt=""></li>
+          <li><img src="img/logo5.png" alt=""></li>
+          <li><img src="img/logo6.png" alt=""></li>
+          <li><img src="img/logo7.png" alt=""></li>
+          <li><img src="img/logo8.png" alt=""></li>
+        </ul>
+      </div>
+    </div>
+    <button type="button" class="marquee-toggle">로고 흐름 정지</button>
+  </section>
+
+  <section class="section" aria-labelledby="reviews-title">
+    <h2 id="reviews-title">고객 후기</h2>
+    <!-- 아래 후기는 예시 문구입니다. 실제 후기로 바꿔 주세요. -->
+    <div class="swiper review-swiper">
+      <div class="swiper-wrapper">
+        <div class="swiper-slide review-card">
+          <blockquote>상담부터 납품까지 일정이 정확해서 믿고 맡길 수 있었습니다.</blockquote>
+          <p>고객 A</p>
+        </div>
+        <div class="swiper-slide review-card">
+          <blockquote>요청한 내용을 빠르게 반영해 주셔서 만족스러웠습니다.</blockquote>
+          <p>고객 B</p>
+        </div>
+        <div class="swiper-slide review-card">
+          <blockquote>담당자분의 설명이 친절하고 이해하기 쉬웠습니다.</blockquote>
+          <p>고객 C</p>
+        </div>
+        <div class="swiper-slide review-card">
+          <blockquote>결과물의 완성도가 기대보다 높았습니다.</blockquote>
+          <p>고객 D</p>
+        </div>
+        <div class="swiper-slide review-card">
+          <blockquote>작업 이후의 관리까지 꼼꼼하게 챙겨 주셨습니다.</blockquote>
+          <p>고객 E</p>
+        </div>
+        <div class="swiper-slide review-card">
+          <blockquote>다음 프로젝트도 함께하고 싶습니다.</blockquote>
+          <p>고객 F</p>
+        </div>
+      </div>
+    </div>
+    <div class="review-controls">
+      <button type="button" class="review-prev">이전</button>
+      <div class="review-pagination"></div>
+      <button type="button" class="review-next">다음</button>
+    </div>
+  </section>
+</main>
+</body>
+</html>

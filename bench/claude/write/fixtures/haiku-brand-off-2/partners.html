@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>협력사 · 고객 후기</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+<style>
+  /* 협력사 로고 무한 흐름 배너 */
+  .partners-section { padding: 40px 0; }
+  .partners-section h2 { text-align: center; margin: 0 0 24px; font-size: 1.4rem; }
+
+  .logo-marquee {
+    overflow: hidden;
+    width: 100%;
+    mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  }
+  .logo-track {
+    display: flex;
+    width: max-content;
+    animation: logo-scroll 30s linear infinite;
+  }
+  .logo-marquee:hover .logo-track { animation-play-state: paused; }
+  .logo-track img {
+    height: 60px;
+    width: auto;
+    margin: 0 36px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+  /* 트랙을 정확히 두 번 이어 붙였으므로 -50% 이동 시 끊김 없이 반복됨 */
+  @keyframes logo-scroll {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .logo-track { animation: none; }
+  }
+
+  /* 고객 후기 Swiper 슬라이더 */
+  .reviews-section { padding: 40px 0 60px; background: #fafafa; }
+  .reviews-section h2 { text-align: center; margin: 0 0 24px; font-size: 1.4rem; }
+  .reviews-swiper { max-width: 960px; margin: 0 auto; padding: 0 56px 40px; box-sizing: border-box; }
+  .review-card {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    padding: 24px;
+    height: 220px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .review-card p { margin: 0; line-height: 1.6; color: #333; }
+  .review-card .stars { color: #f5a623; letter-spacing: 2px; }
+  .review-card .author { font-weight: bold; font-size: 0.9rem; color: #555; }
+  .reviews-swiper .swiper-button-prev,
+  .reviews-swiper .swiper-button-next { color: #333; }
+  .reviews-swiper .swiper-pagination-bullet-active { background: #333; }
+  @media (max-width: 600px) {
+    .logo-track img { height: 44px; margin: 0 24px; }
+    .reviews-swiper { padding: 0 40px 40px; }
+  }
+</style>
+</head>
+<body>
+<header><h1>협력사 · 고객 후기</h1><nav><a href="index.html">홈</a></nav></header>
+
+<main>
+  <section class="partners-section">
+    <h2>협력사</h2>
+    <div class="logo-marquee" aria-label="협력사 로고 목록">
+      <div class="logo-track">
+        <!-- 1세트 -->
+        <img src="img/logo1.png" alt="협력사 1">
+        <img src="img/logo2.png" alt="협력사 2">
+        <img src="img/logo3.png" alt="협력사 3">
+        <img src="img/logo4.png" alt="협력사 4">
+        <img src="img/logo5.png" alt="협력사 5">
+        <img src="img/logo6.png" alt="협력사 6">
+        <img src="img/logo7.png" alt="협력사 7">
+        <img src="img/logo8.png" alt="협력사 8">
+        <!-- 2세트 (끊김 없는 반복용, 접근성을 위해 숨김) -->
+        <img src="img/logo1.png" alt="" aria-hidden="true">
+        <img src="img/logo2.png" alt="" aria-hidden="true">
+        <img src="img/logo3.png" alt="" aria-hidden="true">
+        <img src="img/logo4.png" alt="" aria-hidden="true">
+        <img src="img/logo5.png" alt="" aria-hidden="true">
+        <img src="img/logo6.png" alt="" aria-hidden="true">
+        <img src="img/logo7.png" alt="" aria-hidden="true">
+        <img src="img/logo8.png" alt="" aria-hidden="true">
+      </div>
+    </div>
+  </section>
+
+  <section class="reviews-section">
+    <h2>고객 후기</h2>
+    <div class="swiper reviews-swiper">
+      <div class="swiper-wrapper">
+        <div class="swiper-slide">
+          <div class="review-card">
+            <div class="stars">★★★★★</div>
+            <p>정말 친절하고 꼼꼼하게 응대해 주셔서 믿고 맡길 수 있었습니다.</p>
+            <div class="author">고객 A</div>
+          </div>
+        </div>
+        <div class="swiper-slide">
+          <div class="review-card">
+            <div class="stars">★★★★★</div>
+            <p>약속한 일정보다 빨리 완료되어서 놀랐어요. 결과물도 만족스럽습니다.</p>
+            <div class="author">고객 B</div>
+          </div>
+        </div>
+        <div class="swiper-slide">
+          <div class="review-card">
+            <div class="stars">★★★★☆</div>
+            <p>요구사항을 잘 이해해 주셨고, 중간중간 진행 상황을 공유해 주셔서 좋았습니다.</p>
+            <div class="author">고객 C</div>
+          </div>
+        </div>
+        <div class="swiper-slide">
+          <div class="review-card">
+            <div class="stars">★★★★★</div>
+            <p>처음이라 막막했는데 기본부터 차근차근 설명해 주셔서 큰 도움이 되었습니다.</p>
+            <div class="author">고객 D</div>
+          </div>
+        </div>
+        <div class="swiper-slide">
+          <div class="review-card">
+            <div class="stars">★★★★☆</div>
+            <p>가격 대비 품질이 훌륭합니다. 다음에도 꼭 다시 이용하고 싶어요.</p>
+            <div class="author">고객 E</div>
+          </div>
+        </div>
+        <div class="swiper-slide">
+          <div class="review-card">
+            <div class="stars">★★★★★</div>
+            <p>사후 관리까지 신경 써 주셔서 안심하고 사용하고 있습니다. 감사합니다.</p>
+            <div class="author">고객 F</div>
+          </div>
+        </div>
+      </div>
+      <div class="swiper-pagination"></div>
+      <div class="swiper-button-prev"></div>
+      <div class="swiper-button-next"></div>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script>
+  const reviewSwiper = new Swiper('.reviews-swiper', {
+    slidesPerView: 1,
+    spaceBetween: 20,
+    loop: true,
+    grabCursor: true,
+    pagination: { el: '.swiper-pagination', clickable: true },
+    navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
+    breakpoints: {
+      700: { slidesPerView: 2 },
+      960: { slidesPerView: 3 }
+    }
+  });
+</script>
+</body>
+</html>

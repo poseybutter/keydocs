@@ -1,0 +1,46 @@
+.partners,
+.reviews { padding: 48px 0; word-break: keep-all; }
+
+.section-head,
+.reviews-swiper { box-sizing: border-box; width: calc(100% - 40px); max-width: 1160px; margin: 0 auto; }
+
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.section-head h2 { margin: 0; font-size: 24px; }
+
+.ctrl { min-width: 44px; height: 44px; padding: 0 14px; border: 1px solid #ddd; border-radius: 4px; background: #fff; color: #222; font: inherit; font-size: 15px; cursor: pointer; }
+.ctrl:hover { border-color: #222; }
+.ctrl:focus-visible { outline: 2px solid #222; outline-offset: 2px; }
+.ctrl:disabled { color: #aaa; border-color: #ddd; cursor: default; }
+
+/* 로고 배너: 같은 목록 두 벌이 각자 자기 너비만큼 이동한 뒤 처음으로 돌아갑니다. */
+.marquee { display: flex; overflow: hidden; }
+.marquee-group { display: flex; flex: none; justify-content: space-around; box-sizing: border-box; min-width: 100%; margin: 0; padding: 0; list-style: none; animation: marquee 40s linear infinite; }
+.marquee-group li { flex: none; width: 150px; height: 64px; margin: 0 32px; }
+.marquee-group img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.marquee:hover .marquee-group,
+.marquee.is-paused .marquee-group { animation-play-state: paused; }
+
+@keyframes marquee {
+  to { transform: translateX(-100%); }
+}
+
+/* 후기 슬라이더 */
+.reviews-nav { display: flex; gap: 8px; }
+.reviews-swiper { --swiper-theme-color: #222; }
+.review.swiper-slide { display: flex; flex-direction: column; box-sizing: border-box; height: auto; margin: 0; padding: 28px; border: 1px solid #ddd; border-radius: 4px; }
+.review blockquote { flex: 1; margin: 0 0 24px; line-height: 1.7; }
+.review figcaption { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.review figcaption span { color: #666; }
+.reviews-swiper .swiper-pagination { position: static; margin-top: 24px; }
+
+@media (max-width: 600px) {
+  .marquee-group { animation-duration: 28s; }
+  .marquee-group li { width: 110px; height: 48px; margin: 0 20px; }
+}
+
+/* 동작 줄이기를 설정한 사용자에게는 로고를 멈춘 상태로 모두 보여 줍니다. */
+@media (prefers-reduced-motion: reduce) {
+  .marquee-group { flex: 1; flex-wrap: wrap; justify-content: center; row-gap: 24px; animation: none; }
+  .marquee-group[aria-hidden="true"],
+  .marquee-toggle { display: none; }
+}

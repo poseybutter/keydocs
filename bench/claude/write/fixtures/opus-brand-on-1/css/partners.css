@@ -1,0 +1,122 @@
+.partners,
+.reviews {
+  padding: 40px 20px;
+  word-break: keep-all;
+}
+
+.partners h2,
+.reviews h2 {
+  margin: 0 0 24px;
+}
+
+/* 로고 배너: 기본은 줄바꿈 목록 (스크립트가 꺼졌거나 동작 줄이기 설정일 때) */
+.marquee-group {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.marquee-group[aria-hidden="true"],
+.marquee-toggle {
+  display: none;
+}
+
+.marquee-group li {
+  box-sizing: border-box;
+  flex: 0 0 200px;
+  height: 80px;
+  padding: 0 24px;
+}
+
+.marquee-group img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marquee.is-ready {
+    display: flex;
+    overflow: hidden;
+    margin: 0 -20px; /* 화면 양끝까지 */
+  }
+
+  /* 화면이 로고 8개보다 넓어도 빈틈이 없도록 최소 너비를 배너 전체로 */
+  .marquee.is-ready .marquee-group {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    justify-content: space-around;
+    min-width: 100%;
+    animation: marquee 32s linear infinite;
+  }
+
+  .marquee.is-paused .marquee-group {
+    animation-play-state: paused;
+  }
+
+  .marquee-toggle.is-ready {
+    display: block;
+    margin: 20px 0 0;
+    padding: 10px 16px;
+    border: 1px solid #767676;
+    background: #fff;
+    color: #222;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .marquee-toggle.is-ready:hover {
+    background: #f2f2f2;
+  }
+}
+
+@keyframes marquee {
+  to { transform: translateX(-100%); }
+}
+
+/* 고객 후기 */
+.reviews-slider {
+  --swiper-theme-color: #222;
+  --swiper-navigation-size: 28px;
+  position: relative;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 48px; /* 좌우 버튼이 카드를 가리지 않게 */
+  box-sizing: border-box;
+}
+
+.reviews .swiper {
+  padding-bottom: 44px; /* 페이지 점 자리 */
+}
+
+.reviews .swiper-slide {
+  display: flex;
+  height: auto; /* 카드 높이를 가장 긴 후기에 맞춤 */
+}
+
+.review-card {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 24px;
+  border: 1px solid #ddd;
+}
+
+.review-card blockquote {
+  flex: 1;
+  margin: 0 0 24px;
+  line-height: 1.7;
+}
+
+.review-card figcaption span {
+  display: block;
+  margin-top: 4px;
+  color: #595959;
+  font-size: 0.875rem;
+}
