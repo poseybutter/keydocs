@@ -41,14 +41,14 @@ export function vulnerableFindings(text: string, script: string, markup: boolean
     const n = hit.advisories.length;
     const lib = `${LIB_LABEL[found.lib]} ${shownVersion(found.version)}`;
     const kinds = [...new Set(hit.advisories.map(TYPE_NAME))].join(", ");
-    const update = hit.safe ? tr(`. ${hit.safe} 이상으로 업데이트`, `. Update to ${hit.safe} or later`) : tr(". 아직 수정된 버전 없음", ". No fixed version yet");
+    const update = hit.safe ? tr(` ${hit.safe} 이상으로 올리세요.`, ` Update to ${hit.safe} or later.`) : tr(" 아직 수정된 버전이 없습니다.", " There is no fixed version yet.");
     return [
       {
         start,
         end,
         severity: worst.severity === "critical" || worst.severity === "high" ? "warning" : "info",
         code: VULNERABLE,
-        message: tr(`${lib}에 알려진 보안 취약점 ${n}건 (${kinds})${update}`, `${lib} has ${n} known ${n === 1 ? "vulnerability" : "vulnerabilities"} (${kinds})${update}`),
+        message: tr(`${lib}에는 알려진 보안 취약점이 ${n}건 있습니다(${kinds}).${update}`, `${lib} has ${n} known ${n === 1 ? "vulnerability" : "vulnerabilities"} (${kinds}).${update}`),
         docsUrl: `https://github.com/advisories/${worst.id}`,
       },
     ];

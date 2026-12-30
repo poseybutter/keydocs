@@ -13,7 +13,7 @@ describe("a11y-motion-stop: Swiper 자동재생 + 정지 버튼 없음", () => {
     const [f] = a11y(sonnet);
     expect(f).toMatchObject({ code: "a11y-motion-stop", severity: "info" });
     expect(sonnet.slice(f.start, f.end)).toBe("autoplay");
-    expect(f.message).toContain("disableOnInteraction: false라");
+    expect(f.message).toContain("disableOnInteraction이 false라");
     const opus = `const swiper = new Swiper(".swiper", { autoplay: { delay: 5000, pauseOnMouseEnter: true }, a11y: { enabled: true } });`;
     expect(a11y(opus)).toHaveLength(1);
     expect(a11y(opus)[0].message).not.toContain("disableOnInteraction");
@@ -87,7 +87,7 @@ describe("a11y-motion-stop: 그 밖의 자동으로 움직이는 것 (AI 샘플 
 
   it("롤링 setInterval: 정지 버튼 있으면 통과, 없으면 걸림", () => {
     const sonnet = "function rolling() { $list.animate({ top: -30 }); }\nsetInterval(rolling, 3000);";
-    expect(a11y(sonnet).map((f) => f.message.split("에 ")[0])).toEqual(["자동으로 넘어가는 롤링(setInterval)"]);
+    expect(a11y(sonnet).map((f) => f.message.split("에 ")[0])).toEqual(["자동으로 넘어가는 배너"]);
     const opus = '<button type="button" class="btn-stop">정지</button>\n<script>var timer = setInterval(rolling, 3000);</script>';
     expect(a11y(opus)).toEqual([]);
     expect(a11y("setInterval(updateClock, 1000);")).toEqual([]);
@@ -135,7 +135,7 @@ describe("a11y-motion-stop: jQuery 슬라이더 (Slick · bxSlider)", () => {
     const code = '$(".visual").slick({ autoplay: true, autoplaySpeed: 3000, pauseOnHover: true, pauseOnFocus: true, dots: true });';
     const [f] = a11y(code);
     expect(code.slice(f.start, f.end)).toBe("autoplay");
-    expect(f.message).toContain("Slick");
+    expect(f.message).toContain("pauseOnHover와 pauseOnFocus는");
     expect(a11y('$(".visual").slick({ autoplay: false });')).toEqual([]);
     expect(a11y('$(".visual").slick({ dots: true });')).toEqual([]);
   });
@@ -149,7 +149,7 @@ describe("a11y-motion-stop: jQuery 슬라이더 (Slick · bxSlider)", () => {
 
   it("bxSlider auto: true → 걸림, autoControls: true · autoStart: false · stopAuto 버튼이면 통과", () => {
     const [f] = a11y('var slider = $(".banner").bxSlider({ auto: true, pause: 4000 });');
-    expect(f.message).toContain("bxSlider");
+    expect(f.message).toContain("autoControls: true를 넣으면");
     expect(a11y('$(".banner").bxSlider({ auto: true, autoControls: true });')).toEqual([]);
     expect(a11y('$(".banner").bxSlider({ auto: true, autoStart: false });')).toEqual([]);
     expect(a11y('var s = $(".banner").bxSlider({ auto: true }); $(".stop").on("click", function () { s.stopAuto(); });')).toEqual([]);

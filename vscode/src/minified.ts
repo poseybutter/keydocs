@@ -1,3 +1,4 @@
+import { legacyText } from "../../src/lib/legacyText";
 import { effectiveRule, legacyRules } from "../../src/data/legacy";
 import { compareVersions } from "../../src/lib/version";
 
@@ -56,11 +57,11 @@ export function pluginVersion(path: string, text: string): string | undefined {
   return version && name && letters(before).includes(name) ? version : undefined;
 }
 
-export function minifiedFindings(text: string, from: string | undefined, to: string, english: Record<string, string> | undefined): MinFinding[] {
+export function minifiedFindings(text: string, from: string | undefined, to: string, lang: "ko" | "en"): MinFinding[] {
   return [...RULES, ...staticRules(text)].flatMap(({ code, find, unless }) => {
     const rule = legacyRules.find((r) => r.id === code)!;
     const { status, since } = effectiveRule(rule, to);
     if (status !== "removed" || (from !== undefined && compareVersions(since, from) <= 0) || compareVersions(since, to) > 0 || !find.test(text) || unless?.test(text)) return [];
-    return [{ code, message: `jQuery ${since}: ${english ? english[code] : rule.message}`, docsUrl: rule.docsUrl }];
+    return [{ code, message: legacyText(rule, { status, since }, lang), docsUrl: rule.docsUrl }];
   });
 }

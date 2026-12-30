@@ -1,6 +1,5 @@
 import type { Library } from "../../src/types/item";
 import { legacyRules } from "../../src/data/legacy";
-import { LEGACY_EN } from "../../src/data/legacy-en";
 import { compareVersions } from "../../src/lib/version";
 import { analyze, langOf, type CheckOptions } from "./check";
 import { applyEdits, fixEdits, fixable } from "./fix";
@@ -92,11 +91,10 @@ export function planUpgrade(files: UpgradeFile[], lib: Library, to: string): Upg
     if (f.minified) {
       if (lib !== "jquery") continue;
       const version = pluginVersion(f.file, f.text);
-      const english = isEnglish() ? LEGACY_EN : undefined;
-      const gone = current.length ? minifiedFindings(f.text, lowestOf(current), to, english) : [];
+      const gone = current.length ? minifiedFindings(f.text, lowestOf(current), to, isEnglish() ? "en" : "ko") : [];
       if (f.current.length) {
         const highest = f.current.reduce((x, y) => (compareVersions(y, x) > 0 ? y : x));
-        for (const x of minifiedFindings(f.text, undefined, highest, english)) brokenPlugins.push({ file: f.file, version, message: x.message });
+        for (const x of minifiedFindings(f.text, undefined, highest, isEnglish() ? "en" : "ko")) brokenPlugins.push({ file: f.file, version, message: x.message });
       }
       if (!gone.length) continue;
       looked++;
@@ -217,7 +215,7 @@ function section(items: UpgradeItem[], { all, linkOf }: FormatOptions): string[]
     .flatMap((g) => {
       const files = new Set(g.map((i) => i.file)).size;
       const auto = g.filter((i) => i.auto).length;
-      const how = auto && g[0].phase === "together" ? tr("버전을 올린 뒤 자동 수정 가능", "auto-fix after the upgrade") : auto === g.length ? tr("자동 수정", "auto-fix") : auto ? tr(`자동 수정 ${auto}곳`, `${auto} auto-fix`) : tr("직접 수정", "by hand");
+      const how = auto && g[0].phase === "together" ? tr("버전을 올린 뒤 자동으로 고칠 수 있음", "auto-fix after the upgrade") : auto === g.length ? tr("자동 수정", "auto-fix") : auto ? tr(`자동 수정 ${auto}곳`, `${auto} auto-fix`) : tr("직접 수정", "by hand");
       const link = g[0].docsUrl ? ` ([${tr("공식 문서", "docs")}](${g[0].docsUrl}))` : "";
       const places = all ? g : g.slice(0, MAX_PLACES);
       const where = (i: UpgradeItem) => (linkOf ? `[${i.file}:${i.line}](${linkOf(i.file, i.line)})` : `${i.file}:${i.line}`);
@@ -242,57 +240,57 @@ export function formatPlan(plan: UpgradePlan, options: FormatOptions = {}): stri
   if (notReleased(lib, to))
     return [
       ...lines,
-      tr("GSAP 4는 아직 베타라 계획을 만들지 않음", "GSAP 4 is still in beta, so keydocs does not plan this upgrade yet"),
+      tr("GSAP 4는 아직 베타라서 계획을 만들지 않았습니다.", "GSAP 4 is still in beta, so keydocs does not plan this upgrade yet"),
       "",
-      `- ${tr("베타에서는 `TweenMax` · `TimelineMax` · `Power2.easeOut` · `gsap.to(el, 1, { … })`처럼 옛 문법이 기본으로 동작하지 않음", "In the beta, old syntax such as `TweenMax`, `TimelineMax`, `Power2.easeOut` and `gsap.to(el, 1, { … })` does not work by default")} ([${tr("4.0.0-beta.6 안내", "4.0.0-beta.6 notes")}](https://unpkg.com/gsap@4.0.0-beta.6/AGENTS.md))`,
-      `- ${tr("미리 정리하려면 `keydocs check --deprecated`로 옛 문법 확인", "To prepare, find old syntax with `keydocs check --deprecated`")}`,
+      `- ${tr("베타에서는 `TweenMax` · `TimelineMax` · `Power2.easeOut` · `gsap.to(el, 1, { … })`처럼 옛 문법이 기본으로 동작하지 않습니다.", "In the beta, old syntax such as `TweenMax`, `TimelineMax`, `Power2.easeOut` and `gsap.to(el, 1, { … })` does not work by default")} ([${tr("4.0.0-beta.6 안내", "4.0.0-beta.6 notes")}](https://unpkg.com/gsap@4.0.0-beta.6/AGENTS.md))`,
+      `- ${tr("미리 정리하려면 `keydocs check --deprecated`로 옛 문법을 찾아보세요.", "To prepare, find old syntax with `keydocs check --deprecated`")}`,
       "",
     ].join("\n");
-  if (!plan.files) return [...lines, tr(`${shownVersion(to)}보다 낮은 ${name}를 쓰는 파일 없음`, `No files use ${name} below ${shownVersion(to)}`), ""].join("\n");
+  if (!plan.files) return [...lines, tr(`${name} ${shownVersion(to)}보다 낮은 버전을 쓰는 파일이 없습니다.`, `No files use ${name} below ${shownVersion(to)}`), ""].join("\n");
 
   const lowest = plan.from[0][0];
   lines.push(
     `- ${tr("지금 버전", "Current versions")}: ${from}`,
-    `- ${tr(`새로 고장 나는 곳 ${before.length + together.length + external.length}`, `New breakages: ${before.length + together.length + external.length}`)} (${tr(`미리 고칠 수 있음 ${before.length} · 같이 바꿔야 함 ${together.length} · 외부 코드 ${external.length}`, `${before.length} can be fixed first, ${together.length} must change together, ${external.length} in third-party code`)})`,
-    ...(plan.brokenNow ? [`- ${tr(`올리기와 상관없이 지금도 고장 난 곳 ${plan.brokenNow}: \`keydocs check\`로 확인`, `Already broken today: ${plan.brokenNow}. See \`keydocs check\``)}`] : []),
+    `- ${tr(`새로 깨지는 곳 ${before.length + together.length + external.length}`, `New breakages: ${before.length + together.length + external.length}`)} (${tr(`미리 고칠 수 있음 ${before.length} · 같이 바꿔야 함 ${together.length} · 외부 코드 ${external.length}`, `${before.length} can be fixed first, ${together.length} must change together, ${external.length} in third-party code`)})`,
+    ...(plan.brokenNow ? [`- ${tr(`버전과 상관없이 지금도 깨지는 곳이 ${plan.brokenNow}곳 있습니다. \`keydocs check\`로 확인하세요.`, `Already broken today: ${plan.brokenNow}. See \`keydocs check\``)}`] : []),
     ...plan.brokenPlugins
       .slice(0, options.all ? undefined : MAX_PLACES)
-      .map((p) => `- ${tr("지금도 고장이 의심되는 플러그인", "Plugin that may be broken today")}: ${p.file}${p.version ? ` v${p.version}` : ""} (${p.message})`),
+      .map((p) => `- ${tr("지금도 깨질 수 있는 플러그인", "Plugin that may be broken today")}: ${p.file}${p.version ? ` v${p.version}` : ""} (${p.message})`),
     ""
   );
   if (lib === "tailwind" && compareVersions(lowest, "4.0") < 0 && compareVersions(to, "4.0") >= 0)
     lines.push(
-      `> ${tr("클래스 이름과 설정은 공식 도구로 변환: 새 브랜치에서 `npx @tailwindcss/upgrade`. 아래는 그 도구가 고치지 않는 것", "Convert class names and config with the official tool: run `npx @tailwindcss/upgrade` on a new branch. The list below is what the tool leaves behind")} ([${tr("공식 문서", "docs")}](https://tailwindcss.com/docs/upgrade-guide#using-the-upgrade-tool))`,
+      `> ${tr("클래스 이름과 설정은 공식 도구로 바꾸세요. 새 브랜치에서 `npx @tailwindcss/upgrade`를 실행하면 됩니다. 아래는 그 도구가 고치지 않는 부분입니다.", "Convert class names and config with the official tool: run `npx @tailwindcss/upgrade` on a new branch. The list below is what the tool leaves behind")} ([${tr("공식 문서", "docs")}](https://tailwindcss.com/docs/upgrade-guide#using-the-upgrade-tool))`,
       ""
     );
   if (lib === "next")
     lines.push(
-      `> ${tr("먼저 공식 도구 실행: 새 브랜치에서 `npx @next/codemod@latest upgrade latest`, 이어서 `npx @next/codemod@latest next-async-request-api .`. 아래는 빌드와 타입 검사가 알려 주지 않는 것", "Run the official tools first on a new branch: `npx @next/codemod@latest upgrade latest`, then `npx @next/codemod@latest next-async-request-api .`. The list below is what the build and type check do not report")} ([${tr("공식 문서", "docs")}](https://nextjs.org/docs/app/guides/upgrading/codemods))`,
+      `> ${tr("먼저 새 브랜치에서 공식 도구를 실행하세요. `npx @next/codemod@latest upgrade latest` 다음에 `npx @next/codemod@latest next-async-request-api .`입니다. 아래는 빌드와 타입 검사가 알려 주지 않는 부분입니다.", "Run the official tools first on a new branch: `npx @next/codemod@latest upgrade latest`, then `npx @next/codemod@latest next-async-request-api .`. The list below is what the build and type check do not report")} ([${tr("공식 문서", "docs")}](https://nextjs.org/docs/app/guides/upgrading/codemods))`,
       ""
     );
   const add = (title: string, intro: string, list: UpgradeItem[]) => lines.push(`## ${title}`, "", ...(list.length ? [intro, "", ...section(list, options)] : [tr("없음", "Nothing to do")]), "");
   add(
     tr("1. 먼저 고치고 배포", "1. Fix and ship first"),
-    tr(`지금 쓰는 ${shownVersion(lowest)}에서도 동작하는 코드로 바꾸는 것. 버전을 올리기 전에 따로 배포하고 확인 가능`, `The new code also works on ${shownVersion(lowest)}, so you can ship and test it before the upgrade`),
+    tr(`지금 쓰는 ${shownVersion(lowest)}에서도 동작하는 코드로 바꿀 수 있습니다. 버전을 올리기 전에 먼저 배포하고 확인하세요.`, `The new code also works on ${shownVersion(lowest)}, so you can ship and test it before the upgrade`),
     before
   );
   add(
     tr("2. 버전과 같이 바꾸기", "2. Change together with the version"),
-    tr("새 버전에서만 되거나, 지금 버전에서도 되는지 확인하지 못한 것", "The new code only works on the new version, or keydocs cannot confirm that it works today"),
+    tr("새 버전에서만 동작하거나, 지금 버전에서도 동작하는지 확인하지 못한 코드입니다.", "The new code only works on the new version, or keydocs cannot confirm that it works today"),
     together
   );
   if (split.length)
-    lines.push(tr(`> 안 올리는 페이지도 같이 쓰는 곳 ${split.length}: 한 파일로 두 버전을 맞출 수 없으면 올리는 페이지용 파일을 따로 두기`, `> ${plural(split.length, "place")} above ${split.length === 1 ? "is" : "are"} in files that pages you are not upgrading also use. If one file cannot support both versions, give the upgraded pages their own copy`), "");
-  if (external.length) add(tr("3. 외부 플러그인 새 버전으로", "3. Update third-party plugins"), tr("직접 고치지 말고 새 버전이 있는지 확인", "Do not edit these. Look for a newer release"), external);
+    lines.push(tr(`> 이 중 ${split.length}곳은 버전을 올리지 않는 페이지도 같이 씁니다. 한 파일로 두 버전을 맞출 수 없으면 파일을 나누세요.`, `> ${plural(split.length, "place")} above ${split.length === 1 ? "is" : "are"} in files that pages you are not upgrading also use. If one file cannot support both versions, give the upgraded pages their own copy`), "");
+  if (external.length) add(tr("3. 외부 플러그인 새 버전으로", "3. Update third-party plugins"), tr("직접 고치지 말고 새 버전이 있는지 확인하세요.", "Do not edit these. Look for a newer release"), external);
 
   const passed = (v: string) => compareVersions(lowest, v) < 0 && compareVersions(to, v) >= 0;
   const hand = (BY_HAND[lib] ?? []).filter((h) => passed(h.from));
-  lines.push(`## ${tr("직접 확인할 것", "Check by hand")}`, "", tr("코드만 읽어서는 알 수 없는 변화", "Changes that cannot be found by reading code"), "");
+  lines.push(`## ${tr("직접 확인할 것", "Check by hand")}`, "", tr("코드만 읽어서는 알 수 없는 변화입니다.", "Changes that cannot be found by reading code"), "");
   for (const h of hand) lines.push(`- ${tr(h.ko, h.en)} ([${h.from}](${h.url}))`);
-  lines.push(`- ${tr("압축된 파일(.min.js)은 확실한 것만 찾음: 새 버전 지원 여부를 각 플러그인 문서에서 확인", "Minified files (.min.js) are only checked for clear cases. See each plugin's docs for supported versions")}`);
-  if (lib === "jquery") lines.push(`- ${tr("함수 인자로 받은 변수처럼 jQuery 객체인지 알 수 없는 `.size()`는 빠졌을 수 있음: 한 번 더 검색", "`.size()` on values that keydocs cannot tell are jQuery objects, such as function parameters, may be missing. Search for it once more")}`);
+  lines.push(`- ${tr("압축된 파일(.min.js)에서는 확실한 것만 찾습니다. 새 버전을 지원하는지 각 플러그인 문서에서 확인하세요.", "Minified files (.min.js) are only checked for clear cases. See each plugin's docs for supported versions")}`);
+  if (lib === "jquery") lines.push(`- ${tr("함수 인자로 받은 변수처럼 jQuery 객체인지 알 수 없는 `.size()`는 빠졌을 수 있습니다. 한 번 더 검색해 보세요.", "`.size()` on values that keydocs cannot tell are jQuery objects, such as function parameters, may be missing. Search for it once more")}`);
   if (GUIDE[lib]) lines.push(`- ${tr("공식 업그레이드 가이드", "Official upgrade guide")}: ${GUIDE[lib]}`);
-  if (lib === "jquery") lines.push(`- ${tr("jQuery Migrate를 같이 불러와 테스트하면 실행 중에 쓰인 옛 기능을 콘솔에 알려 줌", "Load jQuery Migrate while testing. It logs removed features to the console as they run")}: https://github.com/jquery/jquery-migrate`);
-  if (later.length) lines.push("", `## ${tr("나중에", "Later")}`, "", tr(`새 버전에서도 아직 동작하는 옛 문법 ${later.length}곳. 버전 올리기와 따로 정리`, `${plural(later.length, "place")} with deprecated syntax that still works. Clean up separately`), "", ...section(later, options));
+  if (lib === "jquery") lines.push(`- ${tr("jQuery Migrate를 같이 불러와 테스트하면, 실행 중에 쓰인 옛 기능을 콘솔에서 볼 수 있습니다.", "Load jQuery Migrate while testing. It logs removed features to the console as they run")}: https://github.com/jquery/jquery-migrate`);
+  if (later.length) lines.push("", `## ${tr("나중에", "Later")}`, "", tr(`새 버전에서도 동작하는 옛 문법이 ${later.length}곳 있습니다. 나중에 따로 정리해도 됩니다.`, `${plural(later.length, "place")} with deprecated syntax that still works. Clean up separately`), "", ...section(later, options));
   return lines.join("\n") + "\n";
 }

@@ -139,7 +139,7 @@ private class RuleOffFix(private val rule: String) : KeydocsFix(tr("이 프로�
         val path = file?.originalFile?.virtualFile?.path ?: return
         KeydocsEngine.of(project).ruleOff(path, rule).whenComplete { off, error ->
             ApplicationManager.getApplication().invokeLater({
-                if (error != null) notify(project, tr("keydocs.json을 고칠 수 없음. JSON 형식 확인 필요", "Could not update keydocs.json. Check that it is valid JSON"))
+                if (error != null) notify(project, tr("keydocs.json을 고치지 못했습니다. JSON 형식이 맞는지 확인하세요.", "Could not update keydocs.json. Check that it is valid JSON"))
                 else WriteCommandAction.runWriteCommandAction(project, "keydocs", null, {
                     val dir = VfsUtil.createDirectoryIfMissing(Path.of(off.path).parent.toString().replace('\\', '/'))
                     val target = dir?.findOrCreateChildData(this, "keydocs.json")
@@ -170,7 +170,7 @@ class FixAllAction : AnAction(), DumbAware {
         KeydocsEngine.of(project).check(path, doc.text).thenAccept { result ->
             ApplicationManager.getApplication().invokeLater({
                 if (doc.modificationStamp != stamp) return@invokeLater
-                if (result.fixAll.isEmpty()) notify(project, tr("자동으로 고칠 문제 없음", "Nothing to fix automatically"))
+                if (result.fixAll.isEmpty()) notify(project, tr("자동으로 고칠 수 있는 곳이 없습니다", "Nothing to fix automatically"))
                 else applyEdits(project, doc, result.fixAll)
             }, project.disposed)
         }

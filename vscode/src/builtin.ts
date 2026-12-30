@@ -21,7 +21,7 @@ function unionOf(lib: TypedLib): TypeKeys {
 
 function laterMajor(lib: TypedLib, after: number, scope: string, key: string): string | undefined {
   const m = builtinMajors(lib).find((x) => x > after && TABLE[lib][x].scopes[scope]?.includes(key));
-  return m === undefined ? undefined : tr(`${LIB_LABEL[lib as Library]} ${m}부터`, `added in ${LIB_LABEL[lib as Library]} ${m}`);
+  return m === undefined ? undefined : tr(`${LIB_LABEL[lib as Library]} ${m}부터 쓸 수 있습니다.`, `It was added in ${LIB_LABEL[lib as Library]} ${m}.`);
 }
 
 export type TypeNote = { label: string; severity: Severity; later?: (scope: string, key: string) => string | undefined };
@@ -32,14 +32,14 @@ export function builtinTypes(lib: TypedLib, version: string | undefined): Builti
   if (!majors.length) return undefined;
   const name = LIB_LABEL[lib as Library];
   if (version === undefined) {
-    return { keys: unionOf(lib), label: tr(`${name} ${majors[0]}~${majors.at(-1)} 어느 버전 공식 타입에도 없는 옵션 (버전 모름)`, `Unknown option: not in the official types of ${name} ${majors[0]}–${majors.at(-1)} (version not detected)`), severity: "info" };
+    return { keys: unionOf(lib), label: tr(`${name}에는 없는 옵션입니다(${majors[0]}~${majors.at(-1)} 버전 확인).`, `${name} doesn't have this option (checked versions ${majors[0]}–${majors.at(-1)}).`), severity: "info" };
   }
   const major = version.split(".")[0];
   const hit = TABLE[lib][major];
   if (!hit) return undefined;
   return {
     keys: toKeys(hit.scopes),
-    label: tr(`${name} ${major} 공식 타입에 없는 옵션`, `Unknown option: not in the official ${name} ${major} types`),
+    label: tr(`${name} ${major}에는 없는 옵션입니다.`, `${name} ${major} doesn't have this option.`),
     severity: "warning",
     later: (scope, key) => laterMajor(lib, Number(major), scope, key),
   };

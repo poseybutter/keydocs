@@ -53,7 +53,7 @@ describe("hookMessage", () => {
     const r = checkText("a.js", NEW);
     const msg = hookMessage("src/a.js", r);
     expect(msg).toMatch(/^keydocs 검수: src\/a\.js에서 방금 고친 부분에 1개/);
-    expect(msg).toContain("- 1:10 jQuery 3.2부터 deprecated");
+    expect(msg).toContain("- 1:10 $.isArray() 대신 Array.isArray()를 쓰세요.");
     expect(msg).toContain("→ Array.isArray [jquery-is-array]");
     expect(msg).toContain("다른 줄의 옛 코드는 건드리지 않기");
   });

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { isMinifiedPlugin, minifiedFindings, pluginVersion } from "./minified";
 import { formatPlan, planUpgrade } from "./upgrade";
 
-const codes = (text: string, from = "1.12.4", to = "3.7.1") => minifiedFindings(text, from, to, undefined).map((f) => f.code);
+const codes = (text: string, from = "1.12.4", to = "3.7.1") => minifiedFindings(text, from, to, "ko").map((f) => f.code);
 
 describe("압축된 jQuery 플러그인", () => {
   it.each([

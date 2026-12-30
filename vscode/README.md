@@ -10,14 +10,14 @@ keydocs finds front-end code that passes type checking and builds fine, but brea
 
 | Library | Example | Message |
 |---|---|---|
-| React | `Card.defaultProps = { size: 16 }` | Removed in React 19.0. Use default parameters |
-| Next.js | `<Image quality={90} />` | Fails with a 400 in Next.js 16 unless `images.qualities` allows it |
-| Tailwind CSS | `bg-black bg-opacity-50` | Removed in Tailwind CSS 4.0. Use `bg-black/50` |
-| jQuery | `$("#agree").removeAttr("checked")` | No longer unchecks the box in jQuery 3.0. Use `.prop("checked", false)` |
-| GSAP | `gsap.to(".box", { className: "+=on" })` | Removed in GSAP 3.0. Animate the properties directly |
+| React | `Card.defaultProps = { size: 16 }` | React 19 ignores `defaultProps` on function components. Use default parameters |
+| Next.js | `<Image quality={90} />` | Since Next.js 16, the request fails with a 400 error. Add the value to `images.qualities` |
+| Tailwind CSS | `bg-black bg-opacity-50` | Use `bg-black/50` instead. Removed in Tailwind CSS 4 |
+| jQuery | `$("#agree").removeAttr("checked")` | Since jQuery 3, this no longer unchecks the box. Use `.prop("checked", false)` |
+| GSAP | `gsap.to(".box", { className: "+=on" })` | `className` can no longer be animated. Animate the properties directly |
 | Swiper | `slidesPerVeiw: 3` | Did you mean `slidesPerView`? |
-| Security | `swiper@11` in a `<script src>` | Known vulnerability. Update to 12.1.2 or later |
-| Accessibility | `repeat: -1` | No pause button for a looping animation (WCAG 2.2.2) |
+| Security | `swiper@11` in a `<script src>` | Swiper 11 has a known vulnerability. Update to 12.1.2 or later |
+| Accessibility | `repeat: -1` | This endless animation has no pause button. Add one (WCAG 2.2.2) |
 
 Sass and Lenis are supported too. Each message links to the official docs.
 

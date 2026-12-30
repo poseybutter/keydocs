@@ -76,11 +76,11 @@ describe("기준 버전 · 규칙 적용", () => {
 
   it("baseline이 있으면 낮은 버전 경고도 그 기준", () => {
     const def = checkText("a.html", jquery36, {}, { resolveSrc });
-    expect(def[0].message).toContain("keydocs 기준 v3.7");
+    expect(def[0].message).toContain("keydocs 기준인 3.7");
     expect(def[0].message).toContain("keydocs.json");
     expect(checkText("a.html", jquery36, {}, { resolveSrc, config: { baseline: { jquery: "3.6" }, rules: {} } })).toEqual([]);
     const own = checkText("a.html", jquery36, {}, { resolveSrc, config: { baseline: { jquery: "3.7" }, rules: {} } });
-    expect(own[0].message).toContain("keydocs.json 기준 v3.7");
+    expect(own[0].message).toContain("keydocs.json에 정한 3.7");
   });
 
   it("rules로 끄기", () => {

@@ -22,7 +22,9 @@ export type LegacyRule = {
   removedIn?: string;
   find: LegacyFind;
   old?: string;
+  /** {v}: 라이브러리와 버전. 없으면 뒤에 이유 문장이 붙음 */
   message: string;
+  hasReason?: boolean;
   fix?: string | ((m: RegExpMatchArray, text: string) => string | undefined);
   /** 새 버전에서도 정상인 코드라 올리기 계획에서만 표시 */
   upgradeOnly?: boolean;
@@ -188,7 +190,7 @@ export const legacyRules: LegacyRule[] = [
     status: "legacy",
     since: "3.0",
     find: { code: /\b(?<hit>TweenMax|TweenLite)(?=\s*\.\s*(?:to|from|fromTo|set)\s*\()/ },
-    message: "TweenMax, TweenLite 대신 gsap",
+    message: "TweenMax나 TweenLite 대신 gsap을 쓰세요.",
     fix: "gsap",
     docsUrl: `${GSAP3}#new-tweentimeline-syntax-optional`,
   },
@@ -198,7 +200,7 @@ export const legacyRules: LegacyRule[] = [
     status: "legacy",
     since: "3.0",
     find: { code: /\bnew\s+(?:TimelineMax|TimelineLite)\s*\(/ },
-    message: "new TimelineMax() 대신 gsap.timeline()",
+    message: "new TimelineMax() 대신 gsap.timeline()을 쓰세요.",
     fix: "gsap.timeline(",
     docsUrl: `${GSAP3}#new-tweentimeline-syntax-optional`,
   },
@@ -208,7 +210,7 @@ export const legacyRules: LegacyRule[] = [
     status: "legacy",
     since: "3.0",
     find: { code: /(?<!new\s+)\b(?:TweenMax|TweenLite|TimelineMax|TimelineLite)\b(?!\s*\.\s*(?:(?:to|from|fromTo|set|pauseAll|resumeAll|killAll|globalTimeScale)\s*\(|(?:defaultEase|defaultOverwrite|autoSleep|selector|ticker)\b))/ },
-    message: "TweenMax, TimelineMax 같은 옛 클래스 대신 gsap, gsap.timeline()",
+    message: "TweenMax나 TimelineMax 대신 gsap과 gsap.timeline()을 쓰세요.",
     docsUrl: `${GSAP3}#new-tweentimeline-syntax-optional`,
   },
   {
@@ -217,7 +219,7 @@ export const legacyRules: LegacyRule[] = [
     status: "legacy",
     since: "3.0",
     find: { code: /\b(?<hit>(?<name>Power[0-4]|Back|Bounce|Circ|Elastic|Expo|Sine)\.ease(?<type>InOut|In|Out))\b(?!\s*\.\s*config)/, strings: true },
-    message: 'Power3.easeInOut 대신 "power3.inOut" 문자열',
+    message: "Power3.easeInOut 대신 \"power3.inOut\"처럼 문자열로 쓰세요.",
     fix: easeFix,
     docsUrl: `${GSAP3}#easing-optional`,
   },
@@ -227,7 +229,7 @@ export const legacyRules: LegacyRule[] = [
     status: "legacy",
     since: "3.0",
     find: { code: /\b(?<hit>Linear\.easeNone)\b/, strings: true },
-    message: 'Linear.easeNone 대신 "none"',
+    message: "Linear.easeNone 대신 \"none\"을 쓰세요.",
     fix: (m, text) => (/["'`]/.test(text[m.index! - 1] ?? "") ? "none" : '"none"'),
     docsUrl: `${GSAP3}#easing-optional`,
   },
@@ -238,7 +240,7 @@ export const legacyRules: LegacyRule[] = [
     status: "legacy",
     since: "3.0",
     find: { code: /\.(?<hit>stagger(?:To|From|FromTo))\s*\(/ },
-    message: "옛 stagger 메서드 대신 트윈의 stagger 속성. 옛 메서드는 배열이 아니라 타임라인을 돌려줌",
+    message: "staggerTo() 같은 메서드 대신 트윈의 stagger 속성을 쓰세요. 이 메서드들은 이제 배열이 아니라 타임라인을 돌려줍니다.",
     docsUrl: `${GSAP3}#staggers-optional`,
   },
   {
@@ -247,7 +249,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "3.0",
     find: { scope: "gsap", key: "cycle" },
-    message: "cycle 대신 gsap.utils.wrap()",
+    message: "cycle 대신 gsap.utils.wrap()을 쓰세요.",
     docsUrl: `${GSAP3}#cycle`,
   },
   {
@@ -256,7 +258,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "3.0",
     find: { scope: "gsap", key: "className" },
-    message: "className 트윈 삭제. 속성을 직접 애니메이션하거나 onComplete에서 classList.add()",
+    message: "className은 더 이상 애니메이션할 수 없습니다. 바꿀 속성을 직접 적거나 onComplete에서 classList.add()를 호출하세요.",
     docsUrl: `${GSAP3}#classname-tweens-removed`,
   },
   ...["onStartScope", "onUpdateScope", "onCompleteScope", "onReverseCompleteScope"].map(
@@ -266,7 +268,7 @@ export const legacyRules: LegacyRule[] = [
       status: "removed",
       since: "3.0",
       find: { scope: "gsap", key },
-      message: `${key} 삭제. callbackScope 또는 함수에 .bind()`,
+      message: `${key} 대신 callbackScope를 쓰거나 함수에 .bind()를 붙이세요.`,
       docsUrl: `${GSAP3}#callback-scope`,
     })
   ),
@@ -277,7 +279,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "3.0",
     find: { code: /\bThrowPropsPlugin\b/ },
-    message: "ThrowPropsPlugin → InertiaPlugin (이름 변경)",
+    message: "{v}부터 ThrowPropsPlugin의 이름은 InertiaPlugin입니다.",
     fix: "InertiaPlugin",
     docsUrl: `${GSAP3}#throwpropsplugin-renamed-inertiaplugin`,
   },
@@ -287,7 +289,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "3.0",
     find: { code: /\bBezierPlugin\b/ },
-    message: "BezierPlugin 대신 MotionPathPlugin",
+    message: "BezierPlugin 대신 MotionPathPlugin을 쓰세요.",
     docsUrl: `${GSAP3}#motionpathplugin-replaces-bezierplugin`,
   },
   {
@@ -296,7 +298,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "3.0",
     find: { scope: "gsap", key: "bezier" },
-    message: "bezier 대신 motionPath (MotionPathPlugin)",
+    message: "bezier 대신 motionPath를 쓰세요. MotionPathPlugin이 필요합니다.",
     docsUrl: `${GSAP3}#motionpathplugin-replaces-bezierplugin`,
   },
   {
@@ -305,7 +307,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "3.0",
     find: { code: /\.(?<hit>addCallback)\s*\(/ },
-    message: "timeline.addCallback() 대신 .call() (인자 순서 다름)",
+    message: "timeline.addCallback() 대신 .call()을 쓰세요. 인자 순서가 다르니 주의하세요.",
     docsUrl: `${GSAP3}#removed-methodsproperties`,
   },
   {
@@ -314,7 +316,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "3.0",
     find: { code: /\.(?<hit>_gsTransform)\b/ },
-    message: "_gsTransform 대신 gsap.getProperty()",
+    message: "_gsTransform 대신 gsap.getProperty()를 쓰세요.",
     docsUrl: `${GSAP3}#getting-an-objects-properties`,
   },
   {
@@ -325,7 +327,7 @@ export const legacyRules: LegacyRule[] = [
     since: "3.0",
     // ticker라는 이름의 DOM 요소 제외
     find: { code: /\b(?<hit>(?:TweenMax|TweenLite|gsap)\s*\.\s*ticker\s*\.\s*(?:addEventListener|removeEventListener|useRAF))\s*\(/ },
-    message: "ticker.addEventListener() 대신 gsap.ticker.add(함수), 뺄 때는 remove(함수). useRAF()는 대체 없이 삭제",
+    message: "ticker.addEventListener() 대신 gsap.ticker.add(함수)를 쓰고, 뺄 때는 remove(함수)를 쓰세요. useRAF()를 대신할 것은 없습니다.",
     docsUrl: `${GSAP3}#ticker`,
   },
   {
@@ -335,7 +337,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "3.0",
     find: { code: new RegExp(String.raw`\b(?<hit>(?:TweenMax|TimelineMax|TweenLite|TimelineLite|gsap)\s*\.\s*(?<name>${GSAP2_GLOBAL}))\s*\(`) },
-    message: "pauseAll(), killAll() 같은 전체 제어 대신 gsap.globalTimeline의 pause(), resume(), clear(), timeScale()",
+    message: "pauseAll()이나 killAll() 대신 gsap.globalTimeline의 pause(), resume(), clear(), timeScale()을 쓰세요.",
     // 인자가 있으면 동작이 다름
     fix: (m, text) => {
       const name = m.groups!.name;
@@ -352,7 +354,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "3.0",
     find: { code: new RegExp(String.raw`\b(?<hit>(?:(?:TweenMax|TweenLite)\s*\.\s*(?:${GSAP2_DEFAULTS})|CSSPlugin\s*\.\s*(?:defaultTransformPerspective|defaultSmoothOrigin)))\b`) },
-    message: "defaultEase, defaultOverwrite 같은 옛 기본값은 오류 없이 무시됨. gsap.defaults({ … }) 사용",
+    message: "defaultEase나 defaultOverwrite는 오류 없이 무시됩니다. gsap.defaults({ … })로 지정하세요.",
     docsUrl: `${GSAP3}#defaults`,
   },
   {
@@ -362,7 +364,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "3.0",
     find: { code: /\b(?<hit>(?:TweenMax|TweenLite)\s*\.\s*autoSleep|CSSPlugin\s*\.\s*(?:defaultForce3D|suffixMap))\b/ },
-    message: "autoSleep, defaultForce3D, suffixMap 대신 gsap.config({ autoSleep, force3D, units })",
+    message: "autoSleep, defaultForce3D, suffixMap은 gsap.config({ autoSleep, force3D, units })로 지정하세요.",
     docsUrl: `${GSAP3}#defaults`,
   },
   {
@@ -372,7 +374,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "3.0",
     find: { code: /\b(?<hit>(?:TweenMax|TweenLite)\s*\.\s*selector)\b/ },
-    message: "TweenLite.selector 대신 document.querySelectorAll()",
+    message: "TweenLite.selector 대신 document.querySelectorAll()을 쓰세요.",
     docsUrl: `${GSAP3}#removed-methodsproperties`,
   },
   {
@@ -381,7 +383,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "3.0",
     find: { scope: "gsap", key: "colorProps" },
-    message: "colorProps 삭제. 색 속성을 트윈에 바로 적기",
+    message: "colorProps를 빼고 색 속성을 트윈에 바로 적으세요.",
     docsUrl: `${GSAP3}#colorpropsplugin-unnecessary`,
   },
   {
@@ -390,7 +392,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "3.0",
     find: { scope: "gsap", key: "skewType" },
-    message: "skewType 삭제. 필요하면 공식 compensatedSkew 도우미 함수",
+    message: "skewType 대신 공식 도우미 함수 compensatedSkew를 쓰세요.",
     docsUrl: `${GSAP3}#skewtype-eliminated`,
   },
   {
@@ -399,7 +401,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "3.0",
     find: { scope: "gsap", key: "onOverwrite" },
-    message: "onOverwrite 대신 onInterrupt (kill()로 멈출 때도 실행됨)",
+    message: "onOverwrite 대신 onInterrupt를 쓰세요. kill()로 멈출 때도 실행됩니다.",
     docsUrl: `${GSAP3}#overwriting`,
   },
   {
@@ -410,7 +412,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "3.0",
     find: { code: /\boverwrite\s*:\s*["'](?<hit>concurrent|preexisting|allOnStart)["']/, strings: true },
-    message: 'overwrite는 "auto", true, false만 가능',
+    message: "{v}부터 overwrite에는 \"auto\", true, false만 쓸 수 있습니다.",
     docsUrl: `${GSAP3}#overwriting`,
   },
   {
@@ -420,7 +422,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "3.0",
     find: { code: /\bon(?:Start|Update|Complete|Repeat|ReverseComplete)Params\s*:\s*\[[^\]]*?["'](?<hit>\{self\})["']/, strings: true },
-    message: '"{self}" 삭제. 콜백 안의 this가 트윈 (화살표 함수는 제외)',
+    message: "\"{self}\" 대신 콜백 안에서 this를 쓰세요. 화살표 함수에서는 this가 트윈이 아닙니다.",
     docsUrl: `${GSAP3}#callback-scope`,
   },
   {
@@ -429,7 +431,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "3.13",
     find: { code: splitTextOption(String.raw`(?<hit>lineThreshold)\s*:`) },
-    message: "SplitText lineThreshold 삭제. 줄 구분이 새 방식이라 필요 없음",
+    message: "lineThreshold는 빼세요. 줄을 나누는 방식이 바뀌어 더 이상 필요 없습니다.",
     docsUrl: GSAP_SPLIT,
   },
   {
@@ -439,7 +441,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "3.13",
     find: { code: splitTextOption(String.raw`(?<hit>position)\s*:\s*["']absolute["']`), strings: true },
-    message: 'SplitText position: "absolute" 삭제. top, left 대신 x, y로 움직이기',
+    message: "position: \"absolute\"는 쓸 수 없습니다. top, left 대신 x, y를 움직이세요.",
     docsUrl: GSAP_SPLIT,
   },
   {
@@ -449,7 +451,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "3.13",
     find: { code: splitTextOption(String.raw`(?<hit>specialChars)\s*:\s*(?:function\b|\([^()]*\)\s*=>|[\w$]+\s*=>)`) },
-    message: "SplitText specialChars에 함수 사용 불가. 글자 배열은 가능",
+    message: "{v}부터 specialChars에는 함수를 넘길 수 없습니다. 글자 배열을 넘기세요.",
     docsUrl: GSAP_SPLIT,
   },
   {
@@ -458,7 +460,7 @@ export const legacyRules: LegacyRule[] = [
     status: "deprecated",
     since: "3.15",
     find: { scope: "gsap", key: "yoyoEase" },
-    message: "yoyoEase 대신 easeReverse",
+    message: "yoyoEase 대신 easeReverse를 쓰세요.",
     docsUrl: "https://gsap.com/blog/3-15/#what-about-yoyoease",
   },
 
@@ -468,7 +470,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "7.0",
     find: { scope: "swiper", key: "watchSlidesVisibility" },
-    message: "watchSlidesProgress로 통합",
+    message: "watchSlidesVisibility 대신 watchSlidesProgress를 쓰세요.",
     fix: "watchSlidesProgress",
     docsUrl: SWIPER_CHANGELOG,
   },
@@ -478,7 +480,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "7.0",
     find: { scope: "swiper", key: "slidesPerColumn" },
-    message: "grid: { rows } 사용 (Grid 모듈)",
+    message: "slidesPerColumn 대신 grid: { rows }를 쓰세요. Grid 모듈이 필요합니다.",
     docsUrl: SWIPER_CHANGELOG,
   },
   {
@@ -488,7 +490,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "9.0",
     find: { scope: "swiper", key: "lazy" },
-    message: "Lazy 모듈 대신 이미지에 loading=\"lazy\" 사용",
+    message: "lazy 옵션 대신 이미지에 loading=\"lazy\"를 넣으세요.",
     docsUrl: "https://swiperjs.com/migration-guide-v9",
   },
   {
@@ -502,7 +504,7 @@ export const legacyRules: LegacyRule[] = [
       code: new RegExp(String.raw`\bimport\s*(?<def>[\w$]+\s*,\s*)?\{(?<names>[^}]*\b(?:${SWIPER_MODULES})\b[^}]*)\}\s*from\s*(?<hit>["']swiper["'])`),
       strings: true,
     },
-    message: '모듈은 "swiper/modules"에서 불러오기',
+    message: "{v}부터 모듈은 \"swiper/modules\"에서 불러와야 합니다.",
     fix: (m) => {
       const { def, names, hit } = m.groups!;
       if (def || /\bSwiper\b/.test(names)) return undefined;
@@ -516,7 +518,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "11.0",
     find: { scope: "swiper", key: "loopedSlides" },
-    message: "loopedSlides 삭제. 루프 동작에 문제가 있으면 loopAdditionalSlides 사용",
+    message: "loopedSlides는 빼세요. 빼고 나서 루프가 이상하면 loopAdditionalSlides를 써 보세요.",
     docsUrl: "https://swiperjs.com/migration-guide-v11",
   },
   {
@@ -529,7 +531,7 @@ export const legacyRules: LegacyRule[] = [
     find: { code: /\bclass(?:Name)?\s*=\s*\{?\s*["'`](?<cls>[^"'`]*)["'`]/, strings: true, markup: true },
     test: (m) => /(?:^|\s)swiper-container(?:\s|$)/.test(m.groups!.cls) && !/(?:^|\s)swiper(?:\s|$)/.test(m.groups!.cls),
     fix: (m) => m[0].replace(/(["'`\s])swiper-container(?=[\s"'`])/, "$1swiper"),
-    message: "바깥 클래스는 swiper-container 대신 swiper 사용",
+    message: "{v}부터 바깥 요소의 클래스는 swiper-container가 아니라 swiper입니다.",
     docsUrl: `${SWIPER_CHANGELOG}#700-2021-08-25`,
   },
   {
@@ -539,7 +541,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "9.0",
     find: { code: /["'](?<hit>swiper\/(?:angular|svelte|solid))["']/, strings: true },
-    message: "Angular, Svelte, Solid 컴포넌트 삭제. Swiper Element(swiper/element) 사용",
+    message: "Angular, Svelte, Solid용 컴포넌트 대신 Swiper Element(swiper/element)를 쓰세요.",
     docsUrl: "https://swiperjs.com/migration-guide-v9",
   },
   {
@@ -549,7 +551,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "12.0",
     find: { code: /["'](?<hit>swiper\/scss)(?:\/[\w-]+)?["']/, strings: true },
-    message: "SCSS 스타일 대신 swiper/css 사용",
+    message: "swiper/scss 대신 swiper/css를 불러오세요.",
     fix: "swiper/css",
     docsUrl: SWIPER_CHANGELOG,
   },
@@ -561,7 +563,7 @@ export const legacyRules: LegacyRule[] = [
     status: "deprecated",
     since: "1.0.44",
     find: { code: /["'](?<hit>@studio-freight\/lenis)["']/, strings: true },
-    message: '패키지 이름을 "lenis"로 변경',
+    message: "{v}부터 패키지 이름은 \"lenis\"입니다. 이 이름으로 설치하고 불러오세요.",
     fix: "lenis",
     docsUrl: "https://github.com/darkroomengineering/lenis/releases/tag/v1.0.44",
   },
@@ -572,7 +574,7 @@ export const legacyRules: LegacyRule[] = [
     status: "deprecated",
     since: "1.0.44",
     find: { code: /["'](?<hit>@studio-freight\/react-lenis)["']/, strings: true },
-    message: '패키지 이름을 "lenis/react"로 변경',
+    message: "{v}부터는 \"lenis/react\"에서 불러오세요.",
     fix: "lenis/react",
     docsUrl: "https://github.com/darkroomengineering/lenis/releases/tag/v1.0.44",
   },
@@ -582,7 +584,7 @@ export const legacyRules: LegacyRule[] = [
     status: "deprecated",
     since: "1.0.26",
     find: { scope: "lenis", key: "wheelEventsTarget" },
-    message: "wheelEventsTarget 대신 eventsTarget",
+    message: "wheelEventsTarget 대신 eventsTarget을 쓰세요.",
     fix: "eventsTarget",
     docsUrl: "https://github.com/darkroomengineering/lenis/releases/tag/v1.0.26",
   },
@@ -592,7 +594,7 @@ export const legacyRules: LegacyRule[] = [
     status: "deprecated",
     since: "1.3.17",
     find: { scope: "lenis", key: "__experimental__naiveDimensions" },
-    message: "naiveDimensions로 이름 변경",
+    message: "{v}부터 옵션 이름은 naiveDimensions입니다.",
     fix: "naiveDimensions",
     docsUrl: "https://github.com/darkroomengineering/lenis/releases/tag/v1.3.17",
   },
@@ -605,7 +607,7 @@ export const legacyRules: LegacyRule[] = [
     // 함수의 .bind(this) 제외
     find: { code: /\.(?<hit>bind)\(\s*(?=["'`])/ },
     test: (m, text) => !/^["'`][A-Z]/.test(text.slice(m.index! + m[0].length)) || onJquery(text, m.index!),
-    message: ".bind() 대신 .on()",
+    message: ".bind() 대신 .on()을 쓰세요.",
     fix: "on",
     docsUrl: jq("bind"),
   },
@@ -616,7 +618,7 @@ export const legacyRules: LegacyRule[] = [
     since: "3.0",
     find: { code: /\.(?<hit>unbind)\s*\(/ },
     test: (m, text) => /^\s*["'`]/.test(text.slice(m.index! + m[0].length)) || onJquery(text, m.index!),
-    message: ".unbind() 대신 .off()",
+    message: ".unbind() 대신 .off()를 쓰세요.",
     fix: "off",
     docsUrl: jq("unbind"),
   },
@@ -626,7 +628,7 @@ export const legacyRules: LegacyRule[] = [
     status: "deprecated",
     since: "3.0",
     find: { code: /\.(?<hit>delegate)\s*\(/ },
-    message: ".delegate() 대신 .on() (인자 순서 다름: 이벤트, 선택자, 핸들러)",
+    message: ".delegate() 대신 .on()을 쓰세요. 인자 순서는 이벤트, 선택자, 핸들러입니다.",
     docsUrl: jq("delegate"),
   },
   {
@@ -635,7 +637,7 @@ export const legacyRules: LegacyRule[] = [
     status: "deprecated",
     since: "3.0",
     find: { code: /\.(?<hit>undelegate)\s*\(/ },
-    message: ".undelegate() 대신 .off()",
+    message: ".undelegate() 대신 .off()를 쓰세요.",
     docsUrl: jq("undelegate"),
   },
   {
@@ -645,7 +647,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "1.9",
     find: { code: /\.(?<hit>live|die)\s*\(/ },
-    message: ".live(), .die() 대신 .on(), .off()",
+    message: ".live()와 .die() 대신 .on()과 .off()를 쓰세요.",
     docsUrl: jq("live"),
   },
   {
@@ -655,7 +657,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "3.0",
     find: { code: /\.(?<hit>andSelf)\s*\(/ },
-    message: ".andSelf() 대신 .addBack()",
+    message: ".andSelf() 대신 .addBack()을 쓰세요.",
     fix: "addBack",
     docsUrl: jq("andSelf"),
   },
@@ -667,7 +669,7 @@ export const legacyRules: LegacyRule[] = [
     since: "3.0",
     find: { code: /\.(?<hit>size\(\s*\))/ },
     test: (m, text) => likelyJquery(text, m.index!),
-    message: ".size() 대신 .length",
+    message: ".size() 대신 .length를 쓰세요.",
     fix: "length",
     docsUrl: jq("size"),
   },
@@ -680,7 +682,7 @@ export const legacyRules: LegacyRule[] = [
     find: { code: new RegExp(String.raw`\.(?<hit>(?<ev>load|unload|error)\(\s*)${HANDLER}`) },
     // toast.error 등 제외
     test: (m, text) => (m.groups!.ev === "error" ? onJquery(text, m.index!) : isHandlerCall(m, text)),
-    message: '이벤트 단축 메서드 대신 .on("load", 핸들러) 사용',
+    message: ".load(핸들러) 대신 .on(\"load\", 핸들러)처럼 쓰세요.",
     fix: (m) => `on("${m.groups!.ev}", `,
     docsUrl: jq("load-shorthand"),
   },
@@ -692,7 +694,7 @@ export const legacyRules: LegacyRule[] = [
     since: "3.0",
     find: { code: /\.\s*(?<hit>success|error|complete)\s*\(/ },
     test: (m, text) => onAjax(text, m.index!),
-    message: "$.ajax() 뒤의 .success(), .error(), .complete() 대신 .done(), .fail(), .always() (옵션 객체의 success는 그대로)",
+    message: ".success(), .error(), .complete() 대신 .done(), .fail(), .always()를 쓰세요. 옵션으로 넘기는 success는 그대로 써도 됩니다.",
     fix: (m) => ({ success: "done", error: "fail", complete: "always" })[m.groups!.hit],
     docsUrl: "https://jquery.com/upgrade-guide/3.0/#breaking-change-special-case-deferred-methods-removed-from-jquery-ajax",
   },
@@ -704,7 +706,7 @@ export const legacyRules: LegacyRule[] = [
     since: "3.0",
     // disabled, readonly는 속성만 지워도 동작
     find: { code: /\.(?<hit>removeAttr\(\s*["'](?<name>checked|selected)["']\s*\))/, strings: true },
-    message: '체크, 선택이 안 풀림 (오류 없이 무시). .prop("checked", false) 사용',
+    message: "{v}부터 이렇게 하면 체크나 선택이 풀리지 않습니다. .prop(\"checked\", false)를 쓰세요.",
     fix: (m) => `prop("${m.groups!.name}", false)`,
     docsUrl: "https://jquery.com/upgrade-guide/3.0/#breaking-change-removeattr-no-longer-sets-properties-to-false",
   },
@@ -715,7 +717,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "3.0",
     find: { code: /\(\s*document\s*\)\s*\.\s*(?<hit>(?:on|bind)\(\s*["']ready["'])/, strings: true },
-    message: '"ready" 이벤트 삭제 (오류 없이 실행 안 됨). $(핸들러) 사용',
+    message: "{v}부터 \"ready\" 이벤트는 실행되지 않습니다. 오류도 나지 않으니 $(핸들러)로 바꾸세요.",
     docsUrl: "https://jquery.com/upgrade-guide/3.0/#breaking-change-on-quot-ready-quot-fn-removed",
   },
   {
@@ -725,7 +727,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "3.0",
     find: { code: /(?:\$|\bjQuery|\.find)\(\s*(?<hit>["']#["'])\s*\)/, strings: true },
-    message: '$("#")는 문법 오류로 스크립트가 멈춤. 빈 결과가 필요하면 $()',
+    message: "{v}부터 $(\"#\")는 오류가 나서 스크립트가 멈춥니다. 빈 결과가 필요하면 $()를 쓰세요.",
     docsUrl: "https://jquery.com/upgrade-guide/3.0/#breaking-change-jquery-quot-quot-and-find-quot-quot-are-invalid-syntax",
   },
   {
@@ -737,7 +739,7 @@ export const legacyRules: LegacyRule[] = [
     since: "1.9",
     find: { code: /(?:\$|\bjQuery)\s*\.\s*(?<hit>browser)\b/ },
     test: (_, text) => !/(?:\$|\bjQuery)\s*\.\s*browser\s*=[^=]/.test(text),
-    message: "$.browser 대신 기능이 있는지 직접 확인 (예: \"IntersectionObserver\" in window)",
+    message: "$.browser로 구분하지 말고 필요한 기능이 있는지 확인하세요. 예: \"IntersectionObserver\" in window.",
     docsUrl: "https://jquery.com/upgrade-guide/1.9/#jquery-browser-removed",
   },
   {
@@ -748,7 +750,7 @@ export const legacyRules: LegacyRule[] = [
     since: "1.9",
     find: { code: /\.(?<hit>toggle)\(\s*(?:function\b|\([^()]*\)\s*=>)/ },
     test: (m, text) => twoFunctions(text, text.indexOf("(", m.index!)),
-    message: "누를 때마다 번갈아 실행하는 .toggle(함수, 함수) 대신 .on(\"click\")에서 상태로 나누기",
+    message: ".toggle(함수, 함수) 대신 .on(\"click\") 안에서 상태에 따라 나눠 처리하세요.",
     docsUrl: "https://jquery.com/upgrade-guide/1.9/#toggle-function-function-removed",
   },
   {
@@ -758,7 +760,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "1.9",
     find: { code: /\.(?:on|off|bind|unbind|live|delegate)\(\s*(?:["'][^"'\n]*["']\s*,\s*)?(?<hit>["']hover["'])/, strings: true },
-    message: '"hover" 이벤트 이름 대신 "mouseenter mouseleave"',
+    message: "\"hover\" 대신 \"mouseenter mouseleave\"를 쓰세요.",
     fix: () => '"mouseenter mouseleave"',
     docsUrl: "https://jquery.com/upgrade-guide/1.9/#quot-hover-quot-pseudo-event",
   },
@@ -773,7 +775,7 @@ export const legacyRules: LegacyRule[] = [
       ),
     },
     test: isHandlerCall,
-    message: '.click(핸들러) 같은 단축 메서드 대신 .on("click", 핸들러)',
+    message: ".click(핸들러) 대신 .on(\"click\", 핸들러)처럼 쓰세요.",
     fix: (m) => `on("${m.groups!.ev}", `,
     docsUrl: jq("click-shorthand"),
   },
@@ -783,7 +785,7 @@ export const legacyRules: LegacyRule[] = [
     status: "deprecated",
     since: "3.3",
     find: { code: /\.(?<hit>hover)\s*\(/ },
-    message: '.hover() 대신 .on("mouseenter", …).on("mouseleave", …)',
+    message: ".hover() 대신 .on(\"mouseenter\", …)와 .on(\"mouseleave\", …)를 쓰세요.",
     docsUrl: jq("hover"),
   },
   {
@@ -794,7 +796,7 @@ export const legacyRules: LegacyRule[] = [
     since: "3.2",
     removedIn: "4.0",
     find: { code: jqStatic("isArray") },
-    message: "Array.isArray() 사용",
+    message: "$.isArray() 대신 Array.isArray()를 쓰세요.",
     fix: "Array.isArray",
     docsUrl: jq("jQuery.isArray"),
   },
@@ -806,7 +808,7 @@ export const legacyRules: LegacyRule[] = [
     since: "3.0",
     removedIn: "4.0",
     find: { code: jqStatic("parseJSON") },
-    message: "JSON.parse() 사용",
+    message: "$.parseJSON() 대신 JSON.parse()를 쓰세요.",
     fix: "JSON.parse",
     docsUrl: jq("jQuery.parseJSON"),
   },
@@ -818,7 +820,7 @@ export const legacyRules: LegacyRule[] = [
     since: "3.3",
     removedIn: "4.0",
     find: { code: jqStatic("now") },
-    message: "Date.now() 사용",
+    message: "$.now() 대신 Date.now()를 쓰세요.",
     fix: "Date.now",
     docsUrl: jq("jQuery.now"),
   },
@@ -830,7 +832,7 @@ export const legacyRules: LegacyRule[] = [
     since: "3.5",
     removedIn: "4.0",
     find: { code: jqStatic("trim") },
-    message: "문자열.trim() 사용",
+    message: "$.trim() 대신 문자열의 .trim()을 쓰세요.",
     docsUrl: jq("jQuery.trim"),
   },
   {
@@ -841,7 +843,7 @@ export const legacyRules: LegacyRule[] = [
     since: "3.3",
     removedIn: "4.0",
     find: { code: jqStatic("isFunction") },
-    message: 'typeof x === "function" 사용',
+    message: "$.isFunction(x) 대신 typeof x === \"function\"으로 확인하세요.",
     docsUrl: jq("jQuery.isFunction"),
   },
   {
@@ -851,7 +853,7 @@ export const legacyRules: LegacyRule[] = [
     status: "deprecated",
     since: "3.3",
     find: { code: jqStatic("proxy") },
-    message: "함수.bind() 사용",
+    message: "$.proxy() 대신 함수의 .bind()를 쓰세요.",
     docsUrl: jq("jQuery.proxy"),
   },
   {
@@ -862,7 +864,7 @@ export const legacyRules: LegacyRule[] = [
     since: "3.0",
     removedIn: "4.0",
     find: { code: /(?:\$|\bjQuery)\.(?<hit>unique)\s*\(/ },
-    message: "jQuery.uniqueSort() 사용",
+    message: "$.unique() 대신 $.uniqueSort()를 쓰세요.",
     fix: "uniqueSort",
     docsUrl: jq("jQuery.unique"),
   },
@@ -873,7 +875,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "4.0",
     find: { code: jqStatic("isNumeric") },
-    message: "Number.isFinite() 또는 직접 구현",
+    message: "$.isNumeric() 대신 Number.isFinite()를 쓰거나 직접 확인하세요.",
     docsUrl: JQ4_REMOVED,
   },
   {
@@ -883,7 +885,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "4.0",
     find: { code: jqStatic("isWindow") },
-    message: "obj != null && obj === obj.window",
+    message: "$.isWindow(obj) 대신 obj != null && obj === obj.window로 확인하세요.",
     docsUrl: JQ4_REMOVED,
   },
   {
@@ -893,7 +895,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "4.0",
     find: { code: jqStatic("type") },
-    message: "원시 값은 typeof, 배열은 Array.isArray(), 객체는 instanceof",
+    message: "$.type() 대신 typeof, Array.isArray(), instanceof를 쓰세요.",
     docsUrl: JQ4_REMOVED,
   },
   {
@@ -903,7 +905,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "4.0",
     find: { code: jqStatic("nodeName") },
-    message: "element.nodeName.toLowerCase() 사용",
+    message: "$.nodeName() 대신 element.nodeName.toLowerCase()를 쓰세요.",
     docsUrl: JQ4_REMOVED,
   },
   {
@@ -913,7 +915,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "4.0",
     find: { code: jqStatic("camelCase") },
-    message: "대체 없음 (문서에 없던 내부용)",
+    message: "$.camelCase()는 문서에 없던 내부 함수라 대신할 것이 없습니다.",
     docsUrl: JQ4_REMOVED,
   },
   {
@@ -923,7 +925,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "4.0",
     find: { code: jqStatic("cssProps", "property") },
-    message: "대체 없음 (지원 브라우저에서 접두사 불필요)",
+    message: "$.cssProps는 빼세요. 지금 브라우저에서는 접두사가 필요 없습니다.",
     docsUrl: JQ4_REMOVED,
   },
   {
@@ -933,7 +935,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "4.0",
     find: { code: jqStatic("fx.interval", "property") },
-    message: "대체 없음 (더 이상 필요 없음)",
+    message: "$.fx.interval은 빼세요. 더 이상 필요 없습니다.",
     docsUrl: JQ4_REMOVED,
   },
   {
@@ -943,7 +945,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "4.0",
     find: { code: /\.(?<hit>toggleClass)\s*\(\s*(?:true|false)?\s*\)/ },
-    message: "boolean만, 인자 없이 쓰는 형태 삭제. 토글할 클래스 이름을 직접 지정",
+    message: "{v}부터 .toggleClass()에는 클래스 이름을 꼭 넘겨야 합니다.",
     docsUrl: "https://jquery.com/upgrade-guide/4.0/#breaking-change-toggleclass-boolean-undefined-signature-removed",
   },
   {
@@ -953,7 +955,7 @@ export const legacyRules: LegacyRule[] = [
     since: "3.4",
     // CSS의 :first-child 제외
     find: { code: /["'][^"'\n]*?(?<hit>:(?:eq|gt|lt)\(\s*-?\d+\s*\)|:(?:first|last|even|odd)(?![\w-]))/, strings: true },
-    message: ":eq(), :first 같은 jQuery 전용 선택자 대신 .eq(), .first() 메서드",
+    message: ":eq()나 :first 같은 선택자 대신 .eq()나 .first() 메서드를 쓰세요.",
     docsUrl: jq("eq-selector"),
   },
 
@@ -966,7 +968,7 @@ export const legacyRules: LegacyRule[] = [
     since: "18.0",
     removedIn: "19.0",
     find: { code: /\bReactDOM\s*\.\s*(?<hit>render)\s*\(/ },
-    message: "createRoot(el).render(<App />) 사용 (react-dom/client)",
+    message: "ReactDOM.render() 대신 createRoot(el).render(<App />)를 쓰세요. createRoot는 react-dom/client에서 불러옵니다.",
     docsUrl: `${R19}#removed-reactdom-render`,
   },
   {
@@ -977,7 +979,7 @@ export const legacyRules: LegacyRule[] = [
     since: "18.0",
     removedIn: "19.0",
     find: { code: /\bimport\s*\{[^}]*\b(?<hit>render|hydrate)\b[^}]*\}\s*from\s*["']react-dom["']/, strings: true },
-    message: "render, hydrate 대신 react-dom/client의 createRoot, hydrateRoot",
+    message: "render나 hydrate 대신 react-dom/client의 createRoot나 hydrateRoot를 불러오세요.",
     docsUrl: `${R19}#removed-reactdom-render`,
   },
   {
@@ -989,7 +991,7 @@ export const legacyRules: LegacyRule[] = [
     since: "18.0",
     removedIn: "19.0",
     find: { code: /\bReactDOM\s*\.\s*(?<hit>hydrate)\s*\(/ },
-    message: "hydrateRoot() 사용 (react-dom/client)",
+    message: "ReactDOM.hydrate() 대신 react-dom/client의 hydrateRoot()를 쓰세요.",
     docsUrl: `${R19}#removed-reactdom-hydrate`,
   },
   {
@@ -1001,7 +1003,7 @@ export const legacyRules: LegacyRule[] = [
     since: "18.0",
     removedIn: "19.0",
     find: { code: /\b(?<hit>unmountComponentAtNode)\s*\(/ },
-    message: "root.unmount() 사용",
+    message: "unmountComponentAtNode() 대신 root.unmount()를 쓰세요.",
     docsUrl: `${R19}#removed-unmountcomponentatnode`,
   },
   {
@@ -1012,7 +1014,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "19.0",
     find: { code: /\b(?<hit>findDOMNode)\s*\(/ },
-    message: "DOM ref(useRef) 사용",
+    message: "findDOMNode() 대신 useRef로 요소를 참조하세요.",
     docsUrl: `${R19}#removed-reactdom-finddomnode`,
   },
   {
@@ -1021,7 +1023,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "19.0",
     find: { code: /\.(?<hit>propTypes)\s*=/ },
-    message: "propTypes 검사 삭제 (조용히 무시됨). TypeScript 타입 사용",
+    message: "{v}부터 propTypes는 검사하지 않고 조용히 무시합니다. TypeScript 타입을 쓰세요.",
     docsUrl: `${R19}#removed-proptypes-and-defaultprops`,
   },
   {
@@ -1032,7 +1034,7 @@ export const legacyRules: LegacyRule[] = [
     find: { code: /\b(?<name>[A-Z][\w$]*)\.(?<hit>defaultProps)\s*=/ },
     // 클래스 컴포넌트의 defaultProps는 계속 지원
     test: (m, text) => !new RegExp(String.raw`\bclass\s+${m.groups!.name}\b`).test(text),
-    message: "함수 컴포넌트 defaultProps 삭제. 매개변수 기본값 사용 ({ size = 16 })",
+    message: "{v}부터 함수 컴포넌트의 defaultProps는 무시됩니다. { size = 16 }처럼 매개변수 기본값을 쓰세요.",
     docsUrl: `${R19}#removed-proptypes-and-defaultprops`,
   },
   {
@@ -1042,7 +1044,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "19.0",
     find: { code: /\b(?<hit>getChildContext|childContextTypes|contextTypes)\b/ },
-    message: "옛 Context 삭제. createContext() 사용",
+    message: "contextTypes나 getChildContext() 대신 createContext()를 쓰세요.",
     docsUrl: `${R19}#removed-removing-legacy-context`,
   },
   {
@@ -1054,7 +1056,7 @@ export const legacyRules: LegacyRule[] = [
     since: "19.0",
     find: { code: /\bref\s*=\s*(?<hit>["'][^"'\n]*["'])/, strings: true },
     jsxOnly: true,
-    message: "문자열 ref 삭제. useRef(), ref 콜백 사용",
+    message: "문자열 ref 대신 useRef()나 ref 콜백을 쓰세요.",
     docsUrl: `${R19}#removed-string-refs`,
   },
   {
@@ -1064,7 +1066,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "19.0",
     find: { code: /\b(?<hit>createFactory)\s*\(/ },
-    message: "createFactory 삭제. JSX 사용",
+    message: "createFactory 대신 JSX를 쓰세요.",
     docsUrl: `${R19}#removed-createfactory`,
   },
   {
@@ -1074,7 +1076,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "19.0",
     find: { code: /["'](?<hit>react-dom\/test-utils)["']/, strings: true },
-    message: 'act는 "react"에서 불러오기',
+    message: "act는 \"react-dom/test-utils\"가 아니라 \"react\"에서 불러오세요.",
     docsUrl: `${R19}#removed-react-dom-test-utils`,
   },
   {
@@ -1084,7 +1086,7 @@ export const legacyRules: LegacyRule[] = [
     status: "deprecated",
     since: "18.0",
     find: { code: /\b(?<hit>renderToNodeStream)\s*\(/ },
-    message: "renderToPipeableStream() 사용 (react-dom/server)",
+    message: "renderToNodeStream() 대신 renderToPipeableStream()을 쓰세요.",
     docsUrl: "https://react.dev/blog/2022/03/08/react-18-upgrade-guide",
   },
   {
@@ -1094,7 +1096,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "19.0",
     find: { code: /["'](?<hit>react-test-renderer\/shallow)["']/, strings: true },
-    message: "react-shallow-renderer 패키지에서 불러오기 (React Testing Library로 옮기는 걸 권장)",
+    message: "react-shallow-renderer 패키지에서 불러오세요. React 팀은 React Testing Library로 옮기는 것을 권장합니다.",
     docsUrl: `${R19}#removed-react-test-renderer-shallow`,
   },
   {
@@ -1104,7 +1106,7 @@ export const legacyRules: LegacyRule[] = [
     since: "19.0",
     upgradeOnly: true,
     find: { code: /\b(?<hit>forwardRef)\s*[(<]/ },
-    message: "19부터 forwardRef 불필요. ref를 prop으로 바로 받기 (나중에 deprecated 예정)",
+    message: "{v}부터는 forwardRef 없이 ref를 prop으로 받을 수 있습니다.",
     docsUrl: "https://react.dev/reference/react/forwardRef",
   },
 
@@ -1115,7 +1117,7 @@ export const legacyRules: LegacyRule[] = [
     since: "1.80.0",
     // 일반 CSS @import 제외
     find: { code: /(?<hit>@import)\s+(?!url\()["'](?![^"'\n]*\.css["'])(?!https?:)/, strings: true },
-    message: "@import 대신 @use, @forward (Dart Sass 3.0에서 삭제 예정)",
+    message: "@import 대신 @use나 @forward를 쓰세요. Dart Sass 3에서 삭제될 예정입니다.",
     docsUrl: "https://sass-lang.com/documentation/breaking-changes/import/",
   },
   ...(["get", "merge", "has-key", "keys", "values", "remove"] as const).map(
@@ -1125,7 +1127,7 @@ export const legacyRules: LegacyRule[] = [
       status: "deprecated",
       since: "1.80.0",
       find: { code: new RegExp(String.raw`(?<![\w.$-])(?<hit>map-${fn})\s*\(`) },
-      message: `전역 map-${fn}() 대신 map.${fn}() (@use "sass:map" 필요)`,
+      message: `map-${fn}() 대신 map.${fn}()${fn === "get" ? "을" : "를"} 쓰세요. 파일 위에 @use "sass:map"이 필요합니다.`,
       fix: `map.${fn}`,
       docsUrl: "https://sass-lang.com/documentation/breaking-changes/import/",
     })
@@ -1141,7 +1143,8 @@ export const legacyRules: LegacyRule[] = [
     find: { code: /(?<left>\$[\w-]+(?:\s*\*\s*[\d.]+[a-z%]*|\s+[+-]\s+[\d.]+[a-z%]*)?|\))\s*(?<hit>\/)\s*(?=\$?[\w.(])/ },
     test: (m, text) => dividesInSass(m, text),
     validAfterRemoval: separatesInSass,
-    message: "나누기로 쓴 / 대신 math.div() (@use \"sass:math\" 필요). 2.0부터는 오류 없이 / 글자 그대로 출력",
+    message: "/ 대신 math.div()로 나누세요. Sass 2부터는 나누지 않고 / 글자를 그대로 출력합니다.",
+    hasReason: true,
     docsUrl: "https://sass-lang.com/documentation/breaking-changes/slash-div/",
   },
   {
@@ -1151,7 +1154,7 @@ export const legacyRules: LegacyRule[] = [
     status: "deprecated",
     since: "1.95.0",
     find: { code: /(?<![\w.$@-])(?<!else\s)(?<hit>if)\((?=[^;{}:]*,[^;{}:]*,)/ },
-    message: "Sass if() 함수 대신 CSS if() 문법 if(sass($조건): a; else: b) 또는 @if",
+    message: "if($조건, a, b) 대신 CSS 문법인 if(sass($조건): a; else: b)나 @if를 쓰세요.",
     docsUrl: "https://sass-lang.com/documentation/breaking-changes/if-function/",
   },
   {
@@ -1162,7 +1165,7 @@ export const legacyRules: LegacyRule[] = [
     since: "1.78.0",
     removedIn: "2.0.0",
     find: { code: /(?<hit>(?:\bmeta\.)?\bfeature-exists)\s*\(/ },
-    message: "feature-exists() 삭제. 조건 없이 새 기능 바로 사용",
+    message: "feature-exists()는 빼고 새 기능을 바로 쓰세요.",
     docsUrl: "https://sass-lang.com/documentation/breaking-changes/feature-exists/",
   },
   {
@@ -1173,7 +1176,7 @@ export const legacyRules: LegacyRule[] = [
     since: "1.79.0",
     removedIn: "2.0.0",
     find: { code: /(?<![\w.$-])(?<hit>darken|lighten|adjust-hue|desaturate|transparentize|fade-out|fade-in|opacify|saturate(?=\s*\([^(){};]*(?:\([^()]*\)[^(){};]*)*,))\s*\(/ },
-    message: "color.scale(), color.adjust() 사용 (@use \"sass:color\")",
+    message: "darken()이나 lighten() 같은 함수 대신 color.scale()이나 color.adjust()를 쓰세요.",
     docsUrl: "https://sass-lang.com/documentation/breaking-changes/color-functions/#single-channel-adjustment-functions",
   },
   {
@@ -1185,7 +1188,7 @@ export const legacyRules: LegacyRule[] = [
     removedIn: "2.0.0",
     find: { code: /(?<![\w.$-]|@include\s+|@function\s+|@mixin\s+)(?<hit>red|green|blue|hue|saturation|lightness)\s*\(/ },
     test: (m, text) => !definedInSass(m.groups!.hit, text),
-    message: "color.channel($색, \"red\") 사용 (@use \"sass:color\")",
+    message: "red()나 hue() 같은 함수 대신 color.channel($색, \"red\")를 쓰세요.",
     docsUrl: "https://sass-lang.com/documentation/breaking-changes/color-functions/#old-channel-functions",
   },
   {
@@ -1196,7 +1199,8 @@ export const legacyRules: LegacyRule[] = [
     since: "1.3.2",
     removedIn: "2.0.0",
     find: { code: /(?<hit>@elseif)\b/ },
-    message: "@else if로 띄어 쓰기",
+    message: "@elseif는 Sass 2부터 동작하지 않습니다. @else if로 띄어 쓰세요.",
+    hasReason: true,
     fix: "@else if",
     docsUrl: "https://sass-lang.com/documentation/at-rules/control/if/#else-if",
   },
@@ -1208,7 +1212,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "4.0",
     find: { custom: true },
-    message: "투명도 클래스 삭제. 색에 붙여 bg-black/50처럼",
+    message: "bg-opacity-50 같은 클래스 대신 bg-black/50처럼 색에 투명도를 붙이세요.",
     docsUrl: `${TAILWIND4}#removed-deprecated-utilities`,
   },
   {
@@ -1218,7 +1222,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "4.0",
     find: { custom: true },
-    message: "transform만 적으면 scale, rotate, translate가 전환되지 않음. transition-[opacity,scale]처럼 직접 적기",
+    message: "{v}부터 transform만 적으면 scale, rotate, translate에는 전환 효과가 없습니다. transition-[opacity,scale]처럼 함께 적으세요.",
     docsUrl: `${TAILWIND4}#individual-transform-properties`,
   },
   {
@@ -1228,7 +1232,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "4.0",
     find: { custom: true },
-    message: "scale, rotate, translate가 초기화되지 않음. scale-none, rotate-none, translate-none 사용",
+    message: "{v}부터 transform-none으로는 scale, rotate, translate가 초기화되지 않습니다. scale-none, rotate-none, translate-none을 쓰세요.",
     docsUrl: `${TAILWIND4}#individual-transform-properties`,
   },
   {
@@ -1238,7 +1242,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "4.0",
     find: { custom: true },
-    message: 'CSS 모듈, Vue, Svelte의 <style>에서 @apply를 쓰려면 @reference "메인 CSS 경로" 필요 (없으면 빌드 오류)',
+    message: "{v}부터 CSS 모듈이나 Vue, Svelte의 <style>에서 @apply를 쓰려면 @reference \"메인 CSS 경로\"가 필요합니다. 없으면 빌드 오류가 납니다.",
     docsUrl: `${TAILWIND4}#using-apply-with-vue-svelte-or-css-modules`,
   },
   {
@@ -1248,7 +1252,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "4.0",
     find: { custom: true },
-    message: "Tailwind 4는 Sass, Less, Stylus와 같이 쓸 수 없음. Tailwind를 쓰는 부분은 .css로",
+    message: "{v}부터 Sass, Less, Stylus와 함께 쓸 수 없습니다. Tailwind를 쓰는 부분은 .css 파일로 옮기세요.",
     docsUrl: `${TAILWIND4}#using-sass-less-and-stylus`,
   },
   {
@@ -1258,7 +1262,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "4.0",
     find: { custom: true },
-    message: "설정의 corePlugins, safelist, separator 지원 안 함. safelist는 CSS의 @source inline()으로",
+    message: "{v}부터 corePlugins, safelist, separator 설정은 동작하지 않습니다. safelist는 CSS에서 @source inline()으로 지정하세요.",
     docsUrl: `${TAILWIND4}#using-a-javascript-config-file`,
   },
   {
@@ -1268,7 +1272,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "4.0",
     find: { custom: true },
-    message: "resolveConfig 삭제. CSS 변수 var(--color-blue-500), getComputedStyle() 사용",
+    message: "resolveConfig 대신 var(--color-blue-500) 같은 CSS 변수나 getComputedStyle()을 쓰세요.",
     docsUrl: `${TAILWIND4}#theme-values-in-javascript`,
   },
   {
@@ -1278,7 +1282,7 @@ export const legacyRules: LegacyRule[] = [
     since: "4.0",
     upgradeOnly: true,
     find: { custom: true },
-    message: "조립한 클래스 이름은 공식 도구가 못 바꿈. shadow, blur, rounded는 크기 이름이 한 칸씩 밀림 (sm → xs, 이름 없음 → sm)",
+    message: "{v}부터 shadow, blur, rounded의 크기 이름이 한 칸씩 밀렸습니다(sm은 xs로, 이름 없는 것은 sm으로). 조립한 클래스 이름은 공식 도구가 못 바꾸니 직접 고치세요.",
     docsUrl: `${TAILWIND4}#renamed-utilities`,
   },
   {
@@ -1288,7 +1292,7 @@ export const legacyRules: LegacyRule[] = [
     since: "4.0",
     upgradeOnly: true,
     find: { custom: true },
-    message: "hidden 속성이 flex, block 클래스보다 우선. 보여야 하는 요소면 hidden 속성 빼기",
+    message: "{v}부터 hidden 속성이 flex나 block 클래스보다 우선합니다. 보여야 하는 요소라면 hidden을 빼세요.",
     docsUrl: `${TAILWIND4}#hidden-attribute-takes-priority`,
   },
 
@@ -1300,7 +1304,7 @@ export const legacyRules: LegacyRule[] = [
     since: "15.0",
     removedIn: "16.0",
     find: { custom: true },
-    message: "params, searchParams는 Promise. await 없이 읽으면 undefined (클라이언트 컴포넌트는 use() 사용)",
+    message: "{v}부터 params와 searchParams는 Promise입니다. await 없이 읽으면 undefined가 나옵니다. 클라이언트 컴포넌트에서는 use()로 읽으세요.",
     docsUrl: "https://nextjs.org/docs/app/guides/upgrading/version-16#async-request-apis-breaking-change",
   },
   {
@@ -1312,7 +1316,7 @@ export const legacyRules: LegacyRule[] = [
     since: "15.0",
     removedIn: "16.0",
     find: { custom: true },
-    message: "cookies(), headers(), draftMode()는 Promise. await 없이 쓰면 실행 중 오류",
+    message: "{v}부터 cookies(), headers(), draftMode()는 Promise를 돌려줍니다. await 없이 쓰면 실행 중에 오류가 납니다.",
     docsUrl: "https://nextjs.org/docs/app/guides/upgrading/version-16#async-request-apis-breaking-change",
   },
   {
@@ -1322,7 +1326,7 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "16.0",
     find: { custom: true },
-    message: "next.config의 images.qualities(기본 [75])에 없는 값은 이미지 요청이 400으로 거절됨",
+    message: "{v}부터 images.qualities에 없는 값을 쓰면 이미지 요청이 400 오류로 실패합니다. next.config에 이 값을 추가하세요. 기본값은 [75]입니다.",
     docsUrl: "https://nextjs.org/docs/app/guides/upgrading/version-16#qualities-default-breaking-change",
   },
 ];

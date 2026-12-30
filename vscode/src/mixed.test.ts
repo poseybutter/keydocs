@@ -18,7 +18,7 @@ const site = (js: string, ...versions: string[]) => ({
   "/w/js/common.js": js,
   ...Object.fromEntries(versions.map((v, i) => [`/w/p${i}.html`, jq(v) + COMMON])),
 });
-const shown = (list: { code: string; severity: string; message: string }[]) => list.map((f) => `${f.severity} ${f.code}${f.message.includes(" · jQuery") ? f.message.slice(f.message.indexOf(" · jQuery")) : ""}`);
+const shown = (list: { code: string; severity: string; message: string }[]) => list.map((f) => `${f.severity} ${f.code}${f.message.includes(" 이 파일을 쓰는") ? f.message.slice(f.message.indexOf(" 이 파일을 쓰는")) : ""}`);
 
 describe("버전이 다른 페이지들이 같이 쓰는 공통 JS", () => {
   it("일부 버전에서만 고장 나는 코드를 어느 페이지인지와 함께 알림", async () => {
@@ -28,7 +28,7 @@ describe("버전이 다른 페이지들이 같이 쓰는 공통 JS", () => {
       { version: "3.7.1", pages: 2, example: "/w/p1.html" },
     ]);
     expect(usesLabel(mixed.jquery!)).toBe("1.7.2 / 3.7.1");
-    expect(shown(found)).toEqual(["warning jquery-size · jQuery 3.7.1 페이지 2곳에서 문제 (이 파일을 쓰는 3곳 중, 예: p1.html)"]);
+    expect(shown(found)).toEqual(["warning jquery-size 이 파일을 쓰는 페이지 3곳 중 2곳(jQuery 3.7.1)에서 문제가 됩니다. 예: p1.html"]);
   });
 
   it("새 버전에서만 deprecated인 건 안 알림, 모든 버전에서 고장이면 페이지 안내 없음", async () => {
@@ -60,9 +60,9 @@ describe("버전이 다른 페이지들이 같이 쓰는 공통 JS", () => {
       "/w/b.html": jq("3.7.1") + sw("11.0.0") + COMMON,
     };
     const { found } = await check(files, "/w/js/common.js");
-    expect(found.map((f) => [f.code, /(jQuery|Swiper) [\d.]+ 페이지 1곳/.exec(f.message)?.[0]])).toEqual([
-      ["jquery-size", "jQuery 3.7.1 페이지 1곳"],
-      ["version", "Swiper 6.8.4 페이지 1곳"],
+    expect(found.map((f) => [f.code, /1곳\((?:jQuery|Swiper) [\d.]+\)/.exec(f.message)?.[0]])).toEqual([
+      ["jquery-size", "1곳(jQuery 3.7.1)"],
+      ["version", "1곳(Swiper 6.8.4)"],
     ]);
   });
 });
@@ -80,7 +80,7 @@ describe("끼워 넣는 조각", () => {
     };
     const { mixed, found } = await check(files, "/w/inc/foot.jsp");
     expect(mixed.jquery?.map((u) => u.example)).toEqual(["/w/old.jsp", "/w/new.jsp"]);
-    expect(shown(found)).toEqual(["warning jquery-size · jQuery 3.7.1 페이지 1곳에서 문제 (이 파일을 쓰는 2곳 중, 예: new.jsp)"]);
+    expect(shown(found)).toEqual(["warning jquery-size 이 파일을 쓰는 페이지 2곳 중 1곳(jQuery 3.7.1)에서 문제가 됩니다. 예: new.jsp"]);
   });
 
   it("완성된 페이지 자신은 섞일 일이 없음, 서로 끼워 넣어도 안 멈춤", async () => {

@@ -1,11 +1,11 @@
 import type { Library } from "../../src/types/item";
-import { effectiveRule, legacyRules, type LegacyRule, type LegacyStatus } from "../../src/data/legacy";
+import { effectiveRule, legacyRules, type LegacyRule } from "../../src/data/legacy";
 import { compareVersions } from "../../src/lib/version";
 import { OPTION_SCOPES, type OptionEntry } from "./options";
 import { mask, scanObjects, type KeyAt, type Scope } from "./context";
 import type { TypedLib, TypeKeys } from "./types";
 import type { TypeNote } from "./builtin";
-import { LEGACY_EN } from "../../src/data/legacy-en";
+import { legacyText } from "../../src/lib/legacyText";
 import { isEnglish, tr } from "./messages";
 import { defaultPropsEdits, type FixEdit } from "./reactFix";
 import { shownVersion } from "./vendor";
@@ -56,10 +56,8 @@ export function usesLibrary(lib: Library, text: string, { lang, installed }: Lin
   return USES[lib].test(text) || (lib === "react" && lang === "jsx" && installed?.react !== undefined);
 }
 
-export const STATUS_TEXT: Record<LegacyStatus, string> = { removed: "에서 삭제", deprecated: "부터 deprecated", legacy: "부터 옛 문법" };
 
-const STATUS_EN: Record<LegacyStatus, string> = { removed: "Removed in", deprecated: "Deprecated since", legacy: "Legacy syntax since" };
-const replaceTitle = (to: string) => tr(`${to}(으)로 바꾸기`, `Replace with '${to}'`);
+const replaceTitle = (to: string) => tr(`'${to}'로 바꾸기`, `Replace with '${to}'`);
 
 const libOfScope = (scope: Scope) => scope.split(".")[0] as Library;
 
@@ -80,9 +78,7 @@ export function ruleFinding(rule: LegacyRule, start: number, end: number, fixTex
     end,
     severity: status === "removed" ? "warning" : "info",
     code: rule.id,
-    message: isEnglish()
-      ? `${STATUS_EN[status]} ${LIB_LABEL[rule.library]} ${since}: ${LEGACY_EN[rule.id]}`
-      : `${LIB_LABEL[rule.library]} ${since}${STATUS_TEXT[status]}: ${rule.message}`,
+    message: legacyText(rule, { status, since }, isEnglish() ? "en" : "ko"),
     deprecated: status !== "removed",
     quiet: status !== "removed",
     docsUrl: rule.docsUrl,
@@ -198,8 +194,8 @@ function keyFindings(text: string, env: LintEnv): Finding[] {
           severity: "info",
           code: "typo",
           message: tr(
-            `${LIB_LABEL[lib]} 옵션 ${near}의 오타? (설치된 타입을 못 읽어서 keydocs 데이터 기준)`,
-            `Possible typo. Did you mean '${near}'? (based on keydocs data; installed ${LIB_LABEL[lib]} types could not be read)`
+            `혹시 ${near}인가요? 설치된 ${LIB_LABEL[lib]} 타입을 읽지 못해 자주 쓰는 옵션과 비교했습니다.`,
+            `Did you mean '${near}'? The installed ${LIB_LABEL[lib]} types couldn't be read, so this was compared with commonly used options.`
           ),
           fix: { title: replaceTitle(near), text: near },
         });
@@ -217,7 +213,7 @@ function versionFinding(e: OptionEntry, key: KeyAt, lib: Library, installed: str
     end: key.end,
     severity: "warning",
     code: "version",
-    message: tr(`${LIB_LABEL[lib]} ${shownVersion(installed)}에 없는 옵션 (${since}부터)`, `Not available in ${LIB_LABEL[lib]} ${shownVersion(installed)} (added in ${since})`),
+    message: tr(`${LIB_LABEL[lib]} ${shownVersion(installed)}에는 없는 옵션입니다. ${since}부터 쓸 수 있습니다.`, `${LIB_LABEL[lib]} ${shownVersion(installed)} doesn't have this option. It was added in ${since}.`),
     docsUrl: e.item.docsUrl,
   };
 }
@@ -232,16 +228,16 @@ function unknownFinding(
 ): Finding {
   const near = closest(key.name, typed);
   const later = note?.later?.(scope, key.name);
-  if (later) return { start: key.start, end: key.end, severity: note!.severity, code: "unknown-option", message: `${note!.label} (${later})` };
+  if (later) return { start: key.start, end: key.end, severity: note!.severity, code: "unknown-option", message: `${note!.label} ${later}` };
   const name = `${LIB_LABEL[lib]}${installed ? ` ${installed}` : ""}`;
-  const what = note ? note.label : tr(`설치된 ${name} 타입에 없는 옵션`, `Option not found in the installed ${name} types`);
+  const what = note ? note.label : tr(`설치된 ${name}에는 없는 옵션입니다.`, `The installed ${name} doesn't have this option.`);
   return {
     start: key.start,
     end: key.end,
     severity: note?.severity ?? "warning",
     code: "unknown-option",
     fromInstalledTypes: !note,
-    message: `${what}${near ? tr(`. ${near}의 오타?`, `. Did you mean '${near}'?`) : ""}`,
+    message: `${what}${near ? tr(` 혹시 ${near}인가요?`, ` Did you mean '${near}'?`) : ""}`,
     fix: near ? { title: replaceTitle(near), text: near } : undefined,
   };
 }

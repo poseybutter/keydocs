@@ -104,8 +104,8 @@ function whereText(lib: Library, hit: Use[], all: Use[]): string {
   const versions = `${LIB_LABEL[lib]} ${hit.map((u) => shownVersion(u.version)).join(", ")}`;
   const file = hit[0].example.split("/").pop();
   return tr(
-    ` · ${versions} 페이지 ${sum(hit)}곳에서 문제 (이 파일을 쓰는 ${sum(all)}곳 중, 예: ${file})`,
-    ` · On ${sum(hit)} of ${sum(all)} pages that use this file, with ${versions} (e.g. ${file})`
+    ` 이 파일을 쓰는 페이지 ${sum(all)}곳 중 ${sum(hit)}곳(${versions})에서 문제가 됩니다. 예: ${file}`,
+    ` This affects ${sum(hit)} of the ${sum(all)} pages that use this file (${versions}), such as ${file}.`
   );
 }
 

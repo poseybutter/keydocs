@@ -249,10 +249,10 @@ describe("jQuery 4.0 (업그레이드 가이드 Deprecated APIs removed)", () =>
   });
 
   it("3.x에서 deprecated였던 건 4.0부터 '삭제'로", () => {
-    const msg = (version: string) => lint("if ($.isArray(a)) $.trim(s);", v(version)).map((f) => f.message.split(":")[0]);
-    expect(msg("3.7.1")).toEqual(["jQuery 3.2부터 deprecated", "jQuery 3.5부터 deprecated"]);
-    expect(msg("4.0.0")).toEqual(["jQuery 4.0에서 삭제", "jQuery 4.0에서 삭제"]);
-    expect(lint("$.proxy(fn, this);", v("4.1.0"))[0].message).toContain("3.3부터 deprecated");
+    const msg = (version: string) => lint("if ($.isArray(a)) $.trim(s);", v(version)).map((f) => f.message.split(". ").at(-1));
+    expect(msg("3.7.1")).toEqual(["jQuery 3.2부터 사용을 권장하지 않습니다.", "jQuery 3.5부터 사용을 권장하지 않습니다."]);
+    expect(msg("4.0.0")).toEqual(["jQuery 4에서 삭제됐습니다.", "jQuery 4에서 삭제됐습니다."]);
+    expect(lint("$.proxy(fn, this);", v("4.1.0"))[0].message).toContain("jQuery 3.3부터 사용을 권장하지 않습니다.");
   });
 
   it("잡으면 안 되는 것: 클래스 이름 있는 toggleClass · DOM nodeName 속성 · 변수 boolean", () => {
@@ -263,8 +263,8 @@ describe("jQuery 4.0 (업그레이드 가이드 Deprecated APIs removed)", () =>
 describe("Dart Sass 2.0에서 삭제된 색 함수", () => {
   it("2.x면 삭제, 1.x면 deprecated", () => {
     const at = (v: string) => lint(".a { color: darken($c, 10%); }", { lang: "scss", installed: { sass: v } })[0].message;
-    expect(at("2.3.0")).toContain("Sass 2.0.0에서 삭제");
-    expect(at("1.99.0")).toContain("부터 deprecated");
+    expect(at("2.3.0")).toContain("Sass 2에서 삭제됐습니다.");
+    expect(at("1.99.0")).toContain("부터 사용을 권장하지 않습니다.");
   });
 });
 

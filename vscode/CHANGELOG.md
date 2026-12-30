@@ -11,6 +11,7 @@
 - Errors that TypeScript already reports are no longer repeated
 - Versions are read from `package.json` before packages are installed
 - CSS files are checked for Tailwind CSS
+- Messages now say what to do first, in full sentences
 - Shorter descriptions, now in English for every shortcut
 - Fixed `keydocs.json` marking valid versions such as `3.7` as errors
 - Fixed timers near names like `controller` being reported as rotating banners

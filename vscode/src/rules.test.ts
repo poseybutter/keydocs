@@ -16,7 +16,7 @@ describe("rulesBlock", () => {
     expect(block.endsWith("<!-- keydocs:end -->")).toBe(true);
     expect(block.indexOf("### Swiper 14.5.0")).toBeLessThan(block.indexOf("### jQuery 3.7.1"));
     expect(block).toContain("- `lazy` → ");
-    expect(block).toContain("- `$.isArray()` → Array.isArray() 사용 (3.2부터 deprecated)");
+    expect(block).toContain("- `$.isArray()` → $.isArray() 대신 Array.isArray()를 쓰세요. jQuery 3.2부터 사용을 권장하지 않습니다.");
     expect(block).not.toContain("팀 컨벤션");
     expect(rulesBlock({ libs: [], conventions: ["jquery", "a11y"] })).toContain("### jQuery 팀 컨벤션");
   });

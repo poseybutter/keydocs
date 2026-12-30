@@ -59,14 +59,14 @@ export async function previewUpgrade(pageVersions: PageVersions, target?: vscode
   if (!picked) return;
   const to = await vscode.window.showInputBox({
     title,
-    prompt: tr(`${picked.label}를 어느 버전으로 올릴지 (예: 3.7.1). 파일은 바꾸지 않음`, `Version to upgrade ${picked.label} to (e.g. 3.7.1). No files are changed`),
+    prompt: tr(`${picked.label}를 어느 버전으로 올릴까요? (예: 3.7.1) 파일은 바꾸지 않습니다.`, `Version to upgrade ${picked.label} to (e.g. 3.7.1). No files are changed`),
     value: suggested(picked.lib),
-    validateInput: (v) => (/^\d+(?:\.\d+){0,2}$/.test(v.trim()) ? undefined : tr("숫자로 된 버전 (예: 4.0)", "Enter a version number (e.g. 4.0)")),
+    validateInput: (v) => (/^\d+(?:\.\d+){0,2}$/.test(v.trim()) ? undefined : tr("버전을 숫자로 적어 주세요 (예: 4.0)", "Enter a version number (e.g. 4.0)")),
   });
   if (!to) return;
   const version = asVersion(to.trim());
 
-  const files = await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: tr("keydocs: 프로젝트 읽는 중", "keydocs: reading the project"), cancellable: true }, async (_, token) => {
+  const files = await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: tr("keydocs: 프로젝트를 읽고 있습니다", "keydocs: reading the project"), cancellable: true }, async (_, token) => {
     const [sources, versions] = await Promise.all([readAll(folder, token), pageVersions.of(folder.uri.with({ path: folder.uri.path + "/index.html" }))]);
     if (token.isCancellationRequested) return undefined;
     const projects = perDir((dir) => loadProject(vsFs, dir).catch(() => ({})));
@@ -96,7 +96,7 @@ export async function previewUpgrade(pageVersions: PageVersions, target?: vscode
   const fix = tr(`${count}곳 먼저 고치기`, `Fix ${count} now`);
   const answer = await vscode.window.showInformationMessage(
     tr(
-      `keydocs: 1단계 ${count}곳(파일 ${ready.length}개)은 지금 버전에서도 되는 코드로 자동 수정 가능`,
+      `keydocs: 1단계 ${count}곳(파일 ${ready.length}개)은 지금 버전에서도 동작하는 코드로 바로 고칠 수 있습니다`,
       `keydocs: ${count} step 1 changes in ${ready.length} ${ready.length === 1 ? "file" : "files"} can be fixed now. The new code also works on your current version`
     ),
     fix
@@ -110,5 +110,5 @@ export async function previewUpgrade(pageVersions: PageVersions, target?: vscode
     edit.replace(open.uri, new vscode.Range(open.positionAt(0), open.positionAt(open.getText().length)), next.text);
   }
   const done = await vscode.workspace.applyEdit(edit);
-  if (done) void vscode.window.showInformationMessage(tr(`keydocs: 파일 ${edit.size}개 수정, 저장 전. ${picked.label} ${shownVersion(plan.from[0][0])}에서 확인 후 먼저 배포`, `keydocs: changed ${edit.size} ${edit.size === 1 ? "file" : "files"}, not saved yet. Test them on ${picked.label} ${shownVersion(plan.from[0][0])} and ship them first`));
+  if (done) void vscode.window.showInformationMessage(tr(`keydocs: 파일 ${edit.size}개를 고쳤고 아직 저장하지 않았습니다. ${picked.label} ${shownVersion(plan.from[0][0])}에서 확인한 뒤 먼저 배포하세요`, `keydocs: changed ${edit.size} ${edit.size === 1 ? "file" : "files"}, not saved yet. Test them on ${picked.label} ${shownVersion(plan.from[0][0])} and ship them first`));
 }

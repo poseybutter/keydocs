@@ -114,10 +114,10 @@ function behindFindings(text: string, resolveSrc: (src: string) => Found | undef
       code: "version-behind",
       quiet: !own,
       message: own
-        ? tr(`${loaded} 불러옴: keydocs.json 기준 v${base}보다 낮음`, `Loads ${loaded}, which is below your baseline v${base}`)
+        ? tr(`불러오는 버전(${loaded})이 keydocs.json에 정한 ${base}보다 낮습니다.`, `This page loads ${loaded}, which is older than the ${base} set in keydocs.json.`)
         : tr(
-            `${loaded} 불러옴: keydocs 기준 v${base}보다 낮음 (프로젝트 기준이 다르면 keydocs.json baseline에)`,
-            `Loads ${loaded}, which is below the keydocs baseline v${base} (set baseline in keydocs.json if your project differs)`
+            `불러오는 버전(${loaded})이 keydocs 기준인 ${base}보다 낮습니다. 다른 버전을 기준으로 하려면 keydocs.json의 baseline에 적으세요.`,
+            `This page loads ${loaded}, which is older than the keydocs baseline ${base}. To use another version, set baseline in keydocs.json.`
           ),
     });
   }

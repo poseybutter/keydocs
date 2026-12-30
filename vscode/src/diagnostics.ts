@@ -97,7 +97,7 @@ function warnConfig(cfg: LoadedConfig<vscode.Uri>) {
   warned.add(key);
   const open = tr("열기", "Open");
   void vscode.window
-    .showWarningMessage(`keydocs.json: ${cfg.errors.join(" / ")} ${tr("(이 부분은 빼고 적용)", "(these entries are ignored)")}`, open)
+    .showWarningMessage(`keydocs.json: ${cfg.errors.join(" / ")} ${tr("(이 부분은 빼고 적용했습니다)", "(these entries are ignored)")}`, open)
     .then((pick) => {
       if (pick === open) void vscode.window.showTextDocument(cfg.at!);
     });
@@ -147,12 +147,12 @@ export function registerLint(context: vscode.ExtensionContext, pageVersions: Pag
     if (!names.length && !building) return status.hide();
     if (building) {
       status.text = "$(sync~spin) keydocs";
-      status.tooltip = tr("keydocs: 프로젝트에서 라이브러리 버전 찾는 중", "keydocs: detecting library versions in this project");
+      status.tooltip = tr("keydocs: 프로젝트에서 라이브러리 버전을 찾고 있습니다", "keydocs: detecting library versions in this project");
       return status.show();
     }
     status.text = names.join(" · ");
     status.tooltip = tr(
-      "keydocs가 이 파일을 검사할 때 기준으로 삼는 버전. 누르면 keydocs.json에 저장할 수 있음",
+      "keydocs가 이 파일을 검사할 때 쓰는 버전입니다. 누르면 keydocs.json에 저장할 수 있습니다.",
       "Versions keydocs checks this file against. Click to save them in keydocs.json"
     );
     status.show();
@@ -311,11 +311,11 @@ export function registerLint(context: vscode.ExtensionContext, pageVersions: Pag
     try {
       await vscode.workspace.fs.writeFile(at, new TextEncoder().encode(applyRuleOff(near.at && (await vsFs.readText(at)), rule)));
     } catch {
-      void vscode.window.showErrorMessage(tr(`keydocs: ${CONFIG_FILE}을 고칠 수 없음. JSON 형식 확인 필요`, `keydocs: could not update ${CONFIG_FILE}. Check that it is valid JSON`));
+      void vscode.window.showErrorMessage(tr(`keydocs: ${CONFIG_FILE}을 고치지 못했습니다. JSON 형식이 맞는지 확인하세요.`, `keydocs: could not update ${CONFIG_FILE}. Check that it is valid JSON`));
       return;
     }
     const open = tr("열기", "Open");
-    const done = tr(`keydocs: ${rule} 규칙을 끔 (${CONFIG_FILE})`, `keydocs: turned off ${rule} (${CONFIG_FILE})`);
+    const done = tr(`keydocs: ${rule} 규칙을 껐습니다 (${CONFIG_FILE})`, `keydocs: turned off ${rule} (${CONFIG_FILE})`);
     if ((await vscode.window.showInformationMessage(done, open)) === open) await vscode.window.showTextDocument(at);
   }
 
@@ -323,12 +323,12 @@ export function registerLint(context: vscode.ExtensionContext, pageVersions: Pag
     const editor = vscode.window.activeTextEditor;
     const edits = editor ? fixEdits(editor.document.getText(), (stored.get(editor.document.uri.toString()) ?? []).map((s) => s.finding)) : [];
     if (!editor || !edits.length) {
-      void vscode.window.showInformationMessage(tr("keydocs: 자동으로 고칠 것 없음", "keydocs: nothing to fix automatically"));
+      void vscode.window.showInformationMessage(tr("keydocs: 자동으로 고칠 수 있는 곳이 없습니다", "keydocs: nothing to fix automatically"));
       return;
     }
     const doc = editor.document;
     await editor.edit((b) => edits.forEach((e) => b.replace(new vscode.Range(doc.positionAt(e.start), doc.positionAt(e.end)), e.text)));
-    vscode.window.setStatusBarMessage(tr(`keydocs: ${edits.length}곳 고침`, `keydocs: fixed ${edits.length}`), 4000);
+    vscode.window.setStatusBarMessage(tr(`keydocs: ${edits.length}곳을 고쳤습니다`, `keydocs: fixed ${edits.length}`), 4000);
   }
 
   const watcher = vscode.workspace.createFileSystemWatcher("**/package.json");

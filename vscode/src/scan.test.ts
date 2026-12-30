@@ -75,7 +75,7 @@ describe("에디터에서 낮은 버전 알림", () => {
   it("기준을 정했을 때만 알리고, 영어 화면이면 영어로", () => {
     expect(codes({})).toEqual([]);
     setDiagLang("en");
-    expect(codes({ swiper: "11" }).map((f) => f.message)).toEqual(["Loads Swiper 8.x, which is below your baseline v11"]);
+    expect(codes({ swiper: "11" }).map((f) => f.message)).toEqual(["This page loads Swiper 8.x, which is older than the 11 set in keydocs.json."]);
   });
 
   it("메이저만 아는 버전은 8.x로 표시", () => {

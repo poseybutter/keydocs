@@ -65,11 +65,11 @@ function motions(text: string, masked: string): Motion[] {
         if (!key || valueAfter(masked, key.end) === "false") continue;
         const inner = objs.find((o) => o.scope === "swiper.autoplay" && o.keys.some((k) => k.start > key.end && k.start < key.end + 400));
         const noInteract = inner?.keys.some((k) => k.name === "disableOnInteraction" && valueAfter(masked, k.end) === "false");
-        out.push({ start: key.start, end: key.end, what: tr("자동재생 슬라이드", "Autoplaying slider"), extra: noInteract ? tr("disableOnInteraction: false라 사용자가 조작해도 계속 넘어감", "disableOnInteraction: false keeps it moving after user interaction") : undefined });
+        out.push({ start: key.start, end: key.end, what: tr("자동재생 슬라이드", "autoplaying slider"), extra: noInteract ? tr("disableOnInteraction이 false라 사용자가 직접 넘겨도 계속 움직입니다.", "It keeps moving after user interaction because disableOnInteraction is false.") : undefined });
       }
       if (obj.scope.startsWith("gsap")) {
         const key = obj.keys.find((k) => k.name === "repeat");
-        if (key && valueAfter(masked, key.end) === "-1") out.push({ start: key.start, end: key.end, what: tr("끝없이 반복하는 애니메이션(repeat: -1)", "Endlessly repeating animation (repeat: -1)") });
+        if (key && valueAfter(masked, key.end) === "-1") out.push({ start: key.start, end: key.end, what: tr("끝없이 반복하는 애니메이션", "endless animation") });
       }
     }
   }
@@ -79,11 +79,11 @@ function motions(text: string, masked: string): Motion[] {
     const body = masked.slice(open, close < 0 ? masked.length : close);
     if (call[1] === "slick") {
       const key = /\bautoplay\s*:\s*true\b/.exec(body);
-      if (key) out.push({ start: open + key.index, end: open + key.index + "autoplay".length, what: tr("자동재생 슬라이드(Slick)", "Autoplaying slider (Slick)"), extra: tr("pauseOnHover · pauseOnFocus는 마우스 · 포커스가 있을 때만 잠깐 멈춤", "pauseOnHover and pauseOnFocus only pause while hovered or focused") });
+      if (key) out.push({ start: open + key.index, end: open + key.index + "autoplay".length, what: tr("자동재생 슬라이드", "autoplaying slider"), extra: tr("pauseOnHover와 pauseOnFocus는 마우스나 포커스가 있는 동안만 멈춥니다.", "pauseOnHover and pauseOnFocus only pause it for a moment.") });
     } else {
       const key = /\bauto\s*:\s*true\b/.exec(body);
       if (key && !/\bautoControls\s*:\s*true\b/.test(body) && !/\bautoStart\s*:\s*false\b/.test(body))
-        out.push({ start: open + key.index, end: open + key.index + "auto".length, what: tr("자동재생 슬라이드(bxSlider)", "Autoplaying slider (bxSlider)"), extra: tr("autoControls: true면 시작 · 정지 버튼이 생김", "autoControls: true adds start and stop buttons") });
+        out.push({ start: open + key.index, end: open + key.index + "auto".length, what: tr("자동재생 슬라이드", "autoplaying slider"), extra: tr("autoControls: true를 넣으면 시작, 정지 버튼이 생깁니다.", "Setting autoControls: true adds start and stop buttons.") });
     }
   }
   for (const m of masked.matchAll(/\bsetInterval\s*\(/g)) {
@@ -92,13 +92,13 @@ function motions(text: string, masked: string): Motion[] {
     while (from > 0 && /\w/.test(masked[from - 1])) from--;
     while (to < masked.length && /\w/.test(masked[to])) to++;
     const around = masked.slice(from, to);
-    if (ROLLING.test(around)) out.push({ start: m.index, end: m.index + "setInterval".length, what: tr("자동으로 넘어가는 롤링(setInterval)", "Auto-rotating content (setInterval)") });
+    if (ROLLING.test(around)) out.push({ start: m.index, end: m.index + "setInterval".length, what: tr("자동으로 넘어가는 배너", "auto-rotating banner") });
   }
   const markup = text.replace(/<!--[\s\S]*?-->/g, (c) => c.replace(/[^\n]/g, " "));
   for (const m of markup.matchAll(/<video\b[^>]*\bautoplay\b[^>]*>/gi)) {
     if (/\bcontrols\b/i.test(m[0])) continue;
     const at = m.index + m[0].search(/autoplay/i);
-    out.push({ start: at, end: at + "autoplay".length, what: tr("자동재생 동영상(controls 없음)", "Autoplaying video (no controls)") });
+    out.push({ start: at, end: at + "autoplay".length, what: tr("자동재생 동영상", "autoplaying video") });
   }
   return out;
 }
@@ -113,8 +113,8 @@ function motionStop(text: string, masked: string, withStrings: string, included:
     severity: "info" as const,
     code: "a11y-motion-stop",
     message: tr(
-      `${m.what}에 정지 · 재생 버튼 없음${m.extra ? `. ${m.extra}` : ""}. 마우스 올림 · OS 설정(reduced-motion)만으로는 부족, 키보드 · 스크린리더 사용자도 멈출 수 있어야 함 (KWCAG 정지 기능 제공 · WCAG 2.2.2)`,
-      `${m.what} has no pause/play control${m.extra ? `. ${m.extra}` : ""}. Keyboard and screen reader users need a way to stop it (WCAG 2.2.2)`
+      `${m.what}에 정지 버튼이 없습니다.${m.extra ? ` ${m.extra}` : ""} 키보드나 스크린리더로도 멈출 수 있게 정지 버튼을 넣어 주세요(WCAG 2.2.2).`,
+      `This ${m.what} has no pause button.${m.extra ? ` ${m.extra}` : ""} Add one so that keyboard and screen reader users can stop it (WCAG 2.2.2).`
     ),
     docsUrl: PAUSE_STOP_HIDE,
   }));

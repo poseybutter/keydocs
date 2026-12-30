@@ -53,7 +53,7 @@ class PreviewUpgradeAction : AnAction(), DumbAware {
 internal fun previewUpgrade(project: Project, root: String, lib: String, version: String, scope: String?) {
     // 엔진이 디스크에서 읽어서 저장 먼저
     FileDocumentManager.getInstance().saveAllDocuments()
-    object : Task.Backgroundable(project, tr("keydocs: 버전 올리기 계획 만드는 중", "keydocs: planning the upgrade"), true) {
+    object : Task.Backgroundable(project, tr("keydocs: 버전 올리기 계획을 만들고 있습니다", "keydocs: planning the upgrade"), true) {
         private var result: UpgradeResult? = null
 
         override fun run(indicator: ProgressIndicator) {
@@ -75,7 +75,7 @@ internal fun previewUpgrade(project: Project, root: String, lib: String, version
             if (plan.ready.isNotEmpty()) offerFix(project, plan.ready)
         }
 
-        override fun onThrowable(error: Throwable) = notify(project, tr("계획을 만들지 못함: ${error.cause?.message ?: error.message}", "Could not plan the upgrade: ${error.cause?.message ?: error.message}"))
+        override fun onThrowable(error: Throwable) = notify(project, tr("계획을 만들지 못했습니다: ${error.cause?.message ?: error.message}", "Could not plan the upgrade: ${error.cause?.message ?: error.message}"))
     }.queue()
 }
 
@@ -83,7 +83,7 @@ private fun offerFix(project: Project, ready: List<ReadyFile>) {
     val count = ready.sumOf { it.count }
     NotificationGroupManager.getInstance().getNotificationGroup("keydocs.keyTips").createNotification(
         "keydocs",
-        tr("1단계 ${count}곳(파일 ${ready.size}개)은 지금 버전에서도 되는 코드로 자동 수정 가능", "$count step 1 changes in ${ready.size} file(s) can be fixed now. The new code also works on your current version"),
+        tr("1단계 ${count}곳(파일 ${ready.size}개)은 지금 버전에서도 동작하는 코드로 바로 고칠 수 있습니다", "$count step 1 changes in ${ready.size} file(s) can be fixed now. The new code also works on your current version"),
         NotificationType.INFORMATION,
     ).addAction(NotificationAction.createSimpleExpiring(tr("${count}곳 먼저 고치기", "Fix $count now")) { applyReady(project, ready) }).notify(project)
 }
@@ -98,7 +98,7 @@ internal fun applyReady(project: Project, ready: List<ReadyFile>) {
     WriteCommandAction.runWriteCommandAction(project, tr("keydocs: 버전 올리기 1단계", "keydocs: Upgrade Step 1"), null, {
         targets.forEach { (_, doc, after) -> doc.setText(after) }
     })
-    notify(project, tr("파일 ${targets.size}개 수정. 지금 버전에서 확인 후 먼저 배포", "Changed ${targets.size} file(s). Test them on your current version and ship them first"))
+    notify(project, tr("파일 ${targets.size}개를 고쳤습니다. 지금 버전에서 확인한 뒤 먼저 배포하세요", "Changed ${targets.size} file(s). Test them on your current version and ship them first"))
 }
 
 private class UpgradeDialog(project: Project, private val folder: String?) : DialogWrapper(project) {
@@ -120,11 +120,11 @@ private class UpgradeDialog(project: Project, private val folder: String?) : Dia
         row(tr("라이브러리:", "Library:")) { cell(libBox) }
         row(tr("올릴 버전:", "New version:")) { cell(versionField) }
         if (folder != null) row { comment(tr("$folder 폴더의 페이지만", "Only pages in $folder")) }
-        row { comment(tr("미리 보기만으로는 코드가 바뀌지 않음", "The preview does not change your code")) }
+        row { comment(tr("미리 보기만으로는 코드가 바뀌지 않습니다", "The preview does not change your code")) }
     }
 
     override fun getPreferredFocusedComponent() = libBox
 
     override fun doValidate(): ValidationInfo? =
-        if (Regex("""\d+(\.\d+){0,2}""").matches(version)) null else ValidationInfo(tr("숫자로 된 버전 (예: 3.7.1)", "Enter a version number (e.g. 3.7.1)"), versionField)
+        if (Regex("""\d+(\.\d+){0,2}""").matches(version)) null else ValidationInfo(tr("버전을 숫자로 적어 주세요 (예: 3.7.1)", "Enter a version number (e.g. 3.7.1)"), versionField)
 }

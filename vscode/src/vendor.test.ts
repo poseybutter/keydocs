@@ -186,7 +186,7 @@ describe("기준보다 낮은 버전 불러옴 (version-behind)", () => {
     expect(r).toHaveLength(1);
     expect(r[0]).toMatchObject({ line: 2, severity: "info", code: "version-behind" });
     expect(r[0].message).toContain("Swiper 11.x");
-    expect(r[0].message).toContain("v14");
+    expect(r[0].message).toContain("14보다 낮습니다");
   });
 
   it("기준 이상(GSAP 3.12 · jQuery 3.7.1 · Swiper 14)은 안 걸림, jQuery 3.6은 걸림", () => {

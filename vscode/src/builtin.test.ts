@@ -60,7 +60,7 @@ describe("내장 공식 타입 (Swiper 6~14)", () => {
   it("node_modules 없는 프로젝트: 찾은 버전 메이저의 공식 타입으로", () => {
     const r = checkText("a.js", code, { installed: { swiper: "8.4.7" } });
     const msg = r.map((x) => x.message);
-    expect(msg.some((m) => m.includes("Swiper 8 공식 타입에 없는 옵션") && m.includes("slidesPerView의 오타?"))).toBe(true);
+    expect(msg.some((m) => m === "Swiper 8에는 없는 옵션입니다. 혹시 slidesPerView인가요?")).toBe(true);
     expect(r.map((x) => `${x.code}:${x.message.split(" ")[0]}`)).toHaveLength(3);
     expect(code.split("\n")[0].slice(r[1].column - 1, r[1].endColumn - 1)).toBe("loopAddBlankSlides");
   });

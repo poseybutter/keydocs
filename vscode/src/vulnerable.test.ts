@@ -25,7 +25,7 @@ describe("vulnerable-version", () => {
   it("심각은 경고, 보통은 정보, 원문 링크", () => {
     const [swiper] = page(cdn("11.0.5"));
     expect(swiper).toMatchObject({ code: "vulnerable-version", severity: "warning", docsUrl: "https://github.com/advisories/GHSA-hmx5-qpq5-p643" });
-    expect(swiper.message).toBe("Swiper 11.0.5에 알려진 보안 취약점 1건 (프로토타입 오염). 12.1.2 이상으로 업데이트");
+    expect(swiper.message).toBe("Swiper 11.0.5에는 알려진 보안 취약점이 1건 있습니다(프로토타입 오염). 12.1.2 이상으로 올리세요.");
     const [jquery] = page('<script src="/js/jquery-1.12.4.min.js"></script>');
     expect(jquery).toMatchObject({ code: "vulnerable-version", severity: "info" });
     expect(jquery.message).toContain("3.5.0 이상");

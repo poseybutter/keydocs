@@ -1,8 +1,8 @@
 import types from "../data/builtin-types.json";
 import { legacyRules, type LegacyRule, type LegacyStatus } from "../data/legacy";
-import { LEGACY_EN } from "../data/legacy-en";
 import type { Library, OptionItem } from "../types/item";
 import { getLang } from "./i18n";
+import { legacyAdvice } from "./legacyText";
 import { availability, compareVersions, type VersionChoice } from "./version";
 
 type Table = Record<string, Record<string, { version: string; scopes: Record<string, string[]> }>>;
@@ -62,7 +62,7 @@ export function changesAfter(lib: Library, choice: VersionChoice, latest?: strin
     .map((r: LegacyRule) => ({
       id: r.id,
       old: oldName(r),
-      message: getLang() === "en" ? LEGACY_EN[r.id] : r.message,
+      message: legacyAdvice(r, r.since, getLang()),
       since: r.since,
       status: r.status,
       docsUrl: r.docsUrl,

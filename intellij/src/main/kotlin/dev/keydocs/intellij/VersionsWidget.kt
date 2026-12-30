@@ -40,7 +40,7 @@ private class VersionsWidget(private val project: Project) : StatusBarWidget, St
     override fun ID() = ID
     override fun getPresentation() = this
     override fun getAlignment() = Component.CENTER_ALIGNMENT
-    override fun getTooltipText() = tr("keydocs가 이 파일을 검사할 때 기준으로 삼는 버전", "Versions keydocs checks this file against")
+    override fun getTooltipText() = tr("keydocs가 이 파일을 검사할 때 쓰는 버전입니다", "Versions keydocs checks this file against")
     override fun getText(): String {
         val path = FileEditorManager.getInstance(project).selectedFiles.firstOrNull()?.path ?: return ""
         return Versions.of(project, path).joinToString(" · ")

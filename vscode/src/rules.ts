@@ -3,7 +3,8 @@ import type { Library } from "../../src/types/item";
 import { allItems } from "../../src/data";
 import { effectiveRule, legacyRules, type LegacyRule } from "../../src/data/legacy";
 import { compareVersions, versionLabel } from "../../src/lib/version";
-import { LIB_LABEL, STATUS_TEXT } from "./lint";
+import { legacyText } from "../../src/lib/legacyText";
+import { LIB_LABEL } from "./lint";
 import { shownVersion } from "./vendor";
 
 export const LIBRARIES: Library[] = ["swiper", "gsap", "lenis", "jquery", "react", "sass", "tailwind", "next"];
@@ -53,9 +54,8 @@ export function rulesFor(lib: Library, version?: string): LegacyRule[] {
 }
 
 export function ruleLine(r: LegacyRule, version?: string): string {
-  const { status, since } = effectiveRule(r, version);
   const old = "key" in r.find ? r.find.key : r.old;
-  return `- ${old ? `\`${old}\` → ` : ""}${r.message} (${since}${STATUS_TEXT[status]})`;
+  return `- ${old ? `\`${old}\` → ` : ""}${legacyText(r, effectiveRule(r, version), "ko")}`;
 }
 
 function libTitle({ lib, version }: RuleLib): string {

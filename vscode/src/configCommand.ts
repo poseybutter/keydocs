@@ -23,7 +23,7 @@ export async function syncConfig() {
   }
   const uri = vscode.Uri.joinPath(folder.uri, CONFIG_FILE);
   const [text, libs] = await vscode.window.withProgress(
-    { location: vscode.ProgressLocation.Notification, title: tr("keydocs: 프로젝트에서 버전 찾는 중", "keydocs: detecting library versions") },
+    { location: vscode.ProgressLocation.Notification, title: tr("keydocs: 프로젝트에서 버전을 찾고 있습니다", "keydocs: detecting library versions") },
     () => Promise.all([vsFs.readText(uri), detectLibs(vsFs, folder.uri, (u) => u.path)])
   );
   const { baseline, errors } = readBaseline(text);
@@ -37,8 +37,8 @@ export async function syncConfig() {
   if (!changes.length) {
     vscode.window.showInformationMessage(
       rows.length
-        ? tr(`keydocs: ${CONFIG_FILE}이 프로젝트 버전과 같음`, `keydocs: ${CONFIG_FILE} matches the project`)
-        : tr("keydocs: 프로젝트에서 라이브러리 버전을 찾지 못함", "keydocs: no library versions found in this project")
+        ? tr(`keydocs: ${CONFIG_FILE}이 이미 프로젝트 버전과 같습니다`, `keydocs: ${CONFIG_FILE} matches the project`)
+        : tr("keydocs: 프로젝트에서 라이브러리 버전을 찾지 못했습니다", "keydocs: no library versions found in this project")
     );
     return;
   }
@@ -59,6 +59,6 @@ export async function syncConfig() {
   if (!picked?.length) return;
   await vscode.workspace.fs.writeFile(uri, new TextEncoder().encode(applyBaseline(text, picked.map((p) => p.row))));
   const open = tr(`${CONFIG_FILE} 열기`, `Open ${CONFIG_FILE}`);
-  const done = tr(`keydocs: ${CONFIG_FILE} 저장`, `keydocs: saved ${CONFIG_FILE}`);
+  const done = tr(`keydocs: ${CONFIG_FILE}을 저장했습니다`, `keydocs: saved ${CONFIG_FILE}`);
   if ((await vscode.window.showInformationMessage(done, open)) === open) await vscode.window.showTextDocument(uri);
 }

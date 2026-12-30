@@ -4995,7 +4995,7 @@ var legacyRules = [
 		status: "legacy",
 		since: "3.0",
 		find: { code: /\b(?<hit>TweenMax|TweenLite)(?=\s*\.\s*(?:to|from|fromTo|set)\s*\()/ },
-		message: "TweenMax, TweenLite 대신 gsap",
+		message: "TweenMax나 TweenLite 대신 gsap을 쓰세요.",
 		fix: "gsap",
 		docsUrl: `${GSAP3}#new-tweentimeline-syntax-optional`
 	},
@@ -5005,7 +5005,7 @@ var legacyRules = [
 		status: "legacy",
 		since: "3.0",
 		find: { code: /\bnew\s+(?:TimelineMax|TimelineLite)\s*\(/ },
-		message: "new TimelineMax() 대신 gsap.timeline()",
+		message: "new TimelineMax() 대신 gsap.timeline()을 쓰세요.",
 		fix: "gsap.timeline(",
 		docsUrl: `${GSAP3}#new-tweentimeline-syntax-optional`
 	},
@@ -5015,7 +5015,7 @@ var legacyRules = [
 		status: "legacy",
 		since: "3.0",
 		find: { code: /(?<!new\s+)\b(?:TweenMax|TweenLite|TimelineMax|TimelineLite)\b(?!\s*\.\s*(?:(?:to|from|fromTo|set|pauseAll|resumeAll|killAll|globalTimeScale)\s*\(|(?:defaultEase|defaultOverwrite|autoSleep|selector|ticker)\b))/ },
-		message: "TweenMax, TimelineMax 같은 옛 클래스 대신 gsap, gsap.timeline()",
+		message: "TweenMax나 TimelineMax 대신 gsap과 gsap.timeline()을 쓰세요.",
 		docsUrl: `${GSAP3}#new-tweentimeline-syntax-optional`
 	},
 	{
@@ -5027,7 +5027,7 @@ var legacyRules = [
 			code: /\b(?<hit>(?<name>Power[0-4]|Back|Bounce|Circ|Elastic|Expo|Sine)\.ease(?<type>InOut|In|Out))\b(?!\s*\.\s*config)/,
 			strings: true
 		},
-		message: "Power3.easeInOut 대신 \"power3.inOut\" 문자열",
+		message: "Power3.easeInOut 대신 \"power3.inOut\"처럼 문자열로 쓰세요.",
 		fix: easeFix,
 		docsUrl: `${GSAP3}#easing-optional`
 	},
@@ -5040,7 +5040,7 @@ var legacyRules = [
 			code: /\b(?<hit>Linear\.easeNone)\b/,
 			strings: true
 		},
-		message: "Linear.easeNone 대신 \"none\"",
+		message: "Linear.easeNone 대신 \"none\"을 쓰세요.",
 		fix: (m, text) => /["'`]/.test(text[m.index - 1] ?? "") ? "none" : "\"none\"",
 		docsUrl: `${GSAP3}#easing-optional`
 	},
@@ -5051,7 +5051,7 @@ var legacyRules = [
 		status: "legacy",
 		since: "3.0",
 		find: { code: /\.(?<hit>stagger(?:To|From|FromTo))\s*\(/ },
-		message: "옛 stagger 메서드 대신 트윈의 stagger 속성. 옛 메서드는 배열이 아니라 타임라인을 돌려줌",
+		message: "staggerTo() 같은 메서드 대신 트윈의 stagger 속성을 쓰세요. 이 메서드들은 이제 배열이 아니라 타임라인을 돌려줍니다.",
 		docsUrl: `${GSAP3}#staggers-optional`
 	},
 	{
@@ -5063,7 +5063,7 @@ var legacyRules = [
 			scope: "gsap",
 			key: "cycle"
 		},
-		message: "cycle 대신 gsap.utils.wrap()",
+		message: "cycle 대신 gsap.utils.wrap()을 쓰세요.",
 		docsUrl: `${GSAP3}#cycle`
 	},
 	{
@@ -5075,7 +5075,7 @@ var legacyRules = [
 			scope: "gsap",
 			key: "className"
 		},
-		message: "className 트윈 삭제. 속성을 직접 애니메이션하거나 onComplete에서 classList.add()",
+		message: "className은 더 이상 애니메이션할 수 없습니다. 바꿀 속성을 직접 적거나 onComplete에서 classList.add()를 호출하세요.",
 		docsUrl: `${GSAP3}#classname-tweens-removed`
 	},
 	...[
@@ -5092,7 +5092,7 @@ var legacyRules = [
 			scope: "gsap",
 			key
 		},
-		message: `${key} 삭제. callbackScope 또는 함수에 .bind()`,
+		message: `${key} 대신 callbackScope를 쓰거나 함수에 .bind()를 붙이세요.`,
 		docsUrl: `${GSAP3}#callback-scope`
 	})),
 	{
@@ -5102,7 +5102,7 @@ var legacyRules = [
 		status: "removed",
 		since: "3.0",
 		find: { code: /\bThrowPropsPlugin\b/ },
-		message: "ThrowPropsPlugin → InertiaPlugin (이름 변경)",
+		message: "{v}부터 ThrowPropsPlugin의 이름은 InertiaPlugin입니다.",
 		fix: "InertiaPlugin",
 		docsUrl: `${GSAP3}#throwpropsplugin-renamed-inertiaplugin`
 	},
@@ -5112,7 +5112,7 @@ var legacyRules = [
 		status: "removed",
 		since: "3.0",
 		find: { code: /\bBezierPlugin\b/ },
-		message: "BezierPlugin 대신 MotionPathPlugin",
+		message: "BezierPlugin 대신 MotionPathPlugin을 쓰세요.",
 		docsUrl: `${GSAP3}#motionpathplugin-replaces-bezierplugin`
 	},
 	{
@@ -5124,7 +5124,7 @@ var legacyRules = [
 			scope: "gsap",
 			key: "bezier"
 		},
-		message: "bezier 대신 motionPath (MotionPathPlugin)",
+		message: "bezier 대신 motionPath를 쓰세요. MotionPathPlugin이 필요합니다.",
 		docsUrl: `${GSAP3}#motionpathplugin-replaces-bezierplugin`
 	},
 	{
@@ -5133,7 +5133,7 @@ var legacyRules = [
 		status: "removed",
 		since: "3.0",
 		find: { code: /\.(?<hit>addCallback)\s*\(/ },
-		message: "timeline.addCallback() 대신 .call() (인자 순서 다름)",
+		message: "timeline.addCallback() 대신 .call()을 쓰세요. 인자 순서가 다르니 주의하세요.",
 		docsUrl: `${GSAP3}#removed-methodsproperties`
 	},
 	{
@@ -5142,7 +5142,7 @@ var legacyRules = [
 		status: "removed",
 		since: "3.0",
 		find: { code: /\.(?<hit>_gsTransform)\b/ },
-		message: "_gsTransform 대신 gsap.getProperty()",
+		message: "_gsTransform 대신 gsap.getProperty()를 쓰세요.",
 		docsUrl: `${GSAP3}#getting-an-objects-properties`
 	},
 	{
@@ -5152,7 +5152,7 @@ var legacyRules = [
 		status: "removed",
 		since: "3.0",
 		find: { code: /\b(?<hit>(?:TweenMax|TweenLite|gsap)\s*\.\s*ticker\s*\.\s*(?:addEventListener|removeEventListener|useRAF))\s*\(/ },
-		message: "ticker.addEventListener() 대신 gsap.ticker.add(함수), 뺄 때는 remove(함수). useRAF()는 대체 없이 삭제",
+		message: "ticker.addEventListener() 대신 gsap.ticker.add(함수)를 쓰고, 뺄 때는 remove(함수)를 쓰세요. useRAF()를 대신할 것은 없습니다.",
 		docsUrl: `${GSAP3}#ticker`
 	},
 	{
@@ -5162,7 +5162,7 @@ var legacyRules = [
 		status: "removed",
 		since: "3.0",
 		find: { code: new RegExp(String.raw`\b(?<hit>(?:TweenMax|TimelineMax|TweenLite|TimelineLite|gsap)\s*\.\s*(?<name>${GSAP2_GLOBAL}))\s*\(`) },
-		message: "pauseAll(), killAll() 같은 전체 제어 대신 gsap.globalTimeline의 pause(), resume(), clear(), timeScale()",
+		message: "pauseAll()이나 killAll() 대신 gsap.globalTimeline의 pause(), resume(), clear(), timeScale()을 쓰세요.",
 		fix: (m, text) => {
 			const name = m.groups.name;
 			const empty = /^\s*\)/.test(text.slice(m.index + m[0].length));
@@ -5178,7 +5178,7 @@ var legacyRules = [
 		status: "removed",
 		since: "3.0",
 		find: { code: new RegExp(String.raw`\b(?<hit>(?:(?:TweenMax|TweenLite)\s*\.\s*(?:${GSAP2_DEFAULTS})|CSSPlugin\s*\.\s*(?:defaultTransformPerspective|defaultSmoothOrigin)))\b`) },
-		message: "defaultEase, defaultOverwrite 같은 옛 기본값은 오류 없이 무시됨. gsap.defaults({ … }) 사용",
+		message: "defaultEase나 defaultOverwrite는 오류 없이 무시됩니다. gsap.defaults({ … })로 지정하세요.",
 		docsUrl: `${GSAP3}#defaults`
 	},
 	{
@@ -5188,7 +5188,7 @@ var legacyRules = [
 		status: "removed",
 		since: "3.0",
 		find: { code: /\b(?<hit>(?:TweenMax|TweenLite)\s*\.\s*autoSleep|CSSPlugin\s*\.\s*(?:defaultForce3D|suffixMap))\b/ },
-		message: "autoSleep, defaultForce3D, suffixMap 대신 gsap.config({ autoSleep, force3D, units })",
+		message: "autoSleep, defaultForce3D, suffixMap은 gsap.config({ autoSleep, force3D, units })로 지정하세요.",
 		docsUrl: `${GSAP3}#defaults`
 	},
 	{
@@ -5198,7 +5198,7 @@ var legacyRules = [
 		status: "removed",
 		since: "3.0",
 		find: { code: /\b(?<hit>(?:TweenMax|TweenLite)\s*\.\s*selector)\b/ },
-		message: "TweenLite.selector 대신 document.querySelectorAll()",
+		message: "TweenLite.selector 대신 document.querySelectorAll()을 쓰세요.",
 		docsUrl: `${GSAP3}#removed-methodsproperties`
 	},
 	{
@@ -5210,7 +5210,7 @@ var legacyRules = [
 			scope: "gsap",
 			key: "colorProps"
 		},
-		message: "colorProps 삭제. 색 속성을 트윈에 바로 적기",
+		message: "colorProps를 빼고 색 속성을 트윈에 바로 적으세요.",
 		docsUrl: `${GSAP3}#colorpropsplugin-unnecessary`
 	},
 	{
@@ -5222,7 +5222,7 @@ var legacyRules = [
 			scope: "gsap",
 			key: "skewType"
 		},
-		message: "skewType 삭제. 필요하면 공식 compensatedSkew 도우미 함수",
+		message: "skewType 대신 공식 도우미 함수 compensatedSkew를 쓰세요.",
 		docsUrl: `${GSAP3}#skewtype-eliminated`
 	},
 	{
@@ -5234,7 +5234,7 @@ var legacyRules = [
 			scope: "gsap",
 			key: "onOverwrite"
 		},
-		message: "onOverwrite 대신 onInterrupt (kill()로 멈출 때도 실행됨)",
+		message: "onOverwrite 대신 onInterrupt를 쓰세요. kill()로 멈출 때도 실행됩니다.",
 		docsUrl: `${GSAP3}#overwriting`
 	},
 	{
@@ -5248,7 +5248,7 @@ var legacyRules = [
 			code: /\boverwrite\s*:\s*["'](?<hit>concurrent|preexisting|allOnStart)["']/,
 			strings: true
 		},
-		message: "overwrite는 \"auto\", true, false만 가능",
+		message: "{v}부터 overwrite에는 \"auto\", true, false만 쓸 수 있습니다.",
 		docsUrl: `${GSAP3}#overwriting`
 	},
 	{
@@ -5261,7 +5261,7 @@ var legacyRules = [
 			code: /\bon(?:Start|Update|Complete|Repeat|ReverseComplete)Params\s*:\s*\[[^\]]*?["'](?<hit>\{self\})["']/,
 			strings: true
 		},
-		message: "\"{self}\" 삭제. 콜백 안의 this가 트윈 (화살표 함수는 제외)",
+		message: "\"{self}\" 대신 콜백 안에서 this를 쓰세요. 화살표 함수에서는 this가 트윈이 아닙니다.",
 		docsUrl: `${GSAP3}#callback-scope`
 	},
 	{
@@ -5270,7 +5270,7 @@ var legacyRules = [
 		status: "removed",
 		since: "3.13",
 		find: { code: splitTextOption(String.raw`(?<hit>lineThreshold)\s*:`) },
-		message: "SplitText lineThreshold 삭제. 줄 구분이 새 방식이라 필요 없음",
+		message: "lineThreshold는 빼세요. 줄을 나누는 방식이 바뀌어 더 이상 필요 없습니다.",
 		docsUrl: GSAP_SPLIT
 	},
 	{
@@ -5283,7 +5283,7 @@ var legacyRules = [
 			code: splitTextOption(String.raw`(?<hit>position)\s*:\s*["']absolute["']`),
 			strings: true
 		},
-		message: "SplitText position: \"absolute\" 삭제. top, left 대신 x, y로 움직이기",
+		message: "position: \"absolute\"는 쓸 수 없습니다. top, left 대신 x, y를 움직이세요.",
 		docsUrl: GSAP_SPLIT
 	},
 	{
@@ -5293,7 +5293,7 @@ var legacyRules = [
 		status: "removed",
 		since: "3.13",
 		find: { code: splitTextOption(String.raw`(?<hit>specialChars)\s*:\s*(?:function\b|\([^()]*\)\s*=>|[\w$]+\s*=>)`) },
-		message: "SplitText specialChars에 함수 사용 불가. 글자 배열은 가능",
+		message: "{v}부터 specialChars에는 함수를 넘길 수 없습니다. 글자 배열을 넘기세요.",
 		docsUrl: GSAP_SPLIT
 	},
 	{
@@ -5305,7 +5305,7 @@ var legacyRules = [
 			scope: "gsap",
 			key: "yoyoEase"
 		},
-		message: "yoyoEase 대신 easeReverse",
+		message: "yoyoEase 대신 easeReverse를 쓰세요.",
 		docsUrl: "https://gsap.com/blog/3-15/#what-about-yoyoease"
 	},
 	{
@@ -5317,7 +5317,7 @@ var legacyRules = [
 			scope: "swiper",
 			key: "watchSlidesVisibility"
 		},
-		message: "watchSlidesProgress로 통합",
+		message: "watchSlidesVisibility 대신 watchSlidesProgress를 쓰세요.",
 		fix: "watchSlidesProgress",
 		docsUrl: SWIPER_CHANGELOG
 	},
@@ -5330,7 +5330,7 @@ var legacyRules = [
 			scope: "swiper",
 			key: "slidesPerColumn"
 		},
-		message: "grid: { rows } 사용 (Grid 모듈)",
+		message: "slidesPerColumn 대신 grid: { rows }를 쓰세요. Grid 모듈이 필요합니다.",
 		docsUrl: SWIPER_CHANGELOG
 	},
 	{
@@ -5343,7 +5343,7 @@ var legacyRules = [
 			scope: "swiper",
 			key: "lazy"
 		},
-		message: "Lazy 모듈 대신 이미지에 loading=\"lazy\" 사용",
+		message: "lazy 옵션 대신 이미지에 loading=\"lazy\"를 넣으세요.",
 		docsUrl: "https://swiperjs.com/migration-guide-v9"
 	},
 	{
@@ -5357,7 +5357,7 @@ var legacyRules = [
 			code: new RegExp(String.raw`\bimport\s*(?<def>[\w$]+\s*,\s*)?\{(?<names>[^}]*\b(?:${SWIPER_MODULES})\b[^}]*)\}\s*from\s*(?<hit>["']swiper["'])`),
 			strings: true
 		},
-		message: "모듈은 \"swiper/modules\"에서 불러오기",
+		message: "{v}부터 모듈은 \"swiper/modules\"에서 불러와야 합니다.",
 		fix: (m) => {
 			const { def, names, hit } = m.groups;
 			if (def || /\bSwiper\b/.test(names)) return void 0;
@@ -5374,7 +5374,7 @@ var legacyRules = [
 			scope: "swiper",
 			key: "loopedSlides"
 		},
-		message: "loopedSlides 삭제. 루프 동작에 문제가 있으면 loopAdditionalSlides 사용",
+		message: "loopedSlides는 빼세요. 빼고 나서 루프가 이상하면 loopAdditionalSlides를 써 보세요.",
 		docsUrl: "https://swiperjs.com/migration-guide-v11"
 	},
 	{
@@ -5390,7 +5390,7 @@ var legacyRules = [
 		},
 		test: (m) => /(?:^|\s)swiper-container(?:\s|$)/.test(m.groups.cls) && !/(?:^|\s)swiper(?:\s|$)/.test(m.groups.cls),
 		fix: (m) => m[0].replace(/(["'`\s])swiper-container(?=[\s"'`])/, "$1swiper"),
-		message: "바깥 클래스는 swiper-container 대신 swiper 사용",
+		message: "{v}부터 바깥 요소의 클래스는 swiper-container가 아니라 swiper입니다.",
 		docsUrl: `${SWIPER_CHANGELOG}#700-2021-08-25`
 	},
 	{
@@ -5403,7 +5403,7 @@ var legacyRules = [
 			code: /["'](?<hit>swiper\/(?:angular|svelte|solid))["']/,
 			strings: true
 		},
-		message: "Angular, Svelte, Solid 컴포넌트 삭제. Swiper Element(swiper/element) 사용",
+		message: "Angular, Svelte, Solid용 컴포넌트 대신 Swiper Element(swiper/element)를 쓰세요.",
 		docsUrl: "https://swiperjs.com/migration-guide-v9"
 	},
 	{
@@ -5416,7 +5416,7 @@ var legacyRules = [
 			code: /["'](?<hit>swiper\/scss)(?:\/[\w-]+)?["']/,
 			strings: true
 		},
-		message: "SCSS 스타일 대신 swiper/css 사용",
+		message: "swiper/scss 대신 swiper/css를 불러오세요.",
 		fix: "swiper/css",
 		docsUrl: SWIPER_CHANGELOG
 	},
@@ -5430,7 +5430,7 @@ var legacyRules = [
 			code: /["'](?<hit>@studio-freight\/lenis)["']/,
 			strings: true
 		},
-		message: "패키지 이름을 \"lenis\"로 변경",
+		message: "{v}부터 패키지 이름은 \"lenis\"입니다. 이 이름으로 설치하고 불러오세요.",
 		fix: "lenis",
 		docsUrl: "https://github.com/darkroomengineering/lenis/releases/tag/v1.0.44"
 	},
@@ -5444,7 +5444,7 @@ var legacyRules = [
 			code: /["'](?<hit>@studio-freight\/react-lenis)["']/,
 			strings: true
 		},
-		message: "패키지 이름을 \"lenis/react\"로 변경",
+		message: "{v}부터는 \"lenis/react\"에서 불러오세요.",
 		fix: "lenis/react",
 		docsUrl: "https://github.com/darkroomengineering/lenis/releases/tag/v1.0.44"
 	},
@@ -5457,7 +5457,7 @@ var legacyRules = [
 			scope: "lenis",
 			key: "wheelEventsTarget"
 		},
-		message: "wheelEventsTarget 대신 eventsTarget",
+		message: "wheelEventsTarget 대신 eventsTarget을 쓰세요.",
 		fix: "eventsTarget",
 		docsUrl: "https://github.com/darkroomengineering/lenis/releases/tag/v1.0.26"
 	},
@@ -5470,7 +5470,7 @@ var legacyRules = [
 			scope: "lenis",
 			key: "__experimental__naiveDimensions"
 		},
-		message: "naiveDimensions로 이름 변경",
+		message: "{v}부터 옵션 이름은 naiveDimensions입니다.",
 		fix: "naiveDimensions",
 		docsUrl: "https://github.com/darkroomengineering/lenis/releases/tag/v1.3.17"
 	},
@@ -5481,7 +5481,7 @@ var legacyRules = [
 		since: "3.0",
 		find: { code: /\.(?<hit>bind)\(\s*(?=["'`])/ },
 		test: (m, text) => !/^["'`][A-Z]/.test(text.slice(m.index + m[0].length)) || onJquery(text, m.index),
-		message: ".bind() 대신 .on()",
+		message: ".bind() 대신 .on()을 쓰세요.",
 		fix: "on",
 		docsUrl: jq("bind")
 	},
@@ -5492,7 +5492,7 @@ var legacyRules = [
 		since: "3.0",
 		find: { code: /\.(?<hit>unbind)\s*\(/ },
 		test: (m, text) => /^\s*["'`]/.test(text.slice(m.index + m[0].length)) || onJquery(text, m.index),
-		message: ".unbind() 대신 .off()",
+		message: ".unbind() 대신 .off()를 쓰세요.",
 		fix: "off",
 		docsUrl: jq("unbind")
 	},
@@ -5502,7 +5502,7 @@ var legacyRules = [
 		status: "deprecated",
 		since: "3.0",
 		find: { code: /\.(?<hit>delegate)\s*\(/ },
-		message: ".delegate() 대신 .on() (인자 순서 다름: 이벤트, 선택자, 핸들러)",
+		message: ".delegate() 대신 .on()을 쓰세요. 인자 순서는 이벤트, 선택자, 핸들러입니다.",
 		docsUrl: jq("delegate")
 	},
 	{
@@ -5511,7 +5511,7 @@ var legacyRules = [
 		status: "deprecated",
 		since: "3.0",
 		find: { code: /\.(?<hit>undelegate)\s*\(/ },
-		message: ".undelegate() 대신 .off()",
+		message: ".undelegate() 대신 .off()를 쓰세요.",
 		docsUrl: jq("undelegate")
 	},
 	{
@@ -5521,7 +5521,7 @@ var legacyRules = [
 		status: "removed",
 		since: "1.9",
 		find: { code: /\.(?<hit>live|die)\s*\(/ },
-		message: ".live(), .die() 대신 .on(), .off()",
+		message: ".live()와 .die() 대신 .on()과 .off()를 쓰세요.",
 		docsUrl: jq("live")
 	},
 	{
@@ -5531,7 +5531,7 @@ var legacyRules = [
 		status: "removed",
 		since: "3.0",
 		find: { code: /\.(?<hit>andSelf)\s*\(/ },
-		message: ".andSelf() 대신 .addBack()",
+		message: ".andSelf() 대신 .addBack()을 쓰세요.",
 		fix: "addBack",
 		docsUrl: jq("andSelf")
 	},
@@ -5543,7 +5543,7 @@ var legacyRules = [
 		since: "3.0",
 		find: { code: /\.(?<hit>size\(\s*\))/ },
 		test: (m, text) => likelyJquery(text, m.index),
-		message: ".size() 대신 .length",
+		message: ".size() 대신 .length를 쓰세요.",
 		fix: "length",
 		docsUrl: jq("size")
 	},
@@ -5555,7 +5555,7 @@ var legacyRules = [
 		since: "3.0",
 		find: { code: new RegExp(String.raw`\.(?<hit>(?<ev>load|unload|error)\(\s*)${HANDLER}`) },
 		test: (m, text) => m.groups.ev === "error" ? onJquery(text, m.index) : isHandlerCall(m, text),
-		message: "이벤트 단축 메서드 대신 .on(\"load\", 핸들러) 사용",
+		message: ".load(핸들러) 대신 .on(\"load\", 핸들러)처럼 쓰세요.",
 		fix: (m) => `on("${m.groups.ev}", `,
 		docsUrl: jq("load-shorthand")
 	},
@@ -5567,7 +5567,7 @@ var legacyRules = [
 		since: "3.0",
 		find: { code: /\.\s*(?<hit>success|error|complete)\s*\(/ },
 		test: (m, text) => onAjax(text, m.index),
-		message: "$.ajax() 뒤의 .success(), .error(), .complete() 대신 .done(), .fail(), .always() (옵션 객체의 success는 그대로)",
+		message: ".success(), .error(), .complete() 대신 .done(), .fail(), .always()를 쓰세요. 옵션으로 넘기는 success는 그대로 써도 됩니다.",
 		fix: (m) => ({
 			success: "done",
 			error: "fail",
@@ -5585,7 +5585,7 @@ var legacyRules = [
 			code: /\.(?<hit>removeAttr\(\s*["'](?<name>checked|selected)["']\s*\))/,
 			strings: true
 		},
-		message: "체크, 선택이 안 풀림 (오류 없이 무시). .prop(\"checked\", false) 사용",
+		message: "{v}부터 이렇게 하면 체크나 선택이 풀리지 않습니다. .prop(\"checked\", false)를 쓰세요.",
 		fix: (m) => `prop("${m.groups.name}", false)`,
 		docsUrl: "https://jquery.com/upgrade-guide/3.0/#breaking-change-removeattr-no-longer-sets-properties-to-false"
 	},
@@ -5599,7 +5599,7 @@ var legacyRules = [
 			code: /\(\s*document\s*\)\s*\.\s*(?<hit>(?:on|bind)\(\s*["']ready["'])/,
 			strings: true
 		},
-		message: "\"ready\" 이벤트 삭제 (오류 없이 실행 안 됨). $(핸들러) 사용",
+		message: "{v}부터 \"ready\" 이벤트는 실행되지 않습니다. 오류도 나지 않으니 $(핸들러)로 바꾸세요.",
 		docsUrl: "https://jquery.com/upgrade-guide/3.0/#breaking-change-on-quot-ready-quot-fn-removed"
 	},
 	{
@@ -5612,7 +5612,7 @@ var legacyRules = [
 			code: /(?:\$|\bjQuery|\.find)\(\s*(?<hit>["']#["'])\s*\)/,
 			strings: true
 		},
-		message: "$(\"#\")는 문법 오류로 스크립트가 멈춤. 빈 결과가 필요하면 $()",
+		message: "{v}부터 $(\"#\")는 오류가 나서 스크립트가 멈춥니다. 빈 결과가 필요하면 $()를 쓰세요.",
 		docsUrl: "https://jquery.com/upgrade-guide/3.0/#breaking-change-jquery-quot-quot-and-find-quot-quot-are-invalid-syntax"
 	},
 	{
@@ -5624,7 +5624,7 @@ var legacyRules = [
 		since: "1.9",
 		find: { code: /(?:\$|\bjQuery)\s*\.\s*(?<hit>browser)\b/ },
 		test: (_, text) => !/(?:\$|\bjQuery)\s*\.\s*browser\s*=[^=]/.test(text),
-		message: "$.browser 대신 기능이 있는지 직접 확인 (예: \"IntersectionObserver\" in window)",
+		message: "$.browser로 구분하지 말고 필요한 기능이 있는지 확인하세요. 예: \"IntersectionObserver\" in window.",
 		docsUrl: "https://jquery.com/upgrade-guide/1.9/#jquery-browser-removed"
 	},
 	{
@@ -5635,7 +5635,7 @@ var legacyRules = [
 		since: "1.9",
 		find: { code: /\.(?<hit>toggle)\(\s*(?:function\b|\([^()]*\)\s*=>)/ },
 		test: (m, text) => twoFunctions(text, text.indexOf("(", m.index)),
-		message: "누를 때마다 번갈아 실행하는 .toggle(함수, 함수) 대신 .on(\"click\")에서 상태로 나누기",
+		message: ".toggle(함수, 함수) 대신 .on(\"click\") 안에서 상태에 따라 나눠 처리하세요.",
 		docsUrl: "https://jquery.com/upgrade-guide/1.9/#toggle-function-function-removed"
 	},
 	{
@@ -5648,7 +5648,7 @@ var legacyRules = [
 			code: /\.(?:on|off|bind|unbind|live|delegate)\(\s*(?:["'][^"'\n]*["']\s*,\s*)?(?<hit>["']hover["'])/,
 			strings: true
 		},
-		message: "\"hover\" 이벤트 이름 대신 \"mouseenter mouseleave\"",
+		message: "\"hover\" 대신 \"mouseenter mouseleave\"를 쓰세요.",
 		fix: () => "\"mouseenter mouseleave\"",
 		docsUrl: "https://jquery.com/upgrade-guide/1.9/#quot-hover-quot-pseudo-event"
 	},
@@ -5659,7 +5659,7 @@ var legacyRules = [
 		since: "3.3",
 		find: { code: new RegExp(String.raw`\.(?!(?:focus|scroll)\(\s*[A-Za-z_$][\w$.]*\s*\))(?<hit>(?<ev>click|dblclick|contextmenu|blur|focus|focusin|focusout|change|select|submit|keydown|keypress|keyup|mousedown|mouseup|mouseenter|mouseleave|mousemove|mouseout|mouseover|resize|scroll)\(\s*)${HANDLER}`) },
 		test: isHandlerCall,
-		message: ".click(핸들러) 같은 단축 메서드 대신 .on(\"click\", 핸들러)",
+		message: ".click(핸들러) 대신 .on(\"click\", 핸들러)처럼 쓰세요.",
 		fix: (m) => `on("${m.groups.ev}", `,
 		docsUrl: jq("click-shorthand")
 	},
@@ -5669,7 +5669,7 @@ var legacyRules = [
 		status: "deprecated",
 		since: "3.3",
 		find: { code: /\.(?<hit>hover)\s*\(/ },
-		message: ".hover() 대신 .on(\"mouseenter\", …).on(\"mouseleave\", …)",
+		message: ".hover() 대신 .on(\"mouseenter\", …)와 .on(\"mouseleave\", …)를 쓰세요.",
 		docsUrl: jq("hover")
 	},
 	{
@@ -5680,7 +5680,7 @@ var legacyRules = [
 		since: "3.2",
 		removedIn: "4.0",
 		find: { code: jqStatic("isArray") },
-		message: "Array.isArray() 사용",
+		message: "$.isArray() 대신 Array.isArray()를 쓰세요.",
 		fix: "Array.isArray",
 		docsUrl: jq("jQuery.isArray")
 	},
@@ -5692,7 +5692,7 @@ var legacyRules = [
 		since: "3.0",
 		removedIn: "4.0",
 		find: { code: jqStatic("parseJSON") },
-		message: "JSON.parse() 사용",
+		message: "$.parseJSON() 대신 JSON.parse()를 쓰세요.",
 		fix: "JSON.parse",
 		docsUrl: jq("jQuery.parseJSON")
 	},
@@ -5704,7 +5704,7 @@ var legacyRules = [
 		since: "3.3",
 		removedIn: "4.0",
 		find: { code: jqStatic("now") },
-		message: "Date.now() 사용",
+		message: "$.now() 대신 Date.now()를 쓰세요.",
 		fix: "Date.now",
 		docsUrl: jq("jQuery.now")
 	},
@@ -5716,7 +5716,7 @@ var legacyRules = [
 		since: "3.5",
 		removedIn: "4.0",
 		find: { code: jqStatic("trim") },
-		message: "문자열.trim() 사용",
+		message: "$.trim() 대신 문자열의 .trim()을 쓰세요.",
 		docsUrl: jq("jQuery.trim")
 	},
 	{
@@ -5727,7 +5727,7 @@ var legacyRules = [
 		since: "3.3",
 		removedIn: "4.0",
 		find: { code: jqStatic("isFunction") },
-		message: "typeof x === \"function\" 사용",
+		message: "$.isFunction(x) 대신 typeof x === \"function\"으로 확인하세요.",
 		docsUrl: jq("jQuery.isFunction")
 	},
 	{
@@ -5737,7 +5737,7 @@ var legacyRules = [
 		status: "deprecated",
 		since: "3.3",
 		find: { code: jqStatic("proxy") },
-		message: "함수.bind() 사용",
+		message: "$.proxy() 대신 함수의 .bind()를 쓰세요.",
 		docsUrl: jq("jQuery.proxy")
 	},
 	{
@@ -5748,7 +5748,7 @@ var legacyRules = [
 		since: "3.0",
 		removedIn: "4.0",
 		find: { code: /(?:\$|\bjQuery)\.(?<hit>unique)\s*\(/ },
-		message: "jQuery.uniqueSort() 사용",
+		message: "$.unique() 대신 $.uniqueSort()를 쓰세요.",
 		fix: "uniqueSort",
 		docsUrl: jq("jQuery.unique")
 	},
@@ -5759,7 +5759,7 @@ var legacyRules = [
 		status: "removed",
 		since: "4.0",
 		find: { code: jqStatic("isNumeric") },
-		message: "Number.isFinite() 또는 직접 구현",
+		message: "$.isNumeric() 대신 Number.isFinite()를 쓰거나 직접 확인하세요.",
 		docsUrl: JQ4_REMOVED
 	},
 	{
@@ -5769,7 +5769,7 @@ var legacyRules = [
 		status: "removed",
 		since: "4.0",
 		find: { code: jqStatic("isWindow") },
-		message: "obj != null && obj === obj.window",
+		message: "$.isWindow(obj) 대신 obj != null && obj === obj.window로 확인하세요.",
 		docsUrl: JQ4_REMOVED
 	},
 	{
@@ -5779,7 +5779,7 @@ var legacyRules = [
 		status: "removed",
 		since: "4.0",
 		find: { code: jqStatic("type") },
-		message: "원시 값은 typeof, 배열은 Array.isArray(), 객체는 instanceof",
+		message: "$.type() 대신 typeof, Array.isArray(), instanceof를 쓰세요.",
 		docsUrl: JQ4_REMOVED
 	},
 	{
@@ -5789,7 +5789,7 @@ var legacyRules = [
 		status: "removed",
 		since: "4.0",
 		find: { code: jqStatic("nodeName") },
-		message: "element.nodeName.toLowerCase() 사용",
+		message: "$.nodeName() 대신 element.nodeName.toLowerCase()를 쓰세요.",
 		docsUrl: JQ4_REMOVED
 	},
 	{
@@ -5799,7 +5799,7 @@ var legacyRules = [
 		status: "removed",
 		since: "4.0",
 		find: { code: jqStatic("camelCase") },
-		message: "대체 없음 (문서에 없던 내부용)",
+		message: "$.camelCase()는 문서에 없던 내부 함수라 대신할 것이 없습니다.",
 		docsUrl: JQ4_REMOVED
 	},
 	{
@@ -5809,7 +5809,7 @@ var legacyRules = [
 		status: "removed",
 		since: "4.0",
 		find: { code: jqStatic("cssProps", "property") },
-		message: "대체 없음 (지원 브라우저에서 접두사 불필요)",
+		message: "$.cssProps는 빼세요. 지금 브라우저에서는 접두사가 필요 없습니다.",
 		docsUrl: JQ4_REMOVED
 	},
 	{
@@ -5819,7 +5819,7 @@ var legacyRules = [
 		status: "removed",
 		since: "4.0",
 		find: { code: jqStatic("fx.interval", "property") },
-		message: "대체 없음 (더 이상 필요 없음)",
+		message: "$.fx.interval은 빼세요. 더 이상 필요 없습니다.",
 		docsUrl: JQ4_REMOVED
 	},
 	{
@@ -5829,7 +5829,7 @@ var legacyRules = [
 		status: "removed",
 		since: "4.0",
 		find: { code: /\.(?<hit>toggleClass)\s*\(\s*(?:true|false)?\s*\)/ },
-		message: "boolean만, 인자 없이 쓰는 형태 삭제. 토글할 클래스 이름을 직접 지정",
+		message: "{v}부터 .toggleClass()에는 클래스 이름을 꼭 넘겨야 합니다.",
 		docsUrl: "https://jquery.com/upgrade-guide/4.0/#breaking-change-toggleclass-boolean-undefined-signature-removed"
 	},
 	{
@@ -5841,7 +5841,7 @@ var legacyRules = [
 			code: /["'][^"'\n]*?(?<hit>:(?:eq|gt|lt)\(\s*-?\d+\s*\)|:(?:first|last|even|odd)(?![\w-]))/,
 			strings: true
 		},
-		message: ":eq(), :first 같은 jQuery 전용 선택자 대신 .eq(), .first() 메서드",
+		message: ":eq()나 :first 같은 선택자 대신 .eq()나 .first() 메서드를 쓰세요.",
 		docsUrl: jq("eq-selector")
 	},
 	{
@@ -5853,7 +5853,7 @@ var legacyRules = [
 		since: "18.0",
 		removedIn: "19.0",
 		find: { code: /\bReactDOM\s*\.\s*(?<hit>render)\s*\(/ },
-		message: "createRoot(el).render(<App />) 사용 (react-dom/client)",
+		message: "ReactDOM.render() 대신 createRoot(el).render(<App />)를 쓰세요. createRoot는 react-dom/client에서 불러옵니다.",
 		docsUrl: `${R19}#removed-reactdom-render`
 	},
 	{
@@ -5867,7 +5867,7 @@ var legacyRules = [
 			code: /\bimport\s*\{[^}]*\b(?<hit>render|hydrate)\b[^}]*\}\s*from\s*["']react-dom["']/,
 			strings: true
 		},
-		message: "render, hydrate 대신 react-dom/client의 createRoot, hydrateRoot",
+		message: "render나 hydrate 대신 react-dom/client의 createRoot나 hydrateRoot를 불러오세요.",
 		docsUrl: `${R19}#removed-reactdom-render`
 	},
 	{
@@ -5879,7 +5879,7 @@ var legacyRules = [
 		since: "18.0",
 		removedIn: "19.0",
 		find: { code: /\bReactDOM\s*\.\s*(?<hit>hydrate)\s*\(/ },
-		message: "hydrateRoot() 사용 (react-dom/client)",
+		message: "ReactDOM.hydrate() 대신 react-dom/client의 hydrateRoot()를 쓰세요.",
 		docsUrl: `${R19}#removed-reactdom-hydrate`
 	},
 	{
@@ -5891,7 +5891,7 @@ var legacyRules = [
 		since: "18.0",
 		removedIn: "19.0",
 		find: { code: /\b(?<hit>unmountComponentAtNode)\s*\(/ },
-		message: "root.unmount() 사용",
+		message: "unmountComponentAtNode() 대신 root.unmount()를 쓰세요.",
 		docsUrl: `${R19}#removed-unmountcomponentatnode`
 	},
 	{
@@ -5902,7 +5902,7 @@ var legacyRules = [
 		status: "removed",
 		since: "19.0",
 		find: { code: /\b(?<hit>findDOMNode)\s*\(/ },
-		message: "DOM ref(useRef) 사용",
+		message: "findDOMNode() 대신 useRef로 요소를 참조하세요.",
 		docsUrl: `${R19}#removed-reactdom-finddomnode`
 	},
 	{
@@ -5911,7 +5911,7 @@ var legacyRules = [
 		status: "removed",
 		since: "19.0",
 		find: { code: /\.(?<hit>propTypes)\s*=/ },
-		message: "propTypes 검사 삭제 (조용히 무시됨). TypeScript 타입 사용",
+		message: "{v}부터 propTypes는 검사하지 않고 조용히 무시합니다. TypeScript 타입을 쓰세요.",
 		docsUrl: `${R19}#removed-proptypes-and-defaultprops`
 	},
 	{
@@ -5921,7 +5921,7 @@ var legacyRules = [
 		since: "19.0",
 		find: { code: /\b(?<name>[A-Z][\w$]*)\.(?<hit>defaultProps)\s*=/ },
 		test: (m, text) => !new RegExp(String.raw`\bclass\s+${m.groups.name}\b`).test(text),
-		message: "함수 컴포넌트 defaultProps 삭제. 매개변수 기본값 사용 ({ size = 16 })",
+		message: "{v}부터 함수 컴포넌트의 defaultProps는 무시됩니다. { size = 16 }처럼 매개변수 기본값을 쓰세요.",
 		docsUrl: `${R19}#removed-proptypes-and-defaultprops`
 	},
 	{
@@ -5931,7 +5931,7 @@ var legacyRules = [
 		status: "removed",
 		since: "19.0",
 		find: { code: /\b(?<hit>getChildContext|childContextTypes|contextTypes)\b/ },
-		message: "옛 Context 삭제. createContext() 사용",
+		message: "contextTypes나 getChildContext() 대신 createContext()를 쓰세요.",
 		docsUrl: `${R19}#removed-removing-legacy-context`
 	},
 	{
@@ -5946,7 +5946,7 @@ var legacyRules = [
 			strings: true
 		},
 		jsxOnly: true,
-		message: "문자열 ref 삭제. useRef(), ref 콜백 사용",
+		message: "문자열 ref 대신 useRef()나 ref 콜백을 쓰세요.",
 		docsUrl: `${R19}#removed-string-refs`
 	},
 	{
@@ -5956,7 +5956,7 @@ var legacyRules = [
 		status: "removed",
 		since: "19.0",
 		find: { code: /\b(?<hit>createFactory)\s*\(/ },
-		message: "createFactory 삭제. JSX 사용",
+		message: "createFactory 대신 JSX를 쓰세요.",
 		docsUrl: `${R19}#removed-createfactory`
 	},
 	{
@@ -5969,7 +5969,7 @@ var legacyRules = [
 			code: /["'](?<hit>react-dom\/test-utils)["']/,
 			strings: true
 		},
-		message: "act는 \"react\"에서 불러오기",
+		message: "act는 \"react-dom/test-utils\"가 아니라 \"react\"에서 불러오세요.",
 		docsUrl: `${R19}#removed-react-dom-test-utils`
 	},
 	{
@@ -5979,7 +5979,7 @@ var legacyRules = [
 		status: "deprecated",
 		since: "18.0",
 		find: { code: /\b(?<hit>renderToNodeStream)\s*\(/ },
-		message: "renderToPipeableStream() 사용 (react-dom/server)",
+		message: "renderToNodeStream() 대신 renderToPipeableStream()을 쓰세요.",
 		docsUrl: "https://react.dev/blog/2022/03/08/react-18-upgrade-guide"
 	},
 	{
@@ -5992,7 +5992,7 @@ var legacyRules = [
 			code: /["'](?<hit>react-test-renderer\/shallow)["']/,
 			strings: true
 		},
-		message: "react-shallow-renderer 패키지에서 불러오기 (React Testing Library로 옮기는 걸 권장)",
+		message: "react-shallow-renderer 패키지에서 불러오세요. React 팀은 React Testing Library로 옮기는 것을 권장합니다.",
 		docsUrl: `${R19}#removed-react-test-renderer-shallow`
 	},
 	{
@@ -6002,7 +6002,7 @@ var legacyRules = [
 		since: "19.0",
 		upgradeOnly: true,
 		find: { code: /\b(?<hit>forwardRef)\s*[(<]/ },
-		message: "19부터 forwardRef 불필요. ref를 prop으로 바로 받기 (나중에 deprecated 예정)",
+		message: "{v}부터는 forwardRef 없이 ref를 prop으로 받을 수 있습니다.",
 		docsUrl: "https://react.dev/reference/react/forwardRef"
 	},
 	{
@@ -6014,7 +6014,7 @@ var legacyRules = [
 			code: /(?<hit>@import)\s+(?!url\()["'](?![^"'\n]*\.css["'])(?!https?:)/,
 			strings: true
 		},
-		message: "@import 대신 @use, @forward (Dart Sass 3.0에서 삭제 예정)",
+		message: "@import 대신 @use나 @forward를 쓰세요. Dart Sass 3에서 삭제될 예정입니다.",
 		docsUrl: "https://sass-lang.com/documentation/breaking-changes/import/"
 	},
 	...[
@@ -6030,7 +6030,7 @@ var legacyRules = [
 		status: "deprecated",
 		since: "1.80.0",
 		find: { code: new RegExp(String.raw`(?<![\w.$-])(?<hit>map-${fn})\s*\(`) },
-		message: `전역 map-${fn}() 대신 map.${fn}() (@use "sass:map" 필요)`,
+		message: `map-${fn}() 대신 map.${fn}()${fn === "get" ? "을" : "를"} 쓰세요. 파일 위에 @use "sass:map"이 필요합니다.`,
 		fix: `map.${fn}`,
 		docsUrl: "https://sass-lang.com/documentation/breaking-changes/import/"
 	})),
@@ -6044,7 +6044,8 @@ var legacyRules = [
 		find: { code: /(?<left>\$[\w-]+(?:\s*\*\s*[\d.]+[a-z%]*|\s+[+-]\s+[\d.]+[a-z%]*)?|\))\s*(?<hit>\/)\s*(?=\$?[\w.(])/ },
 		test: (m, text) => dividesInSass(m, text),
 		validAfterRemoval: separatesInSass,
-		message: "나누기로 쓴 / 대신 math.div() (@use \"sass:math\" 필요). 2.0부터는 오류 없이 / 글자 그대로 출력",
+		message: "/ 대신 math.div()로 나누세요. Sass 2부터는 나누지 않고 / 글자를 그대로 출력합니다.",
+		hasReason: true,
 		docsUrl: "https://sass-lang.com/documentation/breaking-changes/slash-div/"
 	},
 	{
@@ -6054,7 +6055,7 @@ var legacyRules = [
 		status: "deprecated",
 		since: "1.95.0",
 		find: { code: /(?<![\w.$@-])(?<!else\s)(?<hit>if)\((?=[^;{}:]*,[^;{}:]*,)/ },
-		message: "Sass if() 함수 대신 CSS if() 문법 if(sass($조건): a; else: b) 또는 @if",
+		message: "if($조건, a, b) 대신 CSS 문법인 if(sass($조건): a; else: b)나 @if를 쓰세요.",
 		docsUrl: "https://sass-lang.com/documentation/breaking-changes/if-function/"
 	},
 	{
@@ -6065,7 +6066,7 @@ var legacyRules = [
 		since: "1.78.0",
 		removedIn: "2.0.0",
 		find: { code: /(?<hit>(?:\bmeta\.)?\bfeature-exists)\s*\(/ },
-		message: "feature-exists() 삭제. 조건 없이 새 기능 바로 사용",
+		message: "feature-exists()는 빼고 새 기능을 바로 쓰세요.",
 		docsUrl: "https://sass-lang.com/documentation/breaking-changes/feature-exists/"
 	},
 	{
@@ -6076,7 +6077,7 @@ var legacyRules = [
 		since: "1.79.0",
 		removedIn: "2.0.0",
 		find: { code: /(?<![\w.$-])(?<hit>darken|lighten|adjust-hue|desaturate|transparentize|fade-out|fade-in|opacify|saturate(?=\s*\([^(){};]*(?:\([^()]*\)[^(){};]*)*,))\s*\(/ },
-		message: "color.scale(), color.adjust() 사용 (@use \"sass:color\")",
+		message: "darken()이나 lighten() 같은 함수 대신 color.scale()이나 color.adjust()를 쓰세요.",
 		docsUrl: "https://sass-lang.com/documentation/breaking-changes/color-functions/#single-channel-adjustment-functions"
 	},
 	{
@@ -6088,7 +6089,7 @@ var legacyRules = [
 		removedIn: "2.0.0",
 		find: { code: /(?<![\w.$-]|@include\s+|@function\s+|@mixin\s+)(?<hit>red|green|blue|hue|saturation|lightness)\s*\(/ },
 		test: (m, text) => !definedInSass(m.groups.hit, text),
-		message: "color.channel($색, \"red\") 사용 (@use \"sass:color\")",
+		message: "red()나 hue() 같은 함수 대신 color.channel($색, \"red\")를 쓰세요.",
 		docsUrl: "https://sass-lang.com/documentation/breaking-changes/color-functions/#old-channel-functions"
 	},
 	{
@@ -6099,7 +6100,8 @@ var legacyRules = [
 		since: "1.3.2",
 		removedIn: "2.0.0",
 		find: { code: /(?<hit>@elseif)\b/ },
-		message: "@else if로 띄어 쓰기",
+		message: "@elseif는 Sass 2부터 동작하지 않습니다. @else if로 띄어 쓰세요.",
+		hasReason: true,
 		fix: "@else if",
 		docsUrl: "https://sass-lang.com/documentation/at-rules/control/if/#else-if"
 	},
@@ -6110,7 +6112,7 @@ var legacyRules = [
 		status: "removed",
 		since: "4.0",
 		find: { custom: true },
-		message: "투명도 클래스 삭제. 색에 붙여 bg-black/50처럼",
+		message: "bg-opacity-50 같은 클래스 대신 bg-black/50처럼 색에 투명도를 붙이세요.",
 		docsUrl: `${TAILWIND4}#removed-deprecated-utilities`
 	},
 	{
@@ -6120,7 +6122,7 @@ var legacyRules = [
 		status: "removed",
 		since: "4.0",
 		find: { custom: true },
-		message: "transform만 적으면 scale, rotate, translate가 전환되지 않음. transition-[opacity,scale]처럼 직접 적기",
+		message: "{v}부터 transform만 적으면 scale, rotate, translate에는 전환 효과가 없습니다. transition-[opacity,scale]처럼 함께 적으세요.",
 		docsUrl: `${TAILWIND4}#individual-transform-properties`
 	},
 	{
@@ -6130,7 +6132,7 @@ var legacyRules = [
 		status: "removed",
 		since: "4.0",
 		find: { custom: true },
-		message: "scale, rotate, translate가 초기화되지 않음. scale-none, rotate-none, translate-none 사용",
+		message: "{v}부터 transform-none으로는 scale, rotate, translate가 초기화되지 않습니다. scale-none, rotate-none, translate-none을 쓰세요.",
 		docsUrl: `${TAILWIND4}#individual-transform-properties`
 	},
 	{
@@ -6140,7 +6142,7 @@ var legacyRules = [
 		status: "removed",
 		since: "4.0",
 		find: { custom: true },
-		message: "CSS 모듈, Vue, Svelte의 <style>에서 @apply를 쓰려면 @reference \"메인 CSS 경로\" 필요 (없으면 빌드 오류)",
+		message: "{v}부터 CSS 모듈이나 Vue, Svelte의 <style>에서 @apply를 쓰려면 @reference \"메인 CSS 경로\"가 필요합니다. 없으면 빌드 오류가 납니다.",
 		docsUrl: `${TAILWIND4}#using-apply-with-vue-svelte-or-css-modules`
 	},
 	{
@@ -6150,7 +6152,7 @@ var legacyRules = [
 		status: "removed",
 		since: "4.0",
 		find: { custom: true },
-		message: "Tailwind 4는 Sass, Less, Stylus와 같이 쓸 수 없음. Tailwind를 쓰는 부분은 .css로",
+		message: "{v}부터 Sass, Less, Stylus와 함께 쓸 수 없습니다. Tailwind를 쓰는 부분은 .css 파일로 옮기세요.",
 		docsUrl: `${TAILWIND4}#using-sass-less-and-stylus`
 	},
 	{
@@ -6160,7 +6162,7 @@ var legacyRules = [
 		status: "removed",
 		since: "4.0",
 		find: { custom: true },
-		message: "설정의 corePlugins, safelist, separator 지원 안 함. safelist는 CSS의 @source inline()으로",
+		message: "{v}부터 corePlugins, safelist, separator 설정은 동작하지 않습니다. safelist는 CSS에서 @source inline()으로 지정하세요.",
 		docsUrl: `${TAILWIND4}#using-a-javascript-config-file`
 	},
 	{
@@ -6170,7 +6172,7 @@ var legacyRules = [
 		status: "removed",
 		since: "4.0",
 		find: { custom: true },
-		message: "resolveConfig 삭제. CSS 변수 var(--color-blue-500), getComputedStyle() 사용",
+		message: "resolveConfig 대신 var(--color-blue-500) 같은 CSS 변수나 getComputedStyle()을 쓰세요.",
 		docsUrl: `${TAILWIND4}#theme-values-in-javascript`
 	},
 	{
@@ -6180,7 +6182,7 @@ var legacyRules = [
 		since: "4.0",
 		upgradeOnly: true,
 		find: { custom: true },
-		message: "조립한 클래스 이름은 공식 도구가 못 바꿈. shadow, blur, rounded는 크기 이름이 한 칸씩 밀림 (sm → xs, 이름 없음 → sm)",
+		message: "{v}부터 shadow, blur, rounded의 크기 이름이 한 칸씩 밀렸습니다(sm은 xs로, 이름 없는 것은 sm으로). 조립한 클래스 이름은 공식 도구가 못 바꾸니 직접 고치세요.",
 		docsUrl: `${TAILWIND4}#renamed-utilities`
 	},
 	{
@@ -6190,7 +6192,7 @@ var legacyRules = [
 		since: "4.0",
 		upgradeOnly: true,
 		find: { custom: true },
-		message: "hidden 속성이 flex, block 클래스보다 우선. 보여야 하는 요소면 hidden 속성 빼기",
+		message: "{v}부터 hidden 속성이 flex나 block 클래스보다 우선합니다. 보여야 하는 요소라면 hidden을 빼세요.",
 		docsUrl: `${TAILWIND4}#hidden-attribute-takes-priority`
 	},
 	{
@@ -6201,7 +6203,7 @@ var legacyRules = [
 		since: "15.0",
 		removedIn: "16.0",
 		find: { custom: true },
-		message: "params, searchParams는 Promise. await 없이 읽으면 undefined (클라이언트 컴포넌트는 use() 사용)",
+		message: "{v}부터 params와 searchParams는 Promise입니다. await 없이 읽으면 undefined가 나옵니다. 클라이언트 컴포넌트에서는 use()로 읽으세요.",
 		docsUrl: "https://nextjs.org/docs/app/guides/upgrading/version-16#async-request-apis-breaking-change"
 	},
 	{
@@ -6213,7 +6215,7 @@ var legacyRules = [
 		since: "15.0",
 		removedIn: "16.0",
 		find: { custom: true },
-		message: "cookies(), headers(), draftMode()는 Promise. await 없이 쓰면 실행 중 오류",
+		message: "{v}부터 cookies(), headers(), draftMode()는 Promise를 돌려줍니다. await 없이 쓰면 실행 중에 오류가 납니다.",
 		docsUrl: "https://nextjs.org/docs/app/guides/upgrading/version-16#async-request-apis-breaking-change"
 	},
 	{
@@ -6223,7 +6225,7 @@ var legacyRules = [
 		status: "removed",
 		since: "16.0",
 		find: { custom: true },
-		message: "next.config의 images.qualities(기본 [75])에 없는 값은 이미지 요청이 400으로 거절됨",
+		message: "{v}부터 images.qualities에 없는 값을 쓰면 이미지 요청이 400 오류로 실패합니다. next.config에 이 값을 추가하세요. 기본값은 [75]입니다.",
 		docsUrl: "https://nextjs.org/docs/app/guides/upgrading/version-16#qualities-default-breaking-change"
 	}
 ];
@@ -6377,7 +6379,7 @@ for (const item of allItems) {
 	}
 }
 // ../src/data/legacy-en.ts
-var callbackScope = (key) => `${key} was removed. Use callbackScope or .bind() on the function`;
+var callbackScope = (key) => `Use callbackScope, or .bind() the function, instead of ${key}`;
 var LEGACY_EN = {
 	"gsap-tweenmax-call": "Use gsap instead of TweenMax or TweenLite",
 	"gsap-timeline-new": "Use gsap.timeline() instead of new TimelineMax()",
@@ -6386,115 +6388,148 @@ var LEGACY_EN = {
 	"gsap-ease-linear": "Use \"none\" instead of Linear.easeNone",
 	"gsap-stagger-methods": "Use the tween's stagger property. The old methods return a timeline, not an array",
 	"gsap-cycle": "Use gsap.utils.wrap() instead of cycle",
-	"gsap-classname": "className tweens were removed. Animate the properties directly, or call classList.add() in onComplete",
+	"gsap-classname": "className can no longer be animated. Animate the properties directly, or call classList.add() in onComplete",
 	"gsap-onStartScope": callbackScope("onStartScope"),
 	"gsap-onUpdateScope": callbackScope("onUpdateScope"),
 	"gsap-onCompleteScope": callbackScope("onCompleteScope"),
 	"gsap-onReverseCompleteScope": callbackScope("onReverseCompleteScope"),
-	"gsap-throwprops": "ThrowPropsPlugin is now InertiaPlugin",
+	"gsap-throwprops": "ThrowPropsPlugin is called InertiaPlugin since {v}",
 	"gsap-bezier-plugin": "Use MotionPathPlugin instead of BezierPlugin",
 	"gsap-bezier-key": "Use motionPath (MotionPathPlugin) instead of bezier",
-	"gsap-add-callback": "Use .call() instead of timeline.addCallback() (the argument order is different)",
+	"gsap-add-callback": "Use .call() instead of timeline.addCallback(). The argument order is different",
 	"gsap-gstransform": "Use gsap.getProperty() instead of _gsTransform",
-	"gsap-ticker-events": "Use gsap.ticker.add(fn) and remove(fn) instead of ticker.addEventListener(). useRAF() was removed with no replacement",
+	"gsap-ticker-events": "Use gsap.ticker.add(fn) and remove(fn) instead of ticker.addEventListener(). useRAF() has no replacement",
 	"gsap-global-controls": "Use pause(), resume(), clear() or timeScale() on gsap.globalTimeline instead of pauseAll(), killAll() and similar",
-	"gsap-static-defaults": "Old defaults such as defaultEase and defaultOverwrite are silently ignored. Use gsap.defaults({ … })",
+	"gsap-static-defaults": "defaultEase and defaultOverwrite are silently ignored. Use gsap.defaults({ … })",
 	"gsap-static-config": "Use gsap.config({ autoSleep, force3D, units }) instead of autoSleep, defaultForce3D and suffixMap",
 	"gsap-selector": "Use document.querySelectorAll() instead of TweenLite.selector",
-	"gsap-color-props": "colorProps was removed. Animate the color properties directly",
-	"gsap-skew-type": "skewType was removed. Use the official compensatedSkew helper function if you need it",
-	"gsap-on-overwrite": "Use onInterrupt instead of onOverwrite (it also fires when kill() stops the tween)",
-	"gsap-overwrite-mode": "overwrite only accepts \"auto\", true or false",
-	"gsap-self-param": "\"{self}\" was removed. Inside the callback, this is the tween (not in arrow functions)",
-	"gsap-splittext-line-threshold": "SplitText no longer has lineThreshold. The new line detection does not need it",
-	"gsap-splittext-position": "SplitText no longer supports position: \"absolute\". Animate x and y instead of top and left",
-	"gsap-splittext-special-chars": "SplitText specialChars can no longer be a function. An array of characters still works",
+	"gsap-color-props": "Drop colorProps and animate the color properties directly",
+	"gsap-skew-type": "Use the official compensatedSkew helper function instead of skewType",
+	"gsap-on-overwrite": "Use onInterrupt instead of onOverwrite. It also fires when kill() stops the tween",
+	"gsap-overwrite-mode": "Since {v}, overwrite only accepts \"auto\", true or false",
+	"gsap-self-param": "Use this inside the callback instead of \"{self}\". In arrow functions, this is not the tween",
+	"gsap-splittext-line-threshold": "Drop lineThreshold. Lines are detected differently now, so you don't need it",
+	"gsap-splittext-position": "position: \"absolute\" is not supported anymore. Animate x and y instead of top and left",
+	"gsap-splittext-special-chars": "Since {v}, specialChars can't be a function. Pass an array of characters",
 	"gsap-yoyo-ease": "Use easeReverse instead of yoyoEase",
-	"swiper-watch-visibility": "Use watchSlidesProgress instead",
-	"swiper-slides-per-column": "Use grid: { rows } (Grid module)",
-	"swiper-lazy": "Use loading=\"lazy\" on images instead of the Lazy module",
-	"swiper-modules-import": "Import modules from \"swiper/modules\"",
-	"swiper-looped-slides": "loopedSlides was removed. If it breaks the loop, use loopAdditionalSlides",
-	"swiper-container-class": "Rename the outer class swiper-container to swiper (swiper-wrapper and swiper-slide are unchanged)",
-	"swiper-scss-import": "Import swiper/css instead of the SCSS styles",
-	"lenis-package": "Package renamed to \"lenis\"",
-	"lenis-react-package": "Package renamed to \"lenis/react\"",
+	"swiper-watch-visibility": "Use watchSlidesProgress instead of watchSlidesVisibility",
+	"swiper-slides-per-column": "Use grid: { rows } with the Grid module instead of slidesPerColumn",
+	"swiper-lazy": "Add loading=\"lazy\" to the images instead of using the lazy option",
+	"swiper-modules-import": "Since {v}, modules must be imported from \"swiper/modules\"",
+	"swiper-looped-slides": "Drop loopedSlides. If the loop misbehaves without it, try loopAdditionalSlides",
+	"swiper-container-class": "Since {v}, the outer class is swiper, not swiper-container",
+	"swiper-scss-import": "Import swiper/css instead of swiper/scss",
+	"lenis-package": "Since {v}, the package is called \"lenis\". Install and import it under that name",
+	"lenis-react-package": "Since {v}, import from \"lenis/react\"",
 	"lenis-wheel-events-target": "Use eventsTarget instead of wheelEventsTarget",
-	"lenis-naive-dimensions": "Renamed to naiveDimensions",
+	"lenis-naive-dimensions": "Since {v}, this option is called naiveDimensions",
 	"jquery-bind": "Use .on() instead of .bind()",
 	"jquery-unbind": "Use .off() instead of .unbind()",
-	"jquery-delegate": "Use .on() instead of .delegate() (argument order: events, selector, handler)",
+	"jquery-delegate": "Use .on() instead of .delegate(). The arguments are events, selector, handler",
 	"jquery-undelegate": "Use .off() instead of .undelegate()",
 	"jquery-live": "Use .on() and .off() instead of .live() and .die()",
 	"jquery-and-self": "Use .addBack() instead of .andSelf()",
 	"jquery-size": "Use .length instead of .size()",
 	"jquery-ajax-success": "Use .done(), .fail() and .always() instead of .success(), .error() and .complete() after $.ajax() (the success option still works)",
-	"jquery-remove-attr-checked": "No longer unchecks or deselects the element, and fails silently. Use .prop(\"checked\", false)",
-	"jquery-ready-event": "The \"ready\" event was removed, so the handler silently never runs. Use $(handler)",
-	"jquery-hash-selector": "$(\"#\") is a syntax error and stops the script. Use $() for an empty set",
+	"jquery-remove-attr-checked": "Since {v}, this no longer unchecks or deselects the element. Use .prop(\"checked\", false)",
+	"jquery-ready-event": "Since {v}, the \"ready\" event silently never fires. Use $(handler)",
+	"jquery-hash-selector": "Since {v}, $(\"#\") throws an error and stops the script. Use $() for an empty set",
 	"jquery-browser": "Check for the feature itself instead of $.browser (e.g. \"IntersectionObserver\" in window)",
 	"jquery-toggle-functions": "Use .on(\"click\") and keep your own state instead of .toggle(fn, fn)",
 	"jquery-hover-event": "Use \"mouseenter mouseleave\" instead of the \"hover\" event name",
-	"react-node-stream": "Use renderToPipeableStream() from react-dom/server",
-	"react-shallow-renderer": "Import from the react-shallow-renderer package (React recommends moving to React Testing Library)",
+	"react-node-stream": "Use renderToPipeableStream() instead of renderToNodeStream()",
+	"react-shallow-renderer": "Import it from the react-shallow-renderer package. The React team recommends moving to React Testing Library",
 	"sass-map-keys": "Use map.keys() instead of the global map-keys() (needs @use \"sass:map\")",
 	"sass-map-values": "Use map.values() instead of the global map-values() (needs @use \"sass:map\")",
 	"sass-map-remove": "Use map.remove() instead of the global map-remove() (needs @use \"sass:map\")",
-	"sass-slash-div": "Use math.div() for division (needs @use \"sass:math\"). Since 2.0, / is output as is without an error",
-	"sass-if-function": "Use the CSS if() syntax, if(sass($condition): a; else: b), or @if instead of the Sass if() function",
-	"sass-feature-exists": "feature-exists() was removed. Use the new feature directly",
-	"swiper-framework-import": "The Angular, Svelte and Solid components were removed. Use Swiper Element (swiper/element)",
+	"sass-slash-div": "Use math.div() instead of /. Since Sass 2, / is printed as is instead of dividing",
+	"sass-if-function": "Use the CSS syntax if(sass($condition): a; else: b), or @if, instead of if($condition, a, b)",
+	"sass-feature-exists": "Drop feature-exists() and use the feature directly",
+	"swiper-framework-import": "Use Swiper Element (swiper/element) instead of the Angular, Svelte and Solid components",
 	"jquery-load-shorthand": "Use .on(\"load\", handler) instead of the event shorthand",
 	"jquery-event-shorthand": "Use .on(\"click\", handler) instead of shorthands such as .click(handler)",
 	"jquery-hover": "Use .on(\"mouseenter\", …).on(\"mouseleave\", …) instead of .hover()",
-	"jquery-is-array": "Use Array.isArray()",
-	"jquery-parse-json": "Use JSON.parse()",
-	"jquery-now": "Use Date.now()",
-	"jquery-trim": "Use String.prototype.trim()",
-	"jquery-is-function": "Use typeof x === \"function\"",
-	"jquery-proxy": "Use Function.prototype.bind()",
-	"jquery-unique": "Use jQuery.uniqueSort()",
-	"jquery-is-numeric": "Use Number.isFinite() or your own check",
-	"jquery-is-window": "Use obj != null && obj === obj.window",
-	"jquery-type": "Use typeof for primitives, Array.isArray() for arrays, instanceof for objects",
-	"jquery-node-name": "Use element.nodeName.toLowerCase()",
-	"jquery-camel-case": "No replacement (undocumented internal API)",
-	"jquery-css-props": "No replacement (supported browsers need no prefixes)",
-	"jquery-fx-interval": "No replacement (no longer needed)",
-	"jquery-toggle-class-boolean": "The boolean-only and no-argument forms were removed. Pass the class names to toggle",
-	"jquery-position-selector": "Use the .eq() or .first() methods instead of jQuery-only selectors such as :eq() and :first",
-	"react-dom-render": "Use createRoot(el).render(<App />) (react-dom/client)",
+	"jquery-is-array": "Use Array.isArray() instead of $.isArray()",
+	"jquery-parse-json": "Use JSON.parse() instead of $.parseJSON()",
+	"jquery-now": "Use Date.now() instead of $.now()",
+	"jquery-trim": "Use the string's own .trim() instead of $.trim()",
+	"jquery-is-function": "Use typeof x === \"function\" instead of $.isFunction(x)",
+	"jquery-proxy": "Use the function's own .bind() instead of $.proxy()",
+	"jquery-unique": "Use $.uniqueSort() instead of $.unique()",
+	"jquery-is-numeric": "Use Number.isFinite() or your own check instead of $.isNumeric()",
+	"jquery-is-window": "Use obj != null && obj === obj.window instead of $.isWindow(obj)",
+	"jquery-type": "Use typeof, Array.isArray() or instanceof instead of $.type()",
+	"jquery-node-name": "Use element.nodeName.toLowerCase() instead of $.nodeName()",
+	"jquery-camel-case": "$.camelCase() was an undocumented internal function and has no replacement",
+	"jquery-css-props": "Drop $.cssProps. Supported browsers don't need prefixes",
+	"jquery-fx-interval": "Drop $.fx.interval. It isn't needed anymore",
+	"jquery-toggle-class-boolean": "Since {v}, .toggleClass() needs the class names to toggle",
+	"jquery-position-selector": "Use the .eq() or .first() methods instead of selectors such as :eq() and :first",
+	"react-dom-render": "Use createRoot(el).render(<App />) from react-dom/client instead of ReactDOM.render()",
 	"react-dom-render-import": "Use createRoot or hydrateRoot from react-dom/client instead of render or hydrate",
-	"react-dom-hydrate": "Use hydrateRoot() (react-dom/client)",
-	"react-unmount": "Use root.unmount()",
-	"react-find-dom-node": "Use a DOM ref (useRef)",
-	"react-prop-types": "propTypes checks were removed (silently ignored). Use TypeScript types",
-	"react-default-props": "defaultProps on function components was removed. Use default parameters ({ size = 16 })",
-	"react-legacy-context": "Legacy Context was removed. Use createContext()",
-	"react-string-ref": "String refs were removed. Use useRef() or a ref callback",
-	"react-create-factory": "createFactory was removed. Use JSX",
-	"react-test-utils": "Import act from \"react\"",
-	"react-forward-ref": "forwardRef is no longer needed in React 19. Accept ref as a prop (forwardRef will be deprecated)",
-	"sass-import": "Use @use or @forward instead of @import (removal planned in Dart Sass 3.0)",
+	"react-dom-hydrate": "Use hydrateRoot() from react-dom/client instead of ReactDOM.hydrate()",
+	"react-unmount": "Use root.unmount() instead of unmountComponentAtNode()",
+	"react-find-dom-node": "Use a ref (useRef) instead of findDOMNode()",
+	"react-prop-types": "{v} silently ignores propTypes. Use TypeScript types",
+	"react-default-props": "{v} ignores defaultProps on function components. Use default parameters, such as { size = 16 }",
+	"react-legacy-context": "Use createContext() instead of contextTypes and getChildContext()",
+	"react-string-ref": "Use useRef() or a ref callback instead of a string ref",
+	"react-create-factory": "Use JSX instead of createFactory",
+	"react-test-utils": "Import act from \"react\", not \"react-dom/test-utils\"",
+	"react-forward-ref": "You don't need forwardRef in {v}. Accept ref as a prop",
+	"sass-import": "Use @use or @forward instead of @import. It will be removed in Dart Sass 3",
 	"sass-map-get": "Use map.get() instead of the global map-get() (requires @use \"sass:map\")",
 	"sass-map-merge": "Use map.merge() instead of the global map-merge() (requires @use \"sass:map\")",
 	"sass-map-has-key": "Use map.has-key() instead of the global map-has-key() (requires @use \"sass:map\")",
-	"sass-color-channel": "Use color.channel($color, \"red\") (@use \"sass:color\")",
-	"sass-elseif": "Write @else if with a space",
-	"sass-color-functions": "Use color.scale() or color.adjust() (@use \"sass:color\")",
-	"tailwind-opacity": "Opacity utilities were removed. Set opacity on the color instead, such as bg-black/50",
-	"tailwind-transition-transform": "Listing only transform no longer transitions scale, rotate or translate. List them, such as transition-[opacity,scale]",
-	"tailwind-transform-none": "This no longer resets scale, rotate or translate. Use scale-none, rotate-none or translate-none",
-	"tailwind-apply-reference": "@apply in CSS modules and Vue or Svelte <style> blocks needs @reference \"path/to/main.css\" (the build fails without it)",
-	"tailwind-sass": "Tailwind 4 cannot be used with Sass, Less or Stylus. Move the Tailwind parts to a .css file",
-	"tailwind-config-options": "corePlugins, safelist and separator are not supported in the config. Replace safelist with @source inline() in CSS",
-	"tailwind-resolve-config": "resolveConfig was removed. Use CSS variables such as var(--color-blue-500), or getComputedStyle()",
-	"tailwind-assembled-class": "The upgrade tool cannot rename class names built at runtime. shadow, blur and rounded sizes moved by one step (sm is now xs, the bare name is now sm)",
-	"tailwind-hidden-display": "The hidden attribute now wins over classes such as flex and block. Remove it if the element should be visible",
-	"next-sync-params": "params and searchParams are Promises. Reading them without await gives undefined (use() in client components)",
-	"next-sync-request-api": "cookies(), headers() and draftMode() return Promises. Using them without await throws at runtime",
-	"next-image-quality": "Values not listed in images.qualities in next.config (default [75]) fail with a 400 error"
+	"sass-color-channel": "Use color.channel($color, \"red\") instead of functions such as red() and hue()",
+	"sass-elseif": "@elseif stopped working in Sass 2. Write @else if, with a space",
+	"sass-color-functions": "Use color.scale() or color.adjust() instead of functions such as darken() and lighten()",
+	"tailwind-opacity": "Put the opacity on the color, such as bg-black/50, instead of using bg-opacity-50",
+	"tailwind-transition-transform": "Since {v}, listing only transform no longer transitions scale, rotate or translate. List them too, such as transition-[opacity,scale]",
+	"tailwind-transform-none": "Since {v}, transform-none no longer resets scale, rotate or translate. Use scale-none, rotate-none or translate-none",
+	"tailwind-apply-reference": "Since {v}, @apply in CSS modules and Vue or Svelte <style> blocks needs @reference \"path/to/main.css\". The build fails without it",
+	"tailwind-sass": "Since {v}, Tailwind can't be used with Sass, Less or Stylus. Move the Tailwind parts to a .css file",
+	"tailwind-config-options": "Since {v}, corePlugins, safelist and separator don't work in the config. Set the safelist with @source inline() in CSS",
+	"tailwind-resolve-config": "Use CSS variables such as var(--color-blue-500), or getComputedStyle(), instead of resolveConfig",
+	"tailwind-assembled-class": "Since {v}, shadow, blur and rounded sizes moved by one step (sm is now xs, the bare name is now sm). The official tool can't rename class names built at runtime, so fix these by hand",
+	"tailwind-hidden-display": "Since {v}, the hidden attribute wins over classes such as flex and block. Remove it if the element should be visible",
+	"next-sync-params": "Since {v}, params and searchParams are promises. Without await you get undefined. In client components, read them with use()",
+	"next-sync-request-api": "Since {v}, cookies(), headers() and draftMode() return promises. Without await they throw at runtime",
+	"next-image-quality": "Since {v}, image requests fail with a 400 error for values missing from images.qualities. Add this value in next.config. The default is [75]"
 };
+// ../src/lib/legacyText.ts
+var LABEL = {
+	swiper: "Swiper",
+	gsap: "GSAP",
+	lenis: "Lenis",
+	jquery: "jQuery",
+	sass: "Sass",
+	react: "React",
+	tailwind: "Tailwind CSS",
+	next: "Next.js"
+};
+/** "3.0" → "3", "1.80.0" → "1.80" */
+var short = (v) => v.replace(/(?:\.0)+$/, "");
+var named = (rule, since) => `${LABEL[rule.library]} ${short(since)}`;
+var sentence = (s) => /[.?!]$/.test(s) ? s : `${s}.`;
+var REASON = {
+	ko: {
+		removed: (v) => `${v}에서 삭제됐습니다.`,
+		deprecated: (v) => `${v}부터 사용을 권장하지 않습니다.`,
+		legacy: (v) => `${v}부터는 옛 문법입니다.`
+	},
+	en: {
+		removed: (v) => `Removed in ${v}.`,
+		deprecated: (v) => `Deprecated since ${v}.`,
+		legacy: (v) => `This is legacy syntax since ${v}.`
+	}
+};
+var raw = (rule, lang) => lang === "en" ? LEGACY_EN[rule.id] : rule.message;
+var legacyAdvice = (rule, since, lang) => sentence(raw(rule, lang).replace("{v}", named(rule, since)));
+function legacyText(rule, { status, since }, lang) {
+	const advice = legacyAdvice(rule, since, lang);
+	return rule.hasReason || raw(rule, lang).includes("{v}") ? advice : `${advice} ${REASON[lang][status](named(rule, since))}`;
+}
 // src/messages.ts
 var lang = "ko";
 var isEnglish = () => lang === "en";
@@ -6964,17 +6999,7 @@ function usesLibrary(lib, text, { lang, installed }) {
 	if (lib === "sass") return lang === "scss";
 	return USES[lib].test(text) || lib === "react" && lang === "jsx" && installed?.react !== void 0;
 }
-var STATUS_TEXT = {
-	removed: "에서 삭제",
-	deprecated: "부터 deprecated",
-	legacy: "부터 옛 문법"
-};
-var STATUS_EN = {
-	removed: "Removed in",
-	deprecated: "Deprecated since",
-	legacy: "Legacy syntax since"
-};
-var replaceTitle = (to) => tr(`${to}(으)로 바꾸기`, `Replace with '${to}'`);
+var replaceTitle = (to) => tr(`'${to}'로 바꾸기`, `Replace with '${to}'`);
 var libOfScope = (scope) => scope.split(".")[0];
 function applies$1(rule, env, text) {
 	if (env.lang === "css" || rule.upgradeOnly && !env.upgrading) return false;
@@ -6991,7 +7016,10 @@ function ruleFinding(rule, start, end, fixText, env) {
 		end,
 		severity: status === "removed" ? "warning" : "info",
 		code: rule.id,
-		message: isEnglish() ? `${STATUS_EN[status]} ${LIB_LABEL[rule.library]} ${since}: ${LEGACY_EN[rule.id]}` : `${LIB_LABEL[rule.library]} ${since}${STATUS_TEXT[status]}: ${rule.message}`,
+		message: legacyText(rule, {
+			status,
+			since
+		}, isEnglish() ? "en" : "ko"),
 		deprecated: status !== "removed",
 		quiet: status !== "removed",
 		docsUrl: rule.docsUrl,
@@ -7098,7 +7126,7 @@ function keyFindings(text, env) {
 				end: key.end,
 				severity: "info",
 				code: "typo",
-				message: tr(`${LIB_LABEL[lib]} 옵션 ${near}의 오타? (설치된 타입을 못 읽어서 keydocs 데이터 기준)`, `Possible typo. Did you mean '${near}'? (based on keydocs data; installed ${LIB_LABEL[lib]} types could not be read)`),
+				message: tr(`혹시 ${near}인가요? 설치된 ${LIB_LABEL[lib]} 타입을 읽지 못해 자주 쓰는 옵션과 비교했습니다.`, `Did you mean '${near}'? The installed ${LIB_LABEL[lib]} types couldn't be read, so this was compared with commonly used options.`),
 				fix: {
 					title: replaceTitle(near),
 					text: near
@@ -7116,7 +7144,7 @@ function versionFinding(e, key, lib, installed) {
 		end: key.end,
 		severity: "warning",
 		code: "version",
-		message: tr(`${LIB_LABEL[lib]} ${shownVersion(installed)}에 없는 옵션 (${since}부터)`, `Not available in ${LIB_LABEL[lib]} ${shownVersion(installed)} (added in ${since})`),
+		message: tr(`${LIB_LABEL[lib]} ${shownVersion(installed)}에는 없는 옵션입니다. ${since}부터 쓸 수 있습니다.`, `${LIB_LABEL[lib]} ${shownVersion(installed)} doesn't have this option. It was added in ${since}.`),
 		docsUrl: e.item.docsUrl
 	};
 }
@@ -7128,17 +7156,17 @@ function unknownFinding(key, scope, lib, installed, typed, note) {
 		end: key.end,
 		severity: note.severity,
 		code: "unknown-option",
-		message: `${note.label} (${later})`
+		message: `${note.label} ${later}`
 	};
 	const name = `${LIB_LABEL[lib]}${installed ? ` ${installed}` : ""}`;
-	const what = note ? note.label : tr(`설치된 ${name} 타입에 없는 옵션`, `Option not found in the installed ${name} types`);
+	const what = note ? note.label : tr(`설치된 ${name}에는 없는 옵션입니다.`, `The installed ${name} doesn't have this option.`);
 	return {
 		start: key.start,
 		end: key.end,
 		severity: note?.severity ?? "warning",
 		code: "unknown-option",
 		fromInstalledTypes: !note,
-		message: `${what}${near ? tr(`. ${near}의 오타?`, `. Did you mean '${near}'?`) : ""}`,
+		message: `${what}${near ? tr(` 혹시 ${near}인가요?`, ` Did you mean '${near}'?`) : ""}`,
 		fix: near ? {
 			title: replaceTitle(near),
 			text: near
@@ -7210,8 +7238,8 @@ function motions(text, masked) {
 				out.push({
 					start: key.start,
 					end: key.end,
-					what: tr("자동재생 슬라이드", "Autoplaying slider"),
-					extra: noInteract ? tr("disableOnInteraction: false라 사용자가 조작해도 계속 넘어감", "disableOnInteraction: false keeps it moving after user interaction") : void 0
+					what: tr("자동재생 슬라이드", "autoplaying slider"),
+					extra: noInteract ? tr("disableOnInteraction이 false라 사용자가 직접 넘겨도 계속 움직입니다.", "It keeps moving after user interaction because disableOnInteraction is false.") : void 0
 				});
 			}
 			if (obj.scope.startsWith("gsap")) {
@@ -7219,7 +7247,7 @@ function motions(text, masked) {
 				if (key && valueAfter(masked, key.end) === "-1") out.push({
 					start: key.start,
 					end: key.end,
-					what: tr("끝없이 반복하는 애니메이션(repeat: -1)", "Endlessly repeating animation (repeat: -1)")
+					what: tr("끝없이 반복하는 애니메이션", "endless animation")
 				});
 			}
 		}
@@ -7233,16 +7261,16 @@ function motions(text, masked) {
 			if (key) out.push({
 				start: open + key.index,
 				end: open + key.index + 8,
-				what: tr("자동재생 슬라이드(Slick)", "Autoplaying slider (Slick)"),
-				extra: tr("pauseOnHover · pauseOnFocus는 마우스 · 포커스가 있을 때만 잠깐 멈춤", "pauseOnHover and pauseOnFocus only pause while hovered or focused")
+				what: tr("자동재생 슬라이드", "autoplaying slider"),
+				extra: tr("pauseOnHover와 pauseOnFocus는 마우스나 포커스가 있는 동안만 멈춥니다.", "pauseOnHover and pauseOnFocus only pause it for a moment.")
 			});
 		} else {
 			const key = /\bauto\s*:\s*true\b/.exec(body);
 			if (key && !/\bautoControls\s*:\s*true\b/.test(body) && !/\bautoStart\s*:\s*false\b/.test(body)) out.push({
 				start: open + key.index,
 				end: open + key.index + 4,
-				what: tr("자동재생 슬라이드(bxSlider)", "Autoplaying slider (bxSlider)"),
-				extra: tr("autoControls: true면 시작 · 정지 버튼이 생김", "autoControls: true adds start and stop buttons")
+				what: tr("자동재생 슬라이드", "autoplaying slider"),
+				extra: tr("autoControls: true를 넣으면 시작, 정지 버튼이 생깁니다.", "Setting autoControls: true adds start and stop buttons.")
 			});
 		}
 	}
@@ -7255,7 +7283,7 @@ function motions(text, masked) {
 		if (ROLLING.test(around)) out.push({
 			start: m.index,
 			end: m.index + 11,
-			what: tr("자동으로 넘어가는 롤링(setInterval)", "Auto-rotating content (setInterval)")
+			what: tr("자동으로 넘어가는 배너", "auto-rotating banner")
 		});
 	}
 	const markup = text.replace(/<!--[\s\S]*?-->/g, (c) => c.replace(/[^\n]/g, " "));
@@ -7265,7 +7293,7 @@ function motions(text, masked) {
 		out.push({
 			start: at,
 			end: at + 8,
-			what: tr("자동재생 동영상(controls 없음)", "Autoplaying video (no controls)")
+			what: tr("자동재생 동영상", "autoplaying video")
 		});
 	}
 	return out;
@@ -7279,7 +7307,7 @@ function motionStop(text, masked, withStrings, included) {
 		end: m.end,
 		severity: "info",
 		code: "a11y-motion-stop",
-		message: tr(`${m.what}에 정지 · 재생 버튼 없음${m.extra ? `. ${m.extra}` : ""}. 마우스 올림 · OS 설정(reduced-motion)만으로는 부족, 키보드 · 스크린리더 사용자도 멈출 수 있어야 함 (KWCAG 정지 기능 제공 · WCAG 2.2.2)`, `${m.what} has no pause/play control${m.extra ? `. ${m.extra}` : ""}. Keyboard and screen reader users need a way to stop it (WCAG 2.2.2)`),
+		message: tr(`${m.what}에 정지 버튼이 없습니다.${m.extra ? ` ${m.extra}` : ""} 키보드나 스크린리더로도 멈출 수 있게 정지 버튼을 넣어 주세요(WCAG 2.2.2).`, `This ${m.what} has no pause button.${m.extra ? ` ${m.extra}` : ""} Add one so that keyboard and screen reader users can stop it (WCAG 2.2.2).`),
 		docsUrl: PAUSE_STOP_HIDE
 	}));
 }
@@ -7297,7 +7325,7 @@ function unionOf(lib) {
 }
 function laterMajor(lib, after, scope, key) {
 	const m = builtinMajors(lib).find((x) => x > after && TABLE[lib][x].scopes[scope]?.includes(key));
-	return m === void 0 ? void 0 : tr(`${LIB_LABEL[lib]} ${m}부터`, `added in ${LIB_LABEL[lib]} ${m}`);
+	return m === void 0 ? void 0 : tr(`${LIB_LABEL[lib]} ${m}부터 쓸 수 있습니다.`, `It was added in ${LIB_LABEL[lib]} ${m}.`);
 }
 function builtinTypes(lib, version) {
 	const majors = builtinMajors(lib);
@@ -7305,7 +7333,7 @@ function builtinTypes(lib, version) {
 	const name = LIB_LABEL[lib];
 	if (version === void 0) return {
 		keys: unionOf(lib),
-		label: tr(`${name} ${majors[0]}~${majors.at(-1)} 어느 버전 공식 타입에도 없는 옵션 (버전 모름)`, `Unknown option: not in the official types of ${name} ${majors[0]}–${majors.at(-1)} (version not detected)`),
+		label: tr(`${name}에는 없는 옵션입니다(${majors[0]}~${majors.at(-1)} 버전 확인).`, `${name} doesn't have this option (checked versions ${majors[0]}–${majors.at(-1)}).`),
 		severity: "info"
 	};
 	const major = version.split(".")[0];
@@ -7313,7 +7341,7 @@ function builtinTypes(lib, version) {
 	if (!hit) return void 0;
 	return {
 		keys: toKeys(hit.scopes),
-		label: tr(`${name} ${major} 공식 타입에 없는 옵션`, `Unknown option: not in the official ${name} ${major} types`),
+		label: tr(`${name} ${major}에는 없는 옵션입니다.`, `${name} ${major} doesn't have this option.`),
 		severity: "warning",
 		later: (scope, key) => laterMajor(lib, Number(major), scope, key)
 	};
@@ -7367,19 +7395,19 @@ function parseConfig(raw) {
 	const errors = [];
 	if (!isObject(raw)) return {
 		config,
-		errors: [tr("맨 바깥은 { } 객체여야 함", "The top level must be a { } object")]
+		errors: [tr("맨 바깥은 { } 객체여야 합니다", "The top level must be a { } object")]
 	};
-	for (const key of Object.keys(raw)) if (key !== "baseline" && key !== "rules" && key !== "$schema") errors.push(tr(`모르는 항목 "${key}" (baseline · rules만)`, `Unknown key "${key}" (only baseline and rules)`));
+	for (const key of Object.keys(raw)) if (key !== "baseline" && key !== "rules" && key !== "$schema") errors.push(tr(`"${key}"는 쓸 수 없는 항목입니다. baseline과 rules만 쓸 수 있습니다`, `Unknown key "${key}" (only baseline and rules)`));
 	if (raw.baseline !== void 0) {
-		if (!isObject(raw.baseline)) errors.push(tr("baseline은 { \"swiper\": \"14\" } 꼴 객체", "baseline must be an object like { \"swiper\": \"14\" }"));
-		else for (const [lib, v] of Object.entries(raw.baseline)) if (!LIBS.includes(lib)) errors.push(tr(`baseline: 모르는 라이브러리 "${lib}" (${LIBS.join(" · ")})`, `baseline: unknown library "${lib}" (${LIBS.join(", ")})`));
-		else if (typeof v !== "string" || !VERSION.test(v)) errors.push(tr(`baseline.${lib}: "14" · "3.7" · "3.7.1" 꼴 버전 글자`, `baseline.${lib}: use a version string like "14", "3.7" or "3.7.1"`));
+		if (!isObject(raw.baseline)) errors.push(tr("baseline은 { \"swiper\": \"14\" } 처럼 객체로 적으세요", "baseline must be an object like { \"swiper\": \"14\" }"));
+		else for (const [lib, v] of Object.entries(raw.baseline)) if (!LIBS.includes(lib)) errors.push(tr(`baseline: "${lib}"는 지원하지 않는 라이브러리입니다 (${LIBS.join(", ")})`, `baseline: unknown library "${lib}" (${LIBS.join(", ")})`));
+		else if (typeof v !== "string" || !VERSION.test(v)) errors.push(tr(`baseline.${lib}: "14", "3.7", "3.7.1"처럼 적으세요`, `baseline.${lib}: use a version string like "14", "3.7" or "3.7.1"`));
 		else config.baseline[lib] = v;
 	}
 	if (raw.rules !== void 0) {
-		if (!isObject(raw.rules)) errors.push(tr("rules는 { \"version-behind\": \"off\" } 꼴 객체", "rules must be an object like { \"version-behind\": \"off\" }"));
+		if (!isObject(raw.rules)) errors.push(tr("rules는 { \"version-behind\": \"off\" } 처럼 객체로 적으세요", "rules must be an object like { \"version-behind\": \"off\" }"));
 		else for (const [id, v] of Object.entries(raw.rules)) if (!RULE_IDS.includes(id)) errors.push(tr(`rules: 모르는 규칙 "${id}"`, `rules: unknown rule "${id}"`));
-		else if (!LEVELS.includes(v)) errors.push(tr(`rules.${id}: off · info · warning 중 하나`, `rules.${id}: must be off, info or warning`));
+		else if (!LEVELS.includes(v)) errors.push(tr(`rules.${id}: off, info, warning 중 하나로 적으세요`, `rules.${id}: must be off, info or warning`));
 		else config.rules[id] = v;
 	}
 	return {
@@ -7551,7 +7579,7 @@ function whereText(lib, hit, all) {
 	const sum = (list) => list.reduce((n, u) => n + u.pages, 0);
 	const versions = `${LIB_LABEL[lib]} ${hit.map((u) => shownVersion(u.version)).join(", ")}`;
 	const file = hit[0].example.split("/").pop();
-	return tr(` · ${versions} 페이지 ${sum(hit)}곳에서 문제 (이 파일을 쓰는 ${sum(all)}곳 중, 예: ${file})`, ` · On ${sum(hit)} of ${sum(all)} pages that use this file, with ${versions} (e.g. ${file})`);
+	return tr(` 이 파일을 쓰는 페이지 ${sum(all)}곳 중 ${sum(hit)}곳(${versions})에서 문제가 됩니다. 예: ${file}`, ` This affects ${sum(hit)} of the ${sum(all)} pages that use this file (${versions}), such as ${file}.`);
 }
 function checkMixed(base, mixed, run) {
 	const out = new Map(base.map((f) => [keyOf$1(f), f]));
@@ -8282,13 +8310,13 @@ function vulnerableFindings(text, script, markup, resolveSrc = versionFromName) 
 		const n = hit.advisories.length;
 		const lib = `${LIB_LABEL[found.lib]} ${shownVersion(found.version)}`;
 		const kinds = [...new Set(hit.advisories.map(TYPE_NAME))].join(", ");
-		const update = hit.safe ? tr(`. ${hit.safe} 이상으로 업데이트`, `. Update to ${hit.safe} or later`) : tr(". 아직 수정된 버전 없음", ". No fixed version yet");
+		const update = hit.safe ? tr(` ${hit.safe} 이상으로 올리세요.`, ` Update to ${hit.safe} or later.`) : tr(" 아직 수정된 버전이 없습니다.", " There is no fixed version yet.");
 		return [{
 			start,
 			end,
 			severity: worst.severity === "critical" || worst.severity === "high" ? "warning" : "info",
 			code: VULNERABLE,
-			message: tr(`${lib}에 알려진 보안 취약점 ${n}건 (${kinds})${update}`, `${lib} has ${n} known ${n === 1 ? "vulnerability" : "vulnerabilities"} (${kinds})${update}`),
+			message: tr(`${lib}에는 알려진 보안 취약점이 ${n}건 있습니다(${kinds}).${update}`, `${lib} has ${n} known ${n === 1 ? "vulnerability" : "vulnerabilities"} (${kinds}).${update}`),
 			docsUrl: `https://github.com/advisories/${worst.id}`
 		}];
 	});
@@ -8406,7 +8434,7 @@ function behindFindings(text, resolveSrc, config, ownBaselineOnly = false) {
 			severity: "info",
 			code: "version-behind",
 			quiet: !own,
-			message: own ? tr(`${loaded} 불러옴: keydocs.json 기준 v${base}보다 낮음`, `Loads ${loaded}, which is below your baseline v${base}`) : tr(`${loaded} 불러옴: keydocs 기준 v${base}보다 낮음 (프로젝트 기준이 다르면 keydocs.json baseline에)`, `Loads ${loaded}, which is below the keydocs baseline v${base} (set baseline in keydocs.json if your project differs)`)
+			message: own ? tr(`불러오는 버전(${loaded})이 keydocs.json에 정한 ${base}보다 낮습니다.`, `This page loads ${loaded}, which is older than the ${base} set in keydocs.json.`) : tr(`불러오는 버전(${loaded})이 keydocs 기준인 ${base}보다 낮습니다. 다른 버전을 기준으로 하려면 keydocs.json의 baseline에 적으세요.`, `This page loads ${loaded}, which is older than the keydocs baseline ${base}. To use another version, set baseline in keydocs.json.`)
 		});
 	}
 	return out;
@@ -8844,9 +8872,8 @@ function rulesFor(lib, version) {
 	return legacyRules.filter((r) => r.library === lib && !r.upgradeOnly && (!version || compareVersions(version, r.since) >= 0));
 }
 function ruleLine(r, version) {
-	const { status, since } = effectiveRule(r, version);
 	const old = "key" in r.find ? r.find.key : r.old;
-	return `- ${old ? `\`${old}\` → ` : ""}${r.message} (${since}${STATUS_TEXT[status]})`;
+	return `- ${old ? `\`${old}\` → ` : ""}${legacyText(r, effectiveRule(r, version), "ko")}`;
 }
 function libTitle({ lib, version }) {
 	if (version) return `${LIB_LABEL[lib]} ${shownVersion(version)}`;
@@ -9309,14 +9336,17 @@ function pluginVersion(path, text) {
 	const name = letters(path.split(/[\\/]/).pop().replace(/\.js$/i, "").replace(/\b(?:jquery|min|concat|pkgd|custom)\b/gi, ""));
 	return version && name && letters(before).includes(name) ? version : void 0;
 }
-function minifiedFindings(text, from, to, english) {
+function minifiedFindings(text, from, to, lang) {
 	return [...RULES$1, ...staticRules(text)].flatMap(({ code, find, unless }) => {
 		const rule = legacyRules.find((r) => r.id === code);
 		const { status, since } = effectiveRule(rule, to);
 		if (status !== "removed" || from !== void 0 && compareVersions(since, from) <= 0 || compareVersions(since, to) > 0 || !find.test(text) || unless?.test(text)) return [];
 		return [{
 			code,
-			message: `jQuery ${since}: ${english ? english[code] : rule.message}`,
+			message: legacyText(rule, {
+				status,
+				since
+			}, lang),
 			docsUrl: rule.docsUrl
 		}];
 	});
@@ -9372,11 +9402,10 @@ function planUpgrade(files, lib, to) {
 		if (f.minified) {
 			if (lib !== "jquery") continue;
 			const version = pluginVersion(f.file, f.text);
-			const english = isEnglish() ? LEGACY_EN : void 0;
-			const gone = current.length ? minifiedFindings(f.text, lowestOf(current), to, english) : [];
+			const gone = current.length ? minifiedFindings(f.text, lowestOf(current), to, isEnglish() ? "en" : "ko") : [];
 			if (f.current.length) {
 				const highest = f.current.reduce((x, y) => compareVersions(y, x) > 0 ? y : x);
-				for (const x of minifiedFindings(f.text, void 0, highest, english)) brokenPlugins.push({
+				for (const x of minifiedFindings(f.text, void 0, highest, isEnglish() ? "en" : "ko")) brokenPlugins.push({
 					file: f.file,
 					version,
 					message: x.message
@@ -9671,7 +9700,7 @@ function section(items, { all, linkOf }) {
 	return [...groups.values()].sort((a, b) => b.length - a.length).flatMap((g) => {
 		const files = new Set(g.map((i) => i.file)).size;
 		const auto = g.filter((i) => i.auto).length;
-		const how = auto && g[0].phase === "together" ? tr("버전을 올린 뒤 자동 수정 가능", "auto-fix after the upgrade") : auto === g.length ? tr("자동 수정", "auto-fix") : auto ? tr(`자동 수정 ${auto}곳`, `${auto} auto-fix`) : tr("직접 수정", "by hand");
+		const how = auto && g[0].phase === "together" ? tr("버전을 올린 뒤 자동으로 고칠 수 있음", "auto-fix after the upgrade") : auto === g.length ? tr("자동 수정", "auto-fix") : auto ? tr(`자동 수정 ${auto}곳`, `${auto} auto-fix`) : tr("직접 수정", "by hand");
 		const link = g[0].docsUrl ? ` ([${tr("공식 문서", "docs")}](${g[0].docsUrl}))` : "";
 		const places = all ? g : g.slice(0, MAX_PLACES);
 		const where = (i) => linkOf ? `[${i.file}:${i.line}](${linkOf(i.file, i.line)})` : `${i.file}:${i.line}`;
@@ -9698,39 +9727,39 @@ function formatPlan(plan, options = {}) {
 	const lines = [`# ${tr(`${name} ${shownVersion(to)}로 올리기 계획`, `Upgrade plan: ${name} ${shownVersion(to)}`)}`, ""];
 	if (notReleased(lib, to)) return [
 		...lines,
-		tr("GSAP 4는 아직 베타라 계획을 만들지 않음", "GSAP 4 is still in beta, so keydocs does not plan this upgrade yet"),
+		tr("GSAP 4는 아직 베타라서 계획을 만들지 않았습니다.", "GSAP 4 is still in beta, so keydocs does not plan this upgrade yet"),
 		"",
-		`- ${tr("베타에서는 `TweenMax` · `TimelineMax` · `Power2.easeOut` · `gsap.to(el, 1, { … })`처럼 옛 문법이 기본으로 동작하지 않음", "In the beta, old syntax such as `TweenMax`, `TimelineMax`, `Power2.easeOut` and `gsap.to(el, 1, { … })` does not work by default")} ([${tr("4.0.0-beta.6 안내", "4.0.0-beta.6 notes")}](https://unpkg.com/gsap@4.0.0-beta.6/AGENTS.md))`,
-		`- ${tr("미리 정리하려면 `keydocs check --deprecated`로 옛 문법 확인", "To prepare, find old syntax with `keydocs check --deprecated`")}`,
+		`- ${tr("베타에서는 `TweenMax` · `TimelineMax` · `Power2.easeOut` · `gsap.to(el, 1, { … })`처럼 옛 문법이 기본으로 동작하지 않습니다.", "In the beta, old syntax such as `TweenMax`, `TimelineMax`, `Power2.easeOut` and `gsap.to(el, 1, { … })` does not work by default")} ([${tr("4.0.0-beta.6 안내", "4.0.0-beta.6 notes")}](https://unpkg.com/gsap@4.0.0-beta.6/AGENTS.md))`,
+		`- ${tr("미리 정리하려면 `keydocs check --deprecated`로 옛 문법을 찾아보세요.", "To prepare, find old syntax with `keydocs check --deprecated`")}`,
 		""
 	].join("\n");
 	if (!plan.files) return [
 		...lines,
-		tr(`${shownVersion(to)}보다 낮은 ${name}를 쓰는 파일 없음`, `No files use ${name} below ${shownVersion(to)}`),
+		tr(`${name} ${shownVersion(to)}보다 낮은 버전을 쓰는 파일이 없습니다.`, `No files use ${name} below ${shownVersion(to)}`),
 		""
 	].join("\n");
 	const lowest = plan.from[0][0];
-	lines.push(`- ${tr("지금 버전", "Current versions")}: ${from}`, `- ${tr(`새로 고장 나는 곳 ${before.length + together.length + external.length}`, `New breakages: ${before.length + together.length + external.length}`)} (${tr(`미리 고칠 수 있음 ${before.length} · 같이 바꿔야 함 ${together.length} · 외부 코드 ${external.length}`, `${before.length} can be fixed first, ${together.length} must change together, ${external.length} in third-party code`)})`, ...plan.brokenNow ? [`- ${tr(`올리기와 상관없이 지금도 고장 난 곳 ${plan.brokenNow}: \`keydocs check\`로 확인`, `Already broken today: ${plan.brokenNow}. See \`keydocs check\``)}`] : [], ...plan.brokenPlugins.slice(0, options.all ? void 0 : MAX_PLACES).map((p) => `- ${tr("지금도 고장이 의심되는 플러그인", "Plugin that may be broken today")}: ${p.file}${p.version ? ` v${p.version}` : ""} (${p.message})`), "");
-	if (lib === "tailwind" && compareVersions(lowest, "4.0") < 0 && compareVersions(to, "4.0") >= 0) lines.push(`> ${tr("클래스 이름과 설정은 공식 도구로 변환: 새 브랜치에서 `npx @tailwindcss/upgrade`. 아래는 그 도구가 고치지 않는 것", "Convert class names and config with the official tool: run `npx @tailwindcss/upgrade` on a new branch. The list below is what the tool leaves behind")} ([${tr("공식 문서", "docs")}](https://tailwindcss.com/docs/upgrade-guide#using-the-upgrade-tool))`, "");
-	if (lib === "next") lines.push(`> ${tr("먼저 공식 도구 실행: 새 브랜치에서 `npx @next/codemod@latest upgrade latest`, 이어서 `npx @next/codemod@latest next-async-request-api .`. 아래는 빌드와 타입 검사가 알려 주지 않는 것", "Run the official tools first on a new branch: `npx @next/codemod@latest upgrade latest`, then `npx @next/codemod@latest next-async-request-api .`. The list below is what the build and type check do not report")} ([${tr("공식 문서", "docs")}](https://nextjs.org/docs/app/guides/upgrading/codemods))`, "");
+	lines.push(`- ${tr("지금 버전", "Current versions")}: ${from}`, `- ${tr(`새로 깨지는 곳 ${before.length + together.length + external.length}`, `New breakages: ${before.length + together.length + external.length}`)} (${tr(`미리 고칠 수 있음 ${before.length} · 같이 바꿔야 함 ${together.length} · 외부 코드 ${external.length}`, `${before.length} can be fixed first, ${together.length} must change together, ${external.length} in third-party code`)})`, ...plan.brokenNow ? [`- ${tr(`버전과 상관없이 지금도 깨지는 곳이 ${plan.brokenNow}곳 있습니다. \`keydocs check\`로 확인하세요.`, `Already broken today: ${plan.brokenNow}. See \`keydocs check\``)}`] : [], ...plan.brokenPlugins.slice(0, options.all ? void 0 : MAX_PLACES).map((p) => `- ${tr("지금도 깨질 수 있는 플러그인", "Plugin that may be broken today")}: ${p.file}${p.version ? ` v${p.version}` : ""} (${p.message})`), "");
+	if (lib === "tailwind" && compareVersions(lowest, "4.0") < 0 && compareVersions(to, "4.0") >= 0) lines.push(`> ${tr("클래스 이름과 설정은 공식 도구로 바꾸세요. 새 브랜치에서 `npx @tailwindcss/upgrade`를 실행하면 됩니다. 아래는 그 도구가 고치지 않는 부분입니다.", "Convert class names and config with the official tool: run `npx @tailwindcss/upgrade` on a new branch. The list below is what the tool leaves behind")} ([${tr("공식 문서", "docs")}](https://tailwindcss.com/docs/upgrade-guide#using-the-upgrade-tool))`, "");
+	if (lib === "next") lines.push(`> ${tr("먼저 새 브랜치에서 공식 도구를 실행하세요. `npx @next/codemod@latest upgrade latest` 다음에 `npx @next/codemod@latest next-async-request-api .`입니다. 아래는 빌드와 타입 검사가 알려 주지 않는 부분입니다.", "Run the official tools first on a new branch: `npx @next/codemod@latest upgrade latest`, then `npx @next/codemod@latest next-async-request-api .`. The list below is what the build and type check do not report")} ([${tr("공식 문서", "docs")}](https://nextjs.org/docs/app/guides/upgrading/codemods))`, "");
 	const add = (title, intro, list) => lines.push(`## ${title}`, "", ...list.length ? [
 		intro,
 		"",
 		...section(list, options)
 	] : [tr("없음", "Nothing to do")], "");
-	add(tr("1. 먼저 고치고 배포", "1. Fix and ship first"), tr(`지금 쓰는 ${shownVersion(lowest)}에서도 동작하는 코드로 바꾸는 것. 버전을 올리기 전에 따로 배포하고 확인 가능`, `The new code also works on ${shownVersion(lowest)}, so you can ship and test it before the upgrade`), before);
-	add(tr("2. 버전과 같이 바꾸기", "2. Change together with the version"), tr("새 버전에서만 되거나, 지금 버전에서도 되는지 확인하지 못한 것", "The new code only works on the new version, or keydocs cannot confirm that it works today"), together);
-	if (split.length) lines.push(tr(`> 안 올리는 페이지도 같이 쓰는 곳 ${split.length}: 한 파일로 두 버전을 맞출 수 없으면 올리는 페이지용 파일을 따로 두기`, `> ${plural(split.length, "place")} above ${split.length === 1 ? "is" : "are"} in files that pages you are not upgrading also use. If one file cannot support both versions, give the upgraded pages their own copy`), "");
-	if (external.length) add(tr("3. 외부 플러그인 새 버전으로", "3. Update third-party plugins"), tr("직접 고치지 말고 새 버전이 있는지 확인", "Do not edit these. Look for a newer release"), external);
+	add(tr("1. 먼저 고치고 배포", "1. Fix and ship first"), tr(`지금 쓰는 ${shownVersion(lowest)}에서도 동작하는 코드로 바꿀 수 있습니다. 버전을 올리기 전에 먼저 배포하고 확인하세요.`, `The new code also works on ${shownVersion(lowest)}, so you can ship and test it before the upgrade`), before);
+	add(tr("2. 버전과 같이 바꾸기", "2. Change together with the version"), tr("새 버전에서만 동작하거나, 지금 버전에서도 동작하는지 확인하지 못한 코드입니다.", "The new code only works on the new version, or keydocs cannot confirm that it works today"), together);
+	if (split.length) lines.push(tr(`> 이 중 ${split.length}곳은 버전을 올리지 않는 페이지도 같이 씁니다. 한 파일로 두 버전을 맞출 수 없으면 파일을 나누세요.`, `> ${plural(split.length, "place")} above ${split.length === 1 ? "is" : "are"} in files that pages you are not upgrading also use. If one file cannot support both versions, give the upgraded pages their own copy`), "");
+	if (external.length) add(tr("3. 외부 플러그인 새 버전으로", "3. Update third-party plugins"), tr("직접 고치지 말고 새 버전이 있는지 확인하세요.", "Do not edit these. Look for a newer release"), external);
 	const passed = (v) => compareVersions(lowest, v) < 0 && compareVersions(to, v) >= 0;
 	const hand = (BY_HAND[lib] ?? []).filter((h) => passed(h.from));
-	lines.push(`## ${tr("직접 확인할 것", "Check by hand")}`, "", tr("코드만 읽어서는 알 수 없는 변화", "Changes that cannot be found by reading code"), "");
+	lines.push(`## ${tr("직접 확인할 것", "Check by hand")}`, "", tr("코드만 읽어서는 알 수 없는 변화입니다.", "Changes that cannot be found by reading code"), "");
 	for (const h of hand) lines.push(`- ${tr(h.ko, h.en)} ([${h.from}](${h.url}))`);
-	lines.push(`- ${tr("압축된 파일(.min.js)은 확실한 것만 찾음: 새 버전 지원 여부를 각 플러그인 문서에서 확인", "Minified files (.min.js) are only checked for clear cases. See each plugin's docs for supported versions")}`);
-	if (lib === "jquery") lines.push(`- ${tr("함수 인자로 받은 변수처럼 jQuery 객체인지 알 수 없는 `.size()`는 빠졌을 수 있음: 한 번 더 검색", "`.size()` on values that keydocs cannot tell are jQuery objects, such as function parameters, may be missing. Search for it once more")}`);
+	lines.push(`- ${tr("압축된 파일(.min.js)에서는 확실한 것만 찾습니다. 새 버전을 지원하는지 각 플러그인 문서에서 확인하세요.", "Minified files (.min.js) are only checked for clear cases. See each plugin's docs for supported versions")}`);
+	if (lib === "jquery") lines.push(`- ${tr("함수 인자로 받은 변수처럼 jQuery 객체인지 알 수 없는 `.size()`는 빠졌을 수 있습니다. 한 번 더 검색해 보세요.", "`.size()` on values that keydocs cannot tell are jQuery objects, such as function parameters, may be missing. Search for it once more")}`);
 	if (GUIDE[lib]) lines.push(`- ${tr("공식 업그레이드 가이드", "Official upgrade guide")}: ${GUIDE[lib]}`);
-	if (lib === "jquery") lines.push(`- ${tr("jQuery Migrate를 같이 불러와 테스트하면 실행 중에 쓰인 옛 기능을 콘솔에 알려 줌", "Load jQuery Migrate while testing. It logs removed features to the console as they run")}: https://github.com/jquery/jquery-migrate`);
-	if (later.length) lines.push("", `## ${tr("나중에", "Later")}`, "", tr(`새 버전에서도 아직 동작하는 옛 문법 ${later.length}곳. 버전 올리기와 따로 정리`, `${plural(later.length, "place")} with deprecated syntax that still works. Clean up separately`), "", ...section(later, options));
+	if (lib === "jquery") lines.push(`- ${tr("jQuery Migrate를 같이 불러와 테스트하면, 실행 중에 쓰인 옛 기능을 콘솔에서 볼 수 있습니다.", "Load jQuery Migrate while testing. It logs removed features to the console as they run")}: https://github.com/jquery/jquery-migrate`);
+	if (later.length) lines.push("", `## ${tr("나중에", "Later")}`, "", tr(`새 버전에서도 동작하는 옛 문법이 ${later.length}곳 있습니다. 나중에 따로 정리해도 됩니다.`, `${plural(later.length, "place")} with deprecated syntax that still works. Clean up separately`), "", ...section(later, options));
 	return lines.join("\n") + "\n";
 }
 // src/upgradeFiles.ts
