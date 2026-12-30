@@ -132,7 +132,7 @@ describe("App 흐름", () => {
     expect(row("slidesPerView")?.querySelector(".opt__since")).toBeNull();
     expect(row("autoplay.pauseOnMouseEnter")?.querySelector(".opt__since")).not.toBeNull();
     expect((q(".vdiff") as HTMLDetailsElement).open).toBe(false);
-    expect(q(".vdiff__title")?.textContent).toBe("v14로 올릴 때 바뀌는 점 8개");
+    expect(q(".vdiff__title")?.textContent).toBe("v14 마이그레이션 가이드");
     const joined = all(".vdiff__item").map((a) => a.textContent).join(" | ");
     expect(joined).toContain("slidesPerColumn");
     expect(joined).toContain('class="swiper-container"');
@@ -142,7 +142,7 @@ describe("App 흐름", () => {
 
     type("rewind");
     expect(row("rewind")?.classList).toContain("is-missing");
-    expect(row("rewind")?.querySelector(".opt__since")?.textContent).toBe("v7.4.0부터");
+    expect(row("rewind")?.querySelector(".opt__since")?.textContent).toBe("v7.4.0 이상");
   });
 
   it("펼칠 설명이 없는 단축키는 누를 수 없는 줄이에요", () => {

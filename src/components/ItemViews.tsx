@@ -127,6 +127,7 @@ export function OptionRow({ item, fav, onToggleFav, onCopy, q, version }: Omit<C
   const name = <code><Hl text={item.name} q={q} /></code>;
   return (
     <li className={`opt${avail === "missing" ? " is-missing" : ""}`}>
+      <FavButton on={fav} onToggle={onToggleFav} title={item.name} />
       <div className="opt__name">
         {copyable ? (
           <button type="button" className="opt__copy" aria-label={t().copyNameOf(item.name)} title={t().copyName} onClick={() => onCopy(item.name)}>
@@ -158,7 +159,6 @@ export function OptionRow({ item, fav, onToggleFav, onCopy, q, version }: Omit<C
             {t().docs}
           </a>
         )}
-        <FavButton on={fav} onToggle={onToggleFav} title={item.name} />
       </div>
     </li>
   );

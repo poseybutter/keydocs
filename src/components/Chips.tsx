@@ -77,7 +77,7 @@ export function VersionBar({ lib, latest, choices, value, onChange }: { lib: Lib
       </div>
       {changes.length > 0 && (
         <details className="vdiff" key={value}>
-          <summary className="vdiff__title">{t().changesTitle(latest, changes.length)}</summary>
+          <summary className="vdiff__title">{t().changesTitle(latest)}</summary>
           <ul className="vdiff__list">
             {changes.map((c) => (
               <li key={c.id}>

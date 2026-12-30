@@ -1745,29 +1745,15 @@ var make$6 = (group) => (id, name, title, o = {}) => ({
 	},
 	docsUrl: docsUrl(id, name)
 });
-var base = make$6("기본");
+var layout = make$6("레이아웃");
+var move = make$6("동작");
 var auto = make$6("자동재생");
-var page = make$6("페이지네이션, 내비게이션");
-var etc = make$6("기능, 이벤트");
+var page = make$6("페이지네이션, 화살표");
+var fx$1 = make$6("효과");
+var api$1 = make$6("메서드, 이벤트");
+var setup = make$6("설치");
 var options$2 = [
-	{
-		...base("container-class", ".swiper", "바깥 컨테이너 클래스", {
-			type: "CSS 클래스",
-			note: "v7 전에는 .swiper-container",
-			kw: [
-				"swiper-container",
-				"컨테이너",
-				"클래스",
-				"마크업",
-				"구조",
-				"wrapper",
-				"v7",
-				"업그레이드"
-			]
-		}),
-		docsUrl: "https://swiperjs.com/get-started#add-swiper-html-layout"
-	},
-	base("per-view", "slidesPerView", "한 화면에 보이는 슬라이드 수", {
+	layout("per-view", "slidesPerView", "한 화면에 보이는 슬라이드 수", {
 		type: "number | \"auto\"",
 		def: "1",
 		note: "\"auto\"는 CSS로 슬라이드 너비 지정",
@@ -1778,7 +1764,7 @@ var options$2 = [
 			"가변"
 		]
 	}),
-	base("space", "spaceBetween", "슬라이드 사이 간격(px)", {
+	layout("space", "spaceBetween", "슬라이드 사이 간격(px)", {
 		type: "number",
 		def: "0",
 		kw: [
@@ -1788,26 +1774,21 @@ var options$2 = [
 			"마진"
 		]
 	}),
-	base("per-group", "slidesPerGroup", "한 번에 넘어가는 슬라이드 수", {
+	layout("per-group", "slidesPerGroup", "한 번에 넘어가는 슬라이드 수", {
 		type: "number",
 		def: "1",
 		kw: ["그룹", "여러 개씩"]
 	}),
-	base("initial", "initialSlide", "처음 보여줄 슬라이드 (0부터)", {
-		type: "number",
-		def: "0",
-		kw: ["시작", "첫 슬라이드"]
-	}),
-	base("speed", "speed", "넘어가는 속도(ms)", {
-		type: "number",
-		def: "300",
+	layout("per-group-auto", "slidesPerGroupAuto", "slidesPerView: \"auto\"일 때 보이는 만큼씩 넘기기", {
+		type: "boolean",
+		def: "false",
 		kw: [
-			"속도",
-			"전환 시간",
-			"duration"
+			"auto",
+			"그룹",
+			"보이는 만큼"
 		]
 	}),
-	base("direction", "direction", "넘기는 방향", {
+	layout("direction", "direction", "넘기는 방향", {
 		type: "\"horizontal\" | \"vertical\"",
 		def: "\"horizontal\"",
 		kw: [
@@ -1817,22 +1798,7 @@ var options$2 = [
 			"방향"
 		]
 	}),
-	base("loop", "loop", "무한 반복", {
-		type: "boolean",
-		def: "false",
-		note: "슬라이드가 slidesPerView + slidesPerGroup개 이상 필요",
-		kw: [
-			"무한",
-			"반복",
-			"순환"
-		]
-	}),
-	base("rewind", "rewind", "마지막에서 처음으로 돌아가기", {
-		type: "boolean",
-		def: "false",
-		kw: ["되감기", "처음으로"]
-	}),
-	base("centered", "centeredSlides", "현재 슬라이드를 가운데에 표시", {
+	layout("centered", "centeredSlides", "현재 슬라이드를 가운데에 표시", {
 		type: "boolean",
 		def: "false",
 		kw: [
@@ -1841,7 +1807,7 @@ var options$2 = [
 			"peek"
 		]
 	}),
-	base("center-insufficient", "centerInsufficientSlides", "슬라이드가 slidesPerView보다 적으면 가운데 정렬", {
+	layout("center-insufficient", "centerInsufficientSlides", "슬라이드가 slidesPerView보다 적으면 가운데 정렬", {
 		type: "boolean",
 		def: "false",
 		note: "loop, grid.rows와 함께 사용 불가",
@@ -1857,12 +1823,69 @@ var options$2 = [
 			"cms"
 		]
 	}),
-	base("auto-height", "autoHeight", "현재 슬라이드에 높이 맞추기", {
+	layout("auto-height", "autoHeight", "현재 슬라이드에 높이 맞추기", {
 		type: "boolean",
 		def: "false",
 		kw: ["높이", "height"]
 	}),
-	base("grab", "grabCursor", "마우스를 올리면 손 모양 커서", {
+	layout("grid", "grid.rows · grid.fill", "여러 줄로 배치", {
+		type: "number · \"row\" | \"column\"",
+		note: "loop와 함께 사용 불가",
+		kw: [
+			"여러 줄",
+			"2줄",
+			"그리드",
+			"grid"
+		]
+	}),
+	layout("breakpoints", "breakpoints", "화면 너비별로 옵션 바꾸기", {
+		type: "object",
+		note: "min-width 기준",
+		kw: [
+			"반응형",
+			"responsive",
+			"모바일"
+		]
+	}),
+	layout("bp-base", "breakpointsBase", "breakpoints 기준 (창 또는 컨테이너 너비)", {
+		type: "\"window\" | \"container\"",
+		def: "\"window\"",
+		kw: [
+			"breakpoints",
+			"컨테이너",
+			"기준"
+		]
+	}),
+	move("initial", "initialSlide", "처음 보여줄 슬라이드 (0부터)", {
+		type: "number",
+		def: "0",
+		kw: ["시작", "첫 슬라이드"]
+	}),
+	move("speed", "speed", "넘어가는 속도(ms)", {
+		type: "number",
+		def: "300",
+		kw: [
+			"속도",
+			"전환 시간",
+			"duration"
+		]
+	}),
+	move("loop", "loop", "무한 반복", {
+		type: "boolean",
+		def: "false",
+		note: "슬라이드가 slidesPerView + slidesPerGroup개 이상 필요",
+		kw: [
+			"무한",
+			"반복",
+			"순환"
+		]
+	}),
+	move("rewind", "rewind", "마지막에서 처음으로 돌아가기", {
+		type: "boolean",
+		def: "false",
+		kw: ["되감기", "처음으로"]
+	}),
+	move("grab", "grabCursor", "마우스를 올리면 손 모양 커서", {
 		type: "boolean",
 		def: "false",
 		kw: [
@@ -1871,7 +1894,7 @@ var options$2 = [
 			"손"
 		]
 	}),
-	base("touch", "allowTouchMove", "드래그, 스와이프로 넘기기 허용", {
+	move("touch", "allowTouchMove", "드래그, 스와이프로 넘기기 허용", {
 		type: "boolean",
 		def: "true",
 		kw: [
@@ -1881,27 +1904,7 @@ var options$2 = [
 			"막기"
 		]
 	}),
-	base("effect", "effect", "전환 효과", {
-		type: "\"slide\" | \"fade\" | \"cube\" | \"coverflow\" | \"flip\" | \"creative\" | \"cards\"",
-		def: "\"slide\"",
-		note: "fade는 fadeEffect: { crossFade: true } 필요",
-		kw: [
-			"페이드",
-			"fade",
-			"효과",
-			"메인 비주얼"
-		]
-	}),
-	base("breakpoints", "breakpoints", "화면 너비별로 옵션 바꾸기", {
-		type: "object",
-		note: "min-width 기준",
-		kw: [
-			"반응형",
-			"responsive",
-			"모바일"
-		]
-	}),
-	base("free", "freeMode", "칸에 맞추지 않고 자유롭게 스크롤", {
+	move("free", "freeMode", "칸에 맞추지 않고 자유롭게 스크롤", {
 		type: "boolean | object",
 		def: "false",
 		kw: [
@@ -1910,7 +1913,7 @@ var options$2 = [
 			"관성"
 		]
 	}),
-	base("css-mode", "cssMode", "CSS scroll-snap으로 넘기기", {
+	move("css-mode", "cssMode", "CSS scroll-snap으로 넘기기", {
 		type: "boolean",
 		def: "false",
 		note: "loop 사용 불가",
@@ -1921,16 +1924,7 @@ var options$2 = [
 			"네이티브"
 		]
 	}),
-	base("per-group-auto", "slidesPerGroupAuto", "slidesPerView: \"auto\"일 때 보이는 만큼씩 넘기기", {
-		type: "boolean",
-		def: "false",
-		kw: [
-			"auto",
-			"그룹",
-			"보이는 만큼"
-		]
-	}),
-	base("watch-overflow", "watchOverflow", "슬라이드가 부족하면 화살표와 페이지네이션 숨기기", {
+	move("watch-overflow", "watchOverflow", "슬라이드가 부족하면 화살표와 페이지네이션 숨기기", {
 		type: "boolean",
 		def: "true",
 		kw: [
@@ -1940,16 +1934,7 @@ var options$2 = [
 			"팝업존"
 		]
 	}),
-	base("bp-base", "breakpointsBase", "breakpoints 기준 (창 또는 컨테이너 너비)", {
-		type: "\"window\" | \"container\"",
-		def: "\"window\"",
-		kw: [
-			"breakpoints",
-			"컨테이너",
-			"기준"
-		]
-	}),
-	base("click-slide", "slideToClickedSlide", "누른 슬라이드로 이동", {
+	move("click-slide", "slideToClickedSlide", "누른 슬라이드로 이동", {
 		type: "boolean",
 		def: "false",
 		kw: [
@@ -1958,7 +1943,7 @@ var options$2 = [
 			"썸네일"
 		]
 	}),
-	base("nested", "nested", "Swiper 안에 Swiper를 넣을 때 (같은 방향)", {
+	move("nested", "nested", "Swiper 안에 Swiper를 넣을 때 (같은 방향)", {
 		type: "boolean",
 		def: "false",
 		kw: [
@@ -1967,7 +1952,7 @@ var options$2 = [
 			"nested"
 		]
 	}),
-	base("resistance", "resistanceRatio", "끝에서 더 당길 때의 저항", {
+	move("resistance", "resistanceRatio", "끝에서 더 당길 때의 저항", {
 		type: "number",
 		def: "0.85",
 		kw: [
@@ -1976,17 +1961,49 @@ var options$2 = [
 			"당기기"
 		]
 	}),
-	base("enabled", "enabled · swiper.enable() · disable()", "Swiper 켜고 끄기", {
-		type: "boolean",
-		def: "true",
+	move("keyboard", "keyboard", "방향키로 넘기기", {
+		type: "boolean | object",
+		def: "false",
+		kw: ["키보드", "방향키"]
+	}),
+	move("mousewheel", "mousewheel", "마우스 휠로 넘기기", {
+		type: "boolean | object",
+		def: "false",
 		kw: [
-			"끄기",
-			"비활성",
-			"pc에서만",
-			"모바일에서만"
+			"휠",
+			"wheel",
+			"스크롤"
 		]
 	}),
-	base("observer", "observer · observeParents", "DOM이 바뀌면 다시 계산", {
+	move("thumbs", "thumbs.swiper", "썸네일 Swiper 연결", {
+		type: "Swiper",
+		note: "썸네일 Swiper에 watchSlidesProgress: true 필요",
+		kw: [
+			"썸네일",
+			"갤러리",
+			"상품 상세"
+		]
+	}),
+	move("virtual", "virtual", "보이는 슬라이드만 렌더링", {
+		type: "boolean | object",
+		def: "false",
+		kw: [
+			"성능",
+			"가상",
+			"많을 때"
+		]
+	}),
+	move("hash", "hashNavigation · history", "슬라이드마다 주소 변경", {
+		type: "boolean | object",
+		def: "false",
+		kw: [
+			"url",
+			"해시",
+			"공유",
+			"주소"
+		]
+	}),
+	move("observer", "observer · observeParents", "DOM이 바뀌면 다시 계산", {
 		type: "boolean",
 		def: "false",
 		note: "숨겨진 탭이나 모달 안에서 사용",
@@ -1996,6 +2013,17 @@ var options$2 = [
 			"깨짐",
 			"모달",
 			"update"
+		]
+	}),
+	move("a11y", "a11y", "스크린리더 안내 문구", {
+		type: "object",
+		kw: [
+			"접근성",
+			"웹접근성",
+			"aria",
+			"스크린리더",
+			"한글화",
+			"kwcag"
 		]
 	}),
 	auto("autoplay", "autoplay", "자동재생 켜기", {
@@ -2093,77 +2121,18 @@ var options$2 = [
 			"진행 바"
 		]
 	}),
-	etc("a11y", "a11y", "스크린리더 안내 문구", {
-		type: "object",
+	fx$1("effect", "effect", "전환 효과", {
+		type: "\"slide\" | \"fade\" | \"cube\" | \"coverflow\" | \"flip\" | \"creative\" | \"cards\"",
+		def: "\"slide\"",
+		note: "fade는 fadeEffect: { crossFade: true } 필요",
 		kw: [
-			"접근성",
-			"웹접근성",
-			"aria",
-			"스크린리더",
-			"한글화",
-			"kwcag"
+			"페이드",
+			"fade",
+			"효과",
+			"메인 비주얼"
 		]
 	}),
-	etc("keyboard", "keyboard", "방향키로 넘기기", {
-		type: "boolean | object",
-		def: "false",
-		kw: ["키보드", "방향키"]
-	}),
-	etc("mousewheel", "mousewheel", "마우스 휠로 넘기기", {
-		type: "boolean | object",
-		def: "false",
-		kw: [
-			"휠",
-			"wheel",
-			"스크롤"
-		]
-	}),
-	etc("thumbs", "thumbs.swiper", "썸네일 Swiper 연결", {
-		type: "Swiper",
-		note: "썸네일 Swiper에 watchSlidesProgress: true 필요",
-		kw: [
-			"썸네일",
-			"갤러리",
-			"상품 상세"
-		]
-	}),
-	etc("modules", "modules", "npm에서 사용할 모듈 등록", {
-		type: "array",
-		kw: [
-			"npm",
-			"import",
-			"모듈",
-			"번들러"
-		]
-	}),
-	etc("event", "on", "이벤트 (slideChange, init 등)", {
-		type: "object",
-		kw: [
-			"이벤트",
-			"콜백",
-			"slideChange"
-		]
-	}),
-	etc("real-index", "swiper.realIndex", "loop에서의 실제 슬라이드 순서", {
-		type: "number",
-		kw: [
-			"순서",
-			"인덱스",
-			"index",
-			"activeIndex"
-		]
-	}),
-	etc("grid", "grid.rows · grid.fill", "여러 줄로 배치", {
-		type: "number · \"row\" | \"column\"",
-		note: "loop와 함께 사용 불가",
-		kw: [
-			"여러 줄",
-			"2줄",
-			"그리드",
-			"grid"
-		]
-	}),
-	etc("creative", "effect: \"creative\" · creativeEffect", "직접 만드는 전환 효과", {
+	fx$1("creative", "effect: \"creative\" · creativeEffect", "직접 만드는 전환 효과", {
 		type: "object",
 		kw: [
 			"효과",
@@ -2171,7 +2140,7 @@ var options$2 = [
 			"커스텀 효과"
 		]
 	}),
-	etc("cards", "effect: \"cards\"", "카드가 겹치는 효과", {
+	fx$1("cards", "effect: \"cards\"", "카드가 겹치는 효과", {
 		type: "string",
 		kw: [
 			"카드",
@@ -2179,16 +2148,13 @@ var options$2 = [
 			"효과"
 		]
 	}),
-	etc("virtual", "virtual", "보이는 슬라이드만 렌더링", {
-		type: "boolean | object",
+	fx$1("parallax", "parallax", "슬라이드 안 요소를 다른 속도로 이동", {
+		type: "boolean",
 		def: "false",
-		kw: [
-			"성능",
-			"가상",
-			"많을 때"
-		]
+		note: "요소에 data-swiper-parallax 속성 필요",
+		kw: ["패럴랙스", "메인 비주얼"]
 	}),
-	etc("zoom", "zoom", "더블탭, 핀치로 확대", {
+	fx$1("zoom", "zoom", "더블탭, 핀치로 확대", {
 		type: "boolean | object",
 		def: "false",
 		note: "이미지를 .swiper-zoom-container로 감싸기",
@@ -2198,7 +2164,7 @@ var options$2 = [
 			"상품 이미지"
 		]
 	}),
-	etc("lazy", "loading=\"lazy\"", "이미지 지연 로딩", {
+	fx$1("lazy", "loading=\"lazy\"", "이미지 지연 로딩", {
 		type: "HTML 속성",
 		note: "v9 전에는 Lazy 모듈",
 		kw: [
@@ -2208,42 +2174,17 @@ var options$2 = [
 			"성능"
 		]
 	}),
-	etc("hash", "hashNavigation · history", "슬라이드마다 주소 변경", {
-		type: "boolean | object",
-		def: "false",
-		kw: [
-			"url",
-			"해시",
-			"공유",
-			"주소"
-		]
-	}),
-	etc("parallax", "parallax", "슬라이드 안 요소를 다른 속도로 이동", {
-		type: "boolean",
-		def: "false",
-		note: "요소에 data-swiper-parallax 속성 필요",
-		kw: ["패럴랙스", "메인 비주얼"]
-	}),
-	etc("element", "<swiper-container>", "Swiper 웹 컴포넌트", {
-		type: "HTML",
-		note: "먼저 register() 호출",
-		kw: [
-			"web component",
-			"웹 컴포넌트",
-			"element",
-			"swiper element"
-		]
-	}),
-	etc("init-false", "init: false · swiper.init()", "나중에 초기화", {
+	api$1("enabled", "enabled · swiper.enable() · disable()", "Swiper 켜고 끄기", {
 		type: "boolean",
 		def: "true",
 		kw: [
-			"초기화",
-			"나중에",
-			"init"
+			"끄기",
+			"비활성",
+			"pc에서만",
+			"모바일에서만"
 		]
 	}),
-	etc("slide-to", "swiper.slideTo() · slideToLoop()", "원하는 슬라이드로 이동", {
+	api$1("slide-to", "swiper.slideTo() · slideToLoop()", "원하는 슬라이드로 이동", {
 		type: "method",
 		note: "loop에서는 slideToLoop()",
 		kw: [
@@ -2252,7 +2193,7 @@ var options$2 = [
 			"메서드"
 		]
 	}),
-	etc("update", "swiper.update()", "크기와 슬라이드 수 다시 계산", {
+	api$1("update", "swiper.update()", "크기와 슬라이드 수 다시 계산", {
 		type: "method",
 		note: "슬라이드를 추가하거나 지운 뒤 호출",
 		kw: [
@@ -2261,7 +2202,7 @@ var options$2 = [
 			"ajax 후"
 		]
 	}),
-	etc("destroy", "swiper.destroy(true, true)", "Swiper 제거", {
+	api$1("destroy", "swiper.destroy(true, true)", "Swiper 제거", {
 		type: "method",
 		kw: [
 			"삭제",
@@ -2269,7 +2210,33 @@ var options$2 = [
 			"destroy"
 		]
 	}),
-	etc("time-left", "autoplayTimeLeft", "자동재생 남은 시간 이벤트", {
+	api$1("real-index", "swiper.realIndex", "loop에서의 실제 슬라이드 순서", {
+		type: "number",
+		kw: [
+			"순서",
+			"인덱스",
+			"index",
+			"activeIndex"
+		]
+	}),
+	api$1("init-false", "init: false · swiper.init()", "나중에 초기화", {
+		type: "boolean",
+		def: "true",
+		kw: [
+			"초기화",
+			"나중에",
+			"init"
+		]
+	}),
+	api$1("event", "on", "이벤트 (slideChange, init 등)", {
+		type: "object",
+		kw: [
+			"이벤트",
+			"콜백",
+			"slideChange"
+		]
+	}),
+	api$1("time-left", "autoplayTimeLeft", "자동재생 남은 시간 이벤트", {
 		type: "event",
 		kw: [
 			"진행 바",
@@ -2278,12 +2245,48 @@ var options$2 = [
 			"progress"
 		]
 	}),
-	etc("transition-end", "slideChangeTransitionEnd · reachEnd", "전환 완료, 마지막 도달 이벤트", {
+	api$1("transition-end", "slideChangeTransitionEnd · reachEnd", "전환 완료, 마지막 도달 이벤트", {
 		type: "event",
 		kw: [
 			"이벤트",
 			"끝",
 			"마지막"
+		]
+	}),
+	{
+		...setup("container-class", ".swiper", "바깥 컨테이너 클래스", {
+			type: "CSS 클래스",
+			note: "v7 전에는 .swiper-container",
+			kw: [
+				"swiper-container",
+				"컨테이너",
+				"클래스",
+				"마크업",
+				"구조",
+				"wrapper",
+				"v7",
+				"업그레이드"
+			]
+		}),
+		docsUrl: "https://swiperjs.com/get-started#add-swiper-html-layout"
+	},
+	setup("modules", "modules", "npm에서 사용할 모듈 등록", {
+		type: "array",
+		kw: [
+			"npm",
+			"import",
+			"모듈",
+			"번들러"
+		]
+	}),
+	setup("element", "<swiper-container>", "Swiper 웹 컴포넌트", {
+		type: "HTML",
+		note: "먼저 register() 호출",
+		kw: [
+			"web component",
+			"웹 컴포넌트",
+			"element",
+			"swiper element"
 		]
 	})
 ];
@@ -3344,7 +3347,7 @@ var mix = make$3("믹스인, 함수");
 var ctl = make$3("제어문");
 var val = make$3("값, 내장 모듈");
 var clr = make$3("색");
-var css = make$3("최신 CSS");
+var css = make$3("CSS 기능");
 var tool = make$3("도구, 빌드");
 var scss = [
 	mod("use", "@use", "다른 파일 불러오기", {
@@ -3711,7 +3714,15 @@ var scss = [
 // ../src/data/javascript.ts
 var API$1 = "https://developer.mozilla.org/en-US/docs/Web/API/";
 var JS = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/";
+var REF$1 = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/";
 var DOCS$1 = {
+	"const-let": `${REF$1}Statements/const`,
+	"method-short": `${REF$1}Functions/Method_definitions`,
+	template: `${REF$1}Template_literals`,
+	destructuring: `${REF$1}Operators/Destructuring_assignment`,
+	"spread-config": `${REF$1}Operators/Spread_syntax`,
+	"default-param": `${REF$1}Functions/Default_parameters`,
+	optional: `${REF$1}Operators/Optional_chaining`,
 	qs: `${API$1}Document/querySelector`,
 	closest: `${API$1}Element/closest`,
 	matches: `${API$1}Element/matches`,
@@ -3754,7 +3765,7 @@ var DOCS$1 = {
 	entries: `${JS}Object/entries`,
 	clone: `${API$1}Window/structuredClone`,
 	fetch: `${API$1}Window/fetch`,
-	async: `https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function`,
+	async: `${REF$1}Statements/async_function`,
 	all: `${JS}Promise/all`,
 	timeout: `${API$1}Window/setTimeout`
 };
@@ -3777,6 +3788,7 @@ var ev$1 = make$2("이벤트");
 var view = make$2("크기, 스크롤, 관찰");
 var arr = make$2("배열, 객체");
 var io = make$2("비동기, 타이머");
+var syn = make$2("문법");
 var javascript = [
 	dom("qs", ".querySelector() · .querySelectorAll()", "선택자로 찾기 (첫 번째, 전부)", { kw: [
 		"선택자",
@@ -4066,6 +4078,47 @@ var javascript = [
 		"debounce",
 		"디바운스",
 		"delay"
+	] }),
+	syn("const-let", "const · let", "변수 선언", { kw: [
+		"var",
+		"변수",
+		"블록 스코프",
+		"es6"
+	] }),
+	syn("method-short", "{ init() {} }", "메서드 축약 문법", { kw: [
+		"메서드",
+		"축약",
+		"객체 리터럴",
+		"모듈"
+	] }),
+	syn("template", "`${변수}`", "템플릿 문자열", { kw: [
+		"템플릿 리터럴",
+		"백틱",
+		"문자열",
+		"html 조립"
+	] }),
+	syn("destructuring", "const { a, b } = obj", "구조 분해 할당", { kw: [
+		"구조 분해",
+		"destructuring",
+		"offset"
+	] }),
+	syn("spread-config", "{ ...a, ...b }", "객체 합치기", { kw: [
+		"spread",
+		"전개",
+		"extend",
+		"옵션 합치기",
+		"CONFIG"
+	] }),
+	syn("default-param", "fn(a = 1)", "매개변수 기본값", { kw: [
+		"기본값",
+		"매개변수",
+		"default"
+	] }),
+	syn("optional", "?. · ??", "값이 없을 때 처리", { kw: [
+		"옵셔널 체이닝",
+		"optional chaining",
+		"nullish",
+		"기본값"
 	] })
 ];
 // ../src/data/jquery.ts
@@ -4076,14 +4129,7 @@ var DOCS = {
 	delegate: `${API}on/`,
 	"each-arrow": `${API}each/`,
 	"await-ajax": `${API}jQuery.ajax/`,
-	"const-let": `${MDN}Statements/const`,
 	"arrow-this": `${MDN}Functions/Arrow_functions`,
-	"method-short": `${MDN}Functions/Method_definitions`,
-	template: `${MDN}Template_literals`,
-	destructuring: `${MDN}Operators/Destructuring_assignment`,
-	"spread-config": `${MDN}Operators/Spread_syntax`,
-	"default-param": `${MDN}Functions/Default_parameters`,
-	optional: `${MDN}Operators/Optional_chaining`,
 	iterate: `${MDN}Statements/for...of`,
 	passive: "https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener#passive",
 	import: `${MDN}Statements/import`
@@ -4149,7 +4195,7 @@ var tr$1 = make$1("찾기, 순회");
 var at = make$1("클래스, 속성");
 var fx = make$1("효과");
 var sz = make$1("크기, 위치");
-var es = make$1("최신 JavaScript 문법");
+var etc = make$1("Ajax, 설치");
 var jquery = [
 	ev("ready", "$(function () {})", "DOM이 준비되면 실행", { kw: [
 		"ready",
@@ -4292,13 +4338,7 @@ var jquery = [
 		"높이",
 		"크기"
 	] }),
-	es("const-let", "const · let", "변수 선언", { kw: [
-		"var",
-		"변수",
-		"블록 스코프",
-		"es6"
-	] }),
-	es("arrow-this", "(e) => {} 핸들러", "화살표 함수 핸들러", {
+	ev("arrow-this", "(e) => {} 핸들러", "화살표 함수 핸들러", {
 		note: "this 대신 e.currentTarget 사용",
 		kw: [
 			"화살표 함수",
@@ -4308,7 +4348,7 @@ var jquery = [
 			"bind"
 		]
 	}),
-	es("each-arrow", ".each((i, el) => {})", "화살표 함수로 반복", {
+	tr$1("each-arrow", ".each((i, el) => {})", "화살표 함수로 반복", {
 		note: "this 대신 두 번째 인자 사용",
 		kw: [
 			"each",
@@ -4317,55 +4357,20 @@ var jquery = [
 			"반복"
 		]
 	}),
-	es("method-short", "init() {} · bind() {}", "메서드 축약 문법", { kw: [
-		"메서드",
-		"축약",
-		"객체 리터럴",
-		"모듈"
-	] }),
-	es("template", "`${변수}`", "템플릿 문자열", { kw: [
-		"템플릿 리터럴",
-		"백틱",
-		"문자열",
-		"html 조립"
-	] }),
-	es("destructuring", "const { top } = $el.offset()", "구조 분해 할당", { kw: [
-		"구조 분해",
-		"destructuring",
-		"offset"
-	] }),
-	es("spread-config", "{ ...CONFIG, ...options }", "옵션 합치기", { kw: [
-		"spread",
-		"전개",
-		"extend",
-		"옵션 합치기",
-		"CONFIG"
-	] }),
-	es("default-param", "init(options = {})", "매개변수 기본값", { kw: [
-		"기본값",
-		"매개변수",
-		"default"
-	] }),
-	es("optional", "?. · ??", "값이 없을 때 처리", { kw: [
-		"옵셔널 체이닝",
-		"optional chaining",
-		"nullish",
-		"기본값"
-	] }),
-	es("iterate", "for (const el of $items) · [...$items]", "배열처럼 반복", { kw: [
+	tr$1("iterate", "for (const el of $items) · [...$items]", "배열처럼 반복", { kw: [
 		"for of",
 		"배열",
 		"toArray",
 		"spread"
 	] }),
-	es("await-ajax", "await $.ajax()", "await로 응답 받기", { kw: [
+	etc("await-ajax", "await $.ajax()", "await로 응답 받기", { kw: [
 		"async",
 		"await",
 		"promise",
 		"ajax",
 		"비동기"
 	] }),
-	es("passive", "addEventListener(\"scroll\", fn, { passive: true })", "스크롤, 터치 성능 개선", {
+	ev("passive", "addEventListener(\"scroll\", fn, { passive: true })", "스크롤, 터치 성능 개선", {
 		note: ".on()은 passive 미지원",
 		kw: [
 			"passive",
@@ -4374,7 +4379,7 @@ var jquery = [
 			"바닐라"
 		]
 	}),
-	es("import", "import $ from \"jquery\"", "npm에서 불러오기", { kw: [
+	etc("import", "import $ from \"jquery\"", "npm에서 불러오기", { kw: [
 		"import",
 		"npm",
 		"vite",
@@ -4441,7 +4446,7 @@ var make = (group) => (id, name, title, o = {}) => ({
 var st = make("Hooks");
 var ef = make("Effect");
 var pf = make("성능");
-var r19 = make("React 19");
+var form = make("폼");
 var api = make("컴포넌트, API");
 var jsx = make("JSX");
 var react = [
@@ -4534,14 +4539,14 @@ var react = [
 		"debounce",
 		"hook"
 	] }),
-	r19("use", "use", "Promise, Context 읽기", { kw: [
+	st("use", "use", "Promise, Context 읽기", { kw: [
 		"use",
 		"promise",
 		"비동기",
 		"data fetching",
 		"react 19"
 	] }),
-	r19("use-action-state", "useActionState", "폼 결과와 대기 상태", { kw: [
+	form("use-action-state", "useActionState", "폼 결과와 대기 상태", { kw: [
 		"action",
 		"form",
 		"폼",
@@ -4549,13 +4554,13 @@ var react = [
 		"pending",
 		"react 19"
 	] }),
-	r19("use-optimistic", "useOptimistic", "응답 전에 화면 먼저 변경", { kw: [
+	form("use-optimistic", "useOptimistic", "응답 전에 화면 먼저 변경", { kw: [
 		"optimistic",
 		"낙관적 업데이트",
 		"좋아요",
 		"react 19"
 	] }),
-	r19("use-form-status", "useFormStatus", "부모 폼의 제출 상태", {
+	form("use-form-status", "useFormStatus", "부모 폼의 제출 상태", {
 		note: "form 안의 자식 컴포넌트에서만 동작",
 		kw: [
 			"form",
@@ -4566,7 +4571,7 @@ var react = [
 		],
 		docs: `${DOM}hooks/useFormStatus`
 	}),
-	r19("form-action", "<form action={fn}>", "함수로 폼 제출 처리", {
+	form("form-action", "<form action={fn}>", "함수로 폼 제출 처리", {
 		type: "JSX 속성",
 		kw: [
 			"form action",
@@ -4577,7 +4582,7 @@ var react = [
 		],
 		docs: `${DOM}components/form`
 	}),
-	r19("ref-prop", "ref", "ref를 props로 받기", {
+	api("ref-prop", "ref", "ref를 props로 받기", {
 		type: "props",
 		note: "19 전에는 forwardRef 필요",
 		kw: [
@@ -4588,7 +4593,7 @@ var react = [
 		],
 		docs: BLOG_19
 	}),
-	r19("context-provider", "<Context value={…}>", "Context 값 전달", {
+	api("context-provider", "<Context value={…}>", "Context 값 전달", {
 		type: "JSX 문법",
 		note: "19 전에는 Context.Provider",
 		kw: [
@@ -4598,7 +4603,7 @@ var react = [
 		],
 		docs: BLOG_19
 	}),
-	r19("metadata", "<title> · <meta>", "문서 제목, 메타 태그", {
+	api("metadata", "<title> · <meta>", "문서 제목, 메타 태그", {
 		type: "JSX 문법",
 		kw: [
 			"title",
@@ -5261,7 +5266,7 @@ var legacyRules = [
 			scope: "swiper",
 			key: "watchSlidesVisibility"
 		},
-		message: "watchSlidesProgress 하나로 합쳐짐",
+		message: "watchSlidesProgress로 통합",
 		fix: "watchSlidesProgress",
 		docsUrl: SWIPER_CHANGELOG
 	},
@@ -5274,7 +5279,7 @@ var legacyRules = [
 			scope: "swiper",
 			key: "slidesPerColumn"
 		},
-		message: "Grid 모듈로 이동 → grid: { rows }",
+		message: "grid: { rows } 사용 (Grid 모듈)",
 		docsUrl: SWIPER_CHANGELOG
 	},
 	{
@@ -5287,7 +5292,7 @@ var legacyRules = [
 			scope: "swiper",
 			key: "lazy"
 		},
-		message: "Lazy 모듈 삭제, 코어에 통합 (마이그레이션 가이드 v9)",
+		message: "Lazy 모듈 대신 이미지에 loading=\"lazy\" 사용",
 		docsUrl: "https://swiperjs.com/migration-guide-v9"
 	},
 	{
@@ -5318,7 +5323,7 @@ var legacyRules = [
 			scope: "swiper",
 			key: "loopedSlides"
 		},
-		message: "loopedSlides 삭제. 루프가 깨지면 loopAdditionalSlides",
+		message: "loopedSlides 삭제. 루프 동작에 문제가 있으면 loopAdditionalSlides 사용",
 		docsUrl: "https://swiperjs.com/migration-guide-v11"
 	},
 	{
@@ -5334,7 +5339,7 @@ var legacyRules = [
 		},
 		test: (m) => /(?:^|\s)swiper-container(?:\s|$)/.test(m.groups.cls) && !/(?:^|\s)swiper(?:\s|$)/.test(m.groups.cls),
 		fix: (m) => m[0].replace(/(["'`\s])swiper-container(?=[\s"'`])/, "$1swiper"),
-		message: "바깥 클래스 swiper-container → swiper (swiper-wrapper, swiper-slide는 그대로)",
+		message: "바깥 클래스는 swiper-container 대신 swiper 사용",
 		docsUrl: `${SWIPER_CHANGELOG}#700-2021-08-25`
 	},
 	{
@@ -5360,7 +5365,7 @@ var legacyRules = [
 			code: /["'](?<hit>swiper\/scss)(?:\/[\w-]+)?["']/,
 			strings: true
 		},
-		message: "SCSS 스타일 삭제 → swiper/css",
+		message: "SCSS 스타일 대신 swiper/css 사용",
 		fix: "swiper/css",
 		docsUrl: SWIPER_CHANGELOG
 	},
@@ -5374,7 +5379,7 @@ var legacyRules = [
 			code: /["'](?<hit>@studio-freight\/lenis)["']/,
 			strings: true
 		},
-		message: "패키지 이름 변경 → \"lenis\"",
+		message: "패키지 이름을 \"lenis\"로 변경",
 		fix: "lenis",
 		docsUrl: "https://github.com/darkroomengineering/lenis/releases/tag/v1.0.44"
 	},
@@ -5388,7 +5393,7 @@ var legacyRules = [
 			code: /["'](?<hit>@studio-freight\/react-lenis)["']/,
 			strings: true
 		},
-		message: "패키지 이름 변경 → \"lenis/react\"",
+		message: "패키지 이름을 \"lenis/react\"로 변경",
 		fix: "lenis/react",
 		docsUrl: "https://github.com/darkroomengineering/lenis/releases/tag/v1.0.44"
 	},
@@ -5414,7 +5419,7 @@ var legacyRules = [
 			scope: "lenis",
 			key: "__experimental__naiveDimensions"
 		},
-		message: "이름 변경 → naiveDimensions",
+		message: "naiveDimensions로 이름 변경",
 		fix: "naiveDimensions",
 		docsUrl: "https://github.com/darkroomengineering/lenis/releases/tag/v1.3.17"
 	},
@@ -5499,7 +5504,7 @@ var legacyRules = [
 		since: "3.0",
 		find: { code: new RegExp(String.raw`\.(?<hit>(?<ev>load|unload|error)\(\s*)${HANDLER}`) },
 		test: (m, text) => m.groups.ev === "error" ? onJquery(text, m.index) : isHandlerCall(m, text),
-		message: "이벤트 단축 메서드 삭제 → .on(\"load\", 핸들러)",
+		message: "이벤트 단축 메서드 대신 .on(\"load\", 핸들러) 사용",
 		fix: (m) => `on("${m.groups.ev}", `,
 		docsUrl: jq("load-shorthand")
 	},
@@ -6331,11 +6336,11 @@ var LEGACY_EN = {
 	"gsap-yoyo-ease": "Use easeReverse instead of yoyoEase",
 	"swiper-watch-visibility": "Merged into watchSlidesProgress; use that instead",
 	"swiper-slides-per-column": "Moved to the Grid module; use grid: { rows }",
-	"swiper-lazy": "Lazy loading is now part of core (v9 migration guide)",
+	"swiper-lazy": "Use loading=\"lazy\" on images instead of the Lazy module",
 	"swiper-modules-import": "Import modules from \"swiper/modules\"",
-	"swiper-looped-slides": "loopedSlides was removed. If loop breaks, use loopAdditionalSlides",
+	"swiper-looped-slides": "loopedSlides was removed. If it breaks the loop, use loopAdditionalSlides",
 	"swiper-container-class": "Rename the outer class swiper-container to swiper (swiper-wrapper and swiper-slide are unchanged)",
-	"swiper-scss-import": "SCSS styles are gone; import swiper/css instead",
+	"swiper-scss-import": "Import swiper/css instead of the SCSS styles",
 	"lenis-package": "Package renamed to \"lenis\"",
 	"lenis-react-package": "Package renamed to \"lenis/react\"",
 	"lenis-wheel-events-target": "Use eventsTarget instead of wheelEventsTarget",
