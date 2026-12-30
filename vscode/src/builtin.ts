@@ -1,4 +1,3 @@
-// node_modules가 없는 프로젝트용 내장 공식 타입 (생성: scripts/build-types.mjs). 설치된 .d.ts 우선
 import type { Library } from "../../src/types/item";
 import data from "../../src/data/builtin-types.json";
 import { LIB_LABEL, type LintEnv, type Severity } from "./lint";
@@ -12,7 +11,6 @@ export const builtinMajors = (lib: TypedLib): number[] => Object.keys(TABLE[lib]
 
 const toKeys = (scopes: Record<string, string[]>): TypeKeys => new Map(Object.entries(scopes).map(([s, keys]) => [s, new Set(keys)]));
 
-/** 버전을 모를 때 사용하는 전체 메이저 합집합 */
 function unionOf(lib: TypedLib): TypeKeys {
   const out: TypeKeys = new Map();
   for (const { scopes } of Object.values(TABLE[lib] ?? {})) {
@@ -29,7 +27,6 @@ function laterMajor(lib: TypedLib, after: number, scope: string, key: string): s
 export type TypeNote = { label: string; severity: Severity; later?: (scope: string, key: string) => string | undefined };
 export type Builtin = TypeNote & { keys: TypeKeys };
 
-/** 메이저 마지막 버전 기준. 내장되지 않은 메이저면 undefined */
 export function builtinTypes(lib: TypedLib, version: string | undefined): Builtin | undefined {
   const majors = builtinMajors(lib);
   if (!majors.length) return undefined;

@@ -1,4 +1,3 @@
-// keydocs CLI (Node 전용)
 import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { homedir, tmpdir } from "node:os";
@@ -35,9 +34,7 @@ import {
 } from "./vendor";
 
 const skipDir = (name: string) => SKIP_DIRS.has(name) || name.startsWith(".");
-/** 번들 · 생성물로 보는 크기 */
 const MAX_BYTES = 1_000_000;
-/** 훅 색인 캐시 유효 시간 */
 const INDEX_TTL_MS = 10 * 60 * 1000;
 
 const HELP = `keydocs: AI가 쓴 프론트엔드 코드 검수 (옛 문법 · 버전 안 맞는 옵션 · 기준보다 낮은 라이브러리)
@@ -96,7 +93,6 @@ const shownPath = (cwd: string, file: string) => relative(cwd, file).replace(/\\
 
 async function collect(roots: string[]): Promise<{ files: string[]; vendors: string[] }> {
   const files: string[] = [];
-  /** 버전 확인용 (검사 제외) */
   const vendors: string[] = [];
   const walk = async (p: string) => {
     let s;
@@ -133,7 +129,6 @@ async function scan(roots: string[]): Promise<{ texts: Map<string, string>; skip
     vendorFound.set(path, versionFromName(path) ?? (head === undefined ? undefined : versionFromBanner(head)));
   }
   const skipped: string[] = [];
-  /** 버전 올리기 계획의 플러그인 확인용 */
   const external = new Map<string, string>();
   const vendorDirs = vendorDirsOf(vendors);
   for (const [file, text] of texts) {
@@ -238,7 +233,6 @@ async function runCheck(rest: string[]) {
       used.set(shown, { file: shown, baseline: config.baseline, rules: config.rules });
       if (config.errors.length) configErrors.set(shown, config.errors);
     }
-    // node_modules > 페이지 > keydocs.json
     const installed = { ...versions.versionsOf(file), ...project.installed };
     const included = await includedTexts(nodeFs, dirname(file), text);
     const info = { ...project, installed };
@@ -248,7 +242,7 @@ async function runCheck(rest: string[]) {
       const bom = original.startsWith("\uFEFF") ? "\uFEFF" : "";
       const next = fixText(original.slice(bom.length), (t) => analyze(t, kind, info, opts).filter((f) => args.deprecated || !f.quiet));
       if (next.count) {
-        // UTF-8이 아닌 파일은 다시 쓰면 글자가 깨져 제외
+        // UTF-8이 아니면 글자가 깨짐
         if (!original.includes("\uFFFD")) {
           text = bom + next.text;
           await writeFile(file, text);
@@ -273,7 +267,6 @@ async function runCheck(rest: string[]) {
   }
   const failed = args.failOn === "warning" ? sum.warnings > 0 : args.failOn === "info" ? results.length > 0 : false;
   process.exitCode = failed ? 1 : 0;
-  // 잘못된 설정은 제외하고 검사하되 종료 코드 2
   for (const [file, errors] of configErrors) {
     process.stderr.write(errors.map((e) => `${file}: ${e}`).join("\n") + "\n");
     process.exitCode = 2;
@@ -299,7 +292,6 @@ async function minifiedPlugins(root: string): Promise<Map<string, string>> {
   return out;
 }
 
-/** 종료 코드: 0 문제 없음 · 1 새로 깨지는 곳 있음 · 2 사용법 오류 */
 async function runUpgrade(rest: string[]) {
   const flags = { write: false, json: false, all: false };
   const words: string[] = [];
@@ -321,7 +313,6 @@ async function runUpgrade(rest: string[]) {
   const scope = only === undefined ? undefined : resolve(root, only);
   const inScope = (file: string) => !scope || !relative(scope, file).startsWith("..");
   const target = asVersion(to);
-  // "깨지는 곳 없음"으로 오해하지 않도록 종료 코드 2
   if (notReleased(lib, target)) {
     process.stderr.write(formatPlan(planUpgrade([], lib, target)));
     process.exitCode = 2;
@@ -341,7 +332,7 @@ async function runUpgrade(rest: string[]) {
     let count = 0;
     for (const { path, file } of files) {
       const next = prepare(file, lib, target);
-      // UTF-8이 아닌 파일은 다시 쓰면 글자가 깨져 제외
+      // UTF-8이 아니면 글자가 깨짐
       if (!next.count || file.text.includes("\uFFFD")) continue;
       await writeFile(path, (texts.get(path)?.startsWith("\uFEFF") ? "\uFEFF" : "") + next.text);
       file.text = next.text;
@@ -355,7 +346,6 @@ async function runUpgrade(rest: string[]) {
   process.exitCode = plan.items.some((i) => i.phase !== "later") ? 1 : 0;
 }
 
-/** 절대 경로 소문자. git이 아니거나 base가 없으면 null */
 function changedFiles(cwd: string, base?: string): Set<string> | null {
   const git = (args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
   try {
@@ -363,7 +353,6 @@ function changedFiles(cwd: string, base?: string): Set<string> | null {
     const list = [
       ...git(["diff", "--name-only", "HEAD"]).split("\n"),
       ...git(["ls-files", "--others", "--exclude-standard"]).split("\n"),
-      // base와 갈라진 지점부터 비교
       ...(base ? git(["diff", "--name-only", "--diff-filter=d", `${base}...HEAD`]).split("\n") : []),
     ];
     return new Set(list.filter(Boolean).map((p) => resolve(top, p).toLowerCase()));
@@ -381,7 +370,6 @@ function readStdin(): Promise<string> {
   });
 }
 
-/** FNV-1a */
 function hash(s: string): string {
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0;
@@ -400,7 +388,6 @@ async function cachedIndex(root: string): Promise<ProjectIndex> {
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, JSON.stringify(index));
   } catch {
-    /* 캐시 실패 시에도 검사 계속 */
   }
   return index;
 }
@@ -410,7 +397,7 @@ async function runHook() {
   try {
     input = JSON.parse(await readStdin()) as HookInput;
   } catch {
-    return; // 에이전트 작업을 막지 않도록 통과
+    return; // 에이전트 작업은 막지 않음
   }
   const file = input.tool_input?.file_path;
   if (!file || !langOf(file)) return;
@@ -419,14 +406,12 @@ async function runHook() {
 
   const root = resolve(process.env.CLAUDE_PROJECT_DIR || input.cwd || dirname(file));
   const index = await cachedIndex(root);
-  // 캐시가 수정 전일 수 있어 다시 읽기
   if (langOf(file)?.markup) index.pages = [...index.pages.filter(([p]) => p !== file), [file, scriptSrcs(text)]];
   const versions = versionsFromIndex(index);
   const project = await projectReader()(file);
   const installed = { ...versions.versionsOf(file), ...project.installed };
   const rel = shownPath(root, file);
   const shown = rel.startsWith("..") ? file.replace(/\\/g, "/") : rel;
-  // 에이전트 작업을 막지 않도록 설정 오류 무시
   const config = await findConfig(nodeFs, dirname(file));
   const included = await includedTexts(nodeFs, dirname(file), text);
   const all = checkText(shown, text, { ...project, installed }, { resolveSrc: versions.resolveSrc, config, included, mixed: mixedWithout(versions.mixedOf(file), project.installed) });
@@ -436,17 +421,15 @@ async function runHook() {
   process.exitCode = 2;
 }
 
-/** 세션 시작 지연 방지를 위해 홈 · 드라이브 최상위 제외 */
+/** 홈, 드라이브 최상위 제외 */
 const tooBroad = (root: string) => resolve(root) === resolve(homedir()) || dirname(resolve(root)) === resolve(root);
 
 async function projectInfo(root: string) {
-  // 바깥 폴더의 node_modules를 읽지 않도록 package.json이 있을 때만
   const npm = (await nodeFs.readText(join(root, "package.json"))) !== undefined;
   const [index, installed, config] = await Promise.all([cachedIndex(root), npm ? installedVersions(nodeFs, root) : {}, findConfig(nodeFs, root)]);
   return { libs: projectLibs(index, installed), config };
 }
 
-/** 오류가 나도 세션을 막지 않음 */
 async function runSession() {
   let input: { cwd?: string } = {};
   if (!process.stdin.isTTY) {
@@ -455,7 +438,7 @@ async function runSession() {
     } catch {
     }
   }
-  // 빈 문자열도 없는 값으로 처리
+  // 빈 문자열도 있어서 ?? 대신 ||
   const root = resolve(process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd());
   if (tooBroad(root)) return;
   const { libs, config } = await projectInfo(root);
@@ -479,7 +462,6 @@ async function runInit(rest: string[]) {
   process.stdout.write(`✓ ${shownPath(process.cwd(), file)}: ${names}\n  Cursor · Copilot · Codex가 읽음. Claude Code는 keydocs 플러그인이 세션 시작 때 알려 줌\n`);
 }
 
-/** 종료 코드: 0 같음 · 1 다름 · 2 사용법 · 파일 오류 */
 async function runConfig(rest: string[]) {
   const unknown = rest.find((a) => a.startsWith("-") && a !== "--write");
   if (unknown) {
@@ -533,6 +515,5 @@ async function main() {
 
 main().catch((e) => {
   process.stderr.write(`keydocs 오류: ${e instanceof Error ? e.message : String(e)}\n`);
-  // 비차단 오류 코드
   process.exitCode = 1;
 });

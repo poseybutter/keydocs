@@ -7,12 +7,11 @@ const isModifier = (t: string): t is Modifier =>
   (MODIFIERS as readonly string[]).includes(t);
 
 export const OS_LABEL: Record<Os, string> = { mac: "Mac", win: "Windows" };
-/** OS와 무관한 고정 열 순서 */
 export const OS_ORDER: Os[] = ["mac", "win"];
 
 const MOD: Record<Os, Modifier> = { mac: "meta", win: "ctrl" };
 
-/** 차례로 누르는 키의 구분 토큰. 데이터 표기는 "ctrl+N, T" (공백 필수) */
+/** 데이터 표기는 "ctrl+N, T" */
 export const THEN = "then";
 
 export function steps(tokens: string[]): string[][] {
@@ -43,7 +42,6 @@ function parseStep(spec: string, os: Os): string[] {
     });
 }
 
-/** keys("mod+N", "alt+Insert"): mod는 Mac ⌘ · Windows Ctrl, OS별로 다르면 두 번째 인자 */
 export function keys(spec: string, winSpec?: string): KeyCombo {
   return { mac: parse(spec, "mac"), win: parse(winSpec ?? spec, "win") };
 }
@@ -60,7 +58,6 @@ export function sortCombo(tokens: string[]): string[] {
 function sortStep(tokens: string[]): string[] {
   const mods = MODIFIERS.filter((m) => tokens.includes(m));
   const rest = tokens.filter((t) => !isModifier(t));
-  // "shift+shift"처럼 같은 수정키 반복은 유지
   const dupMods = tokens.filter(isModifier).length > mods.length;
   return dupMods ? tokens : [...mods, ...rest];
 }
@@ -88,14 +85,12 @@ export function comboText(tokens: string[]): string {
     .toLowerCase();
 }
 
-/** 누른 순서와 무관한 비교용 문자열 */
 export function comboId(tokens: string[]): string {
   return steps(tokens)
     .map((step) => Array.from(new Set(sortStep(step))).join("+"))
     .join(" ");
 }
 
-/** 차례로 누르는 키는 첫 단계만 비교 */
 export function matchesCombo(tokens: string[], pressed: string[]): boolean {
   if (tokens.length === 0) return false;
   const target = comboId(pressed);
@@ -114,7 +109,6 @@ const KEY_ALIAS: Record<string, string> = {
   up: "↑", down: "↓", left: "←", right: "→",
 };
 
-/** 키 조합이 아니면 null */
 export function parseComboQuery(query: string): string[] | null {
   const parts = query
     .toLowerCase()
@@ -164,7 +158,7 @@ const CODE_MAP: Record<string, string> = {
   End: "End",
 };
 
-/** Mac ⌥ 조합에서 e.key가 특수문자로 바뀌므로 e.code 사용 */
+/** Mac에서 ⌥를 누르면 e.key가 특수문자로 바뀜 */
 export function keyFromCode(code: string): string | null {
   if (/^Key[A-Z]$/.test(code)) return code.slice(3);
   if (/^Digit\d$/.test(code)) return code.slice(5);

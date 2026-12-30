@@ -3,7 +3,6 @@ import { isExtension } from "../lib/storage";
 
 export function Header({ onHome }: { onHome: () => void }) {
   const path = getLang() === "ko" ? "ko/help/" : "help/";
-  // 확장 프로그램에는 도움말이 없어 웹 주소 사용
   const popup = isExtension();
   return (
     <header className="header">
@@ -17,7 +16,7 @@ export function Header({ onHome }: { onHome: () => void }) {
             onHome();
           }}
         >
-          {/* public/favicon.svg · scripts/icons.mjs와 동기화 */}
+          {/* favicon.svg, scripts/icons.mjs와 함께 수정 */}
           <svg className="logo__mark" viewBox="0 0 28 28" aria-hidden="true">
             <rect width="28" height="28" rx="8" fill="var(--primary-normal)" />
             <rect x="6" y="8" width="16" height="14" rx="4" fill="#fff" fillOpacity=".45" />

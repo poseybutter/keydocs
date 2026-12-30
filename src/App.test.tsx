@@ -11,7 +11,6 @@ window.scrollTo = () => {};
 let host: HTMLDivElement;
 let root: Root;
 
-// jsdom 언어가 en-US라 한국어로 고정
 const mount = () => act(() => root.render(<App />));
 
 beforeEach(() => {

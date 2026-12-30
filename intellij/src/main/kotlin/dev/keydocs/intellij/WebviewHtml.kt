@@ -7,7 +7,6 @@ import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
 import java.awt.Color
 
-// 웹 빌드 index.html → JCEF용 HTML: acquireVsCodeApi 대체 · 저장값 · 테마 변수 추가
 object WebviewHtml {
     fun build(raw: String, state: String, bridgeJs: String): String {
         val dark = !JBColor.isBright()
@@ -38,7 +37,6 @@ object WebviewHtml {
         val link = JBUI.CurrentTheme.Link.Foreground.ENABLED
         val focus = JBUI.CurrentTheme.Focus.focusColor()
         val scheme = EditorColorsManager.getInstance().globalScheme
-        // IDE 배율이 포함된 Swing 글자 크기 → CSS px
         val font = UIUtil.getLabelFont()
         val fontPx = font.size2D / JBUIScale.scale(1f)
         val editorPx = scheme.editorFontSize2D / JBUIScale.scale(1f)

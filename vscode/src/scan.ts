@@ -1,4 +1,3 @@
-// 버전 색인 생성. 스크립트는 경로만 필요
 import { langOf } from "./check";
 import { includePaths } from "./include";
 import { isThirdParty, isVendorCandidate, scriptSrcs, vendorDirsOf, versionFromBanner, versionFromName, type Found, type ProjectIndex } from "./vendor";
@@ -10,7 +9,6 @@ const PARALLEL = 32;
 
 const isPage = (path: string) => /\.(?:html?|jsp|php)$/i.test(path);
 const isScript = (path: string) => {
-  // 압축 플러그인을 불러오는 페이지 확인용
   const kind = langOf(path.replace(/\.min\.js$/i, ".js"));
   return !!kind && !kind.markup && kind.lang !== "scss" && kind.lang !== "css";
 };
@@ -54,7 +52,6 @@ export async function indexFiles(paths: string[], read: Read, roots: string[]): 
   return { pages: pagesOf(pages), includes: includesOf(pages), scripts: paths.filter(isScript), vendors, roots };
 }
 
-/** exists: false면 삭제 */
 export async function updateIndex(index: ProjectIndex, path: string, exists: boolean, read: Read): Promise<ProjectIndex> {
   const others = <T>(list: [string, T][]) => list.filter(([p]) => p !== path);
   const vendors = others(index.vendors);

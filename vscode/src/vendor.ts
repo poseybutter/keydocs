@@ -1,4 +1,3 @@
-// npm 없는 프로젝트의 버전 찾기. 근거: 파일 이름 · 라이브러리 주석 · <script src> 주소
 import type { Library } from "../../src/types/item";
 import { compareVersions, shownVersion } from "../../src/lib/version";
 import { includePaths } from "./include";
@@ -8,23 +7,19 @@ export { shownVersion };
 
 export type VendorLib = Extract<Library, "jquery" | "gsap" | "swiper" | "lenis">;
 
-/** 메이저만 아는 버전은 마지막 버전으로 처리 (중간에 추가된 옵션의 오탐 방지) */
 const MAJOR_ONLY = (major: string) => `${major}.999.999`;
 
 const V = String.raw`v?(\d+(?:\.\d+){0,2})`;
 
-/** jquery-ui-1.12.1 같은 플러그인 제외를 위해 이름 바로 뒤 숫자만 인정 */
+/** jquery-ui-1.12.1 제외 */
 const NAME_PATTERNS: [VendorLib, RegExp][] = [
-  // cdnjs: /ajax/libs/<이름>/<버전>/
   ["jquery", new RegExp(String.raw`/libs/jquery/${V}/`, "i")],
   ["gsap", new RegExp(String.raw`/libs/gsap/${V}/`, "i")],
   ["swiper", new RegExp(String.raw`/libs/swiper/${V}/`, "i")],
-  // npm CDN: swiper@11
   ["jquery", new RegExp(String.raw`(?:^|[/@])jquery@${V}(?![\d.])`, "i")],
   ["gsap", new RegExp(String.raw`(?:^|[/@])gsap@${V}(?![\d.])`, "i")],
   ["swiper", new RegExp(String.raw`(?:^|[/@])swiper@${V}(?![\d.])`, "i")],
   ["lenis", new RegExp(String.raw`(?:^|[/@])lenis@${V}(?![\d.])`, "i")],
-  // 파일 이름: jquery-1.12.3.min.js
   ["jquery", new RegExp(String.raw`(?:^|/)jquery[-.]${V}(?:\.min|\.slim)*\.js`, "i")],
   ["gsap", new RegExp(String.raw`(?:^|/)gsap[-.]${V}(?:\.min)?\.js`, "i")],
   ["swiper", new RegExp(String.raw`(?:^|/)swiper(?:-bundle)?[-.]${V}(?:\.min)?\.js`, "i")],
@@ -41,7 +36,6 @@ export function versionFromName(pathOrUrl: string): Found | undefined {
   return undefined;
 }
 
-/** "requires jQuery v1.7+" 같은 플러그인 주석 제외를 위해 x.y.z만 인정 */
 const BANNERS: [VendorLib, RegExp][] = [
   ["jquery", /\bjQuery (?:JavaScript Library )?v(\d+\.\d+\.\d+)\b/],
   ["gsap", /\bGSAP (\d+\.\d+\.\d+)\b/],
@@ -74,30 +68,25 @@ export function scriptSrcsAt(markup: string): { src: string; start: number; end:
 
 export const scriptSrcs = (markup: string): string[] => scriptSrcsAt(markup).map((s) => s.src);
 
-/** 본문이 한 줄인 JSP가 많아 마크업 제외 */
 const isMinified = (text: string) => !/^﻿?\s*</.test(text) && text.length > 5000 && text.length / text.split("\n").length > 500;
 
-/** 회사 저작권 표시만 있는 팀 파일을 제외하기 위해 라이선스 이름만 확인 */
+/** 저작권 표시만 있는 팀 파일 제외 */
 export function isExternalCode(text: string): boolean {
   if (isMinified(text)) return true;
-  // 긴 라이선스 머리말 대응 (Kakao SDK 3,000자 이상)
   const comment = /^﻿?\s*\/\*[\s\S]*?\*\//.exec(text.slice(0, 8000))?.[0];
   if (!comment) return false;
-  // FullCalendar 등 /*! 배너
   if (/^﻿?\s*\/\*!/.test(comment) && /\bv?\d+\.\d+\.\d+/.test(comment) && /https?:\/\/|\(c\)|Copyright/i.test(comment)) return true;
   if (/@license|Licensed under|MIT License|Apache License|BSD License|SPDX-License-Identifier|opensource\.org\/licenses|sheetjs\.com|\bSDK\b/i.test(comment)) return true;
-  // 라이선스 문구 없이 이름 · 버전만 있는 라이브러리
   return /Ken Wheeler|bxSlider v\d|jQuery UI - v\d|Owl Carousel v\d|jQuery JavaScript Library v\d/i.test(comment);
 }
 
-/** swiper.js · gsap.js 등은 팀 코드에도 흔한 이름이라 제외 */
+/** swiper.js, gsap.js는 팀 코드에도 흔한 이름 */
 export const isLibraryFile = (path: string): boolean =>
   /(?:^|[\\/])(?:jquery(?:-\d[\d.]*)?|jquery-ui|jquery\.bxslider|owl\.carousel|swiper-bundle)(?:\.min)?\.js$/i.test(path);
 
 export const isThirdParty = (path: string, text: string, markup: boolean, vendorDirs: Set<string>): boolean =>
   isExternalCode(text) || isLibraryFile(path) || (markup && isLibraryPage(path, vendorDirs));
 
-/** "${contextPath}/resources/js/a.js" → "resources/js/a.js" */
 export function srcTail(src: string): string {
   return src
     .split(/[?#]/)[0]
@@ -111,19 +100,17 @@ export function srcTail(src: string): string {
 }
 
 export type Evidence = Found & {
-  /** script: 페이지가 불러옴 · file: 파일만 존재 */
   via: "script" | "file";
   source: string;
 };
 
 export type Detected = Partial<Record<VendorLib, Evidence>>;
 
-/** 라이브러리에 포함된 예제 · 문서 페이지 */
 export function isLibraryPage(path: string, vendorDirs: Set<string>): boolean {
   const p = path.replace(/\\/g, "/").toLowerCase();
   const dir = p.slice(0, p.lastIndexOf("/"));
   if (vendorDirs.has(dir)) return true;
-  // 프로젝트의 docs/ 제외를 위해 라이브러리 폴더 아래만 확인
+  // 프로젝트의 docs 폴더 제외
   const m = /\/(?:examples?|demos?|samples?|docs?)\//.exec(p);
   if (!m) return false;
   const above = p.slice(0, m.index);
@@ -139,14 +126,13 @@ export const VENDOR_LIBS: VendorLib[] = ["jquery", "gsap", "swiper", "lenis"];
 
 const lower = <T extends { version: string }>(a: T | undefined, b: T) => (!a || compareVersions(b.version, a.version) < 0 ? b : a);
 
-/** 한 페이지에서는 낮은 버전이 안전한 기준 */
 export function lowestPerLib<T extends Found>(found: T[]): Partial<Record<VendorLib, T>> {
   const out: Partial<Record<VendorLib, T>> = {};
   for (const f of found) out[f.lib] = lower(out[f.lib], f);
   return out;
 }
 
-/** 외부 예제 페이지의 영향을 피하기 위해 가장 많이 불러오는 버전 사용 */
+/** 외부 예제 페이지 때문에 최저 버전 대신 최다 버전 사용 */
 export function pickVersions(evidence: Evidence[]): Detected {
   const out: Detected = {};
   for (const lib of VENDOR_LIBS) {
@@ -171,25 +157,20 @@ export type VersionInput = {
   texts: Map<string, string>;
   isMarkup: (path: string) => boolean;
   vendors: Map<string, Found | undefined>;
-  /** 상위 폴더 탐색 한계 */
   roots?: string[];
 };
 
 export type ProjectVersions = {
-  /** 버전을 못 찾은 파일의 기본값 */
   fallback: Detected;
   resolveSrc(src: string): Found | undefined;
-  /** 마크업: 자신의 <script> → include 조각 → include하는 페이지. 스크립트: 불러오는 페이지. 이후 상위 폴더 → 기본값. liveSrcs: 저장 전 주소 */
+  /** 자기 script, include 조각, include하는 페이지, 상위 폴더, 기본값 순 */
   versionsOf(path: string, liveSrcs?: string[]): Partial<Record<VendorLib, string>>;
-  /** 버전이 하나면 제외 */
   mixedOf(path: string): Mixed;
-  /** 사용하는 페이지가 없으면 빈 배열 */
   pagesOf(path: string): { page: string; versions: Partial<Record<VendorLib, string>> }[];
 };
 
 const keyOf = (path: string) => "/" + path.replace(/\\/g, "/").toLowerCase();
 
-/** 훅이 재사용하도록 JSON으로 저장 가능한 형태 */
 export type ProjectIndex = { pages: [string, string[]][]; scripts: string[]; vendors: [string, Found | null][]; roots: string[]; includes?: [string, string[]][] };
 
 export function indexOf(input: VersionInput): ProjectIndex {
@@ -216,7 +197,6 @@ export function versionsFromIndex(ix: ProjectIndex): ProjectVersions {
   const vendorKeys = [...vendors.keys()].map((path) => ({ path, key: keyOf(path) }));
   const fileKeys = ix.scripts.map((path) => ({ path, key: keyOf(path) }));
 
-  /** 컨텍스트 경로(/app)를 한 칸씩 제거하며 비교 (최소 2칸) */
   const hitsByTail = (src: string, keys: { path: string; key: string }[]) => {
     const parts = srcTail(src).split("/");
     for (let i = 0; i <= parts.length - 2; i++) {
@@ -270,7 +250,6 @@ export function versionsFromIndex(ix: ProjectIndex): ProjectVersions {
   const base = Object.fromEntries(Object.values(fallback).map((e) => [e.lib, e.version])) as Partial<Record<VendorLib, string>>;
   const asMap = (found: Found[]) => Object.fromEntries(Object.values(lowestPerLib(found)).map((f) => [f.lib, f.version]));
 
-  // 검사 시작 폴더와 그 위 제외
   const roots = ix.roots.map((r) => keyOf(r).replace(/\/$/, ""));
   const dirOf = (key: string) => key.slice(0, key.lastIndexOf("/"));
   const isRootOrAbove = (dir: string) => dir === "" || roots.some((r) => r === dir || r.startsWith(dir + "/"));
@@ -290,7 +269,6 @@ export function versionsFromIndex(ix: ProjectIndex): ProjectVersions {
       }
     }
   }
-  /** 같으면 낮은 버전 */
   const mostUsed = (count: Map<string, number>) =>
     [...count].reduce((x, y) => (y[1] > x[1] || (y[1] === x[1] && compareVersions(y[0], x[0]) < 0) ? y : x))[0];
 
@@ -302,7 +280,6 @@ export function versionsFromIndex(ix: ProjectIndex): ProjectVersions {
     return {};
   };
 
-  /** 외부 에디터의 jQuery보다 페이지가 불러오는 버전 우선 */
   const nearestPages = (path: string): Partial<Record<VendorLib, string>> => {
     const out: Partial<Record<VendorLib, string>> = {};
     for (let d = dirOf(keyOf(path)); !isRootOrAbove(d); d = dirOf(d)) {
@@ -316,7 +293,6 @@ export function versionsFromIndex(ix: ProjectIndex): ProjectVersions {
     return Object.fromEntries(Object.entries(out).filter(([, v]) => v));
   };
 
-  // 이름이 같은 조각은 가장 가까운 파일 사용
   const pageKeys = [...pages.keys()].map((path) => ({ path, key: keyOf(path) }));
   const sharedDirs = (x: string, y: string) => {
     const [p, q] = [keyOf(x).split("/"), keyOf(y).split("/")];
@@ -328,7 +304,6 @@ export function versionsFromIndex(ix: ProjectIndex): ProjectVersions {
   const includers = new Map<string, string[]>();
   for (const [path, targets] of ix.includes ?? []) {
     for (const target of targets) {
-      // 같은 이름과 구분하기 위해 폴더 이름 추가
       const tail = target.includes("/") ? target : `${dirOf(keyOf(path)).split("/").pop()}/${target}`;
       const hits = hitsByTail(tail, pageKeys).filter((h) => h !== path);
       if (!hits.length) continue;
@@ -400,7 +375,6 @@ export function versionsFromIndex(ix: ProjectIndex): ProjectVersions {
       const own = isPage ? (liveSrcs ? liveSrcs.flatMap((src) => resolveSrc(src) ?? []) : (pageOwn.get(path) ?? [])) : users.flatMap((p) => pageOwn.get(p) ?? []);
       const inside = isPage ? (parts.get(path) ?? []).flatMap((p) => loadedBy(p)) : users.flatMap((p) => loadedBy(p));
       const around = (isPage ? [path] : users).flatMap((p) => loadedAround(p));
-      // 뒤에 오는 값 우선
       return { ...base, ...(isPage ? nearestPages(path) : nearestFiles(path)), ...asMap(around), ...asMap(inside), ...asMap(own) };
     },
   };

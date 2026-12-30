@@ -4,20 +4,18 @@ import type { FixEdit } from "./reactFix";
 
 type Safe = (text: string, f: Finding) => boolean;
 const always: Safe = () => true;
-/** d3의 .select(함수) 등 같은 이름의 메서드 제외 */
+/** d3의 .select() 등 제외 */
 const onlyJquery: Safe = (text, f) => onJquery(text, f.start - 1);
-/** import한 이름은 호출만 바꾸면 오류 발생 */
+/** import한 이름은 호출만 바꾸면 오류 */
 const notImported: Safe = (text) => !/\bimport\b[^;]*\b(?:TweenMax|TweenLite|TimelineMax|TimelineLite)\b/.test(text);
 const withSassMap: Safe = (text) => /@use\s+["']sass:map["']\s*;/.test(text);
 
-/** 일괄 수정해도 안전한 규칙. 나머지는 하나씩만 수정 */
 const SAFE: Record<string, Safe> = {
   "gsap-tweenmax-call": notImported,
   "gsap-timeline-new": notImported,
   "gsap-ease": always,
   "gsap-ease-linear": always,
   "gsap-global-controls": notImported,
-  // 같은 옵션 중복 방지
   "swiper-watch-visibility": (text) => !text.includes("watchSlidesProgress"),
   "swiper-modules-import": always,
   "swiper-scss-import": always,
@@ -74,7 +72,6 @@ export function applyEdits(text: string, edits: FixEdit[]): string {
   return out + text.slice(at);
 }
 
-/** 수정한 자리에서 새 문제가 나올 수 있어 반복 */
 export function fixText(text: string, check: (text: string) => Finding[]): { text: string; count: number } {
   let count = 0;
   for (let pass = 0; pass < 5; pass++) {

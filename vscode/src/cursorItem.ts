@@ -1,15 +1,13 @@
-// 커서가 놓인 이름의 항목 찾기. 애매하면 표시 제외
 import { allItems } from "../../src/data";
 import type { CategoryId, OptionItem } from "../../src/types/item";
 import { optionAt } from "./options";
 
-/** 앞부분까지 일치해야 하는 전역 객체 (arr.to ≠ gsap.to) */
+/** arr.to와 gsap.to 구분용 */
 const GLOBAL = new Set([
   "gsap", "ScrollTrigger", "Array", "Object", "Promise", "JSON", "Math", "Number", "String",
   "window", "document", "React", "math", "map", "meta", "list", "string", "color", "selector",
 ]);
 
-/** loose: 흔한 변수와 겹치는 이름이라 호출 · 콜론 · 문자열일 때만 인정 */
 type Kind = "code" | "loose" | "at" | "tag" | "attr" | "str" | "key" | "bang" | "pseudo";
 
 type Entry = {
@@ -17,9 +15,7 @@ type Entry = {
   cat: CategoryId;
   word: string;
   kind: Kind;
-  /** "gsap.utils.toArray()" → "utils" */
   qual: string;
-  /** ".closest()"처럼 점으로 시작하는 이름 */
   member: boolean;
 };
 
@@ -43,7 +39,6 @@ function parsePart(part: string): { word: string; kind: Kind; chain?: string; me
   return { word, kind: "code", chain, member: !!dot, call: after?.trim() === "(" };
 }
 
-/** "swiper.slideTo() · slideToLoop()"의 둘째는 앞부분 상속 */
 export function entriesOfName(item: OptionItem): Entry[] {
   const out: Entry[] = [];
   let prevChain = "";
@@ -104,7 +99,6 @@ export function wordAt(line: string, col: number): Cursor | undefined {
   while (isH(line[he])) he++;
   const word = line.slice(s, e);
   const member = line[s - 1] === ".";
-  // $el.closest → "$el", ").closest" → undefined
   const qual = member ? /([A-Za-z_$][\w$]*)\s*$/.exec(line.slice(0, s - 1))?.[1] : undefined;
   const q = line[s - 1];
   return {
@@ -120,7 +114,6 @@ export function wordAt(line: string, col: number): Cursor | undefined {
   };
 }
 
-/** cats 순서대로 우선 */
 export function itemAtCursor(opts: {
   line: string;
   col: number;
@@ -151,7 +144,6 @@ export function itemAtCursor(opts: {
   return scored[0]?.e.id;
 }
 
-/** 0이면 불일치 */
 function fit(e: Entry, w: Cursor): number {
   const hyphen = e.word.includes("-");
   switch (e.kind) {

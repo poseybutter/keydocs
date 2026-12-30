@@ -3,7 +3,6 @@ import type { OptionItem } from "../types/item";
 type Opt = { note?: string; tip?: string; kw?: string[] };
 const S = "https://sass-lang.com/documentation/";
 const MDN = "https://developer.mozilla.org/en-US/docs/Web/CSS/";
-/** 항목별 문서 앵커 (2026-12-23 확인). CSS 기능은 MDN */
 const DOCS: Record<string, string> = {
   use: `${S}at-rules/use/`,
   "use-as-star": `${S}at-rules/use/#choosing-a-namespace`,
@@ -72,26 +71,25 @@ const DOCS: Record<string, string> = {
   embedded: "https://github.com/sass/embedded-host-node#usage",
   comment: `${S}syntax/comments/`,
 };
-/** 추가 버전 (sass-lang.com Compatibility 표 · CHANGELOG, 2026-12-07 확인). 근거 없는 항목 제외 */
 export const SINCE: Record<string, string> = {
   use: "1.23.0", "use-as-star": "1.23.0", "use-as": "1.23.0", "use-with": "1.23.0",
   forward: "1.23.0", "forward-show": "1.23.0", "forward-prefix": "1.23.0",
   "content-using": "1.15.0",
-  apply: "1.69.0", // meta.get-mixin() · meta.apply()
+  apply: "1.69.0",
   call: "1.23.0",
   "math-div": "1.33.0",
   "map-get": "1.23.0", "map-merge": "1.23.0", "map-keys": "1.23.0", "map-has": "1.23.0",
-  "map-deep": "1.27.0", // map.get()에 키 여러 개
+  "map-deep": "1.27.0",
   "map-set": "1.27.0",
   "map-deep-merge": "1.27.0",
   "list-append": "1.23.0", "list-length": "1.23.0", nth: "1.23.0",
-  "math-etc": "1.25.0", // math.clamp() · math.pow() 기준
+  "math-etc": "1.25.0",
   string: "1.23.0",
   "load-css": "1.23.0",
   "color-adjust": "1.23.0", "color-scale": "1.23.0", "color-change": "1.23.0", "color-mix": "1.23.0",
   "color-channel": "1.79.0", "color-space": "1.79.0",
-  "mixed-decls": "1.92.0", // 1.77.7부터 경고, 1.92.0부터 출력 순서 변경
-  calc: "1.40.0", // calc() 안 Sass 변수 계산 지원
+  "mixed-decls": "1.92.0",
+  calc: "1.40.0",
 };
 
 const make = (group: string) => (id: string, name: string, title: string, o: Opt = {}): OptionItem => ({

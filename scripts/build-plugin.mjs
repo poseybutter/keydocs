@@ -1,4 +1,3 @@
-// 설치 시 빌드가 없으므로 CLI 번들을 claude-plugin/scripts/에 복사해 커밋
 import { copyFileSync, mkdirSync, statSync } from "node:fs";
 
 const from = "vscode/dist-cli/keydocs.cjs";

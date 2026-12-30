@@ -20,7 +20,7 @@ export function startsCollapsed(s: Section, all: Section[]): boolean {
 
 export const RESULT_LIMIT = 60;
 
-/** vscode/src/pick.ts와 같은 값 유지 */
+/** vscode/src/pick.ts와 같은 값 */
 const FILE_BONUS = 14;
 const OTHER_APP_PENALTY = 10;
 
@@ -61,7 +61,6 @@ export function buildSections(opts: {
   if (focus) out.push({ key: "at", kind: "at", items: [focus] });
   if (ctx?.scope && ctx.scopeIds.length) {
     const items = ctx.scopeIds.map((id) => resolved.find((i) => i.id === id)).filter((i): i is Resolved => !!i && i !== focus);
-    // 현재 버전에 없는 옵션은 맨 아래
     const missing = (i: Resolved) => i.kind === "option" && !!i.library && optionAvailability(i, ctx.versions[i.library.name]) === "missing";
     const ordered = [...items.filter((i) => !missing(i)), ...items.filter(missing)];
     if (items.length) out.push({ key: `here:${ctx.scope}`, kind: "here", scope: ctx.scope, items: ordered });

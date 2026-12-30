@@ -33,7 +33,6 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 
-// vscode/src/engine.ts의 EngineResult와 같은 모양 유지
 data class Edit(val start: Int = 0, val end: Int = 0, val text: String = "")
 data class Fix(val title: String = "", val edits: List<Edit> = emptyList())
 data class Finding(
@@ -45,7 +44,6 @@ data class ReadyFile(val path: String = "", val before: String = "", val after: 
 data class UpgradeResult(val markdown: String = "", val ready: List<ReadyFile> = emptyList())
 data class RuleOff(val path: String = "", val text: String = "")
 
-/** vscode/src/engine.ts를 숨긴 JCEF 브라우저에서 실행 (Node 불필요) */
 @Service(Service.Level.PROJECT)
 class KeydocsEngine(private val project: Project) : Disposable {
     private val gson = Gson()
@@ -92,13 +90,11 @@ class KeydocsEngine(private val project: Project) : Disposable {
             val query = JBCefJSQuery.create(b as JBCefBrowserBase)
             Disposer.register(this, query)
             query.addHandler { raw ->
-                // 브라우저 스레드 점유 방지
                 AppExecutorUtil.getAppExecutorService().execute { handle(b, raw, ready) }
                 null
             }
             b.jbCefClient.addRequestHandler(WebviewServer { page(query) }, b.cefBrowser)
             b.loadURL("$ORIGIN/index.html")
-            // 화면에 붙이지 않은 브라우저는 직접 생성 필요
             b.cefBrowser.createImmediately()
         }
         project.messageBus.connect(this).subscribe(VirtualFileManager.VFS_CHANGES, object : BulkFileListener {
@@ -163,7 +159,7 @@ class KeydocsEngine(private val project: Project) : Disposable {
         private val INDEXED = Regex("""\.(?:html?|jsp|php|js)$""", RegexOption.IGNORE_CASE)
         // vscode/src/check.ts의 EXT와 동일하게 유지
         private val CHECKED = Regex("""\.(?:[cm]?[jt]s|[jt]sx|scss|css|html?|vue|svelte|jsp|php)$""", RegexOption.IGNORE_CASE)
-        // vscode/src/baseline.ts의 SKIP_DIRS · MAX_FILES와 동일하게 유지
+        // vscode/src/baseline.ts와 동일하게 유지
         private val SKIP_DIRS = setOf("node_modules", "dist", "build", "out", "coverage", "vendor", "target", "fixtures", "__fixtures__")
         private const val MAX_FILES = 30_000
         private const val MAX_BYTES = 4_000_000L

@@ -13,7 +13,7 @@ const s = (id: string, title: string, k: ShortcutItem["keys"], keywords: string[
   tip,
 });
 
-// Windows: 한컴오피스 한글, Mac: 한/글 2014 for Mac 공식 도움말 기준. 확인 못 한 Mac 키는 빈 칸
+// Mac은 한/글 2014 기준
 const win = (spec: string): ShortcutItem["keys"] => ({ mac: [], win: keys(spec).win });
 
 export const hangul: ShortcutItem[] = [

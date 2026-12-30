@@ -1,4 +1,3 @@
-// 근거: 데이터의 since · legacy.ts · 설치된 .d.ts. 근거가 없으면 표시 제외
 import type { Library } from "../../src/types/item";
 import { effectiveRule, legacyRules, type LegacyRule, type LegacyStatus } from "../../src/data/legacy";
 import { compareVersions } from "../../src/lib/version";
@@ -12,7 +11,6 @@ import { defaultPropsEdits, type FixEdit } from "./reactFix";
 import { shownVersion } from "./vendor";
 
 export type Severity = "warning" | "info";
-/** edits: 여러 곳을 함께 바꾸는 수정 */
 export type Fix = { title: string; text: string; edits?: FixEdit[] };
 
 export type Finding = {
@@ -22,9 +20,8 @@ export type Finding = {
   code: string;
   message: string;
   deprecated?: boolean;
-  /** 아직 동작하는 코드: 에디터는 취소선만, CLI · 훅은 숨김 */
+  /** 에디터는 취소선만, CLI와 훅은 숨김 */
   quiet?: boolean;
-  /** 설치된 .d.ts 기준이라 TypeScript 파일에서는 중복 */
   fromInstalledTypes?: boolean;
   docsUrl?: string;
   fix?: Fix;
@@ -34,18 +31,14 @@ export type LintLang = "js" | "jsx" | "scss" | "css";
 
 export type LintEnv = {
   lang: LintLang;
-  /** 모르면 생략: 옛 문법은 최신 기준, 버전 검사는 제외 */
   installed?: Partial<Record<Library, string>>;
   types?: Partial<Record<TypedLib, TypeKeys>>;
-  /** 내장 공식 타입을 쓸 때의 메시지 · 세기 */
   typeNotes?: Partial<Record<TypedLib, TypeNote>>;
-  /** upgradeOnly 규칙 포함 */
   upgrading?: boolean;
 };
 
 export const LIB_LABEL: Record<Library, string> = { swiper: "Swiper", gsap: "GSAP", lenis: "Lenis", jquery: "jQuery", react: "React", sass: "Sass", tailwind: "Tailwind CSS", next: "Next.js" };
 
-/** 다른 라이브러리의 같은 이름 메서드 제외용 */
 const USES: Record<Library, RegExp> = {
   swiper: /swiper/i,
   gsap: /\b(?:gsap|TweenMax|TweenLite|TimelineMax|TimelineLite|ScrollTrigger)\b/,
@@ -57,7 +50,7 @@ const USES: Record<Library, RegExp> = {
   next: /["']next(?:\/[\w-]+)*["']/,
 };
 
-/** React 17+ JSX는 import가 없으므로 설치 여부로 판단 */
+/** React 17+는 import 없이 JSX 사용 */
 export function usesLibrary(lib: Library, text: string, { lang, installed }: LintEnv): boolean {
   if (lib === "sass") return lang === "scss";
   return USES[lib].test(text) || (lib === "react" && lang === "jsx" && installed?.react !== undefined);
@@ -85,7 +78,6 @@ export function ruleFinding(rule: LegacyRule, start: number, end: number, fixTex
   return {
     start,
     end,
-    // 삭제된 기능만 경고, 동작하는 옛 문법은 정보
     severity: status === "removed" ? "warning" : "info",
     code: rule.id,
     message: isEnglish()
@@ -101,10 +93,8 @@ export function ruleFinding(rule: LegacyRule, start: number, end: number, fixTex
 type CodeRule = LegacyRule & { find: Extract<LegacyRule["find"], { code: RegExp }> };
 const isCodeRule = (rule: LegacyRule): rule is CodeRule => "code" in rule.find;
 
-/** text: 원본 · context: 라이브러리 사용 여부 확인용 */
 function ruleMatches(rule: CodeRule, src: string, text: string, env: LintEnv, context: string): Finding[] {
   if (!applies(rule, env, context)) return [];
-  // d 플래그: 그룹 위치 확인용
   const re = new RegExp(rule.find.code.source, rule.find.code.flags.replace(/[gd]/g, "") + "gd");
   return [...src.matchAll(re)]
     .filter((m) => !rule.test || rule.test(m, text))
@@ -127,14 +117,13 @@ function codeFindings(text: string, env: LintEnv): Finding[] {
   return legacyRules.filter(isCodeRule).flatMap((rule) => ruleMatches(rule, rule.find.strings ? withStrings : masked, text, env, withStrings));
 }
 
-/** https:// 가 주석으로 처리되므로 mask() 사용 금지 */
+/** https://가 주석으로 처리되어 mask() 사용 불가 */
 export function markupFindings(text: string, env: LintEnv): Finding[] {
   const blank = (s: string) => s.replace(/[^\n]/g, " ");
   const src = text.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>|<!--[\s\S]*?-->/gi, blank);
   return legacyRules.filter(isCodeRule).filter((rule) => rule.find.markup).flatMap((rule) => ruleMatches(rule, src, text, env, src));
 }
 
-/** 이웃 글자 교환도 거리 1 (dealy → delay) */
 export function distance(a: string, b: string): number {
   const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)));
   for (let i = 1; i <= a.length; i++) {
@@ -147,7 +136,7 @@ export function distance(a: string, b: string): number {
   return d[a.length][b.length];
 }
 
-/** 4글자 이하는 실제 옵션과 혼동되어 제외 */
+/** 4글자 이하는 실제 옵션과 헷갈림 */
 export function closest(key: string, candidates: Iterable<string>): string | undefined {
   const lower = key.toLowerCase();
   let best: string | undefined;
@@ -163,7 +152,6 @@ export function closest(key: string, candidates: Iterable<string>): string | und
   return bestD <= limit ? best : undefined;
 }
 
-/** GSAP 트윈은 CSS 속성을 모두 허용하므로 제외 */
 const TYPO_SCOPES = (scope: Scope) => scope !== "gsap";
 
 function keyFindings(text: string, env: LintEnv): Finding[] {
@@ -258,7 +246,6 @@ export function lint(text: string, env: LintEnv): Finding[] {
   return all.filter((f, i) => i === 0 || f.start >= all[i - 1].end || f.start !== all[i - 1].start);
 }
 
-/** <script> 밖을 공백으로 치환 (위치 유지) */
 export function scriptOnly(text: string): string {
   let out = "";
   let at = 0;

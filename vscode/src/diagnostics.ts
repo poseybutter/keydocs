@@ -16,7 +16,6 @@ import { isExternalCode, isLibraryFile, scriptSrcs, shownVersion } from "./vendo
 
 const DEBOUNCE_MS = 500;
 
-/** 확장자로 알 수 없는 파일용 */
 const BY_LANGUAGE: Record<string, FileKind> = {
   javascript: { lang: "js" },
   typescript: { lang: "js" },
@@ -28,7 +27,7 @@ const BY_LANGUAGE: Record<string, FileKind> = {
   scss: { lang: "scss" },
   css: { lang: "css" },
 };
-/** PHP · JSP 확장이 있으면 languageId가 html이 아니므로 확장자 우선 */
+/** PHP, JSP 확장이 있으면 languageId가 html이 아님 */
 const kindOf = (doc: vscode.TextDocument): FileKind | undefined => langOf(doc.uri.path) ?? BY_LANGUAGE[doc.languageId];
 export const SERVER_PAGES: vscode.DocumentFilter = { pattern: "**/*.{jsp,php}" };
 
@@ -84,14 +83,12 @@ function fileConfigOf(doc: vscode.TextDocument): Promise<LoadedConfig<vscode.Uri
   return p;
 }
 
-/** 개인 기본값. 잘못된 값은 VS Code가 표시하므로 무시 */
 function editorConfig(): KeydocsConfig {
   const c = vscode.workspace.getConfiguration("keydocs");
   const baseline = Object.fromEntries(Object.entries(c.get<Record<string, unknown>>("baseline") ?? {}).filter(([, v]) => v !== ""));
   return parseConfig({ baseline, rules: c.get("rules") ?? {} }).config;
 }
 
-/** 같은 오류는 한 번만 알림 */
 const warned = new Set<string>();
 function warnConfig(cfg: LoadedConfig<vscode.Uri>) {
   if (!cfg.at || !cfg.errors.length) return;
@@ -126,7 +123,6 @@ async function configOf(doc: vscode.TextDocument): Promise<KeydocsConfig> {
   return file ? mergeConfig(editorConfig(), file) : editorConfig();
 }
 
-/** node_modules > 페이지 > keydocs.json · 설정. 첫 탐색 중이면 기다리지 않음 */
 export async function versionsFor(doc: vscode.TextDocument, pages: PageVersions): Promise<Partial<Record<Library, string>>> {
   const [project, config] = await Promise.all([projectOf(doc), configOf(doc)]);
   const byPage = pages.peek(doc.uri)?.versionsOf(doc.uri.path, kindOf(doc)?.markup ? scriptSrcs(doc.getText()) : undefined);
@@ -135,7 +131,7 @@ export async function versionsFor(doc: vscode.TextDocument, pages: PageVersions)
 
 export function registerLint(context: vscode.ExtensionContext, pageVersions: PageVersions) {
   const collection = vscode.languages.createDiagnosticCollection("keydocs");
-  /** VS Code가 넘기는 진단은 복사본이라 위치로 검색 */
+  /** VS Code가 넘기는 진단은 복사본 */
   const stored = new Map<string, Stored[]>();
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
 
@@ -203,12 +199,10 @@ export function registerLint(context: vscode.ExtensionContext, pageVersions: Pag
       pending,
       doc.isUntitled ? [] : includedTexts(vsFs, vscode.Uri.joinPath(doc.uri, ".."), doc.getText()),
     ]);
-    // 읽는 동안 글자가 바뀌면 중단
     if (doc.version !== version || doc.isClosed) return showStatus();
     if (fileConfig) warnConfig(fileConfig);
     const config = fileConfig ? mergeConfig(editorConfig(), fileConfig) : editorConfig();
     const text = doc.getText();
-    // 저장 전 글자의 <script> 기준
     const byPage: Versions = pages?.versionsOf(path, kind.markup ? scriptSrcs(text) : undefined) ?? {};
     const installed = { ...byPage, ...project.installed };
     const mixed = mixedWithout(pages?.mixedOf(path) ?? {}, project.installed);

@@ -18,7 +18,6 @@ export const categories: Category[] = [
   { id: "emmet", type: "snippet", label: "Emmet", desc: "약어 → 마크업", en: { desc: "Abbreviation → markup" } },
 ];
 
-/** 검색용 이름 (한국어 + 영어) */
 export const categoryLabel = (id: CategoryId) => {
   const c = categories.find((c) => c.id === id);
   return c ? `${c.label} ${c.en?.label ?? ""}` : id;

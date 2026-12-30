@@ -1,4 +1,3 @@
-// IntelliJ용 검사 엔진 (JCEF에서 실행). 판단은 check.ts · fix.ts 공용
 import type { Library } from "../../src/types/item";
 import { applyRuleOff, CONFIG_FILE } from "./baseline";
 import { analyze, langOf, type FileKind } from "./check";
@@ -16,13 +15,10 @@ import { formatPlan, planUpgrade, prepare } from "./upgrade";
 import { sortSources, upgradeFiles } from "./upgradeFiles";
 import { isExternalCode, isLibraryFile, isVendorCandidate, scriptSrcs, shownVersion, versionsFromIndex, type ProjectIndex, type ProjectVersions } from "./vendor";
 
-/** 경로는 "/"로 나눈 절대 경로 */
 export type EngineHost = {
   readText(path: string): Promise<string | undefined>;
   readDir(path: string): Promise<[string, boolean][] | undefined>;
-  /** 버전 색인용 파일 (html · htm · jsp · php · js) */
   listFiles(root: string): Promise<string[]>;
-  /** 검사 대상 전체 + .min.js */
   listAll(root: string): Promise<string[]>;
 };
 
@@ -44,7 +40,7 @@ export type EngineUpgrade = { markdown: string; ready: { path: string; before: s
 const READ_AT_ONCE = 200;
 const MAX_CHARS = 1_000_000;
 
-/** 잠금 파일은 npm install 완료 신호 */
+/** npm install이 끝나면 바뀌는 파일 */
 const PACKAGE_FILE = /\/(?:package\.json|package-lock\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?)$/;
 const INDEXED = /\.(?:html?|jsp|php|js)$/i;
 
@@ -102,7 +98,6 @@ export function createEngine(host: EngineHost, roots: string[], lang: DiagLang) 
         kind.lang === "scss" || kind.lang === "css" ? undefined : versionsOf(path),
         includedTexts(fs, dir, text),
       ]);
-      // node_modules > 페이지 > keydocs.json
       const installed = { ...pages?.versionsOf(path, kind.markup ? scriptSrcs(text) : undefined), ...project.installed };
       const mixed = mixedWithout(pages?.mixedOf(path) ?? {}, project.installed);
       const found = analyze(text, kind, { ...project, installed }, { resolveSrc: pages?.resolveSrc, config, included, ownBaselineOnly: true, mixed });
@@ -123,7 +118,6 @@ export function createEngine(host: EngineHost, roots: string[], lang: DiagLang) 
       };
     },
 
-    /** 검사 결과가 달라질 수 있으면 true */
     async changed(path: string, exists: boolean): Promise<boolean> {
       if (PACKAGE_FILE.test(path)) {
         projects.clear();
@@ -137,7 +131,6 @@ export function createEngine(host: EngineHost, roots: string[], lang: DiagLang) 
       const now = root && indexes.get(root);
       if (!root || !now || !INDEXED.test(path)) return false;
       const { index } = await now;
-      // 스크립트는 경로만 사용하므로 내용 변경 무시
       if (exists && index.scripts.includes(path) && !isVendorCandidate(path)) return false;
       indexes.set(root, indexes.get(root)!.then(async (e) => entryOf(await updateIndex(e.index, path, exists, host.readText))));
       return true;
@@ -162,13 +155,11 @@ export function createEngine(host: EngineHost, roots: string[], lang: DiagLang) 
       });
       const ready = files.flatMap(({ path, file }) => {
         const next = prepare(file, lib, target);
-        // UTF-8이 아닌 파일 제외
         return next.count && !file.text.includes("\uFFFD") ? [{ path, before: file.text, after: next.text, count: next.count }] : [];
       });
       return { markdown: formatPlan(planUpgrade(files.map((f) => f.file), lib, target)), ready };
     },
 
-    /** JSON이 깨졌으면 오류 */
     async ruleOff(path: string, rule: string): Promise<{ path: string; text: string }> {
       const dir = parentOf(path) ?? "";
       const at = (await findConfig(fs, dir)).at;

@@ -22,7 +22,6 @@
   &__copy {
     margin-block: -(sp(2));
   }
-  // 투명도 대신 대비 4.5:1을 지키는 색 사용
   .row.is-missing & {
     &__name,
     &__desc {

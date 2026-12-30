@@ -14,7 +14,6 @@ class KeydocsToolWindowFactory : ToolWindowFactory, DumbAware {
         val component = if (JBCefApp.isSupported()) {
             KeydocsPanel(project, toolWindow.disposable).component
         } else {
-            // JCEF가 꺼진 IDE (일부 원격 · 경량 환경)
             JBLabel("JCEF 미지원 IDE. keydocs 화면 표시 불가", SwingConstants.CENTER)
         }
         val content = ContentFactory.getInstance().createContent(component, null, false)

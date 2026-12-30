@@ -13,9 +13,8 @@ if (isVscode()) {
   document.documentElement.dataset.ctx = "vscode";
   syncVscodeTheme();
 }
-// App이 저장값을 읽기 전에 실행 필수
+// App보다 먼저 실행
 migrateStorage();
-// 스크린리더 발음 · 줄바꿈 규칙용
 document.documentElement.lang = getLang();
 
 createRoot(document.getElementById("root")!).render(

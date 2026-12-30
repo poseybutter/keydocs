@@ -1,4 +1,3 @@
-// 작업 폴더별 버전 색인. 변경된 파일만 다시 읽기
 import * as vscode from "vscode";
 import { MAX_FILES, SKIP_DIRS } from "./baseline";
 import type { ProjectFs } from "./project";
@@ -33,7 +32,6 @@ export class PageVersions implements vscode.Disposable {
     this.watcher.onDidDelete((uri) => this.refresh(uri, false));
   }
 
-  /** 폴더 밖 파일은 자신의 <script> 주소로만 판단 */
   async of(uri: vscode.Uri): Promise<ProjectVersions> {
     const folder = vscode.workspace.getWorkspaceFolder(uri);
     if (!folder) return this.single.versions;
@@ -53,7 +51,6 @@ export class PageVersions implements vscode.Disposable {
     return (await entry).versions;
   }
 
-  /** 색인이 없으면 만들기만 시작하고 undefined */
   peek(uri: vscode.Uri): ProjectVersions | undefined {
     const folder = vscode.workspace.getWorkspaceFolder(uri);
     if (!folder) return this.single.versions;
@@ -61,7 +58,6 @@ export class PageVersions implements vscode.Disposable {
     return this.done.get(folder.uri.toString())?.versions;
   }
 
-  /** 첫 탐색 중에는 잘못된 버전으로 지적하지 않도록 대기 */
   isBuilding(uri: vscode.Uri): boolean {
     const folder = vscode.workspace.getWorkspaceFolder(uri);
     return !!folder && this.building.has(folder.uri.toString());
@@ -81,7 +77,6 @@ export class PageVersions implements vscode.Disposable {
     this.folders.set(
       key,
       entry.then(async (now) => {
-        // 스크립트는 경로만 사용하므로 내용 변경 무시
         if (exists && now.index.scripts.includes(uri.path) && !isVendorCandidate(uri.path)) return now;
         const next = entryOf(await updateIndex(now.index, uri.path, exists, () => this.fs.readText(uri)));
         this.done.set(key, next);

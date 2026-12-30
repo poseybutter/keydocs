@@ -5,7 +5,6 @@ const API = "https://developer.mozilla.org/en-US/docs/Web/API/";
 const JS = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/";
 const REF = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/";
 
-/** MDN 문서 경로. 묶은 항목은 첫 번째 기준 */
 const DOCS: Record<string, string> = {
   qs: `${API}Document/querySelector`,
   closest: `${API}Element/closest`,

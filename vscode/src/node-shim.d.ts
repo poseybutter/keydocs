@@ -1,4 +1,4 @@
-// @types/node 대신 사용하는 API만 선언
+// @types/node 대신 필요한 것만 선언
 declare module "node:fs/promises" {
   export function readFile(path: string, encoding: "utf8"): Promise<string>;
   export function readdir(path: string, options: { withFileTypes: true }): Promise<{ name: string; isDirectory(): boolean; isFile(): boolean }[]>;

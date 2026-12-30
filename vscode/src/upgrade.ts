@@ -1,4 +1,3 @@
-// 지금 버전과 새 버전의 검사 결과 차이로 만드는 버전 올리기 계획
 import type { Library } from "../../src/types/item";
 import { legacyRules } from "../../src/data/legacy";
 import { LEGACY_EN } from "../../src/data/legacy-en";
@@ -12,7 +11,6 @@ import { REPLACEMENT_SINCE } from "./mixed";
 import type { Project } from "./project";
 import { shownVersion } from "./vendor";
 
-/** before: 지금 버전에서도 동작하는 수정 · together: 새 버전 필요 · later: 아직 동작하는 옛 문법 */
 export type Phase = "before" | "together" | "later";
 
 export type UpgradeItem = {
@@ -23,9 +21,7 @@ export type UpgradeItem = {
   phase: Phase;
   auto: boolean;
   docsUrl?: string;
-  /** 올리지 않는 페이지도 함께 쓰는 파일 */
   shared: boolean;
-  /** 직접 수정하지 않는 외부 코드 */
   external: boolean;
   version?: string;
 };
@@ -33,7 +29,6 @@ export type UpgradeItem = {
 export type UpgradeFile = {
   file: string;
   text: string;
-  /** 공통 JS는 여러 버전 가능 */
   current: string[];
   /** 함께 쓰지만 올리지 않는 페이지의 버전 */
   keep?: string[];
@@ -47,16 +42,14 @@ export type UpgradeFile = {
 export type UpgradePlan = {
   lib: Library;
   to: string;
-  /** 지금 버전 → 파일 수 */
   from: [string, number][];
   files: number;
   items: UpgradeItem[];
-  /** 올리기와 무관하게 이미 고장 난 곳 */
   brokenNow: number;
   brokenPlugins: { file: string; version?: string; message: string }[];
 };
 
-/** GSAP 4는 베타이며 공식 가이드 미공개 (2026-12-30) */
+/** GSAP 4는 아직 베타 */
 export const notReleased = (lib: Library, to: string): boolean => lib === "gsap" && compareVersions(to, "4.0") >= 0;
 
 const RULES = new Map(legacyRules.map((r) => [r.id, r]));
@@ -105,7 +98,6 @@ export function planUpgrade(files: UpgradeFile[], lib: Library, to: string): Upg
         const highest = f.current.reduce((x, y) => (compareVersions(y, x) > 0 ? y : x));
         for (const x of minifiedFindings(f.text, undefined, highest, english)) brokenPlugins.push({ file: f.file, version, message: x.message });
       }
-      // 문제가 있는 압축 파일만 집계
       if (!gone.length) continue;
       looked++;
       for (const v of current) from.set(v, (from.get(v) ?? 0) + 1);
@@ -114,7 +106,6 @@ export function planUpgrade(files: UpgradeFile[], lib: Library, to: string): Upg
     }
     if (!kind || !current.length) continue;
     const uses = usesLibrary(lib, f.text, { lang: kind.lang, installed: f.project.installed });
-    // 클래스 이름만 모은 파일도 포함
     if (!uses && lib !== "tailwind" && lib !== "next") continue;
     const { fresh, brokenNow: broken } = diff({ ...f, current }, lib, to);
     if (!uses && !fresh.length) continue;
@@ -144,7 +135,6 @@ export function prepare(f: UpgradeFile, lib: Library, to: string): { text: strin
   if (notReleased(lib, to) || f.external || f.minified || !langOf(f.file) || !current.length) return { text: f.text, count: 0 };
   let text = f.text;
   let count = 0;
-  // 수정한 자리에서 새 문제가 나올 수 있어 반복
   for (let pass = 0; pass < 5; pass++) {
     const { fresh } = diff({ ...f, text, current }, lib, to);
     const ready = fixable(text, fresh.filter((x) => x.severity === "warning" && worksNow(x.code, lowestOf([...current, ...(f.keep ?? [])]))));
@@ -155,7 +145,6 @@ export function prepare(f: UpgradeFile, lib: Library, to: string): { text: strin
   return { text, count };
 }
 
-/** 코드만으로 알 수 없는 변화 (공식 가이드) */
 const BY_HAND: Partial<Record<Library, { from: string; ko: string; en: string; url: string }[]>> = {
   jquery: [
     { from: "1.9", ko: '`.attr("checked")` · `.attr("value")`로 지금 상태를 읽는 곳: `.prop()` · `.val()`이어야 함', en: 'Code that reads the current state with `.attr("checked")` or `.attr("value")` needs `.prop()` or `.val()`', url: "https://jquery.com/upgrade-guide/1.9/#attr-versus-prop-" },
@@ -215,7 +204,6 @@ const MAX_PLACES = 5;
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export type FormatOptions = {
-  /** 기본은 규칙마다 5곳 */
   all?: boolean;
   linkOf?: (file: string, line: number) => string;
 };

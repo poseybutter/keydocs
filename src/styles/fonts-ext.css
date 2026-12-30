@@ -6,7 +6,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1.
 http://scripts.sil.org/OFL
 */
 
-/* 확장 프로그램 전용 static subset. 새 font-weight 사용 시 추가 필수 */
+/* 새 font-weight 사용 시 추가 */
 @font-face {
   font-family: "Pretendard";
   font-style: normal;

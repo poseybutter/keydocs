@@ -14,7 +14,7 @@ var MOD = {
 	mac: "meta",
 	win: "ctrl"
 };
-/** 차례로 누르는 키의 구분 토큰. 데이터 표기는 "ctrl+N, T" (공백 필수) */
+/** 데이터 표기는 "ctrl+N, T" */
 var THEN = "then";
 var joinSteps = (list) => list.flatMap((step, i) => i ? [THEN, ...step] : step);
 function parse(spec, os) {
@@ -28,7 +28,6 @@ function parseStep(spec, os) {
 		return t.length === 1 ? t.toUpperCase() : t;
 	});
 }
-/** keys("mod+N", "alt+Insert"): mod는 Mac ⌘ · Windows Ctrl, OS별로 다르면 두 번째 인자 */
 function keys(spec, winSpec) {
 	return {
 		mac: parse(spec, "mac"),
@@ -45,7 +44,7 @@ var NO_KEY = vsk({
 	mac: [],
 	win: []
 }, "VS Code 키맵에는 키 없음. Find Action에서 이름으로 실행");
-/** IntelliJ 기본 키맵. 여기 없는 공통 단축키는 기본 키맵 탭에서 숨김 */
+/** 여기 없는 단축키는 기본 키맵 탭에서 숨김 */
 var IJ = {
 	"quick-open": {
 		keys: keys("mod+shift+O", "ctrl+shift+N"),
@@ -1688,7 +1687,7 @@ var emmet = [
 ];
 // ../src/data/swiper.ts
 var DOCS$4 = "https://swiperjs.com/swiper-api";
-/** 이름 규칙(#param-…)으로 만들 수 없는 앵커 (swiperjs.com/swiper-api) */
+/** 이름 규칙으로 만들 수 없는 앵커 */
 var ANCHOR$1 = {
 	enabled: "param-enabled",
 	observer: "param-observer",
@@ -1714,7 +1713,6 @@ function docsUrl(id, name) {
 	const anchor = ANCHOR$1[id] ?? (/^[A-Za-z0-9.]+$/.test(name) ? `param-${name.replace(/\./g, "-")}` : void 0);
 	return anchor ? `${DOCS$4}#${anchor}` : DOCS$4;
 }
-/** 추가 버전 (Swiper CHANGELOG.md, 2026-12-07 확인). 근거 없는 항목 제외, 묶은 항목은 가장 높은 버전 */
 var SINCE$5 = {
 	"container-class": "7.0.0",
 	"auto-height": "3.2.5",
@@ -2320,7 +2318,6 @@ var options$2 = [
 		]
 	})
 ];
-/** 공식 예제 (2026-12-08 확인). $0은 옵션 목록이 열리는 자리 */
 var sk$2 = (id, title, code, keywords, o = {}) => ({
 	kind: "snippet",
 	verified: true,
@@ -2406,7 +2403,6 @@ var V3 = "https://gsap.com/docs/v3/";
 var TWEEN = `${V3}GSAP/Tween#`;
 var CSS = `${V3}GSAP/CorePlugins/CSS#`;
 var ST = `${V3}Plugins/ScrollTrigger/`;
-/** 항목별 공식 문서 주소 */
 var DOCS$3 = {
 	duration: `${TWEEN}duration`,
 	delay: `${TWEEN}delay`,
@@ -2465,7 +2461,6 @@ var DOCS$3 = {
 	refresh: `${ST}static.refresh()`,
 	batch: `${ST}static.batch()`
 };
-/** 추가 버전 (공식 문서 · gsap.com/blog/3-x, 2026-12-07 확인). 근거가 없거나 서로 다르면 제외 */
 var SINCE$4 = {
 	"container-anim": "3.8.0",
 	"fast-end": "3.8.0",
@@ -2949,7 +2944,6 @@ var options$1 = [
 		]
 	})
 ];
-/** 공식 문서 예제 (2026-12-08 확인). $0은 옵션 목록이 열리는 자리 */
 var sk$1 = (id, title, code, keywords, o = {}) => ({
 	kind: "snippet",
 	verified: true,
@@ -3030,7 +3024,6 @@ gsap.registerPlugin(ScrollTrigger);`, [
 	], { docsUrl: "https://github.com/greensock/GSAP#npm" })
 ], ...options$1];
 // ../src/data/lenis.ts
-/** 추가 버전 (GitHub 릴리스 노트, 2026-12-07 확인). 근거 없는 항목 제외 */
 var SINCE$3 = {
 	infinite: "0.2.12",
 	prevent: "0.2.15",
@@ -3045,7 +3038,6 @@ var SINCE$3 = {
 	anchors: "1.1.19"
 };
 var GH = "https://github.com/darkroomengineering/lenis";
-/** README 앵커 (2026-12-23 확인). 기본값은 #settings */
 var ANCHOR = {
 	setup: "gsap-scrolltrigger",
 	anchor: "methods",
@@ -3242,7 +3234,6 @@ var options = [
 		]
 	})
 ];
-/** README 예제 (2026-12-08 확인). $0은 옵션 목록이 열리는 자리 */
 var sk = (id, title, code, keywords, o = {}) => ({
 	kind: "snippet",
 	verified: true,
@@ -3302,7 +3293,6 @@ import "lenis/dist/lenis.css";`, [
 // ../src/data/scss.ts
 var S = "https://sass-lang.com/documentation/";
 var MDN$1 = "https://developer.mozilla.org/en-US/docs/Web/CSS/";
-/** 항목별 문서 앵커 (2026-12-23 확인). CSS 기능은 MDN */
 var DOCS$2 = {
 	use: `${S}at-rules/use/`,
 	"use-as-star": `${S}at-rules/use/#choosing-a-namespace`,
@@ -3371,7 +3361,6 @@ var DOCS$2 = {
 	embedded: "https://github.com/sass/embedded-host-node#usage",
 	comment: `${S}syntax/comments/`
 };
-/** 추가 버전 (sass-lang.com Compatibility 표 · CHANGELOG, 2026-12-07 확인). 근거 없는 항목 제외 */
 var SINCE$2 = {
 	use: "1.23.0",
 	"use-as-star": "1.23.0",
@@ -3915,7 +3904,6 @@ var scss = [
 // ../src/data/javascript.ts
 var API$1 = "https://developer.mozilla.org/en-US/docs/Web/API/";
 var JS = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/";
-/** MDN 문서 경로. 묶은 항목은 첫 번째 기준 */
 var DOCS$1 = {
 	qs: `${API$1}Document/querySelector`,
 	closest: `${API$1}Element/closest`,
@@ -4370,7 +4358,6 @@ var javascript = [
 // ../src/data/jquery.ts
 var API = "https://api.jquery.com/";
 var MDN = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/";
-/** 메서드 이름으로 만들 수 없는 문서 주소 */
 var DOCS = {
 	ready: `${API}ready/`,
 	delegate: `${API}on/`,
@@ -4392,7 +4379,6 @@ function apiPage(name) {
 	const m = /^\.([A-Za-z]+)/.exec(name);
 	return m ? `${API}${m[1]}/` : void 0;
 }
-/** 추가 버전 (api.jquery.com "version added", 2026-12-07 확인). 묶은 항목은 가장 높은 버전 */
 var SINCE$1 = {
 	ready: "1.0",
 	on: "1.7",
@@ -4746,7 +4732,6 @@ var REF = "https://react.dev/reference/react/";
 var DOM = "https://react.dev/reference/react-dom/";
 var COMMON = `${DOM}components/common`;
 var BLOG_19 = "https://react.dev/blog/2024/12/05/react-19";
-/** 추가 버전 (facebook/react CHANGELOG.md, 2026-12-07 확인). 처음부터 있던 항목 제외 */
 var SINCE = {
 	portal: "16.0.0",
 	fragment: "16.2.0",
@@ -5207,7 +5192,6 @@ var allItems = [
 	...react
 ];
 // ../src/lib/version.ts
-/** ">=14 <15" 형식만 허용 */
 var RANGE = /^>=(\d+(?:\.\d+){0,2}) <(\d+(?:\.\d+){0,2})$/;
 function parseRange(range) {
 	const m = RANGE.exec(range);
@@ -5219,7 +5203,6 @@ function parseRange(range) {
 function versionLabel(range) {
 	return parseRange(range)?.min ?? range;
 }
-/** 음수면 a가 낮은 버전 */
 /** "11.999.999" → "11.x" */
 var shownVersion = (v) => v.replace(/(?:\.999)+$/, ".x");
 function compareVersions(a, b) {
@@ -5232,11 +5215,9 @@ function compareVersions(a, b) {
 	return 0;
 }
 // ../src/data/legacy.ts
-/** 핸들러 함수가 첫 인자인 호출 */
 var HANDLER = String.raw`(?=function\b|async\b|\([^()]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>|[A-Za-z_$][\w$.]*\s*\))`;
-/** DOM 요소에 없는 jQuery 이동 메서드 */
 var TRAVERSE = /\.(?:find|children|filter|parent|parents|siblings|closest|eq|not|next|prev|first|last|end)\([^()]*(?:\([^()]*\)[^()]*)*\)\s*$/;
-/** Map · d3 등 같은 이름의 메서드를 가진 객체 제외 */
+/** Map, d3에도 같은 이름의 메서드가 있음 */
 function likelyJquery(text, dot) {
 	if (onJquery(text, dot)) return true;
 	const before = text.slice(Math.max(0, dot - 300), dot);
@@ -5263,7 +5244,6 @@ function onAjax(text, dot) {
 		i = call.index;
 	}
 }
-/** CSS 구분 기호 · calc() · math.div 제외 */
 function dividesInSass(m, text) {
 	const at = m.index + m[0].lastIndexOf("/");
 	const start = Math.max(text.lastIndexOf(";", at), text.lastIndexOf("{", at), text.lastIndexOf("}", at)) + 1;
@@ -5284,13 +5264,11 @@ function twoFunctions(text, open) {
 	else if (text[i] === "," && depth === 1) return /^\s*(?:function\b|\([^()]*\)\s*=>|\w+\s*=>)/.test(text.slice(i + 1, i + 200));
 	return false;
 }
-/** jQuery 객체가 아닌 값을 반환하는 메서드 */
 var NOT_CHAINED = /* @__PURE__ */ new Set([
 	"get",
 	"data",
 	"toArray"
 ]);
-/** $Fn(…) 같은 다른 함수와 $items[0] 같은 DOM 요소 제외 */
 function onJquery(text, dot) {
 	let i = dot - 1;
 	const skipSpace = () => {
@@ -5322,7 +5300,7 @@ function onJquery(text, dot) {
 		i--;
 	}
 }
-/** 변수만 넘기면 jQuery 객체일 때만 인정. .load(url)은 Ajax라 제외 */
+/** .load(url)은 Ajax */
 function isHandlerCall(m, text) {
 	const arg = text.slice(m.index + m[0].length);
 	if (/^(?:function\b|async\b|\([^()]*\)\s*=>|[\w$]+\s*=>)/.test(arg)) return true;
@@ -5332,10 +5310,8 @@ function isHandlerCall(m, text) {
 var jqStatic = (name, kind = "call") => new RegExp(String.raw`(?<hit>(?:\$|\bjQuery)\.` + name.replace(/\./g, "\\.") + ")" + (kind === "call" ? String.raw`\s*\(` : String.raw`\b`));
 var GSAP3 = "https://gsap.com/resources/3-migration/";
 var GSAP_SPLIT = "https://gsap.com/blog/3-13/#a-few-very-uncommon-breaking-changes-in-splittext-v313";
-/** GSAP 3에서 삭제된 클래스 속성 (전용 규칙에서 처리) */
 var GSAP2_GLOBAL = "pauseAll|resumeAll|killAll|globalTimeScale";
 var GSAP2_DEFAULTS = "defaultEase|defaultOverwrite";
-/** new SplitText(대상, { … }) · SplitText.create(대상, { … }) */
 var splitTextOption = (option) => new RegExp(String.raw`\bSplitText(?:\s*\.\s*create)?\s*\([^{};]*\{[^{}]*?\b` + option);
 var TAILWIND4 = "https://tailwindcss.com/docs/upgrade-guide";
 var SWIPER_CHANGELOG = "https://github.com/nolimits4web/swiper/blob/master/CHANGELOG.md";
@@ -6573,7 +6549,6 @@ var legacyRules = [
 	}
 ];
 // src/context.ts
-/** 이 호출의 인자 객체가 옵션 객체 */
 var CALLS = [
 	[/\bnew\s+Swiper\s*$/, "swiper"],
 	[/\bnew\s+Lenis\s*$/, "lenis"],
@@ -6602,7 +6577,7 @@ function scopeOf$1(text, stack, idx, known) {
 	const callee = text.slice(Math.max(0, stack[idx - 1].at - WINDOW), stack[idx - 1].at);
 	return CALLS.find(([re]) => re.test(callee))?.[1];
 }
-/** 주석 · 문자열 내용을 공백으로 치환 (위치 유지). keepStrings: 문자열 유지 */
+/** 주석, 문자열을 공백으로 바꿈 (위치 유지) */
 function mask(text, keepStrings = false) {
 	const out = text.split("");
 	const blank = (from, to) => {
@@ -6633,7 +6608,6 @@ function mask(text, keepStrings = false) {
 	}
 	return out.join("");
 }
-/** masked는 mask() 결과 */
 function scanObjects(masked, known) {
 	const stack = [];
 	const objs = [];
@@ -6669,7 +6643,6 @@ function scanObjects(masked, known) {
 	return result;
 }
 // src/options.ts
-/** insert.ts의 NOT_OPTION과 같은 의미 */
 var NOT_OPTION = /* @__PURE__ */ new Set([
 	"method",
 	"hook",
@@ -6678,7 +6651,6 @@ var NOT_OPTION = /* @__PURE__ */ new Set([
 	"info",
 	"component"
 ]);
-/** 인스턴스 속성: swiper.realIndex */
 var INSTANCE = /* @__PURE__ */ new Set([
 	"swiper",
 	"lenis",
@@ -6691,7 +6663,6 @@ function scopeOf(item, parent) {
 	if (item.category === "gsap" && !parent) return item.group === "ScrollTrigger" ? "gsap.scrollTrigger" : "gsap";
 	if (item.category === "lenis" && !parent) return "lenis";
 }
-/** 객체 키가 아니면 빈 배열 */
 function entriesOf(item) {
 	if (item.type !== void 0 && NOT_OPTION.has(item.type)) return [];
 	const pieces = item.name.split(" · ");
@@ -6848,7 +6819,7 @@ var lang = "ko";
 var isEnglish = () => lang === "en";
 var tr = (ko, en) => lang === "en" ? en : ko;
 // src/reactFix.ts
-/** 객체 · 배열 · 함수는 렌더마다 새로 생겨 useEffect 반복을 일으키므로 제외 */
+/** 객체, 배열은 렌더마다 새로 만들어져 제외 */
 var LITERAL = /^(?:"[^"\n]*"|'[^'\n]*'|-?\d+(?:\.\d+)?|true|false|null)$/;
 function closing$1(src, open) {
 	let depth = 0;
@@ -6870,7 +6841,6 @@ function parts(masked, open, close) {
 	else if ("}])".includes(masked[i])) depth--;
 	return out;
 }
-/** 확실하지 않으면 undefined */
 function defaultPropsEdits(text, name) {
 	const masked = mask(text);
 	const assigns = [...masked.matchAll(new RegExp(String.raw`\b${name}\.defaultProps\b`, "g"))];
@@ -6912,9 +6882,7 @@ var MAX_DEPTH = 3;
 var MAX_FILES$1 = 40;
 var MAX_UP$2 = 15;
 var INCLUDE = /(?:<%@\s*include\s+file|<jsp:include\b[^>]*?\bpage|<c:import\b[^>]*?\burl)\s*=\s*(["'])([^"']+)\1/g;
-/** require_once(__DIR__ . '/../inc/head.php')는 문자열 부분만 */
 var PHP_INCLUDE = /\b(?:include|require)(?:_once)?\b[^;'"\n]*(?:['"][A-Z_]+['"]\][^;'"\n]*)?(["'])([^"'\n]+)\1/g;
-/** 실행해야 알 수 있는 경로(<%= %> · ${}) 제외 */
 function includePaths(text) {
 	const out = [];
 	const php = [...text.matchAll(/<\?(?:php|=)?([\s\S]*?)(?:\?>|$)/g)].flatMap((b) => [...b[1].replace(/\/\*[\s\S]*?\*\/|^\s*(?:\/\/|#).*$/gm, "").matchAll(PHP_INCLUDE)]);
@@ -6924,7 +6892,6 @@ function includePaths(text) {
 	}
 	return out;
 }
-/** 웹앱 루트를 알 수 없어 상위 폴더로 올라가며 첫 번째 파일 사용 */
 async function includedTexts(fs, dir, text) {
 	const out = [];
 	const seen = /* @__PURE__ */ new Set();
@@ -6950,10 +6917,9 @@ async function includedTexts(fs, dir, text) {
 	return out;
 }
 // src/vendor.ts
-/** 메이저만 아는 버전은 마지막 버전으로 처리 (중간에 추가된 옵션의 오탐 방지) */
 var MAJOR_ONLY = (major) => `${major}.999.999`;
 var V = String.raw`v?(\d+(?:\.\d+){0,2})`;
-/** jquery-ui-1.12.1 같은 플러그인 제외를 위해 이름 바로 뒤 숫자만 인정 */
+/** jquery-ui-1.12.1 제외 */
 var NAME_PATTERNS = [
 	["jquery", new RegExp(String.raw`/libs/jquery/${V}/`, "i")],
 	["gsap", new RegExp(String.raw`/libs/gsap/${V}/`, "i")],
@@ -6976,7 +6942,6 @@ function versionFromName(pathOrUrl) {
 		};
 	}
 }
-/** "requires jQuery v1.7+" 같은 플러그인 주석 제외를 위해 x.y.z만 인정 */
 var BANNERS = [
 	["jquery", /\bjQuery (?:JavaScript Library )?v(\d+\.\d+\.\d+)\b/],
 	["gsap", /\bGSAP (\d+\.\d+\.\d+)\b/],
@@ -7012,9 +6977,8 @@ function scriptSrcsAt(markup) {
 	});
 }
 var scriptSrcs = (markup) => scriptSrcsAt(markup).map((s) => s.src);
-/** 본문이 한 줄인 JSP가 많아 마크업 제외 */
 var isMinified = (text) => !/^﻿?\s*</.test(text) && text.length > 5e3 && text.length / text.split("\n").length > 500;
-/** 회사 저작권 표시만 있는 팀 파일을 제외하기 위해 라이선스 이름만 확인 */
+/** 저작권 표시만 있는 팀 파일 제외 */
 function isExternalCode(text) {
 	if (isMinified(text)) return true;
 	const comment = /^﻿?\s*\/\*[\s\S]*?\*\//.exec(text.slice(0, 8e3))?.[0];
@@ -7023,14 +6987,12 @@ function isExternalCode(text) {
 	if (/@license|Licensed under|MIT License|Apache License|BSD License|SPDX-License-Identifier|opensource\.org\/licenses|sheetjs\.com|\bSDK\b/i.test(comment)) return true;
 	return /Ken Wheeler|bxSlider v\d|jQuery UI - v\d|Owl Carousel v\d|jQuery JavaScript Library v\d/i.test(comment);
 }
-/** swiper.js · gsap.js 등은 팀 코드에도 흔한 이름이라 제외 */
+/** swiper.js, gsap.js는 팀 코드에도 흔한 이름 */
 var isLibraryFile = (path) => /(?:^|[\\/])(?:jquery(?:-\d[\d.]*)?|jquery-ui|jquery\.bxslider|owl\.carousel|swiper-bundle)(?:\.min)?\.js$/i.test(path);
 var isThirdParty = (path, text, markup, vendorDirs) => isExternalCode(text) || isLibraryFile(path) || markup && isLibraryPage(path, vendorDirs);
-/** "${contextPath}/resources/js/a.js" → "resources/js/a.js" */
 function srcTail(src) {
 	return src.split(/[?#]/)[0].replace(/\\/g, "/").replace(/<%[\s\S]*?%>|<[^>]*>|\$\{[^}]*\}|\{\{[^}]*\}\}/g, "").replace(/^[a-z]+:\/\/[^/]+/i, "").split("/").filter((p) => p && p !== "." && p !== "..").join("/").toLowerCase();
 }
-/** 라이브러리에 포함된 예제 · 문서 페이지 */
 function isLibraryPage(path, vendorDirs) {
 	const p = path.replace(/\\/g, "/").toLowerCase();
 	const dir = p.slice(0, p.lastIndexOf("/"));
@@ -7049,13 +7011,12 @@ var VENDOR_LIBS = [
 	"lenis"
 ];
 var lower = (a, b) => !a || compareVersions(b.version, a.version) < 0 ? b : a;
-/** 한 페이지에서는 낮은 버전이 안전한 기준 */
 function lowestPerLib(found) {
 	const out = {};
 	for (const f of found) out[f.lib] = lower(out[f.lib], f);
 	return out;
 }
-/** 외부 예제 페이지의 영향을 피하기 위해 가장 많이 불러오는 버전 사용 */
+/** 외부 예제 페이지 때문에 최저 버전 대신 최다 버전 사용 */
 function pickVersions(evidence) {
 	const out = {};
 	for (const lib of VENDOR_LIBS) {
@@ -7110,7 +7071,6 @@ function versionsFromIndex(ix) {
 		path,
 		key: keyOf$2(path)
 	}));
-	/** 컨텍스트 경로(/app)를 한 칸씩 제거하며 비교 (최소 2칸) */
 	const hitsByTail = (src, keys) => {
 		const parts = srcTail(src).split("/");
 		for (let i = 0; i <= parts.length - 2; i++) {
@@ -7182,7 +7142,6 @@ function versionsFromIndex(ix) {
 			libs.set(lib, count.set(version, (count.get(version) ?? 0) + 1));
 		}
 	}
-	/** 같으면 낮은 버전 */
 	const mostUsed = (count) => [...count].reduce((x, y) => y[1] > x[1] || y[1] === x[1] && compareVersions(y[0], x[0]) < 0 ? y : x)[0];
 	const nearestFiles = (path) => {
 		for (let d = dirOf(keyOf$2(path)); !isRootOrAbove(d); d = dirOf(d)) {
@@ -7191,7 +7150,6 @@ function versionsFromIndex(ix) {
 		}
 		return {};
 	};
-	/** 외부 에디터의 jQuery보다 페이지가 불러오는 버전 우선 */
 	const nearestPages = (path) => {
 		const out = {};
 		for (let d = dirOf(keyOf$2(path)); !isRootOrAbove(d); d = dirOf(d)) {
@@ -7310,7 +7268,6 @@ var LIB_LABEL = {
 	tailwind: "Tailwind CSS",
 	next: "Next.js"
 };
-/** 다른 라이브러리의 같은 이름 메서드 제외용 */
 var USES = {
 	swiper: /swiper/i,
 	gsap: /\b(?:gsap|TweenMax|TweenLite|TimelineMax|TimelineLite|ScrollTrigger)\b/,
@@ -7321,7 +7278,7 @@ var USES = {
 	tailwind: /\bclass(?:Name|List)?\b|@apply\b|@tailwind\b|tailwindcss|corePlugins|safelist/,
 	next: /["']next(?:\/[\w-]+)*["']/
 };
-/** React 17+ JSX는 import가 없으므로 설치 여부로 판단 */
+/** React 17+는 import 없이 JSX 사용 */
 function usesLibrary(lib, text, { lang, installed }) {
 	if (lib === "sass") return lang === "scss";
 	return USES[lib].test(text) || lib === "react" && lang === "jsx" && installed?.react !== void 0;
@@ -7364,7 +7321,6 @@ function ruleFinding(rule, start, end, fixText, env) {
 	};
 }
 var isCodeRule = (rule) => "code" in rule.find;
-/** text: 원본 · context: 라이브러리 사용 여부 확인용 */
 function ruleMatches(rule, src, text, env, context) {
 	if (!applies$1(rule, env, context)) return [];
 	const re = new RegExp(rule.find.code.source, rule.find.code.flags.replace(/[gd]/g, "") + "gd");
@@ -7388,13 +7344,12 @@ function codeFindings(text, env) {
 	const withStrings = mask(text, true);
 	return legacyRules.filter(isCodeRule).flatMap((rule) => ruleMatches(rule, rule.find.strings ? withStrings : masked, text, env, withStrings));
 }
-/** https:// 가 주석으로 처리되므로 mask() 사용 금지 */
+/** https://가 주석으로 처리되어 mask() 사용 불가 */
 function markupFindings(text, env) {
 	const blank = (s) => s.replace(/[^\n]/g, " ");
 	const src = text.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>|<!--[\s\S]*?-->/gi, blank);
 	return legacyRules.filter(isCodeRule).filter((rule) => rule.find.markup).flatMap((rule) => ruleMatches(rule, src, text, env, src));
 }
-/** 이웃 글자 교환도 거리 1 (dealy → delay) */
 function distance(a, b) {
 	const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => i === 0 ? j : j === 0 ? i : 0));
 	for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
@@ -7404,7 +7359,7 @@ function distance(a, b) {
 	}
 	return d[a.length][b.length];
 }
-/** 4글자 이하는 실제 옵션과 혼동되어 제외 */
+/** 4글자 이하는 실제 옵션과 헷갈림 */
 function closest(key, candidates) {
 	const lower = key.toLowerCase();
 	let best;
@@ -7419,7 +7374,6 @@ function closest(key, candidates) {
 	const limit = key.length >= 8 ? 2 : 1;
 	return bestD <= limit ? best : void 0;
 }
-/** GSAP 트윈은 CSS 속성을 모두 허용하므로 제외 */
 var TYPO_SCOPES = (scope) => scope !== "gsap";
 function keyFindings(text, env) {
 	if (env.lang === "scss") return [];
@@ -7510,7 +7464,6 @@ function lint(text, env) {
 	const all = [...keyFindings(text, env), ...codeFindings(text, env)].sort((a, b) => a.start - b.start || b.end - a.end);
 	return all.filter((f, i) => i === 0 || f.start >= all[i - 1].end || f.start !== all[i - 1].start);
 }
-/** <script> 밖을 공백으로 치환 (위치 유지) */
 function scriptOnly(text) {
 	let out = "";
 	let at = 0;
@@ -7524,16 +7477,14 @@ function scriptOnly(text) {
 var blankOut = (s) => s.replace(/[^\n]/g, " ");
 // src/a11y.ts
 var A11Y_RULE_IDS = ["a11y-motion-stop"];
-/** WCAG 2.2.2 = KWCAG "정지 기능 제공" */
 var PAUSE_STOP_HIDE = "https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html";
 function valueAfter(masked, end) {
 	return /^\s*:\s*(-?[\w$.]+|\{)/.exec(masked.slice(end))?.[1] ?? "";
 }
 var PAUSE_WORD = /정지|일시\s*정지|멈춤|재생|\bpause\b|\bstop\b|\bplay\b/i;
 var STOP_CALL = /\.\s*(?:autoplay\s*\.\s*(?:stop|pause)|pause|stop|stopAuto)\s*\(|\bclearInterval\s*\(/g;
-/** Slick 정지는 문자열 메서드라 문자열을 포함해 검색 */
 var SLICK_PAUSE = /\.slick\([^;]{0,120}?["']slickPause["']/g;
-/** 마우스 올림 · 포커스 · prefers-reduced-motion만으로 멈추는 경우는 불인정 */
+/** 마우스 올림, 포커스로만 멈추는 건 인정 안 함 */
 function hasPauseControl(text, masked, withStrings) {
 	for (const m of text.matchAll(/<(button|a)\b([^>]*)>([\s\S]*?)<\/\1>/gi)) {
 		const attr = (name) => new RegExp(`${name}\\s*=\\s*["']([^"']*)`, "i").exec(m[2])?.[1];
@@ -7551,7 +7502,7 @@ function hasPauseControl(text, masked, withStrings) {
 	}
 	return /(?:['"][^'"]*(?:play|stop|pause|toggle)[^'"]*['"]\s*\)|\b\w*(?:play|stop|pause|toggle)\w*)\s*\.\s*(?:on\(\s*['"]click|click\(|addEventListener\(\s*['"]click|onclick\s*=)/i.test(withStrings);
 }
-/** 다른 파일의 함수가 정지 버튼을 붙이는 구조라 판단 제외 */
+/** 다른 파일에서 정지 버튼을 붙이는 구조 */
 var HANDS_OFF_SWIPER = /\binit\s*(?::\s*function\s*)?\([^)]*\)\s*\{[^}]*\b\w+\s*\([^)]*\bthis\b/;
 function closeOf$1(src, open) {
 	let depth = 0;
@@ -7559,7 +7510,7 @@ function closeOf$1(src, open) {
 	else if (src[i] === "}" && --depth === 0) return i;
 	return -1;
 }
-/** controller · scroll의 roll과 각도를 뜻하는 rotation 제외 */
+/** controller, scroll 제외 */
 var ROLLING = /(?<![a-zA-Z])[rR]oll|(?<=[a-z\d])Roll|slide(?!down|up|toggle|Down|Up|Toggle)|Slide(?!down|up|toggle|Down|Up|Toggle)|[tT]icker|[cC]arousel|[bB]anner|[aA]uto[rR]otat|[rR]otat(?:or|ing)|[mM]arquee|ROLL|SLIDE|TICKER|CAROUSEL|BANNER|MARQUEE/;
 function motions(text, masked) {
 	const out = [];
@@ -7634,7 +7585,6 @@ function motions(text, masked) {
 	}
 	return out;
 }
-/** 정지 버튼이 다른 파일에 있을 수 있어 info */
 function motionStop(text, masked, withStrings, included) {
 	const list = motions(text, masked);
 	if (!list.length || hasPauseControl(text, masked, withStrings)) return [];
@@ -7648,7 +7598,6 @@ function motionStop(text, masked, withStrings, included) {
 		docsUrl: PAUSE_STOP_HIDE
 	}));
 }
-/** script는 마크업이면 scriptOnly() 결과 (위치 동일) */
 function a11yFindings(text, script = text, included = []) {
 	return motionStop(text, mask(script), mask(script, true), included);
 }
@@ -7656,7 +7605,6 @@ function a11yFindings(text, script = text, included = []) {
 var TABLE = { swiper: /*#__PURE__*/ JSON.parse("{\"6\":{\"version\":\"6.8.4\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"freeModeMinimumVelocity\",\"freeModeMomentum\",\"freeModeMomentumBounce\",\"freeModeMomentumBounceRatio\",\"freeModeMomentumRatio\",\"freeModeMomentumVelocityRatio\",\"freeModeSticky\",\"grabCursor\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"keyboard\",\"lazy\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopAdditionalSlides\",\"loopFillGroupWithBlank\",\"loopPreventsSlide\",\"loopedSlides\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"pagination\",\"parallax\",\"passiveListeners\",\"preloadImages\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideBlankClass\",\"slideClass\",\"slideDuplicateActiveClass\",\"slideDuplicateClass\",\"slideDuplicateNextClass\",\"slideDuplicatePrevClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerColumn\",\"slidesPerColumnFill\",\"slidesPerGroup\",\"slidesPerGroupSkip\",\"slidesPerView\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnImagesReady\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"watchSlidesVisibility\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"slideLabelMessage\",\"slideRole\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"slideShadows\",\"stretch\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\"],\"swiper.hashNavigation\":[\"replaceState\",\"watchState\"],\"swiper.history\":[\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\"],\"swiper.lazy\":[\"checkInView\",\"elementClass\",\"loadOnTransitionStart\",\"loadPrevNext\",\"loadPrevNextAmount\",\"loadedClass\",\"loadingClass\",\"preloaderClass\",\"scrollingElement\"],\"swiper.mousewheel\":[\"eventsTarget\",\"forceToAxis\",\"invert\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"disabledClass\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"modifierClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"hide\",\"lockClass\",\"snapOnRelease\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\"],\"swiper.zoom\":[\"containerClass\",\"maxRatio\",\"minRatio\",\"toggle\",\"zoomedSlideClass\"]}},\"7\":{\"version\":\"7.4.1\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"keyboard\",\"lazy\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopAdditionalSlides\",\"loopFillGroupWithBlank\",\"loopPreventsSlide\",\"loopedSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"pagination\",\"parallax\",\"passiveListeners\",\"preloadImages\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideBlankClass\",\"slideClass\",\"slideDuplicateActiveClass\",\"slideDuplicateClass\",\"slideDuplicateNextClass\",\"slideDuplicatePrevClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnImagesReady\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"slideLabelMessage\",\"slideRole\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\",\"transformEl\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\",\"transformEl\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\",\"transformEl\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\",\"transformEl\"],\"swiper.cardsEffect\":[\"slideShadows\",\"transformEl\"],\"swiper.hashNavigation\":[\"replaceState\",\"watchState\"],\"swiper.history\":[\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\"],\"swiper.lazy\":[\"checkInView\",\"elementClass\",\"loadOnTransitionStart\",\"loadPrevNext\",\"loadPrevNextAmount\",\"loadedClass\",\"loadingClass\",\"preloaderClass\",\"scrollingElement\"],\"swiper.mousewheel\":[\"eventsTarget\",\"forceToAxis\",\"invert\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"disabledClass\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"hide\",\"lockClass\",\"snapOnRelease\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\"],\"swiper.zoom\":[\"containerClass\",\"maxRatio\",\"minRatio\",\"toggle\",\"zoomedSlideClass\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"]}},\"8\":{\"version\":\"8.4.7\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"keyboard\",\"lazy\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopAdditionalSlides\",\"loopFillGroupWithBlank\",\"loopPreventsSlide\",\"loopedSlides\",\"loopedSlidesLimit\",\"maxBackfaceHiddenSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"pagination\",\"parallax\",\"passiveListeners\",\"preloadImages\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideBlankClass\",\"slideClass\",\"slideDuplicateActiveClass\",\"slideDuplicateClass\",\"slideDuplicateNextClass\",\"slideDuplicatePrevClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnImagesReady\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"id\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"slideLabelMessage\",\"slideRole\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\",\"transformEl\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\",\"transformEl\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\",\"transformEl\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\",\"transformEl\"],\"swiper.cardsEffect\":[\"perSlideOffset\",\"perSlideRotate\",\"rotate\",\"slideShadows\",\"transformEl\"],\"swiper.hashNavigation\":[\"replaceState\",\"watchState\"],\"swiper.history\":[\"enabled\",\"keepQuery\",\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\"],\"swiper.lazy\":[\"checkInView\",\"elementClass\",\"enabled\",\"loadOnTransitionStart\",\"loadPrevNext\",\"loadPrevNextAmount\",\"loadedClass\",\"loadingClass\",\"preloaderClass\",\"scrollingElement\"],\"swiper.mousewheel\":[\"eventsTarget\",\"forceToAxis\",\"invert\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"disabledClass\",\"enabled\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"navigationDisabledClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"enabled\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"paginationDisabledClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"enabled\",\"hide\",\"horizontalClass\",\"lockClass\",\"scrollbarDisabledClass\",\"snapOnRelease\",\"verticalClass\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\"],\"swiper.zoom\":[\"containerClass\",\"maxRatio\",\"minRatio\",\"toggle\",\"zoomedSlideClass\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"]}},\"9\":{\"version\":\"9.4.1\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"injectStyles\",\"injectStylesUrls\",\"keyboard\",\"lazyPreloadPrevNext\",\"lazyPreloaderClass\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopPreventsSliding\",\"loopedSlides\",\"maxBackfaceHiddenSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"oneWayMovement\",\"pagination\",\"parallax\",\"passiveListeners\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"id\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"slideLabelMessage\",\"slideRole\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\"],\"swiper.cardsEffect\":[\"perSlideOffset\",\"perSlideRotate\",\"rotate\",\"slideShadows\"],\"swiper.hashNavigation\":[\"getSlideIndex\",\"replaceState\",\"watchState\"],\"swiper.history\":[\"enabled\",\"keepQuery\",\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\"],\"swiper.mousewheel\":[\"eventsTarget\",\"forceToAxis\",\"invert\",\"noMousewheelClass\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"disabledClass\",\"enabled\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"navigationDisabledClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"enabled\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"paginationDisabledClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"enabled\",\"hide\",\"horizontalClass\",\"lockClass\",\"scrollbarDisabledClass\",\"snapOnRelease\",\"verticalClass\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\"],\"swiper.zoom\":[\"containerClass\",\"maxRatio\",\"minRatio\",\"toggle\",\"zoomedSlideClass\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"]}},\"10\":{\"version\":\"10.3.1\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"injectStyles\",\"injectStylesUrls\",\"keyboard\",\"lazyPreloadPrevNext\",\"lazyPreloaderClass\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopPreventsSliding\",\"loopedSlides\",\"maxBackfaceHiddenSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"oneWayMovement\",\"pagination\",\"parallax\",\"passiveListeners\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"id\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"slideLabelMessage\",\"slideRole\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\"],\"swiper.cardsEffect\":[\"perSlideOffset\",\"perSlideRotate\",\"rotate\",\"slideShadows\"],\"swiper.hashNavigation\":[\"getSlideIndex\",\"replaceState\",\"watchState\"],\"swiper.history\":[\"enabled\",\"keepQuery\",\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\"],\"swiper.mousewheel\":[\"eventsTarget\",\"forceToAxis\",\"invert\",\"noMousewheelClass\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"disabledClass\",\"enabled\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"navigationDisabledClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"enabled\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"paginationDisabledClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"enabled\",\"hide\",\"horizontalClass\",\"lockClass\",\"scrollbarDisabledClass\",\"snapOnRelease\",\"verticalClass\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\"],\"swiper.zoom\":[\"containerClass\",\"maxRatio\",\"minRatio\",\"toggle\",\"zoomedSlideClass\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"]}},\"11\":{\"version\":\"11.2.10\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"eventsPrefix\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"injectStyles\",\"injectStylesUrls\",\"keyboard\",\"lazyPreloadPrevNext\",\"lazyPreloaderClass\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopAddBlankSlides\",\"loopAdditionalSlides\",\"loopPreventsSliding\",\"maxBackfaceHiddenSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"oneWayMovement\",\"pagination\",\"parallax\",\"passiveListeners\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideBlankClass\",\"slideClass\",\"slideFullyVisibleClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"swiperElementNodeName\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRole\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"id\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"scrollOnFocus\",\"slideLabelMessage\",\"slideRole\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\"],\"swiper.cardsEffect\":[\"perSlideOffset\",\"perSlideRotate\",\"rotate\",\"slideShadows\"],\"swiper.hashNavigation\":[\"getSlideIndex\",\"replaceState\",\"watchState\"],\"swiper.history\":[\"enabled\",\"keepQuery\",\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\"],\"swiper.mousewheel\":[\"enabled\",\"eventsTarget\",\"forceToAxis\",\"invert\",\"noMousewheelClass\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"disabledClass\",\"enabled\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"navigationDisabledClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"enabled\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"paginationDisabledClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"enabled\",\"hide\",\"horizontalClass\",\"lockClass\",\"scrollbarDisabledClass\",\"snapOnRelease\",\"verticalClass\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\"],\"swiper.zoom\":[\"containerClass\",\"limitToOriginalSize\",\"maxRatio\",\"minRatio\",\"panOnMouseMove\",\"toggle\",\"zoomedSlideClass\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"]}},\"12\":{\"version\":\"12.2.0\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"eventsPrefix\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"injectStyles\",\"injectStylesUrls\",\"keyboard\",\"lazyPreloadPrevNext\",\"lazyPreloaderClass\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopAddBlankSlides\",\"loopAdditionalSlides\",\"loopPreventsSliding\",\"maxBackfaceHiddenSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"oneWayMovement\",\"pagination\",\"parallax\",\"passiveListeners\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideBlankClass\",\"slideClass\",\"slideFullyVisibleClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"snapToSlideEdge\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"swiperElementNodeName\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRole\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"id\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"scrollOnFocus\",\"slideLabelMessage\",\"slideRole\",\"wrapperLiveRegion\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\"],\"swiper.cardsEffect\":[\"perSlideOffset\",\"perSlideRotate\",\"rotate\",\"slideShadows\"],\"swiper.hashNavigation\":[\"getSlideIndex\",\"replaceState\",\"watchState\"],\"swiper.history\":[\"enabled\",\"keepQuery\",\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\",\"speed\"],\"swiper.mousewheel\":[\"enabled\",\"eventsTarget\",\"forceToAxis\",\"invert\",\"noMousewheelClass\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"addIcons\",\"disabledClass\",\"enabled\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"navigationDisabledClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"enabled\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"paginationDisabledClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"enabled\",\"hide\",\"horizontalClass\",\"lockClass\",\"scrollbarDisabledClass\",\"snapOnRelease\",\"verticalClass\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\",\"slidesPerViewAutoSlideSize\"],\"swiper.zoom\":[\"containerClass\",\"limitToOriginalSize\",\"maxRatio\",\"minRatio\",\"panOnMouseMove\",\"toggle\",\"zoomedSlideClass\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"]}},\"14\":{\"version\":\"14.5.0\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"_loopSwapReset\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"eventsPrefix\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"injectStyles\",\"injectStylesUrls\",\"keyboard\",\"lazyPreload\",\"lazyPreloadPrevNext\",\"lazyPreloaderClass\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopAddBlankSlides\",\"loopAdditionalSlides\",\"loopPreventsSliding\",\"maxBackfaceHiddenSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"oneWayMovement\",\"pagination\",\"parallax\",\"passiveListeners\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideBlankClass\",\"slideClass\",\"slideFullyVisibleClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"snapToSlideEdge\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"swiperElementNodeName\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRole\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"id\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"scrollOnFocus\",\"slideLabelMessage\",\"slideRole\",\"wrapperLiveRegion\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"enabled\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.cardsEffect\":[\"perSlideOffset\",\"perSlideRotate\",\"rotate\",\"slideShadows\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\",\"mode\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"],\"swiper.hashNavigation\":[\"enabled\",\"getSlideIndex\",\"replaceState\",\"watchState\"],\"swiper.history\":[\"enabled\",\"keepQuery\",\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\",\"speed\"],\"swiper.mousewheel\":[\"enabled\",\"eventsTarget\",\"forceToAxis\",\"invert\",\"noMousewheelClass\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"addIcons\",\"disabledClass\",\"enabled\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"navigationDisabledClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"enabled\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"paginationDisabledClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"enabled\",\"hide\",\"horizontalClass\",\"lockClass\",\"scrollbarDisabledClass\",\"snapOnRelease\",\"verticalClass\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\",\"slidesPerViewAutoSlideSize\"],\"swiper.zoom\":[\"containerClass\",\"enabled\",\"limitToOriginalSize\",\"maxRatio\",\"minRatio\",\"panOnMouseMove\",\"toggle\",\"zoomedSlideClass\"]}}}") };
 var builtinMajors = (lib) => Object.keys(TABLE[lib] ?? {}).map(Number).sort((a, b) => a - b);
 var toKeys = (scopes) => new Map(Object.entries(scopes).map(([s, keys]) => [s, new Set(keys)]));
-/** 버전을 모를 때 사용하는 전체 메이저 합집합 */
 function unionOf(lib) {
 	const out = /* @__PURE__ */ new Map();
 	for (const { scopes } of Object.values(TABLE[lib] ?? {})) for (const [s, keys] of Object.entries(scopes)) out.set(s, /* @__PURE__ */ new Set([...out.get(s) ?? [], ...keys]));
@@ -7666,7 +7614,6 @@ function laterMajor(lib, after, scope, key) {
 	const m = builtinMajors(lib).find((x) => x > after && TABLE[lib][x].scopes[scope]?.includes(key));
 	return m === void 0 ? void 0 : tr(`${LIB_LABEL[lib]} ${m}부터`, `added in ${LIB_LABEL[lib]} ${m}`);
 }
-/** 메이저 마지막 버전 기준. 내장되지 않은 메이저면 undefined */
 function builtinTypes(lib, version) {
 	const majors = builtinMajors(lib);
 	if (!majors.length) return void 0;
@@ -7714,7 +7661,6 @@ var LEVELS = [
 	"warning"
 ];
 var LIBS = Object.keys(LIB_LABEL);
-/** 설정 오타 확인용 */
 var RULE_IDS = [
 	...legacyRules.map((r) => r.id),
 	"unknown-option",
@@ -7783,14 +7729,13 @@ async function findConfig(fs, dir) {
 		errors: []
 	};
 }
-/** "11" → 11.999.999. 중간 버전에 추가된 옵션의 오탐 방지 */
+/** "11" → 11.999.999 */
 function asVersion(v) {
 	const parts = v.split(".");
 	while (parts.length < 3) parts.push("999");
 	return parts.join(".");
 }
 var baselineVersions = (baseline) => Object.fromEntries(Object.entries(baseline).map(([lib, v]) => [lib, asVersion(v)]));
-/** 세기를 직접 정한 규칙은 옛 문법이어도 표시 */
 function applyRules(list, rules) {
 	const out = [];
 	for (const f of list) {
@@ -7805,7 +7750,6 @@ function applyRules(list, rules) {
 	return out;
 }
 // src/disable.ts
-/** 문자열 속 글자 제외를 위해 주석 기호 바로 뒤만 인정 */
 var DIRECTIVE = /(?:\/\/|\/\*|<!--|<%--)[ \t]*keydocs-disable(-next-line|-line)?(?![\w-])([^\n]*)/g;
 function lineOf$1(starts, offset) {
 	let lo = 0;
@@ -7833,9 +7777,8 @@ function withoutDisabled(text, findings) {
 	return findings.filter((f) => !directives.some((d) => covers(d, f)));
 }
 // src/mixed.ts
-/** 버전마다 다시 검사하므로 상한 필요 */
 var MAX_VERSIONS = 6;
-/** 대체 코드가 동작하는 최소 버전 (공식 문서, 2026-12-29 확인). 없는 규칙은 동작하지 않는 것으로 처리 */
+/** 대체 코드가 동작하기 시작한 버전 */
 var REPLACEMENT_SINCE = {
 	"jquery-bind": "1.7",
 	"jquery-unbind": "1.7",
@@ -7915,7 +7858,6 @@ var REPLACEMENT_SINCE = {
 };
 var LIB_OF$1 = new Map(legacyRules.map((r) => [r.id, r.library]));
 var keyOf$1 = (f) => `${f.code}@${f.start}`;
-/** node_modules에 설치된 라이브러리는 버전이 하나라 제외 */
 var mixedWithout = (mixed, installed = {}) => Object.fromEntries(Object.entries(mixed).filter(([lib]) => !installed[lib]));
 function whereText(lib, hit, all) {
 	const sum = (list) => list.reduce((n, u) => n + u.pages, 0);
@@ -7923,7 +7865,6 @@ function whereText(lib, hit, all) {
 	const file = hit[0].example.split("/").pop();
 	return tr(` · ${versions} 페이지 ${sum(hit)}곳에서 문제 (이 파일을 쓰는 ${sum(all)}곳 중, 예: ${file})`, ` · On ${sum(hit)} of ${sum(all)} pages that use this file, with ${versions} (e.g. ${file})`);
 }
-/** 일부 버전에서만 나온 deprecated는 제외 (낮은 버전 때문에 수정 불가) */
 function checkMixed(base, mixed, run) {
 	const out = new Map(base.map((f) => [keyOf$1(f), f]));
 	for (const [lib, every] of Object.entries(mixed)) {
@@ -7979,7 +7920,7 @@ function split(code, from, to) {
 		end: to
 	}] : out;
 }
-/** 매개변수 뒤의 본문. 반환 타입의 { }는 건너뜀 */
+/** 반환 타입의 { } 건너뛰기 */
 function bodyAfter(code, paramsEnd) {
 	for (let i = paramsEnd + 1; i < code.length; i++) {
 		if (code.startsWith("=>", i)) {
@@ -8004,7 +7945,6 @@ function bodyAfter(code, paramsEnd) {
 		i = end;
 	}
 }
-/** mask()에서 템플릿 문자열의 ${ } 안 코드만 복원 */
 function maskKeepingTemplates(text) {
 	const masked = mask(text);
 	let out = masked;
@@ -8018,7 +7958,7 @@ function maskKeepingTemplates(text) {
 	return out;
 }
 var HANDLERS = "GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS";
-/** Next.js가 params를 넘기는 함수. route handler는 두 번째 인자 */
+/** route handler는 두 번째 인자 */
 function entryFunctions(code) {
 	const names = [...code.matchAll(/export\s+default\s+([A-Za-z_$][\w$]*)\s*;?\s*$/gm)].map((m) => m[1]).filter((n) => n !== "async" && n !== "function");
 	const own = `generateMetadata|generateViewport|${HANDLERS}`;
@@ -8041,7 +7981,6 @@ function entryFunctions(code) {
 }
 var PROPS = ["params", "searchParams"];
 var escaped = (s) => s.replace(/[$.]/g, "\\$&");
-/** Promise인 params를 await · use() 없이 바로 읽는 첫 위치 */
 function firstSyncUse(code, body, expr) {
 	const src = code.slice(body.start, body.end);
 	const name = `(?<![\\w$.])${escaped(expr)}(?![\\w$])`;
@@ -8058,7 +7997,6 @@ function firstSyncUse(code, body, expr) {
 		end: body.start + use.index + expr.length
 	} : void 0;
 }
-/** { params, searchParams: sp } → 원래 이름과 지역 이름. 안쪽 구조 분해는 그 자체가 동기 접근 */
 function destructured(code, open) {
 	const locals = [];
 	const nested = [];
@@ -8077,7 +8015,7 @@ function destructured(code, open) {
 		nested
 	};
 }
-/** 같은 파일의 도우미 함수에 Promise를 그대로 넘기는 경우: getPost(params) */
+/** getPost(params) */
 function helperUses(code, body, expr) {
 	return [...code.slice(body.start, body.end).matchAll(new RegExp(String.raw`(?<![\w$.])([A-Za-z_$][\w$]*)\s*\(\s*${escaped(expr)}\s*\)`, "g"))].flatMap((call) => {
 		const at = new RegExp(String.raw`function\s+${escaped(call[1])}\s*\(`).exec(code);
@@ -8110,7 +8048,6 @@ function syncParams(code) {
 	return hits.filter((h, i) => hits.findIndex((x) => x.start === h.start) === i);
 }
 var REQUEST_API = "cookies|headers|draftMode";
-/** await 없이 쓴 cookies() · headers() · draftMode(). 변수에 담아 넘기는 경우는 판단 제외 */
 function syncRequestApis(text, code) {
 	const strings = mask(text, true);
 	const calls = [];
@@ -8143,7 +8080,6 @@ function tagEnd(code, start) {
 	else if (code[i] === ">" && depth <= 0) return i;
 	return code.length;
 }
-/** 허용된 quality 값. 설정이 없으면 75만, 숫자 목록이 아니면 판단 제외 */
 function allowedQualities(config) {
 	const code = mask(config);
 	if (!/\bqualities\b/.test(code)) return ["75"];
@@ -8163,7 +8099,6 @@ function imageQuality(text, code, config) {
 		}] : [];
 	});
 }
-/** config: 가장 가까운 next.config 내용. 버전을 모르면 빈 배열 */
 function nextFindings(text, kind, version, config = "") {
 	if (!version || kind.lang !== "js" && kind.lang !== "jsx" || kind.markup) return [];
 	const code = mask(text);
@@ -8188,9 +8123,8 @@ var TAIL = String.raw`(?![\w\-/.])`;
 var OPACITY = new RegExp(String.raw`${HEAD}(?:bg|text|border|divide|ring|placeholder)-opacity-(?:\d+${TAIL}|\[[^\]\s]+\])`, "g");
 var TRANSFORM_NONE = new RegExp(`${HEAD}transform-none${TAIL}`, "g");
 var TRANSITION = new RegExp(String.raw`${HEAD}transition-\[([^\]\s]*)\]`, "g");
-/** scale · rotate · translate와 함께 쓸 때만 문제 */
 var INDIVIDUAL = new RegExp(String.raw`${HEAD}-?(?:scale|rotate|translate)-[\w[(]`);
-/** 3과 4에서 크기가 다른 이름 */
+/** 3과 4에서 크기가 다름 */
 var RESIZED = String.raw`(?:drop-shadow|shadow|backdrop-blur|blur|rounded(?:-[trblse]{1,2})?)-`;
 var DISPLAY = /(?<![\w\-:[])(?:inline-flex|inline-block|inline-grid|flex|block|grid|inline|table|contents|flow-root)(?![\w\-/])/;
 var LOADED = /@reference\b|@import\s+(?:url\(\s*)?["'][^"']*tailwind/;
@@ -8200,7 +8134,6 @@ function strings(text) {
 		text: text.slice(m.index + 1, m.index + 1 + m[2].length)
 	}));
 }
-/** <% %> · ${ } 안의 따옴표 무시 */
 function classAttributes(html) {
 	return [...html.matchAll(/(?<=[\s:])class(?:Name)?\s*=\s*(["'])/g)].map((m) => {
 		const start = m.index + m[0].length;
@@ -8216,7 +8149,6 @@ function classAttributes(html) {
 		};
 	});
 }
-/** css는 주석을 제거한 글자 */
 var applies = (css, offset = 0) => [...css.matchAll(/@apply\s+([^;}]+)/g)].map((m) => ({
 	start: offset + m.index + m[0].length - m[1].length,
 	text: m[1]
@@ -8233,7 +8165,6 @@ var first = (text, re, offset = 0) => {
 		end: offset + m.index + m[0].length
 	}] : [];
 };
-/** theme 안의 같은 이름 제외 */
 function configKeys(text) {
 	const code = mask(text);
 	let depth = 0;
@@ -8257,9 +8188,7 @@ function hiddenTags(text) {
 		}];
 	});
 }
-/** 닫는 >가 없는 코드 대비 */
 var MAX_TAG = 3e3;
-/** 클래스를 class · :class · class: · cn()에 나눠 적은 경우 대응 */
 function tagAround(text, at) {
 	const before = text.slice(Math.max(0, at - MAX_TAG), at);
 	const open = [...before.matchAll(/<[A-Za-z]/g)].pop();
@@ -8277,9 +8206,7 @@ function tagAround(text, at) {
 	}
 	return "";
 }
-/** `shadow-${size}` · "shadow-" + size */
 var assembled = (text, region) => [...all(region, new RegExp(String.raw`${HEAD}${RESIZED}(?=\$\{)`, "g")), .../^["'`]\s*\+/.test(text.slice(region.start + region.text.length)) ? all(region, new RegExp(`${HEAD}${RESIZED}$`, "g")) : []];
-/** 버전을 모르거나 4 미만이면 빈 배열. upgrading: 3에서 올릴 때만 문제인 규칙 포함 */
 function tailwindFindings(text, kind, version, upgrading = false) {
 	if (!version || compareVersions(version, "4.0") < 0) return [];
 	const out = [];
@@ -8336,7 +8263,6 @@ function tailwindFindings(text, kind, version, upgrading = false) {
 	return out.sort((a, b) => a.start - b.start);
 }
 // src/check.ts
-/** markup은 <script> 안만 검사 */
 var EXT = {
 	".js": { lang: "js" },
 	".mjs": { lang: "js" },
@@ -8424,7 +8350,6 @@ function positioner(text) {
 		};
 	};
 }
-/** keydocs.json baseline이 없을 때의 기준 */
 var DATA_BASELINE = (() => {
 	const out = {};
 	for (const i of allItems) {
@@ -8457,7 +8382,6 @@ function behindFindings(text, resolveSrc, config, ownBaselineOnly = false) {
 }
 var TYPE_CAUGHT = new Set(legacyRules.filter((r) => r.caughtByTypes).map((r) => r.id));
 var LIB_OF = new Map(legacyRules.map((r) => [r.id, r]));
-/** TypeScript가 이미 같은 오류를 표시하는지. 설치된 타입이 삭제 버전 이상일 때만 */
 function shownByTypes(f, typed = {}) {
 	if (f.fromInstalledTypes) return true;
 	const rule = TYPE_CAUGHT.has(f.code) ? LIB_OF.get(f.code) : void 0;
@@ -8553,7 +8477,6 @@ function tailLines(sum) {
 	}
 	return out;
 }
-/** 같은 내용이 이 개수 이상이면 묶어서 출력 */
 var GROUP_MIN = 10;
 var GROUP_EXAMPLES = 3;
 var severityText = (r) => r.severity === "warning" ? "경고" : "정보";
@@ -8598,10 +8521,9 @@ var formatJson = (results, sum, detected = {}, configs = []) => JSON.stringify({
 	versions: detected,
 	results
 }, null, 2) + "\n";
-/** 속성 값은 : · ,도 이스케이프 */
+/** 속성 값은 콜론, 쉼표도 이스케이프 */
 var ghText = (s) => s.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
 var ghProp = (s) => ghText(s).replace(/:/g, "%3A").replace(/,/g, "%2C");
-/** 저장소 최상위에서 실행 필수 (경로 기준) */
 function formatGithub(results, sum, detected = {}, configs = []) {
 	const lines = results.map((r) => {
 		const props = [
@@ -8623,12 +8545,11 @@ function formatGithub(results, sum, detected = {}, configs = []) {
 	].join("\n") + "\n";
 }
 // src/types.ts
-/** GSAP 트윈은 모든 키를 허용하므로 제외 */
 var TYPED_ROOT = {
 	swiper: "SwiperOptions",
 	lenis: "LenisOptions"
 };
-/** 이보다 적으면 읽기 실패로 처리 (Swiper 14 약 100개, Lenis 1.3 약 27개) */
+/** 이보다 적으면 읽기 실패 */
 var MIN_ROOT_KEYS = 10;
 var stripComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:])\/\/[^\n]*/g, "$1");
 function closeOf(src, open) {
@@ -8659,7 +8580,6 @@ function membersOf(body) {
 	flush(body.length);
 	return out;
 }
-/** Swiper 모듈처럼 나뉜 같은 이름의 interface 병합 */
 function blocksOf(files) {
 	const blocks = /* @__PURE__ */ new Map();
 	const alias = /* @__PURE__ */ new Map();
@@ -8691,7 +8611,6 @@ function membersFor(name, data, seen = /* @__PURE__ */ new Set()) {
 	seen.add(real);
 	return (data.blocks.get(real) ?? []).flatMap((b) => [...b.members, ...b.extends.flatMap((e) => membersFor(e, data, seen))]);
 }
-/** known: 읽기 실패 확인용 */
 function typeKeys(lib, files, known = []) {
 	const data = blocksOf(files);
 	const root = membersFor(TYPED_ROOT[lib], data);
@@ -8707,7 +8626,6 @@ function typeKeys(lib, files, known = []) {
 	}
 	return out;
 }
-/** 프레임워크 래퍼 타입 */
 var SKIP_TYPE_DIRS = /* @__PURE__ */ new Set([
 	"react",
 	"vue",
@@ -8718,7 +8636,7 @@ var SKIP_TYPE_DIRS = /* @__PURE__ */ new Set([
 	"node_modules"
 ]);
 // src/project.ts
-/** scripts/check-versions.mjs의 NPM 표와 동기화 */
+/** scripts/check-versions.mjs와 함께 수정 */
 var NPM = {
 	swiper: "swiper",
 	gsap: "gsap",
@@ -8731,12 +8649,10 @@ var NPM = {
 };
 var MAX_DTS = 400;
 var MAX_UP = 30;
-/** 타입이 별도 패키지인 라이브러리. 나머지는 자체 포함 */
 var TYPES_PACKAGE = {
 	react: "@types/react",
 	jquery: "@types/jquery"
 };
-/** 모노레포의 상위 node_modules 포함 */
 async function findPackage(fs, dir, name) {
 	let d = dir;
 	for (let i = 0; d !== void 0 && i < MAX_UP; i++, d = fs.parent(d)) {
@@ -8752,7 +8668,7 @@ async function findPackage(fs, dir, name) {
 		} catch {}
 	}
 }
-/** package.json 버전 범위 → 그 범위의 마지막 버전. "catalog:" · "latest"는 undefined */
+/** "^3.3.3" → 3.999.999 */
 function versionOfRange(range) {
 	const m = /^\s*([\^~]|>=)?\s*v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:-[\w.]+)?\s*$/.exec(range);
 	if (!m) return void 0;
@@ -8761,7 +8677,7 @@ function versionOfRange(range) {
 	if (mark === "^" || minor === void 0) return `${major}.999.999`;
 	return mark === "~" || patch === void 0 ? `${major}.${minor}.999` : `${major}.${minor}.${patch}`;
 }
-/** 설치 전 상태(CI · 새로 받은 저장소)용: 상위 폴더의 package.json에 적힌 버전 */
+/** npm install 전에도 버전을 알기 위해 사용 */
 async function declaredVersions(fs, dir) {
 	const out = {};
 	let d = dir;
@@ -9005,7 +8921,6 @@ function projectLibs(ix, installed = {}) {
 		others: void 0
 	});
 }
-/** Claude Code 제한(1만 자)보다 여유 있게 설정 */
 var MAX = 6e3;
 function sessionContext(libs, config) {
 	const base = Object.entries(config?.baseline ?? {});
@@ -9091,7 +9006,6 @@ async function indexFiles(paths, read, roots) {
 	};
 }
 // src/baseline.ts
-/** cli.ts와 공용. 점(.)으로 시작하는 폴더도 제외 */
 var SKIP_DIRS = /* @__PURE__ */ new Set([
 	"node_modules",
 	"dist",
@@ -9117,12 +9031,10 @@ async function detectLibs(fs, root, path) {
 	await walk(root);
 	return projectLibs(await indexFiles([...files.keys()], (p) => fs.readText(files.get(p)), [path(root)]), await fs.readText(fs.join(root, "package.json")) !== void 0 ? await installedVersions(fs, root) : {});
 }
-/** "11.999.999" → "11". 변환 불가면 undefined */
 function baselineValue(version) {
 	const v = shownVersion(version).replace(/(\.x)+$/, "");
 	return /^\d+(\.\d+){0,2}$/.test(v) ? v : void 0;
 }
-/** "14"와 14.2.0은 같은 값으로 비교 */
 var covers = (current, found) => current.split(".").every((part, i) => part === found.split(".")[i]);
 function compareBaseline(libs, current) {
 	return libs.flatMap((info) => {
@@ -9139,7 +9051,6 @@ function compareBaseline(libs, current) {
 		}];
 	});
 }
-/** errors가 있으면 덮어쓰기 금지 */
 function readBaseline(text) {
 	if (text === void 0) return {
 		baseline: {},
@@ -9162,12 +9073,11 @@ function applyBaseline(text, rows) {
 }
 // src/fix.ts
 var always = () => true;
-/** d3의 .select(함수) 등 같은 이름의 메서드 제외 */
+/** d3의 .select() 등 제외 */
 var onlyJquery = (text, f) => onJquery(text, f.start - 1);
-/** import한 이름은 호출만 바꾸면 오류 발생 */
+/** import한 이름은 호출만 바꾸면 오류 */
 var notImported = (text) => !/\bimport\b[^;]*\b(?:TweenMax|TweenLite|TimelineMax|TimelineLite)\b/.test(text);
 var withSassMap = (text) => /@use\s+["']sass:map["']\s*;/.test(text);
-/** 일괄 수정해도 안전한 규칙. 나머지는 하나씩만 수정 */
 var SAFE = {
 	"gsap-tweenmax-call": notImported,
 	"gsap-timeline-new": notImported,
@@ -9226,7 +9136,6 @@ function applyEdits(text, edits) {
 	}
 	return out + text.slice(at);
 }
-/** 수정한 자리에서 새 문제가 나올 수 있어 반복 */
 function fixText(text, check) {
 	let count = 0;
 	for (let pass = 0; pass < 5; pass++) {
@@ -9241,7 +9150,6 @@ function fixText(text, check) {
 	};
 }
 // src/hook.ts
-/** 같은 글자가 여러 곳이면 모두 포함 */
 function editedRanges(input, text) {
 	const ti = input.tool_input ?? {};
 	const pieces = ti.edits ? ti.edits.map((e) => e.new_string ?? "") : ti.new_string !== void 0 ? [ti.new_string] : void 0;
@@ -9334,7 +9242,6 @@ var RULES$1 = [
 		find: /\.toggleClass\((?:!0|!1|true|false)?\)/
 	}
 ];
-/** jQuery 4에서 삭제. now 외에는 인자 필수 (문자열 s.trim() 제외) */
 var STATIC = {
 	"jquery-is-array": "isArray",
 	"jquery-parse-json": "parseJSON",
@@ -9348,9 +9255,7 @@ var STATIC = {
 	"jquery-node-name": "nodeName",
 	"jquery-camel-case": "camelCase"
 };
-/** 압축으로 바뀐 $의 이름 (a.fn.slick → a) */
 var jqueryNames = (text) => [...new Set([...text.matchAll(/(?<![.\w$])([\w$]+)\.(?:fn\b|(?:Deferred|inArray)\()/g)].map((m) => m[1]).concat("$", "jQuery"))].map((n) => n.replace(/\$/g, "\\$&")).join("|");
-/** 플러그인이 직접 정의한 $.이름 제외 */
 function staticRules(text) {
 	const names = jqueryNames(text);
 	return Object.entries(STATIC).map(([code, name]) => ({
@@ -9359,16 +9264,15 @@ function staticRules(text) {
 		unless: new RegExp(String.raw`(?<![.\w$])(?:${names})\.${name}=[^=]`)
 	}));
 }
-/** 옛 이름을 의도적으로 가진 jQuery Migrate 제외 */
+/** jQuery Migrate는 옛 이름을 일부러 포함 */
 var isMinifiedPlugin = (path, text) => /\.min\.js$/i.test(path) && /\.fn\b/.test(text) && !/migrate/i.test(path.split(/[\\/]/).pop());
-/** 합쳐진 다른 라이브러리의 주석을 피하기 위해 파일 이름과 일치할 때만 */
+/** 합쳐진 파일은 다른 라이브러리 주석이 먼저 나옴 */
 function pluginVersion(path, text) {
 	const [, before, version] = /^\s*\/\*([^]{0,200}?)\bv?(\d+\.\d+(?:\.\d+)?)/i.exec(text) ?? [];
 	const letters = (s) => s.toLowerCase().replace(/[^a-z]/g, "");
 	const name = letters(path.split(/[\\/]/).pop().replace(/\.js$/i, "").replace(/\b(?:jquery|min|concat|pkgd|custom)\b/gi, ""));
 	return version && name && letters(before).includes(name) ? version : void 0;
 }
-/** from이 없으면 to에 없는 기능 전체 */
 function minifiedFindings(text, from, to, english) {
 	return [...RULES$1, ...staticRules(text)].flatMap(({ code, find, unless }) => {
 		const rule = legacyRules.find((r) => r.id === code);
@@ -9382,7 +9286,7 @@ function minifiedFindings(text, from, to, english) {
 	});
 }
 // src/upgrade.ts
-/** GSAP 4는 베타이며 공식 가이드 미공개 (2026-12-30) */
+/** GSAP 4는 아직 베타 */
 var notReleased = (lib, to) => lib === "gsap" && compareVersions(to, "4.0") >= 0;
 var RULES = new Map(legacyRules.map((r) => [r.id, r]));
 var keyOf = (f) => `${f.code}@${f.start}`;
@@ -9518,7 +9422,6 @@ function prepare(f, lib, to) {
 		count
 	};
 }
-/** 코드만으로 알 수 없는 변화 (공식 가이드) */
 var BY_HAND = {
 	jquery: [
 		{
@@ -9786,11 +9689,8 @@ function formatPlan(plan, options = {}) {
 	return lines.join("\n") + "\n";
 }
 // src/upgradeFiles.ts
-/** 라이선스 주석이 없는 플러그인 판별 */
 var isPlugin = (path, text) => /(?:^|[\\/])jquery\.[^\\/]+\.js$/i.test(path) && /\.fn\b/.test(text);
-/** GSAP 2는 플러그인마다 별도 파일 */
 var GSAP_OWN = /(?:^|[\\/])(?:gsap-core|TweenMax|TweenLite|TimelineMax|TimelineLite|EasePack|jquery\.gsap|(?:Attr|Bezier|ColorProps|CSS|CSSRule|DirectionalRotation|Easel|EndArray|Modifiers|Pixi|RoundProps|ScrollTo|Text|MotionPath|Inertia|ThrowProps|MorphSVG|DrawSVG)Plugin|ScrollTrigger|ScrollSmoother|SplitText|Draggable)(?:\.min)?\.js$/;
-/** 통째로 교체되는 라이브러리 원본. jquery-ui 등 플러그인은 검사 대상 */
 var isOwnSource = (lib, path) => lib === "gsap" && GSAP_OWN.test(path) || new RegExp(String.raw`(?:^|[\\/])${lib}(?:-bundle)?(?:[.-]\d[\d.]*)?(?:\.slim)?(?:\.min)?\.js$`, "i").test(path);
 async function upgradeFiles(lib, src) {
 	const out = [];
@@ -9835,9 +9735,7 @@ async function upgradeFiles(lib, src) {
 }
 // src/cli.ts
 var skipDir = (name) => SKIP_DIRS.has(name) || name.startsWith(".");
-/** 번들 · 생성물로 보는 크기 */
 var MAX_BYTES = 1e6;
-/** 훅 색인 캐시 유효 시간 */
 var INDEX_TTL_MS = 6e5;
 var HELP = `keydocs: AI가 쓴 프론트엔드 코드 검수 (옛 문법 · 버전 안 맞는 옵션 · 기준보다 낮은 라이브러리)
 
@@ -9892,7 +9790,6 @@ var nodeFs = {
 var shownPath = (cwd, file) => (0, node_path.relative)(cwd, file).replace(/\\/g, "/") || file;
 async function collect(roots) {
 	const files = [];
-	/** 버전 확인용 (검사 제외) */
 	const vendors = [];
 	const walk = async (p) => {
 		let s;
@@ -9929,7 +9826,6 @@ async function scan(roots) {
 		vendorFound.set(path, versionFromName(path) ?? (head === void 0 ? void 0 : versionFromBanner(head)));
 	}
 	const skipped = [];
-	/** 버전 올리기 계획의 플러그인 확인용 */
 	const external = /* @__PURE__ */ new Map();
 	const vendorDirs = vendorDirsOf(vendors);
 	for (const [file, text] of texts) if (isThirdParty(file, text, !!langOf(file)?.markup, vendorDirs)) {
@@ -10118,7 +10014,6 @@ async function minifiedPlugins(root) {
 	await walk(root);
 	return out;
 }
-/** 종료 코드: 0 문제 없음 · 1 새로 깨지는 곳 있음 · 2 사용법 오류 */
 async function runUpgrade(rest) {
 	const flags = {
 		write: false,
@@ -10181,7 +10076,6 @@ async function runUpgrade(rest) {
 	process.stdout.write(flags.json ? JSON.stringify(plan, null, 2) + "\n" : formatPlan(plan, { all: flags.all }));
 	process.exitCode = plan.items.some((i) => i.phase !== "later") ? 1 : 0;
 }
-/** 절대 경로 소문자. git이 아니거나 base가 없으면 null */
 function changedFiles(cwd, base) {
 	const git = (args) => (0, node_child_process.execFileSync)("git", args, {
 		cwd,
@@ -10225,7 +10119,6 @@ function readStdin() {
 		process.stdin.on("end", () => ok(data));
 	});
 }
-/** FNV-1a */
 function hash(s) {
 	let h = 0x811c9dc5;
 	for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0;
@@ -10281,7 +10174,7 @@ async function runHook() {
 	process.stderr.write(hookMessage(shown, results) + "\n");
 	process.exitCode = 2;
 }
-/** 세션 시작 지연 방지를 위해 홈 · 드라이브 최상위 제외 */
+/** 홈, 드라이브 최상위 제외 */
 var tooBroad = (root) => (0, node_path.resolve)(root) === (0, node_path.resolve)((0, node_os.homedir)()) || (0, node_path.dirname)((0, node_path.resolve)(root)) === (0, node_path.resolve)(root);
 async function projectInfo(root) {
 	const npm = await nodeFs.readText((0, node_path.join)(root, "package.json")) !== void 0;
@@ -10295,7 +10188,6 @@ async function projectInfo(root) {
 		config
 	};
 }
-/** 오류가 나도 세션을 막지 않음 */
 async function runSession() {
 	let input = {};
 	if (!process.stdin.isTTY) try {
@@ -10331,7 +10223,6 @@ async function runInit(rest) {
 	const names = libs.map((l) => `${LIB_LABEL[l.lib]} ${shownVersion(l.version)}`).join(" · ");
 	process.stdout.write(`✓ ${shownPath(process.cwd(), file)}: ${names}\n  Cursor · Copilot · Codex가 읽음. Claude Code는 keydocs 플러그인이 세션 시작 때 알려 줌\n`);
 }
-/** 종료 코드: 0 같음 · 1 다름 · 2 사용법 · 파일 오류 */
 async function runConfig(rest) {
 	const unknown = rest.find((a) => a.startsWith("-") && a !== "--write");
 	if (unknown) {

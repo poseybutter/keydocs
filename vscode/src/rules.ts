@@ -1,4 +1,4 @@
-// AGENTS.md의 <!-- keydocs:start --> ~ <!-- keydocs:end --> 구간만 교체. CLAUDE.md는 @AGENTS.md 불러오기만 추가
+// keydocs:start와 keydocs:end 사이만 교체
 import type { Library } from "../../src/types/item";
 import { allItems } from "../../src/data";
 import { effectiveRule, legacyRules, type LegacyRule } from "../../src/data/legacy";
@@ -35,7 +35,7 @@ export const CONVENTIONS: Record<Convention, { label: string; description: strin
   },
 };
 
-export type RuleLib = { lib: Library; /** 없으면 keydocs 기준 버전 */ version?: string };
+export type RuleLib = { lib: Library; version?: string };
 export type RulesInput = { libs: RuleLib[]; conventions: Convention[] };
 
 const START = /<!-- keydocs:start([^>]*)-->/;
@@ -118,7 +118,6 @@ export function previousChoices(agents: string | undefined): { libs?: Library[];
   };
 }
 
-/** 변경이 필요 없으면 undefined */
 export function withClaudeImport(existing: string | undefined): string | undefined {
   const line = "@AGENTS.md";
   if (!existing?.trim()) return `${line}\n`;

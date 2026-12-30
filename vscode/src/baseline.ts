@@ -1,4 +1,3 @@
-// keydocs.json 기준 버전 비교 · 반영. 버전이 섞인 프로젝트가 많아 자동 덮어쓰기 금지
 import type { Library } from "../../src/types/item";
 import { langOf } from "./check";
 import { CONFIG_FILE, parseConfigText, type Baseline } from "./config";
@@ -7,7 +6,6 @@ import { projectLibs, type LibInfo } from "./session";
 import { indexFiles } from "./scan";
 import { isVendorCandidate, shownVersion } from "./vendor";
 
-/** cli.ts와 공용. 점(.)으로 시작하는 폴더도 제외 */
 export const SKIP_DIRS = new Set(["node_modules", "dist", "build", "out", "coverage", "vendor", "target", "fixtures", "__fixtures__"]);
 export const MAX_FILES = 30_000;
 
@@ -24,12 +22,11 @@ export async function detectLibs<D>(fs: ProjectFs<D>, root: D, path: (at: D) => 
   };
   await walk(root);
   const index = await indexFiles([...files.keys()], (p) => fs.readText(files.get(p)!), [path(root)]);
-  // 바깥 폴더의 node_modules를 읽지 않도록 package.json이 있을 때만
+  // 바깥 폴더의 node_modules 제외
   const npm = (await fs.readText(fs.join(root, "package.json"))) !== undefined;
   return projectLibs(index, npm ? await installedVersions(fs, root) : {});
 }
 
-/** "11.999.999" → "11". 변환 불가면 undefined */
 export function baselineValue(version: string): string | undefined {
   const v = shownVersion(version).replace(/(\.x)+$/, "");
   return /^\d+(\.\d+){0,2}$/.test(v) ? v : undefined;
@@ -43,7 +40,6 @@ export type BaselineRow = {
   info: LibInfo;
 };
 
-/** "14"와 14.2.0은 같은 값으로 비교 */
 const covers = (current: string, found: string) => current.split(".").every((part, i) => part === found.split(".")[i]);
 
 export function compareBaseline(libs: LibInfo[], current: Baseline): BaselineRow[] {
@@ -56,7 +52,6 @@ export function compareBaseline(libs: LibInfo[], current: Baseline): BaselineRow
   });
 }
 
-/** errors가 있으면 덮어쓰기 금지 */
 export function readBaseline(text: string | undefined): { baseline: Baseline; errors: string[] } {
   if (text === undefined) return { baseline: {}, errors: [] };
   const { config, errors } = parseConfigText(text);

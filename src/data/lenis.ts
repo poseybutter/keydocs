@@ -1,15 +1,14 @@
 import type { OptionItem, SnippetItem } from "../types/item";
 
 type Opt = { type?: string; def?: string; note?: string; tip?: string; kw?: string[] };
-/** 추가 버전 (GitHub 릴리스 노트, 2026-12-07 확인). 근거 없는 항목 제외 */
 export const SINCE: Record<string, string> = {
   infinite: "0.2.12",
-  prevent: "0.2.15", // data-lenis-prevent
+  prevent: "0.2.15",
   "stopped-class": "0.2.25",
   "sync-touch": "1.0.9",
   "prevent-wheel-touch": "1.0.16",
-  package: "1.0.44", // @studio-freight/lenis → lenis
-  react: "1.0.44", // react-lenis → lenis/react
+  package: "1.0.44",
+  react: "1.0.44",
   "prevent-fn": "1.1.0",
   css: "1.1.9",
   "auto-raf": "1.1.15",
@@ -17,7 +16,6 @@ export const SINCE: Record<string, string> = {
 };
 
 const GH = "https://github.com/darkroomengineering/lenis";
-/** README 앵커 (2026-12-23 확인). 기본값은 #settings */
 const ANCHOR: Record<string, string> = {
   setup: "gsap-scrolltrigger",
   anchor: "methods",
@@ -77,7 +75,6 @@ const options: OptionItem[] = [
   st("react", "<ReactLenis root>", "React에서 쓰기 (lenis/react)", { type: "component", note: "useLenis() 훅으로 인스턴스 받기", kw: ["react", "컴포넌트", "훅"] }),
 ];
 
-/** README 예제 (2026-12-08 확인). $0은 옵션 목록이 열리는 자리 */
 const sk = (id: string, title: string, code: string, keywords: string[], o: { lang?: "js" | "html"; note?: string; docsUrl?: string } = {}): SnippetItem => ({
   kind: "snippet",
   verified: true,

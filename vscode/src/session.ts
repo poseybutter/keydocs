@@ -1,4 +1,3 @@
-// 에이전트에게 미리 알려 줄 프로젝트 버전 (SessionStart 훅 · keydocs init)
 import type { Library } from "../../src/types/item";
 import type { KeydocsConfig } from "./config";
 import { LIB_LABEL } from "./lint";
@@ -9,7 +8,6 @@ export type LibInfo = {
   lib: Library;
   version: string;
   where: string;
-  /** 다른 버전 → 페이지 수 */
   others?: [string, number][];
 };
 
@@ -41,12 +39,10 @@ export function projectLibs(ix: ProjectIndex, installed: Partial<Record<Library,
     const others = pages ? [...pages].filter(([ver]) => ver !== e.version) : [];
     out.push({ lib, version: e.version, where: e.via === "script" && n ? `<script src> ${n}개 페이지` : "라이브러리 파일", others: others.length ? others : undefined });
   }
-  // npm으로만 확인하는 라이브러리
   for (const lib of ["next", "react", "sass", "tailwind"] as const) if (installed[lib]) out.push({ lib, version: installed[lib]!, where: "node_modules" });
   return out.map((l) => (l.others?.length ? l : { ...l, others: undefined }));
 }
 
-/** Claude Code 제한(1만 자)보다 여유 있게 설정 */
 const MAX = 6000;
 
 export function sessionContext(libs: LibInfo[], config?: KeydocsConfig): string {
@@ -58,7 +54,6 @@ export function sessionContext(libs: LibInfo[], config?: KeydocsConfig): string 
       lines.push(`- ${LIB_LABEL[l.lib]} ${shownVersion(l.version)} (${l.where})`);
       continue;
     }
-    // 버전이 섞이면 하나로 정하지 않고 많은 순으로 표시
     const main = l.where === "node_modules" ? `${shownVersion(l.version)} (node_modules)` : undefined;
     const pages = [...(main ? [] : [[l.version, Number(/(\d+)개 페이지/.exec(l.where)?.[1] ?? 0)] as [string, number]]), ...l.others].sort((a, b) => b[1] - a[1]);
     const shown = pages.slice(0, 3).map(([ver, n]) => `${shownVersion(ver)} ${n}개 페이지`);

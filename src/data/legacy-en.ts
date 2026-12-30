@@ -1,4 +1,3 @@
-// legacy.ts message의 영어. 규칙 추가 시 함께 작성
 const callbackScope = (key: string) => `${key} was removed. Use callbackScope or .bind() on the function`;
 
 export const LEGACY_EN: Record<string, string> = {

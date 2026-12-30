@@ -252,7 +252,6 @@ describe("jQuery 4.0 (업그레이드 가이드 Deprecated APIs removed)", () =>
     const msg = (version: string) => lint("if ($.isArray(a)) $.trim(s);", v(version)).map((f) => f.message.split(":")[0]);
     expect(msg("3.7.1")).toEqual(["jQuery 3.2부터 deprecated", "jQuery 3.5부터 deprecated"]);
     expect(msg("4.0.0")).toEqual(["jQuery 4.0에서 삭제", "jQuery 4.0에서 삭제"]);
-    // $.proxy는 4.0 삭제 목록에 없음
     expect(lint("$.proxy(fn, this);", v("4.1.0"))[0].message).toContain("3.3부터 deprecated");
   });
 
@@ -281,7 +280,6 @@ describe("세기: 삭제된 것만 경고", () => {
 });
 
 describe("jQuery 메서드: 다른 객체의 같은 이름은 제외 (점검에서 나온 오탐)", () => {
-  // jQuery 파일로 인식시키기 위한 $(
   const found = (code: string) => lint(`$(init);\n${code}`, { lang: "js", installed: {} }).map((f) => f.code);
 
   it.each([

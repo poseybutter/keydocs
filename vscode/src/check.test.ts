@@ -29,10 +29,8 @@ describe("다른 도구와 겹치지 않기", () => {
   it("TypeScript가 잡는 오류는 .tsx에서 제외, 못 잡는 defaultProps는 유지", () => {
     expect(codes("a.tsx", code, react)).toEqual(["react-default-props"]);
     expect(codes("a.jsx", code, react)).toEqual(["react-dom-render", "react-default-props"]);
-    // 타입이 없거나 옛 버전이면 TypeScript도 모름
     expect(codes("a.tsx", code, { installed: react.installed })).toContain("react-dom-render");
     expect(codes("a.tsx", code, { ...react, typed: { react: "18.3.0" } })).toContain("react-dom-render");
-    // 버전 올리기 계획에는 모두 포함
     expect(codes("a.tsx", code, react, { upgrading: true })).toContain("react-dom-render");
   });
 

@@ -38,7 +38,7 @@
     align-items: center;
     gap: sp(3);
     width: 100%;
-    min-height: h(lg) - sp(1); // 터치 영역 44px
+    min-height: h(lg) - sp(1);
     padding: 0 sp(3);
     border-radius: $radius-md;
     color: var(--label-neutral);
@@ -51,7 +51,6 @@
       color: var(--label-alternative);
     }
 
-    // 옅은 파란 면 위 대비 4.5:1 확보
     &[aria-pressed="true"] {
       background-color: var(--primary-weak);
       color: var(--primary-strong);
@@ -84,7 +83,7 @@
     align-items: center;
     gap: sp(2);
     width: 100%;
-    min-height: h(sm) + sp(1); // 36px
+    min-height: h(sm) + sp(1);
     padding: 0 sp(3);
     border-radius: $radius-sm;
     color: var(--label-alternative);
@@ -156,7 +155,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  // 상자를 돌리면 여백 위치가 바뀌므로 아이콘만 회전
   &__caret {
     display: inline-grid;
     place-items: center;
@@ -201,7 +199,6 @@
     padding: 0 sp(5) sp(8);
   }
 
-  // 브라우저 스크롤 대신 끌기 처리
   &__head {
     position: sticky;
     top: 0;
@@ -255,7 +252,7 @@
     align-items: center;
     gap: sp(2);
     width: 100%;
-    height: h(lg) - sp(1); // 44px
+    height: h(lg) - sp(1);
     padding: 0 sp(3);
     border-radius: $radius-md;
     color: var(--label-neutral);

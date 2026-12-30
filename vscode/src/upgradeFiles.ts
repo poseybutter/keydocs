@@ -28,13 +28,10 @@ export function sortSources(all: Map<string, string>): Pick<UpgradeSource, "text
   return out;
 }
 
-/** 라이선스 주석이 없는 플러그인 판별 */
 const isPlugin = (path: string, text: string) => /(?:^|[\\/])jquery\.[^\\/]+\.js$/i.test(path) && /\.fn\b/.test(text);
 
-/** GSAP 2는 플러그인마다 별도 파일 */
 const GSAP_OWN = /(?:^|[\\/])(?:gsap-core|TweenMax|TweenLite|TimelineMax|TimelineLite|EasePack|jquery\.gsap|(?:Attr|Bezier|ColorProps|CSS|CSSRule|DirectionalRotation|Easel|EndArray|Modifiers|Pixi|RoundProps|ScrollTo|Text|MotionPath|Inertia|ThrowProps|MorphSVG|DrawSVG)Plugin|ScrollTrigger|ScrollSmoother|SplitText|Draggable)(?:\.min)?\.js$/;
 
-/** 통째로 교체되는 라이브러리 원본. jquery-ui 등 플러그인은 검사 대상 */
 const isOwnSource = (lib: Library, path: string) => (lib === "gsap" && GSAP_OWN.test(path)) || new RegExp(String.raw`(?:^|[\\/])${lib}(?:-bundle)?(?:[.-]\d[\d.]*)?(?:\.slim)?(?:\.min)?\.js$`, "i").test(path);
 
 export async function upgradeFiles(lib: Library, src: UpgradeSource): Promise<{ path: string; file: UpgradeFile }[]> {
@@ -56,7 +53,6 @@ export async function upgradeFiles(lib: Library, src: UpgradeSource): Promise<{ 
       file: {
         file: src.shown(path),
         text,
-        // node_modules > 페이지가 불러오는 버전 > 주변에서 추정한 버전
         current: npm ? [npm] : loaded.length ? loaded : guess ? [guess] : [],
         keep: npm ? [] : versionsIn(false),
         project: { ...project, installed: { ...byPage, ...project.installed } },

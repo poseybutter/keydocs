@@ -7,13 +7,10 @@ export type OptionEntry = {
   key: string;
   item: OptionItem;
   type?: string;
-  /** 여러 키를 묶은 항목은 생략 */
   def?: string;
 };
 
-/** insert.ts의 NOT_OPTION과 같은 의미 */
 const NOT_OPTION = new Set(["method", "hook", "event", "plugin", "info", "component"]);
-/** 인스턴스 속성: swiper.realIndex */
 const INSTANCE = new Set(["swiper", "lenis", "tl", "gsap"]);
 const PIECE = /^([A-Za-z_$][\w$]*)(?:\.([A-Za-z_$][\w$]*))?(?:\s*:.*)?$/;
 
@@ -24,7 +21,6 @@ function scopeOf(item: OptionItem, parent: string | undefined): Scope | undefine
   return undefined;
 }
 
-/** 객체 키가 아니면 빈 배열 */
 export function entriesOf(item: OptionItem): OptionEntry[] {
   if (item.type !== undefined && NOT_OPTION.has(item.type)) return [];
   const pieces = item.name.split(" · ");
@@ -35,7 +31,6 @@ export function entriesOf(item: OptionItem): OptionEntry[] {
   pieces.forEach((piece, i) => {
     const m = PIECE.exec(piece.trim());
     if (!m) return;
-    // "navigation.nextEl · prevEl"의 prevEl은 앞부분 상속
     const [parent, key] = m[2] ? [m[1], m[2]] : [i > 0 ? prefix : undefined, m[1]];
     if (i === 0) prefix = m[2] ? m[1] : undefined;
     if (parent && INSTANCE.has(parent)) return;

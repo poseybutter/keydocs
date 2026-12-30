@@ -26,7 +26,6 @@ $.ajax("/api").success(function (d) {}).error(function () {});`;
   });
 
   it("지금 버전이 낮아서 새 코드가 안 되면 버전과 같이", () => {
-    // .addBack()은 1.8부터
     expect(phases(file('$(".b").find("i").andSelf();', ["1.7.2"]), "3.7.1")).toEqual(["together+auto jquery-and-self:1"]);
     expect(phases(file('$(".b").find("i").andSelf();', ["1.7.2", "1.12.4"]), "3.7.1")).toEqual(["together+auto jquery-and-self:1"]);
   });

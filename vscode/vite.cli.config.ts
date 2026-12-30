@@ -1,6 +1,5 @@
 import { defineConfig } from "vite";
 
-// Node용 CommonJS 단일 파일
 export default defineConfig({
   build: {
     ssr: "src/cli.ts",

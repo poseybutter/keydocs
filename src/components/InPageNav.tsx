@@ -43,7 +43,6 @@ export function JumpNav({ targets, active, onJump }: { targets: JumpTarget[]; ac
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const top = el.getBoundingClientRect().top + window.scrollY - stickyOffset();
     window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
-    // 키보드 · 스크린리더의 읽기 위치 이동
     el.focus({ preventScroll: true });
   };
   return (

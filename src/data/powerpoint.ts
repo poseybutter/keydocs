@@ -13,7 +13,6 @@ const s = (id: string, title: string, k: ShortcutItem["keys"], keywords: string[
   tip,
 });
 
-// Microsoft 365 기준. 확인 못 한 Mac 키는 빈 칸
 const winOnly = (spec: string): ShortcutItem["keys"] => ({ mac: [], win: keys(spec).win });
 
 export const powerpoint: ShortcutItem[] = [

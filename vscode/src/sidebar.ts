@@ -1,4 +1,3 @@
-// 사이드바 패널. 메시지 형식은 src/lib/host.ts
 import * as vscode from "vscode";
 import type { EditorContext } from "../../src/lib/host";
 import { webviewHtml } from "./webview";
@@ -11,16 +10,13 @@ type FromWeb =
   | { type: "insert"; id: string; text: string }
   | { type: "focusEditor" };
 
-/** 웹 localStorage와 같은 접두사 */
 const PREFIX = "keydocs:";
 const CONTEXT_DELAY = 150;
 
 export function registerSidebar(
   context: vscode.ExtensionContext,
   opts: {
-    /** 저장값이 없을 때의 기본값 */
     defaults: Record<string, unknown>;
-    /** 넣을 편집기가 없으면 false */
     insert: (id: string, text: string) => Promise<boolean>;
     editorContext: () => Promise<EditorContext>;
     refreshOn: vscode.Event<void>[];
@@ -63,7 +59,7 @@ export function registerSidebar(
       await render(webview);
 
       v.onDidDispose(() => (view = undefined));
-      // 다시 펼칠 때 마지막 HTML로 그려지므로 접히는 시점에 최신 저장값으로 교체
+      // 다시 펼치면 마지막 HTML로 그려짐
       v.onDidChangeVisibility(() => {
         if (v.visible) pushContext();
         else render(webview);

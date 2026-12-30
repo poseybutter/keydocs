@@ -1,7 +1,6 @@
 @use "tokens" as *;
 @use "mixins" as *;
 
-// VS Code · Cursor · IntelliJ 사이드바. 색 · 글꼴은 에디터 테마 변수 사용 (웹 토큰 규칙 예외)
 :root[data-ctx="vscode"] {
   --bg-normal: var(--vscode-sideBar-background, var(--vscode-editor-background));
   --bg-alternative: var(--vscode-textCodeBlock-background, var(--vscode-editorWidget-background));
@@ -15,7 +14,7 @@
   --primary-strong: var(--vscode-textLink-activeForeground);
 
   body {
-    // VS Code가 body에 넣는 여백 제거
+    // VS Code 기본 여백 제거
     padding: 0;
     background-color: var(--bg-normal);
     color: var(--vscode-foreground);
@@ -37,8 +36,8 @@
   }
 }
 
-$retro-fg: lime; // #00FF00, 검정 대비 15.3:1
-$retro-muted: #00c000; // 검정 대비 8.6:1
+$retro-fg: lime;
+$retro-muted: #00c000;
 $retro-bg: #000;
 
 @keyframes sb-blink {
@@ -88,7 +87,7 @@ $retro-bg: #000;
     background: transparent;
     color: var(--vscode-input-foreground);
     font: inherit;
-    outline: none; // 포커스 표시는 :focus-within 테두리
+    outline: none;
 
     &::placeholder {
       color: var(--vscode-input-placeholderForeground);
@@ -153,7 +152,6 @@ $retro-bg: #000;
   padding-bottom: sp(6);
 }
 
-// 기호는 스크린리더 제외. 밝은 테마는 lime 대비 부족(1.4:1)으로 다른 색
 .sb__hint {
   margin: sp(2) sp(3);
   color: $retro-fg;
@@ -489,7 +487,7 @@ $retro-bg: #000;
   }
 }
 
-// 레트로 모드. VS Code 변수는 html 인라인 스타일이라 body에서 재정의
+// VS Code 변수가 html 인라인 스타일이라 body에서 재정의
 :root[data-ctx="vscode"][data-retro] body {
   --vscode-font-family: var(--vscode-editor-font-family);
   --vscode-foreground: #{$retro-fg};
@@ -526,7 +524,6 @@ $retro-bg: #000;
   --vscode-keybindingLabel-border: #{$retro-fg};
   --vscode-keybindingLabel-bottomBorder: #{$retro-fg};
   --vscode-gitDecoration-addedResourceForeground: #{$retro-fg};
-  // :root에서 이미 계산된 값이라 재선언 필요
   --bg-normal: #{$retro-bg};
   --bg-alternative: rgb(0 255 0 / 0.08);
   --label-strong: #{$retro-fg};

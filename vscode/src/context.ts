@@ -1,4 +1,3 @@
-/** "swiper" · "swiper.autoplay" · "gsap.scrollTrigger" 형식 */
 export type Scope = string;
 
 export type ObjectContext = {
@@ -6,15 +5,13 @@ export type ObjectContext = {
   keys: string[];
 };
 
-/** 이 호출의 인자 객체가 옵션 객체 */
 const CALLS: [RegExp, Scope][] = [
   [/\bnew\s+Swiper\s*$/, "swiper"],
   [/\bnew\s+Lenis\s*$/, "lenis"],
   [/\bScrollTrigger\s*\.\s*create\s*$/, "gsap.scrollTrigger"],
-  // .set은 Map.set과 겹쳐 gsap.set만 포함
+  // .set은 Map.set과 겹침
   [/[\w$)]\s*\.\s*(?:to|from|fromTo)\s*$/, "gsap"],
   [/\bgsap\s*\.\s*set\s*$/, "gsap"],
-  // GSAP 2의 cycle은 stagger 메서드 전용
   [/[\w$)]\s*\.\s*stagger(?:To|From|FromTo)\s*$/, "gsap"],
   [/\bnew\s+Tween(?:Max|Lite)\s*$/, "gsap"],
 ];
@@ -25,7 +22,6 @@ const NESTED: Record<string, Scope> = {
 
 type Open = { ch: "{" | "(" | "["; at: number };
 
-/** 커서가 문자열 · 주석 안이면 undefined */
 export function openBrackets(text: string): Open[] | undefined {
   const stack: Open[] = [];
   for (let i = 0; i < text.length; i++) {
@@ -42,7 +38,7 @@ export function openBrackets(text: string): Open[] | undefined {
       let j = i + 1;
       while (j < text.length && text[j] !== c) {
         if (text[j] === "\\") j++;
-        // 닫는 따옴표 누락이 다음 줄에 영향을 주지 않도록 줄 끝에서 종료
+        // 닫는 따옴표가 없으면 줄 끝에서 종료
         else if (text[j] === "\n" && c !== "`") break;
         j++;
       }
@@ -81,7 +77,6 @@ const WINDOW = 200;
 function scopeOf(text: string, stack: Open[], idx: number, known: (scope: Scope) => boolean): Scope | undefined {
   const open = stack[idx];
   if (open.ch !== "{") return undefined;
-  // 성능을 위해 앞 200자만 확인
   const before = text.slice(Math.max(0, open.at - WINDOW), open.at);
   const key = keyBefore(before);
   if (key !== undefined) {
@@ -97,7 +92,6 @@ function scopeOf(text: string, stack: Open[], idx: number, known: (scope: Scope)
   return CALLS.find(([re]) => re.test(callee))?.[1];
 }
 
-/** 키 자리가 아니면 undefined */
 export function objectContext(textBefore: string, known: (scope: Scope) => boolean): ObjectContext | undefined {
   const stack = openBrackets(textBefore);
   if (!stack?.length) return undefined;
@@ -105,7 +99,6 @@ export function objectContext(textBefore: string, known: (scope: Scope) => boole
   const scope = scopeOf(textBefore, stack, idx, known);
   if (!scope || scope === "swiper.breakpoints") return undefined;
   const body = textBefore.slice(stack[idx].at + 1);
-  // 콜론 뒤는 값 자리
   const tail = body.replace(/(["'`])(?:\\.|(?!\1)[^\\])*\1/g, '""');
   const last = lastTopLevelComma(tail);
   if (tail.slice(last + 1).includes(":")) return undefined;
@@ -123,7 +116,7 @@ function lastTopLevelComma(s: string): number {
   return -1;
 }
 
-/** 주석 · 문자열 내용을 공백으로 치환 (위치 유지). keepStrings: 문자열 유지 */
+/** 주석, 문자열을 공백으로 바꿈 (위치 유지) */
 export function mask(text: string, keepStrings = false): string {
   const out = text.split("");
   const blank = (from: number, to: number) => {
@@ -158,7 +151,6 @@ export function mask(text: string, keepStrings = false): string {
 export type KeyAt = { name: string; start: number; end: number };
 export type ObjectAt = { scope: Scope; keys: KeyAt[] };
 
-/** masked는 mask() 결과 */
 export function scanObjects(masked: string, known: (scope: Scope) => boolean): ObjectAt[] {
   const stack: Open[] = [];
   const objs: (ObjectAt | undefined)[] = [];

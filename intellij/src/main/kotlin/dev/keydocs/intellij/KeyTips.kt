@@ -19,12 +19,10 @@ import com.intellij.openapi.project.DumbAwareToggleAction
 import java.awt.event.MouseEvent
 import java.time.LocalDate
 
-// 마우스 · Find Action으로 실행한 기능의 단축키 알림. 키는 IDE의 현재 키맵 기준
 class KeyTipListener : AnActionListener {
     override fun beforeActionPerformed(action: AnAction, event: AnActionEvent) {
         if (!KeyTipSettings.enabled) return
         val project = event.project ?: return
-        // Find Action은 Enter로 실행해도 알림 대상
         val byMouse = event.inputEvent is MouseEvent
         val bySearch = event.place == ActionPlaces.ACTION_SEARCH
         if (!byMouse && !bySearch) return
@@ -63,7 +61,6 @@ object KeyTipSettings {
         JsonObject()
     }
 
-    /** 하루 한 번만 true, 호출 시 오늘 날짜 기록 */
     fun shouldShow(id: String): Boolean {
         val all = seen()
         val today = LocalDate.now().toString()

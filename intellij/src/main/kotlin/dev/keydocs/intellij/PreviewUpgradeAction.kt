@@ -51,7 +51,7 @@ class PreviewUpgradeAction : AnAction(), DumbAware {
 }
 
 internal fun previewUpgrade(project: Project, root: String, lib: String, version: String, scope: String?) {
-    // 엔진이 디스크에서 읽으므로 먼저 저장
+    // 엔진이 디스크에서 읽어서 저장 먼저
     FileDocumentManager.getInstance().saveAllDocuments()
     object : Task.Backgroundable(project, tr("keydocs: 버전 올리기 계획 만드는 중", "keydocs: planning the upgrade"), true) {
         private var result: UpgradeResult? = null
@@ -88,12 +88,10 @@ private fun offerFix(project: Project, ready: List<ReadyFile>) {
     ).addAction(NotificationAction.createSimpleExpiring(tr("${count}곳 먼저 고치기", "Fix $count now")) { applyReady(project, ready) }).notify(project)
 }
 
-/** 실행 취소 한 번으로 되돌리기 위한 단일 명령 */
 internal fun applyReady(project: Project, ready: List<ReadyFile>) {
     val targets = ready.mapNotNull { r ->
         val file = LocalFileSystem.getInstance().refreshAndFindFileByPath(r.path) ?: return@mapNotNull null
         val doc = FileDocumentManager.getInstance().getDocument(file) ?: return@mapNotNull null
-        // 계획 이후 바뀐 파일 제외
         if (doc.text == r.before) Triple(file, doc, r.after) else null
     }
     if (targets.isEmpty() || ReadonlyStatusHandler.getInstance(project).ensureFilesWritable(targets.map { it.first }).hasReadonlyFiles()) return

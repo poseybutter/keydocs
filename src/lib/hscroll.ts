@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 
-/** 가로로 넘치는 칩 줄: 세로 휠 · 마우스 드래그 → 가로 스크롤 */
 export function useHScroll<T extends HTMLElement>(active: unknown) {
   const ref = useRef<T>(null);
 
@@ -9,7 +8,6 @@ export function useHScroll<T extends HTMLElement>(active: unknown) {
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
       const max = el.scrollWidth - el.clientWidth;
-      // 넘치지 않거나 트랙패드 가로 스크롤이면 기본 동작
       if (max <= 0 || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
       if ((e.deltaY < 0 && el.scrollLeft <= 0) || (e.deltaY > 0 && el.scrollLeft >= max - 1)) return;
       e.preventDefault();
@@ -29,7 +27,6 @@ export function useHScroll<T extends HTMLElement>(active: unknown) {
     const onMove = (e: PointerEvent) => {
       if (!down) return;
       const dx = e.clientX - startX;
-      // 작은 흔들림은 클릭으로 처리
       if (!dragged && Math.abs(dx) < 5) return;
       if (!dragged) {
         dragged = true;
@@ -42,7 +39,6 @@ export function useHScroll<T extends HTMLElement>(active: unknown) {
       down = false;
       el.classList.remove("is-dragging");
     };
-    // 드래그 직후 클릭 방지
     const onClick = (e: MouseEvent) => {
       if (!dragged) return;
       dragged = false;
@@ -70,7 +66,7 @@ export function useHScroll<T extends HTMLElement>(active: unknown) {
     const el = ref.current;
     const on = el?.querySelector<HTMLElement>('[aria-pressed="true"], [aria-current]');
     if (!el || !on || el.scrollWidth <= el.clientWidth) return;
-    // scrollIntoView는 페이지까지 스크롤하므로 직접 계산
+    // scrollIntoView는 페이지까지 스크롤됨
     const box = el.getBoundingClientRect();
     const r = on.getBoundingClientRect();
     if (r.left >= box.left && r.right <= box.right) return;

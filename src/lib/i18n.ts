@@ -3,7 +3,6 @@ import type { VersionChoice } from "./version";
 import type { Presence } from "./versionDiff";
 import type { LegacyStatus } from "../data/legacy";
 
-/** 화면 문구 ko · en. 웹은 브라우저 언어, 사이드바는 <meta name="keydocs-lang"> 기준 */
 export type Lang = "ko" | "en";
 
 export function detectLang(): Lang {
@@ -240,7 +239,6 @@ const en: Strings = {
 
 const STRINGS: Record<Lang, Strings> = { ko, en };
 
-/** 모듈 최상단에 저장 금지 (언어 변경 미반영) */
 export const t = (): Strings => STRINGS[current];
 
 export const catLabel = (c: Category) => (current === "en" ? (c.en?.label ?? c.label) : c.label);

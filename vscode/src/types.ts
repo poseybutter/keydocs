@@ -1,7 +1,5 @@
-// 설치된 .d.ts → 옵션 목록. TypeScript 의존성 없이 정규식으로 읽고, 실패하면 undefined
 import type { Scope } from "./context";
 
-/** GSAP 트윈은 모든 키를 허용하므로 제외 */
 export const TYPED_ROOT = { swiper: "SwiperOptions", lenis: "LenisOptions" } as const;
 export type TypedLib = keyof typeof TYPED_ROOT;
 
@@ -10,7 +8,7 @@ export type TypeKeys = Map<Scope, Set<string>>;
 type Member = { name: string; type: string };
 type Block = { members: Member[]; extends: string[] };
 
-/** 이보다 적으면 읽기 실패로 처리 (Swiper 14 약 100개, Lenis 1.3 약 27개) */
+/** 이보다 적으면 읽기 실패 */
 const MIN_ROOT_KEYS = 10;
 
 const stripComments = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:])\/\/[^\n]*/g, "$1");
@@ -44,7 +42,6 @@ function membersOf(body: string): Member[] {
   return out;
 }
 
-/** Swiper 모듈처럼 나뉜 같은 이름의 interface 병합 */
 function blocksOf(files: string[]): { blocks: Map<string, Block[]>; alias: Map<string, string> } {
   const blocks = new Map<string, Block[]>();
   const alias = new Map<string, string>();
@@ -73,7 +70,6 @@ function membersFor(name: string, data: ReturnType<typeof blocksOf>, seen = new 
   return (data.blocks.get(real) ?? []).flatMap((b) => [...b.members, ...b.extends.flatMap((e) => membersFor(e, data, seen))]);
 }
 
-/** known: 읽기 실패 확인용 */
 export function typeKeys(lib: TypedLib, files: string[], known: string[] = []): TypeKeys | undefined {
   const data = blocksOf(files);
   const root = membersFor(TYPED_ROOT[lib], data);
@@ -90,5 +86,4 @@ export function typeKeys(lib: TypedLib, files: string[], known: string[] = []): 
   return out;
 }
 
-/** 프레임워크 래퍼 타입 */
 export const SKIP_TYPE_DIRS = new Set(["react", "vue", "element", "angular", "svelte", "solid", "node_modules"]);

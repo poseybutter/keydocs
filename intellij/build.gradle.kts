@@ -8,7 +8,6 @@ plugins {
 group = "dev.keydocs"
 version = "0.2.0"
 
-// 설치된 IntelliJ 경로: local.properties의 ideaPath
 val local = Properties().apply {
     val f = file("local.properties")
     if (f.exists()) f.inputStream().use { load(it) }
@@ -23,7 +22,6 @@ repositories {
 dependencies {
     intellijPlatform {
         if (ideaPath != null) local(ideaPath) else intellijIdea("2026.3.2")
-        // 2026.3부터 JCEF는 별도 번들 플러그인
         bundledPlugin("com.intellij.modules.jcef")
         pluginVerifier()
     }
@@ -36,17 +34,14 @@ intellijPlatform {
         ideaVersion { sinceBuild = "263" }
     }
     buildSearchableOptions = false
-    // JetBrains Marketplace 심사와 같은 호환성 검사
     pluginVerification {
         ides { if (ideaPath != null) local(ideaPath) else recommended() }
     }
 }
 
-// 사전 빌드: npm run build:webview -w vscode
 tasks.processResources {
     val webview = layout.projectDirectory.dir("../vscode/webview").asFile
     from(webview) { into("webview") }
-    // 사전 빌드: npm run build:engine -w vscode
     val engine = layout.projectDirectory.file("../vscode/dist-engine/engine.js").asFile
     from(engine) { into("webview") }
     doFirst {

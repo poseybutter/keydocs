@@ -4,7 +4,6 @@ type Opt = { note?: string; tip?: string; kw?: string[] };
 const API = "https://api.jquery.com/";
 const MDN = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/";
 
-/** 메서드 이름으로 만들 수 없는 문서 주소 */
 const DOCS: Record<string, string> = {
   ready: `${API}ready/`,
   delegate: `${API}on/`,
@@ -28,7 +27,6 @@ function apiPage(name: string): string | undefined {
   return m ? `${API}${m[1]}/` : undefined;
 }
 
-/** 추가 버전 (api.jquery.com "version added", 2026-12-07 확인). 묶은 항목은 가장 높은 버전 */
 export const SINCE: Record<string, string> = {
   ready: "1.0", on: "1.7", delegate: "1.7", off: "1.7", one: "1.1", trigger: "1.0",
   find: "1.0", closest: "1.3", parent: "1.0", siblings: "1.0", eq: "1.1.2", index: "1.0", filter: "1.0", each: "1.0", is: "1.0", length: "1.0",

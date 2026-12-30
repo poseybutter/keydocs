@@ -1,11 +1,9 @@
-// 초성 검색 (ㅈㄷㅈㅅ · 자동ㅈ → 자동재생)
-
 const INITIALS = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
 const SYLLABLE_FIRST = 0xac00;
 const SYLLABLE_LAST = 0xd7a3;
 const PER_INITIAL = 588; // 중성 21 × 종성 28
 
-// Windows 입력기가 합친 겹자음(ㄳ → ㄱㅅ) 분리
+// Windows 입력기는 ㄱㅅ을 ㄳ으로 합침
 const SPLIT: Record<string, string> = {
   ㄳ: "ㄱㅅ", ㄵ: "ㄴㅈ", ㄶ: "ㄴㅎ", ㄺ: "ㄹㄱ", ㄻ: "ㄹㅁ", ㄼ: "ㄹㅂ",
   ㄽ: "ㄹㅅ", ㄾ: "ㄹㅌ", ㄿ: "ㄹㅍ", ㅀ: "ㄹㅎ", ㅄ: "ㅂㅅ",
@@ -24,7 +22,6 @@ export function chosungQuery(q: string): string | undefined {
   return [...out].some(isInitial) ? out : undefined;
 }
 
-/** q는 chosungQuery() 결과, 둘 다 소문자 · 공백 제거 상태. 없으면 -1 */
 export function chosungIndex(text: string, q: string): number {
   const t = [...text];
   const p = [...q];

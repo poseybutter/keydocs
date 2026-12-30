@@ -1,4 +1,3 @@
-// 디자인 토큰. 다른 파일에 px · 색 직접 작성 금지
 @use "sass:map";
 
 @mixin light {
@@ -10,8 +9,8 @@
   --label-strong: #000000;
   --label-normal: #171719;
   --label-neutral: rgba(46, 47, 51, 0.88);
-  --label-alternative: rgba(55, 56, 60, 0.74); // 글자 대비 4.5:1
-  --label-assistive: rgba(55, 56, 60, 0.28); // 장식 전용 (대비 부족)
+  --label-alternative: rgba(55, 56, 60, 0.74);
+  --label-assistive: rgba(55, 56, 60, 0.28); // 장식 전용, 글자에는 대비 부족
   --label-disable: rgba(55, 56, 60, 0.16);
   --label-inverse: #ffffff;
 
@@ -34,7 +33,6 @@
   --hl-bg: #ffeb99;
   --chip-on-bg: #171719;
   --chip-on-ink: #ffffff;
-  // 흰 글자 대비 4.8:1
   --button-primary-bg: #0066ff;
   --button-primary-ink: #ffffff;
   --toast-bg: rgba(23, 23, 25, 0.92);
@@ -52,7 +50,7 @@
   --label-strong: #ffffff;
   --label-normal: #f7f7f8;
   --label-neutral: rgba(194, 196, 200, 0.88);
-  --label-alternative: rgba(174, 176, 182, 0.8); // 글자 대비 4.5:1
+  --label-alternative: rgba(174, 176, 182, 0.8);
   --label-assistive: rgba(174, 176, 182, 0.28);
   --label-disable: rgba(174, 176, 182, 0.16);
   --label-inverse: #171719;
@@ -76,7 +74,7 @@
   --hl-bg: #5c4a10;
   --chip-on-bg: #f7f7f8;
   --chip-on-ink: #171719;
-  // --primary-normal(#3385ff)은 흰 글자 대비 3.6:1로 미달
+  // --primary-normal은 흰 글자 대비 부족
   --button-primary-bg: #0066ff;
   --button-primary-ink: #ffffff;
   --toast-bg: rgba(247, 247, 248, 0.94);
@@ -111,7 +109,6 @@ $type: (
 $font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
 $mono: ui-monospace, "SF Mono", "Cascadia Code", "D2Coding", Menlo, Consolas, "Pretendard Variable", Pretendard, monospace;
 
-// 4px 단위 (광학 보정만 2px)
 $space: (
   1: 4px,
   2: 8px,
@@ -126,23 +123,22 @@ $space: (
   20: 80px,
 );
 
-$radius-2xs: 4px; // 형광펜, 인라인 코드
-$radius-xs: 6px; // 배지, 작은 키캡
-$radius-sm: 8px; // 작은 버튼, 키캡
-$radius-md: 12px; // 버튼, 메뉴 항목, 줄
-$radius-lg: 16px; // 입력창, 카드, 목록 상자
-$radius-xl: 20px; // 토스트
-$radius-pill: 999px; // 칩
+$radius-2xs: 4px;
+$radius-xs: 6px;
+$radius-sm: 8px;
+$radius-md: 12px;
+$radius-lg: 16px;
+$radius-xl: 20px;
+$radius-pill: 999px;
 
 $control: (
-  xl: 56px, // 메인 검색창
-  lg: 48px, // 메뉴 항목, 큰 버튼
-  md: 40px, // 기본 버튼, 칩
-  sm: 32px, // 작은 버튼, 줄 안 액션
-  xs: 24px, // 배지
+  xl: 56px,
+  lg: 48px,
+  md: 40px,
+  sm: 32px,
+  xs: 24px,
 );
 
-// 떠 있는 요소에만 사용
 $shadow-xs: 0 1px 2px rgba(var(--shadow-color), 0.08);
 $shadow-md: 0 0 0 1px var(--line-alternative), 0 4px 12px rgba(var(--shadow-color), 0.08), 0 8px 24px rgba(var(--shadow-color), 0.06);
 
@@ -150,8 +146,8 @@ $header-h: 64px;
 $lnb-w: 240px;
 $layout-gap: 48px;
 $layout-pad: 24px;
-$layout-w: 1280px; // 양옆 패딩 포함
-$content-w: 760px; // 태블릿 이하 1단 최대 너비
+$layout-w: 1280px;
+$content-w: 760px; // 태블릿 이하
 
 @function sp($n) {
   @return map.get($space, $n);

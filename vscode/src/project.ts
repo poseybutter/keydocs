@@ -1,30 +1,24 @@
-// 상위 폴더의 node_modules에서 설치 버전 · .d.ts 읽기
 import type { Library } from "../../src/types/item";
 import type { LintEnv } from "./lint";
 import { OPTION_SCOPES } from "./options";
 import { SKIP_TYPE_DIRS, TYPED_ROOT, typeKeys, type TypedLib, type TypeKeys } from "./types";
 
-/** scripts/check-versions.mjs의 NPM 표와 동기화 */
+/** scripts/check-versions.mjs와 함께 수정 */
 export const NPM: Record<Library, string> = { swiper: "swiper", gsap: "gsap", lenis: "lenis", jquery: "jquery", react: "react", sass: "sass", tailwind: "tailwindcss", next: "next" };
 const MAX_DTS = 400;
 const MAX_UP = 30;
 
-/** D: VS Code는 Uri, CLI는 경로 문자열 */
 export type ProjectFs<D> = {
   readText(at: D): Promise<string | undefined>;
-  /** [이름, 폴더 여부] */
   readDir(at: D): Promise<[string, boolean][] | undefined>;
   join(at: D, ...parts: string[]): D;
   parent(at: D): D | undefined;
 };
 
-/** typed: TypeScript 타입이 설치된 라이브러리 → 타입 버전 */
 export type Project = Pick<LintEnv, "installed" | "types"> & { typed?: Partial<Record<Library, string>>; nextConfig?: string };
 
-/** 타입이 별도 패키지인 라이브러리. 나머지는 자체 포함 */
 const TYPES_PACKAGE: Partial<Record<Library, string>> = { react: "@types/react", jquery: "@types/jquery" };
 
-/** 모노레포의 상위 node_modules 포함 */
 async function findPackage<D>(fs: ProjectFs<D>, dir: D, name: string): Promise<{ root: D; version: string } | undefined> {
   let d: D | undefined = dir;
   for (let i = 0; d !== undefined && i < MAX_UP; i++, d = fs.parent(d)) {
@@ -40,7 +34,7 @@ async function findPackage<D>(fs: ProjectFs<D>, dir: D, name: string): Promise<{
   return undefined;
 }
 
-/** package.json 버전 범위 → 그 범위의 마지막 버전. "catalog:" · "latest"는 undefined */
+/** "^3.3.3" → 3.999.999 */
 export function versionOfRange(range: string): string | undefined {
   const m = /^\s*([\^~]|>=)?\s*v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:-[\w.]+)?\s*$/.exec(range);
   if (!m) return undefined;
@@ -50,7 +44,7 @@ export function versionOfRange(range: string): string | undefined {
   return mark === "~" || patch === undefined ? `${major}.${minor}.999` : `${major}.${minor}.${patch}`;
 }
 
-/** 설치 전 상태(CI · 새로 받은 저장소)용: 상위 폴더의 package.json에 적힌 버전 */
+/** npm install 전에도 버전을 알기 위해 사용 */
 async function declaredVersions<D>(fs: ProjectFs<D>, dir: D): Promise<Record<string, string>> {
   const out: Record<string, string> = {};
   let d: D | undefined = dir;

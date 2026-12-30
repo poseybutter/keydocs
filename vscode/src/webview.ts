@@ -1,4 +1,4 @@
-// 웹 빌드 HTML → webview용 HTML. <base>는 history.replaceState 오류로 사용 금지
+// base 태그를 쓰면 history.replaceState 오류
 
 const escapeAttr = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -7,7 +7,6 @@ export function webviewHtml(html: string, opts: { root: string; cspSource: strin
   const csp = [
     "default-src 'none'",
     `script-src ${cspSource}`,
-    // React style 속성에 필요
     `style-src ${cspSource} 'unsafe-inline'`,
     `font-src ${cspSource}`,
     `img-src ${cspSource} data:`,

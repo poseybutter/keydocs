@@ -17,7 +17,7 @@ export function CatMenu({ value, onChange }: { value: Scope; onChange: (v: Scope
     const d = ref.current;
     if (!d) return;
     if (open && !d.open) {
-      // showModal이 없는 환경(jsdom) 대응
+      // jsdom에는 showModal이 없음
       if (typeof d.showModal === "function") d.showModal();
       else d.setAttribute("open", "");
       d.querySelector<HTMLElement>('.sheet__item[aria-pressed="true"]')?.focus();
@@ -29,7 +29,7 @@ export function CatMenu({ value, onChange }: { value: Scope; onChange: (v: Scope
 
   const head = useRef<HTMLDivElement>(null);
   const drag = useRef<{ y: number; dy: number; id: number } | null>(null);
-  const justDragged = useRef(false); // 끌기 직후 발생하는 클릭 무시
+  const justDragged = useRef(false); // 드래그 직후 클릭 무시
   const onGrabDown = (e: PointerEvent<HTMLDialogElement>) => {
     if ((e.target as HTMLElement).closest("button")) return;
     const bottom = head.current?.getBoundingClientRect().bottom ?? 0;
@@ -100,7 +100,7 @@ export function CatMenu({ value, onChange }: { value: Scope; onChange: (v: Scope
         onPointerMove={onGrabMove}
         onPointerUp={onGrabUp}
         onPointerCancel={onGrabUp}
-        // 시트 안 빈 곳도 target이 dialog라 좌표로 구분
+        // 시트 안 빈 곳도 target이 dialog
         onClick={(e) => {
           if (justDragged.current) {
             justDragged.current = false;

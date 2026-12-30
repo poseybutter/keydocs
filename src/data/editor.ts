@@ -1,12 +1,11 @@
 import type { ShortcutItem } from "../types/item";
 import { keys } from "../lib/keys";
 
-// IntelliJ 전용 항목은 기본 키맵 기준, VS Code 키맵 키는 overrides.intellij (출처: intellij-community의 VSCode.xml · VSCode OSX.xml)
 const IJ_BOTH: ShortcutItem["tools"] = ["intellij", "intellij-default"];
 const vsk = (k: ShortcutItem["keys"], note?: string): ShortcutItem["overrides"] => ({ intellij: { keys: k, note } });
 const NO_KEY = vsk({ mac: [], win: [] }, "VS Code 키맵에는 키 없음. Find Action에서 이름으로 실행");
 
-/** IntelliJ 기본 키맵. 여기 없는 공통 단축키는 기본 키맵 탭에서 숨김 */
+/** 여기 없는 단축키는 기본 키맵 탭에서 숨김 */
 const IJ: Record<string, { keys: ShortcutItem["keys"]; note?: string }> = {
   "quick-open": { keys: keys("mod+shift+O", "ctrl+shift+N"), note: "Go to File" },
   "find-all": { keys: keys("mod+shift+F") },

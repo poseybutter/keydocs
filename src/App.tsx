@@ -34,7 +34,6 @@ for (const c of categories) {
 }
 const CHOICES_BY_LIB = new Map([...LIB_OF.values()].map((l) => [l.name, l.choices]));
 
-// 공유용 해시 (#swiper)
 const SCOPES: Scope[] = ["all", "fav", ...categories.map((c) => c.id)];
 const scopeFromHash = (): Scope | null => {
   const h = decodeURIComponent(window.location.hash.slice(1)) as Scope;
@@ -69,7 +68,6 @@ function toBlocks(items: Resolved[]): Block[] {
 const blockId = (cat: CategoryId, i: number) => `sg-${cat}-${i}`;
 
 export default function App() {
-  // 검색 점수 · "키로 찾기" 표시에만 사용
   const [os] = useState<Os>(detectOs);
   const [tool, setTool] = useState<Tool>(() => load("keydocs:tool", "vscode"));
   const [keymap, setKeymap] = useState<Keymap>(() => load("keydocs:keymap", "vscode"));
@@ -89,7 +87,6 @@ export default function App() {
   useEffect(() => save("keydocs:keymap", keymap), [keymap]);
   useEffect(() => save("keydocs:favs", favs), [favs]);
   useEffect(() => save("keydocs:libVersion", libVersion), [libVersion]);
-  // 저장된 버전이 선택지에 없으면 최신으로
   const versionFor = (name: Library) => {
     const v = libVersion[name];
     return v && CHOICES_BY_LIB.get(name)?.some((c) => c.value === v) ? v : undefined;
@@ -159,7 +156,6 @@ export default function App() {
 
   const searching = capture || query.trim() !== "";
 
-  // 다른 카테고리의 결과도 알려 주기 위해 항상 전체 검색
   const hits = useMemo(() => {
     if (capture) {
       if (!captured) return [];
@@ -210,7 +206,6 @@ export default function App() {
     return t.length > 1 ? t : [];
   }, [currentCat, searching, sections]);
 
-  // 기준선(sticky 아래)을 지난 마지막 섹션
   useEffect(() => {
     if (!jumpTargets.length) return;
     const ids = jumpTargets.map((t) => t.id);
@@ -234,7 +229,7 @@ export default function App() {
     };
   }, [jumpTargets]);
 
-  // 이동 중 지나가는 섹션이 깜빡이지 않도록 스크롤 계산 중지
+  // 목차 이동 중에는 현재 위치 계산 중지
   const onJump = (id: string) => {
     setActiveBlock(id);
     jumpLock.current = id;
@@ -244,7 +239,7 @@ export default function App() {
       window.clearTimeout(timer);
     };
     window.addEventListener("scrollend", release);
-    const timer = window.setTimeout(release, 1000); // scrollend 미지원 · 스크롤이 없는 경우
+    const timer = window.setTimeout(release, 1000); // scrollend 미지원 브라우저용
   };
 
   const showToolBar = scope === "editor" || (!showHome && results.some((i) => i.category === "editor"));
@@ -366,7 +361,6 @@ export default function App() {
             {statusText}
           </p>
 
-          {/* 등장 애니메이션 재생용 key */}
           <div id="results" key={scope} className="results" tabIndex={-1}>
             {showHome ? (
               <Home favCount={favs.length} popular={s.popular} onPick={changeScope} onSearch={searchAll} />
@@ -394,7 +388,6 @@ export default function App() {
                           </div>
                         ) : (
                           <div className="list">
-                            {/* 장식용 머리줄 (스크린리더 제외) */}
                             {b.kind === "shortcut" ? (
                               <div className="list__head" aria-hidden="true">
                                 <span>{s.colFeature}</span>

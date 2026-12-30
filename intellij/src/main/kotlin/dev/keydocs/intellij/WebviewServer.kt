@@ -14,7 +14,7 @@ import org.cef.misc.StringRef
 import org.cef.network.CefRequest
 import org.cef.network.CefResponse
 
-// file://은 module 스크립트가 막히므로 가짜 주소 요청을 리소스로 응답
+// file://에서는 module 스크립트가 막힘
 const val ORIGIN = "https://keydocs.local"
 
 class WebviewServer(private val index: () -> String) : CefRequestHandlerAdapter() {
@@ -31,7 +31,6 @@ class WebviewServer(private val index: () -> String) : CefRequestHandlerAdapter(
 
     private fun respond(path: String): CefResourceHandler {
         if (path == "/" || path == "/index.html") return Bytes(index().toByteArray(), "text/html")
-        // 리소스 폴더 밖 접근 차단
         val bytes = if (".." in path) null else javaClass.getResourceAsStream("/webview$path")?.use { it.readBytes() }
         return if (bytes == null) Bytes(ByteArray(0), "text/plain", 404) else Bytes(bytes, mimeOf(path))
     }

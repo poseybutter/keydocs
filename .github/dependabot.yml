@@ -1,4 +1,3 @@
-# 매달 의존성 업데이트 PR. 병합은 사람이 확인
 version: 2
 updates:
   - package-ecosystem: npm
@@ -9,7 +8,7 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
     ignore:
-      # 최소 지원 VS Code(engines ^1.74.0)와 같은 버전 유지
+      # engines.vscode와 같은 버전
       - dependency-name: "@types/vscode"
       # Vite 8이 Sass 2를 지원하면 삭제
       - dependency-name: sass

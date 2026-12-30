@@ -71,7 +71,6 @@ describe("내장 공식 타입 (Swiper 6~14)", () => {
   });
 
   it("버전 모르면 어느 버전에도 없는 것만, 정보로", () => {
-    // 버전을 모를 때 일부 버전에만 있는 옵션은 제외
     expect(codes("a.js", code)).toEqual(["swiper-lazy:warning", "unknown-option:info", "unknown-option:info"]);
   });
 

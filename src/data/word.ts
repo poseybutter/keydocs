@@ -13,8 +13,6 @@ const s = (id: string, title: string, k: ShortcutItem["keys"], keywords: string[
   tip,
 });
 
-// Microsoft 365 기준
-
 export const word: ShortcutItem[] = [
   s("bold", "굵게", keys("mod+B"), ["bold", "진하게", "볼드"]),
   s("italic", "기울임", keys("mod+I"), ["italic", "이탤릭"]),

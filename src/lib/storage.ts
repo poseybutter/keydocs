@@ -14,9 +14,8 @@ export function migrateStorage(from = "shortkit:", to = "keydocs:"): void {
   }
 }
 
-/** 시크릿 모드 · iframe의 localStorage 예외 처리 */
+/** 시크릿 모드에서 localStorage 오류 */
 export function load<T>(key: string, fallback: T): T {
-  // VS Code 사이드바는 globalState 사용
   if (isVscode()) {
     const v = hostState()[key];
     return v === undefined ? fallback : (v as T);
@@ -37,7 +36,6 @@ export function save(key: string, value: unknown): void {
   }
 }
 
-/** 확장 프로그램 팝업 여부 (chrome-extension:// 주소) */
 export function isExtension(): boolean {
   return location.protocol === "chrome-extension:";
 }

@@ -1,11 +1,10 @@
-// 로고 PNG 생성. 로고 변경 시 public/favicon.svg와 도형 값 동기화
 import { deflateSync, crc32 } from "node:zlib";
 import { mkdirSync, writeFileSync } from "node:fs";
 
 const BLUE = [0x00, 0x66, 0xff];
 const WHITE = [255, 255, 255];
 
-// favicon.svg와 같은 28×28 좌표계
+// favicon.svg와 같은 좌표
 const layers = [
   { shape: rrect(0, 0, 28, 28, 8), color: BLUE, alpha: 1 },
   { shape: rrect(6, 8, 16, 14, 4), color: WHITE, alpha: 0.45 },
@@ -40,7 +39,6 @@ function render(size, pad) {
         for (let sx = 0; sx < n; sx++) {
           const px = (x + (sx + 0.5) / n - pad) / scale;
           const py = (y + (sy + 0.5) / n - pad) / scale;
-          // premultiplied alpha 합성
           let sr = 0, sg = 0, sb = 0, sa = 0;
           for (const l of layers) {
             if (!l.shape(px, py)) continue;
@@ -80,7 +78,6 @@ function png(size, rgba) {
   ihdr.writeUInt32BE(size, 4);
   ihdr[8] = 8; // bit depth
   ihdr[9] = 6; // RGBA
-  // 줄마다 필터 바이트 0(None)
   const raw = Buffer.alloc(size * (size * 4 + 1));
   for (let y = 0; y < size; y++) rgba.copy(raw, y * (size * 4 + 1) + 1, y * size * 4, (y + 1) * size * 4);
   return Buffer.concat([
@@ -92,12 +89,10 @@ function png(size, rgba) {
 }
 
 mkdirSync("public/icons", { recursive: true });
-// 웹스토어 권장: 128은 그림 96px + 여백 16px
 for (const [size, pad] of [[16, 0], [32, 0], [48, 0], [128, 16]]) {
   writeFileSync(`public/icons/icon-${size}.png`, png(size, render(size, pad)));
   console.log(`public/icons/icon-${size}.png`);
 }
 
-// VS Code 마켓플레이스: 256px PNG 권장, SVG 금지
 writeFileSync("vscode/icon.png", png(256, render(256, 8)));
 console.log("vscode/icon.png");

@@ -1,7 +1,3 @@
-# JetBrains Marketplace 게시 (수동 실행, main 전용)
-# OIDC 미지원으로 release 환경의 JETBRAINS_TOKEN 사용
-# https://plugins.jetbrains.com/docs/marketplace/plugin-upload.html
-# 토큰 보호를 위해 빌드와 게시 job 분리
 name: 플러그인 게시 (JetBrains)
 
 on:
@@ -40,7 +36,7 @@ jobs:
     needs: build
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    environment: release # 승인 필요
+    environment: release
     permissions: {}
     steps:
       - uses: actions/download-artifact@v8

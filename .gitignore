@@ -15,7 +15,6 @@ vscode/dist-engine
 npm/keydocs.cjs
 npm/LICENSE
 
-# 로컬 전용 개발 문서
 CLAUDE.md
 docs/PUBLISHING.md
 docs/dev/

@@ -42,7 +42,7 @@ function setupDemo(button) {
   };
   const end = () => show(still, TEXT.play);
   const start = () => {
-    // GIF를 처음부터 재생하기 위한 주소 변경
+    // GIF 처음부터 재생
     show(`${demo[LANG]}?t=${Date.now()}`, TEXT.stop);
     timer = setTimeout(end, demo.ms);
   };
@@ -60,7 +60,6 @@ function setupToc() {
     const passed = items.filter(({ section }) => section.getBoundingClientRect().top <= LINE);
     const { scrollHeight, scrollTop, clientHeight } = document.documentElement;
     if (scrollTop + clientHeight < scrollHeight - 2) return passed.at(-1) ?? items[0];
-    // 짧은 마지막 섹션이 기준선에 못 닿는 경우 대응
     const clicked = items.find(({ link }) => link.hash === location.hash);
     return clicked && !passed.slice(0, -1).includes(clicked) ? clicked : items.at(-1);
   };

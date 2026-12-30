@@ -1,8 +1,6 @@
-// intellij의 EditorContext.kt와 같은 규칙 유지
 import type { CategoryId } from "../../src/types/item";
 import { optionCompletions } from "./options";
 
-/** import가 있는 앞 2만 자만 확인 */
 const TRACES: [CategoryId, RegExp][] = [
   ["swiper", /from\s+["']swiper|require\(\s*["']swiper|\bnew\s+Swiper\s*\(/],
   ["gsap", /from\s+["']gsap|require\(\s*["']gsap|\bgsap\s*\.|\bScrollTrigger\b/],

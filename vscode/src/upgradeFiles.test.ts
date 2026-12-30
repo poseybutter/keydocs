@@ -49,7 +49,6 @@ describe("버전 올리기: 파일 고르기", () => {
   it("안 올리는 페이지에서 안 되는 수정은 먼저 고치기에 안 넣음", async () => {
     const shared = await find("/w/js/common.js", "/w/shop/");
     expect(shared).toMatchObject({ current: ["1.12.4"], keep: ["1.7.2"], shared: true });
-    // .addBack()은 1.8부터
     expect(await phases("/w/js/common.js", "/w/shop/")).toEqual(["together jquery-and-self", "before jquery-size"]);
     expect(prepare(shared, "jquery", "3.7.1").text).toBe('$(".a").find("b").andSelf();\n$(".a").length;');
   });

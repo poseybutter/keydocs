@@ -58,7 +58,6 @@ function Note({ text }: { text: string }) {
 
 type Common = { os: Os; fav: boolean; onToggleFav: () => void; q?: string };
 
-/** 버튼 중첩을 피하기 위해 펼치기 버튼이 줄 전체를 덮는 구조 */
 function Row({ id, head, children, fav, onToggleFav, title, variant, muted }: { id: string; head: React.ReactNode; children: React.ReactNode; fav: boolean; onToggleFav: () => void; title: string; variant?: "key" | "opt"; muted?: boolean }) {
   const [open, setOpen] = useState(false);
   const bodyId = `row-${id}`;
@@ -135,7 +134,6 @@ export function ShortcutRow({ item, fav, onToggleFav, q }: Omit<Common, "os"> & 
 }
 
 export function OptionRow({ item, fav, onToggleFav, onCopy, q, version }: Omit<Common, "os"> & { item: OptionItem; onCopy: (text: string) => void; version?: string }) {
-  // 여러 이름을 묶은 항목은 그대로 붙여 넣을 수 없어 복사 제외
   const copyable = !item.name.includes(" · ");
   const type = item.type && item.type !== "method" ? item.type : undefined;
   const avail = optionAvailability(item, version);

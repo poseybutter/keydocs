@@ -1,11 +1,10 @@
-// docsUrl 페이지와 #앵커 존재 검사 (인터넷 필요)
 import { createServer } from "vite";
 
 const server = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
 const { allItems } = await server.ssrLoadModule("/src/data/index.ts");
 await server.close();
 
-const pages = new Map(); // url → [{ id, hash }]
+const pages = new Map();
 for (const item of allItems) {
   if (!item.docsUrl) continue;
   const [page, hash] = item.docsUrl.split("#");
@@ -14,7 +13,7 @@ for (const item of allItems) {
 }
 
 const hasAnchor = (html, hash) => {
-  // GitHub README 앵커는 id="user-content-x"
+  // GitHub README 앵커는 user-content- 접두사
   const variants = new Set([hash, decodeURIComponent(hash), `user-content-${hash}`]);
   for (const v of variants) {
     const esc = v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/&/g, "&(?:amp;)?");
@@ -28,7 +27,6 @@ let missing = 0;
 const entries = [...pages];
 console.log(`링크 ${entries.reduce((n, [, l]) => n + l.length, 0)}개 · 페이지 ${entries.length}개 검사 중…\n`);
 
-// 사이트 부하 방지용 동시 요청 제한
 for (let i = 0; i < entries.length; i += 4) {
   await Promise.all(
     entries.slice(i, i + 4).map(async ([page, list]) => {

@@ -1,53 +1,43 @@
-// 옛 문법 진단 규칙. 공식 문서에 명시된 내용만 추가
 import type { Library } from "../types/item";
 import { compareVersions } from "../lib/version";
 
-/** removed: 동작 안 함 · deprecated: 동작하지만 삭제 예정 · legacy: 새 문법 권장 */
 export type LegacyStatus = "removed" | "deprecated" | "legacy";
 
 export type LegacyFind =
-  /** 옵션 객체 키. scope는 vscode/src/context.ts 기준 */
   | { scope: string; key: string }
-  /** 주석 · 문자열을 제외한 코드 검색 (strings: 문자열 포함). 그룹 hit이 있으면 그 부분만 표시 */
   | {
       code: RegExp;
       strings?: boolean;
-      /** <script> 밖 마크업 포함 */
+      /** script 밖 마크업도 검사 */
       markup?: boolean;
     }
-  /** 정규식으로 찾을 수 없는 규칙 (vscode/src/tailwind.ts · next.ts) */
   | { custom: true };
 
 export type LegacyRule = {
   id: string;
   library: Library;
   status: LegacyStatus;
-  /** 적용 시작 버전 */
   since: string;
   /** deprecated 이후 실제로 삭제된 버전 */
   removedIn?: string;
   find: LegacyFind;
-  /** AI 규칙 파일에 적을 옛 이름 (message에 없을 때) */
   old?: string;
   message: string;
-  /** hit을 바꿀 글자. undefined면 수정 없음 */
   fix?: string | ((m: RegExpMatchArray, text: string) => string | undefined);
-  /** 버전 올리기 계획에서만 표시 (새 버전에서도 정상 코드) */
+  /** 새 버전에서도 정상인 코드라 올리기 계획에서만 표시 */
   upgradeOnly?: boolean;
-  /** TypeScript가 이미 오류로 알려 주는 규칙 (타입 패키지로 확인, 2026-12-30) */
+  /** TypeScript가 이미 잡는 규칙 */
   caughtByTypes?: boolean;
   jsxOnly?: boolean;
   test?: (m: RegExpMatchArray, text: string) => boolean;
   docsUrl: string;
 };
 
-/** 핸들러 함수가 첫 인자인 호출 */
 const HANDLER = String.raw`(?=function\b|async\b|\([^()]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>|[A-Za-z_$][\w$.]*\s*\))`;
 
-/** DOM 요소에 없는 jQuery 이동 메서드 */
 const TRAVERSE = /\.(?:find|children|filter|parent|parents|siblings|closest|eq|not|next|prev|first|last|end)\([^()]*(?:\([^()]*\)[^()]*)*\)\s*$/;
 
-/** Map · d3 등 같은 이름의 메서드를 가진 객체 제외 */
+/** Map, d3에도 같은 이름의 메서드가 있음 */
 function likelyJquery(text: string, dot: number): boolean {
   if (onJquery(text, dot)) return true;
   const before = text.slice(Math.max(0, dot - 300), dot);
@@ -79,12 +69,10 @@ function onAjax(text: string, dot: number): boolean {
   }
 }
 
-/** CSS 구분 기호 · calc() · math.div 제외 */
 function dividesInSass(m: RegExpMatchArray, text: string): boolean {
   const at = m.index! + m[0].lastIndexOf("/");
   const start = Math.max(text.lastIndexOf(";", at), text.lastIndexOf("{", at), text.lastIndexOf("}", at)) + 1;
   const before = text.slice(start, at);
-  // (a + $b) / 2는 포함, url(…)/ · var(…)/는 제외
   if (m.groups!.left === ")" && !/\$[\w-]+[^()]*\)\s*$/.test(before)) return false;
   let depth = 0;
   for (let i = before.length - 1; i >= 0; i--) {
@@ -107,10 +95,8 @@ function twoFunctions(text: string, open: number): boolean {
   return false;
 }
 
-/** jQuery 객체가 아닌 값을 반환하는 메서드 */
 const NOT_CHAINED = new Set(["get", "data", "toArray"]);
 
-/** $Fn(…) 같은 다른 함수와 $items[0] 같은 DOM 요소 제외 */
 export function onJquery(text: string, dot: number): boolean {
   let i = dot - 1;
   const skipSpace = () => {
@@ -143,7 +129,7 @@ export function onJquery(text: string, dot: number): boolean {
   }
 }
 
-/** 변수만 넘기면 jQuery 객체일 때만 인정. .load(url)은 Ajax라 제외 */
+/** .load(url)은 Ajax */
 function isHandlerCall(m: RegExpMatchArray, text: string): boolean {
   const arg = text.slice(m.index! + m[0].length);
   if (/^(?:function\b|async\b|\([^()]*\)\s*=>|[\w$]+\s*=>)/.test(arg)) return true;
@@ -156,10 +142,8 @@ const jqStatic = (name: string, kind: "call" | "property" = "call") =>
 
 const GSAP3 = "https://gsap.com/resources/3-migration/";
 const GSAP_SPLIT = "https://gsap.com/blog/3-13/#a-few-very-uncommon-breaking-changes-in-splittext-v313";
-/** GSAP 3에서 삭제된 클래스 속성 (전용 규칙에서 처리) */
 const GSAP2_GLOBAL = "pauseAll|resumeAll|killAll|globalTimeScale";
 const GSAP2_DEFAULTS = "defaultEase|defaultOverwrite";
-/** new SplitText(대상, { … }) · SplitText.create(대상, { … }) */
 const splitTextOption = (option: string) => new RegExp(String.raw`\bSplitText(?:\s*\.\s*create)?\s*\([^{};]*\{[^{}]*?\b` + option);
 const TAILWIND4 = "https://tailwindcss.com/docs/upgrade-guide";
 const SWIPER_CHANGELOG = "https://github.com/nolimits4web/swiper/blob/master/CHANGELOG.md";
@@ -182,7 +166,6 @@ const SWIPER_MODULES =
   "Navigation|Pagination|Scrollbar|Autoplay|A11y|Grid|FreeMode|Thumbs|Mousewheel|Keyboard|Parallax|Zoom|Controller|History|HashNavigation|Virtual|Manipulation|EffectFade|EffectCube|EffectFlip|EffectCoverflow|EffectCards|EffectCreative";
 
 export const legacyRules: LegacyRule[] = [
-  /* GSAP 3: gsap.com/resources/3-migration */
   {
     id: "gsap-tweenmax-call",
     library: "gsap",
@@ -208,7 +191,6 @@ export const legacyRules: LegacyRule[] = [
     library: "gsap",
     status: "legacy",
     since: "3.0",
-    // 앞의 두 규칙과 중복 방지
     find: { code: /(?<!new\s+)\b(?:TweenMax|TweenLite|TimelineMax|TimelineLite)\b(?!\s*\.\s*(?:(?:to|from|fromTo|set|pauseAll|resumeAll|killAll|globalTimeScale)\s*\(|(?:defaultEase|defaultOverwrite|autoSleep|selector|ticker)\b))/ },
     message: "TweenMax · TimelineMax 같은 옛 클래스 대신 gsap · gsap.timeline()",
     docsUrl: `${GSAP3}#new-tweentimeline-syntax-optional`,
@@ -325,7 +307,7 @@ export const legacyRules: LegacyRule[] = [
     library: "gsap",
     status: "removed",
     since: "3.0",
-    // 이름이 ticker인 DOM 요소 제외
+    // ticker라는 이름의 DOM 요소 제외
     find: { code: /\b(?<hit>(?:TweenMax|TweenLite|gsap)\s*\.\s*ticker\s*\.\s*(?:addEventListener|removeEventListener|useRAF))\s*\(/ },
     message: "ticker.addEventListener() 대신 gsap.ticker.add(함수), 뺄 때는 remove(함수). useRAF()는 대체 없이 삭제",
     docsUrl: `${GSAP3}#ticker`,
@@ -338,7 +320,7 @@ export const legacyRules: LegacyRule[] = [
     since: "3.0",
     find: { code: new RegExp(String.raw`\b(?<hit>(?:TweenMax|TimelineMax|TweenLite|TimelineLite|gsap)\s*\.\s*(?<name>${GSAP2_GLOBAL}))\s*\(`) },
     message: "pauseAll() · killAll() 같은 전체 제어 대신 gsap.globalTimeline의 pause() · resume() · clear() · timeScale()",
-    // 인자가 있는 pauseAll · killAll은 의미가 달라 수정 제외
+    // 인자가 있으면 동작이 다름
     fix: (m, text) => {
       const name = m.groups!.name;
       const empty = /^\s*\)/.test(text.slice(m.index! + m[0].length));
@@ -464,7 +446,6 @@ export const legacyRules: LegacyRule[] = [
     docsUrl: "https://gsap.com/blog/3-15/#what-about-yoyoease",
   },
 
-  /* Swiper: 마이그레이션 가이드 v9~v11 · CHANGELOG */
   {
     id: "swiper-watch-visibility",
     library: "swiper",
@@ -506,7 +487,6 @@ export const legacyRules: LegacyRule[] = [
       strings: true,
     },
     message: '모듈은 "swiper/modules"에서 불러오기',
-    // Swiper 본체를 함께 불러오면 import 분리가 필요해 수정 제외
     fix: (m) => {
       const { def, names, hit } = m.groups!;
       if (def || /\bSwiper\b/.test(names)) return undefined;
@@ -524,7 +504,7 @@ export const legacyRules: LegacyRule[] = [
     docsUrl: "https://swiperjs.com/migration-guide-v11",
   },
   {
-    // <swiper-container> 태그는 별개 기능이라 class 속성만 검사
+    // swiper-container 태그는 별개 기능
     id: "swiper-container-class",
     old: 'class="swiper-container"',
     library: "swiper",
@@ -558,7 +538,6 @@ export const legacyRules: LegacyRule[] = [
     docsUrl: SWIPER_CHANGELOG,
   },
 
-  /* Lenis: GitHub 릴리스 노트 */
   {
     id: "lenis-package",
     old: "@studio-freight/lenis",
@@ -602,13 +581,12 @@ export const legacyRules: LegacyRule[] = [
     docsUrl: "https://github.com/darkroomengineering/lenis/releases/tag/v1.3.17",
   },
 
-  /* jQuery: api.jquery.com */
   {
     id: "jquery-bind",
     library: "jquery",
     status: "deprecated",
     since: "3.0",
-    // 함수의 .bind(this) 제외. 대문자 이벤트(PostInit)는 jQuery 객체일 때만
+    // 함수의 .bind(this) 제외
     find: { code: /\.(?<hit>bind)\(\s*(?=["'`])/ },
     test: (m, text) => !/^["'`][A-Z]/.test(text.slice(m.index! + m[0].length)) || onJquery(text, m.index!),
     message: ".bind() 대신 .on()",
@@ -620,7 +598,6 @@ export const legacyRules: LegacyRule[] = [
     library: "jquery",
     status: "deprecated",
     since: "3.0",
-    // 자체 .unbind()를 가진 객체 제외
     find: { code: /\.(?<hit>unbind)\s*\(/ },
     test: (m, text) => /^\s*["'`]/.test(text.slice(m.index! + m[0].length)) || onJquery(text, m.index!),
     message: ".unbind() 대신 .off()",
@@ -684,9 +661,8 @@ export const legacyRules: LegacyRule[] = [
     library: "jquery",
     status: "removed",
     since: "3.0",
-    // Ajax 메서드 .load(url) 제외
     find: { code: new RegExp(String.raw`\.(?<hit>(?<ev>load|unload|error)\(\s*)${HANDLER}`) },
-    // toast.error 등 다른 객체의 메서드 제외
+    // toast.error 등 제외
     test: (m, text) => (m.groups!.ev === "error" ? onJquery(text, m.index!) : isHandlerCall(m, text)),
     message: '이벤트 단축 메서드 삭제 → .on("load", 핸들러)',
     fix: (m) => `on("${m.groups!.ev}", `,
@@ -710,7 +686,7 @@ export const legacyRules: LegacyRule[] = [
     library: "jquery",
     status: "removed",
     since: "3.0",
-    // disabled · readonly는 속성 삭제만으로 상태가 바뀌어 제외
+    // disabled, readonly는 속성만 지워도 동작
     find: { code: /\.(?<hit>removeAttr\(\s*["'](?<name>checked|selected)["']\s*\))/, strings: true },
     message: '체크 · 선택이 안 풀림 (오류 없이 무시). .prop("checked", false) 사용',
     fix: (m) => `prop("${m.groups!.name}", false)`,
@@ -744,7 +720,6 @@ export const legacyRules: LegacyRule[] = [
     status: "removed",
     since: "1.9",
     find: { code: /(?:\$|\bjQuery)\s*\.\s*(?<hit>browser)\b/ },
-    // $.browser를 직접 정의한 파일 제외
     test: (_, text) => !/(?:\$|\bjQuery)\s*\.\s*browser\s*=[^=]/.test(text),
     message: "$.browser 대신 기능이 있는지 직접 확인 (예: \"IntersectionObserver\" in window)",
     docsUrl: "https://jquery.com/upgrade-guide/1.9/#jquery-browser-removed",
@@ -776,7 +751,6 @@ export const legacyRules: LegacyRule[] = [
     library: "jquery",
     status: "deprecated",
     since: "3.3",
-    // 네이티브 el.focus(옵션) · window.scroll(옵션) 제외
     find: {
       code: new RegExp(
         String.raw`\.(?!(?:focus|scroll)\(\s*[A-Za-z_$][\w$.]*\s*\))(?<hit>(?<ev>click|dblclick|contextmenu|blur|focus|focusin|focusout|change|select|submit|keydown|keypress|keyup|mousedown|mouseup|mouseenter|mouseleave|mousemove|mouseout|mouseover|resize|scroll)\(\s*)${HANDLER}`
@@ -876,7 +850,6 @@ export const legacyRules: LegacyRule[] = [
     fix: "uniqueSort",
     docsUrl: jq("jQuery.unique"),
   },
-  // jQuery 4.0에서 삭제 (업그레이드 가이드 "Deprecated APIs removed")
   {
     id: "jquery-is-numeric",
     old: "$.isNumeric()",
@@ -953,7 +926,6 @@ export const legacyRules: LegacyRule[] = [
     library: "jquery",
     status: "removed",
     since: "4.0",
-    // 변수로 넘기는 경우는 판단 불가
     find: { code: /\.(?<hit>toggleClass)\s*\(\s*(?:true|false)?\s*\)/ },
     message: "boolean만 · 인자 없이 쓰는 형태 삭제. 토글할 클래스 이름을 직접 지정",
     docsUrl: "https://jquery.com/upgrade-guide/4.0/#breaking-change-toggleclass-boolean-undefined-signature-removed",
@@ -963,13 +935,12 @@ export const legacyRules: LegacyRule[] = [
     library: "jquery",
     status: "deprecated",
     since: "3.4",
-    // CSS의 :first-child · :last-of-type 제외
+    // CSS의 :first-child 제외
     find: { code: /["'][^"'\n]*?(?<hit>:(?:eq|gt|lt)\(\s*-?\d+\s*\)|:(?:first|last|even|odd)(?![\w-]))/, strings: true },
     message: ":eq() · :first 같은 jQuery 전용 선택자 대신 .eq() · .first() 메서드",
     docsUrl: jq("eq-selector"),
   },
 
-  /* React 19: 업그레이드 가이드 */
   {
     id: "react-dom-render",
     caughtByTypes: true,
@@ -1115,14 +1086,12 @@ export const legacyRules: LegacyRule[] = [
     library: "react",
     status: "legacy",
     since: "19.0",
-    // React 19에서도 정상 동작
     upgradeOnly: true,
     find: { code: /\b(?<hit>forwardRef)\s*[(<]/ },
     message: "19부터 forwardRef 불필요. ref를 prop으로 바로 받기 (나중에 deprecated 예정)",
     docsUrl: "https://react.dev/reference/react/forwardRef",
   },
 
-  /* Sass: sass-lang.com breaking changes */
   {
     id: "sass-import",
     library: "sass",
@@ -1152,7 +1121,7 @@ export const legacyRules: LegacyRule[] = [
     status: "deprecated",
     since: "1.33.0",
     removedIn: "2.0.0",
-    // 12px/1.5 같은 CSS 구분 기호 제외
+    // 12px/1.5 같은 구분 기호 제외
     find: { code: /(?<left>\$[\w-]+|\))\s*(?<hit>\/)\s*(?=\$?[\w.(])/ },
     test: (m, text) => dividesInSass(m, text),
     message: "나누기로 쓴 / 대신 math.div() (@use \"sass:math\" 필요). 2.0부터는 오류 없이 / 글자 그대로 출력",
@@ -1164,7 +1133,6 @@ export const legacyRules: LegacyRule[] = [
     library: "sass",
     status: "deprecated",
     since: "1.95.0",
-    // @if · @else if · 콜론을 쓰는 CSS if() 제외
     find: { code: /(?<![\w.$@-])(?<!else\s)(?<hit>if)\((?=[^;{}:]*,[^;{}:]*,)/ },
     message: "Sass if() 함수 대신 CSS if() 문법 if(sass($조건): a; else: b) 또는 @if",
     docsUrl: "https://sass-lang.com/documentation/breaking-changes/if-function/",
@@ -1192,7 +1160,6 @@ export const legacyRules: LegacyRule[] = [
     docsUrl: "https://sass-lang.com/documentation/breaking-changes/color-functions/#single-channel-adjustment-functions",
   },
 
-  /* Tailwind CSS 4: tailwindcss.com/docs/upgrade-guide */
   {
     id: "tailwind-opacity",
     old: "bg-opacity-50 · text-opacity-50",
@@ -1284,7 +1251,6 @@ export const legacyRules: LegacyRule[] = [
     docsUrl: `${TAILWIND4}#hidden-attribute-takes-priority`,
   },
 
-  /* Next.js 15 · 16: nextjs.org/docs/app/guides/upgrading */
   {
     id: "next-sync-params",
     old: "params.id · searchParams.q (await 없이)",

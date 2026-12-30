@@ -44,7 +44,6 @@ export function SearchBar(p: Props) {
       e.preventDefault();
       pick(list[active]);
     } else if (e.key === "Escape") {
-      // 첫 Esc는 목록 닫기, 다음 Esc는 검색어 삭제
       if (showList) {
         e.preventDefault();
         setOpen(false);
@@ -66,7 +65,7 @@ export function SearchBar(p: Props) {
   };
 
   const onCaptureKey = (e: React.KeyboardEvent) => {
-    // 포커스 갇힘 방지를 위해 Tab 허용
+    // Tab은 포커스 이동용
     if (e.key === "Tab" && !e.metaKey && !e.ctrlKey && !e.altKey) return;
     if (e.key === "Escape") {
       e.preventDefault();

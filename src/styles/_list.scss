@@ -52,7 +52,7 @@
     column-gap: sp(4);
     align-items: center;
     min-height: h(md);
-    padding: 0 sp(4) 0 sp(12); // 줄 앞 별 너비(48px)에 맞춘 여백
+    padding: 0 sp(4) 0 sp(12);
     border-bottom: 1px solid var(--line-alternative);
     background-color: var(--bg-alternative);
     color: var(--label-alternative);
@@ -84,7 +84,6 @@
   &.is-open {
     background-color: var(--bg-alternative);
   }
-  // 별을 가리킬 때 줄 전체 hover 제외
   &:has(> .row__head > .row__toggle:hover) {
     background-color: var(--fill-alternative);
   }
@@ -104,13 +103,12 @@
     text-align: left;
   }
 
-  // 위에 놓이는 버튼만 z-index 필요
   &__toggle {
     position: absolute;
     inset: 0;
     width: 100%;
     &:focus-visible {
-      outline-offset: -2px; // 상자 overflow에 잘림 방지
+      outline-offset: -2px;
     }
   }
 
@@ -216,7 +214,6 @@
 .keycols {
   display: contents;
 
-  // 키 3개 조합이 넘치므로 두 줄로 쌓기
   @include mq(small) {
     grid-column: 1 / -1;
     display: grid;
@@ -250,7 +247,7 @@
 
   @include mq(small) {
     display: grid;
-    grid-template-columns: sp(14) auto; // 가장 긴 라벨 "Windows" 기준
+    grid-template-columns: sp(14) auto;
     justify-content: start;
     column-gap: sp(2);
     .kbd {
@@ -362,7 +359,7 @@
   display: inline-grid;
   place-items: center;
   flex: none;
-  width: h(md) - sp(1); // 터치 영역 36px
+  width: h(md) - sp(1);
   height: h(md) - sp(1);
   border-radius: $radius-sm;
   color: var(--label-alternative);

@@ -1,4 +1,3 @@
-// 검사 공용 함수 (CLI · 훅 · VS Code · IntelliJ)
 import { allItems } from "../../src/data";
 import { legacyRules } from "../../src/data/legacy";
 import { compareVersions, parseRange } from "../../src/lib/version";
@@ -14,7 +13,6 @@ import type { Project } from "./project";
 import { tailwindFindings } from "./tailwind";
 import { scriptSrcsAt, shownVersion, VENDOR_LIBS, type Detected, type Found, type VendorLib } from "./vendor";
 
-/** markup은 <script> 안만 검사 */
 const EXT: Record<string, FileKind> = {
   ".js": { lang: "js" },
   ".mjs": { lang: "js" },
@@ -43,7 +41,6 @@ export function langOf(path: string): FileKind | undefined {
   const kind = ext ? EXT[ext] : undefined;
   if (name.endsWith(".module.css")) return { lang: "css", role: "module" };
   if (/(?:^|[\\/])tailwind\.config\.[cm]?[jt]s$/.test(name)) return { lang: "js", role: "config" };
-  // app 폴더의 page · layout · route만 params를 받음
   if (kind && /(?:^|[\\/])app[\\/](?:.*[\\/])?(?:page|layout|default|route)\.[jt]sx?$/.test(name)) return { ...kind, role: "app" };
   return kind;
 }
@@ -59,7 +56,6 @@ export type CheckResult = {
   message: string;
   docsUrl?: string;
   fix?: string;
-  /** 아직 동작하는 옛 문법 */
   deprecated?: true;
 };
 
@@ -78,7 +74,6 @@ function positioner(text: string) {
   };
 }
 
-/** keydocs.json baseline이 없을 때의 기준 */
 export const DATA_BASELINE: Partial<Record<VendorLib, string>> = (() => {
   const out: Partial<Record<VendorLib, string>> = {};
   for (const i of allItems) {
@@ -91,20 +86,15 @@ export const DATA_BASELINE: Partial<Record<VendorLib, string>> = (() => {
 })();
 
 export type CheckOptions = {
-  /** 있으면 기준보다 낮은 버전도 검사 */
   resolveSrc?: (src: string) => Found | undefined;
   config?: KeydocsConfig;
-  /** include한 파일의 글자 (정지 버튼 확인용) */
   included?: string[];
-  /** 옛 프로젝트의 모든 페이지에 알림이 뜨지 않도록 baseline 지정 시에만 표시 */
+  /** 옛 프로젝트의 모든 페이지에 표시되는 것 방지 */
   ownBaselineOnly?: boolean;
-  /** 여러 버전의 페이지가 함께 쓰는 파일 */
   mixed?: Mixed;
-  /** 버전 올리기 계획용. true면 upgradeOnly 규칙 포함 */
   upgrading?: boolean;
 };
 
-/** role: Tailwind · Next.js 규칙용 파일 구분 */
 export type FileKind = { lang: LintLang; ts?: boolean; markup?: boolean; role?: "module" | "component" | "config" | "app" };
 
 function behindFindings(text: string, resolveSrc: (src: string) => Found | undefined, config: KeydocsConfig | undefined, ownBaselineOnly = false): Finding[] {
@@ -136,7 +126,6 @@ function behindFindings(text: string, resolveSrc: (src: string) => Found | undef
 const TYPE_CAUGHT = new Set(legacyRules.filter((r) => r.caughtByTypes).map((r) => r.id));
 const LIB_OF = new Map(legacyRules.map((r) => [r.id, r]));
 
-/** TypeScript가 이미 같은 오류를 표시하는지. 설치된 타입이 삭제 버전 이상일 때만 */
 function shownByTypes(f: Finding, typed: Project["typed"] = {}): boolean {
   if (f.fromInstalledTypes) return true;
   const rule = TYPE_CAUGHT.has(f.code) ? LIB_OF.get(f.code)! : undefined;
@@ -145,7 +134,6 @@ function shownByTypes(f: Finding, typed: Project["typed"] = {}): boolean {
 }
 
 export function analyze(text: string, kind: FileKind, project: Project = {}, opts: CheckOptions = {}): Finding[] {
-  // 실제로 찾은 버전이 기준 버전보다 우선
   const installed = { ...baselineVersions(opts.config?.baseline ?? {}), ...project.installed };
   const script = kind.markup ? scriptOnly(text) : text;
   const lintWith = (versions: typeof installed) => [
@@ -164,7 +152,7 @@ export function analyze(text: string, kind: FileKind, project: Project = {}, opt
 export function checkText(file: string, raw: string, project: Project = {}, opts: CheckOptions = {}): CheckResult[] {
   const kind = langOf(file);
   if (!kind) return [];
-  // 위치 계산에서 BOM 제외
+  // BOM 제외
   const text = raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw;
   const at = positioner(text);
   return analyze(text, kind, project, opts)
@@ -192,9 +180,7 @@ export type Summary = {
   files: number;
   warnings: number;
   infos: number;
-  /** 숨긴 옛 문법 */
   hidden?: number;
-  /** 라이선스 주석 · 예제 페이지로 제외된 파일 */
   skipped?: string[];
 };
 
@@ -244,7 +230,6 @@ function tailLines(sum: Summary): string[] {
   return out;
 }
 
-/** 같은 내용이 이 개수 이상이면 묶어서 출력 */
 const GROUP_MIN = 10;
 const GROUP_EXAMPLES = 3;
 
@@ -268,7 +253,6 @@ function textLines(results: CheckResult[], all: boolean): string[] {
     const first = g[0];
     const byFile = new Map<string, CheckResult>();
     for (const r of g) if (!byFile.has(r.file)) byFile.set(r.file, r);
-    // 수정 내용이 모두 같을 때만 표시
     const fix = g.every((r) => r.fix === first.fix) ? fixText(first) : "";
     const examples = [...byFile.values()].slice(0, GROUP_EXAMPLES);
     lines.push(`${severityText(first)}  ${first.message}${fix}  [${first.code}]  ${g.length}곳 · 파일 ${byFile.size}개`);
@@ -287,11 +271,10 @@ export function formatText(results: CheckResult[], sum: Summary, detected: Detec
 export const formatJson = (results: CheckResult[], sum: Summary, detected: Detected = {}, configs: UsedConfig[] = []) =>
   JSON.stringify({ summary: sum, ...(configs.length ? { configs } : {}), versions: detected, results }, null, 2) + "\n";
 
-/** 속성 값은 : · ,도 이스케이프 */
+/** 속성 값은 콜론, 쉼표도 이스케이프 */
 const ghText = (s: string) => s.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
 const ghProp = (s: string) => ghText(s).replace(/:/g, "%3A").replace(/,/g, "%2C");
 
-/** 저장소 최상위에서 실행 필수 (경로 기준) */
 export function formatGithub(results: CheckResult[], sum: Summary, detected: Detected = {}, configs: UsedConfig[] = []): string {
   const lines = results.map((r) => {
     const props = [`file=${ghProp(r.file)}`, `line=${r.line}`, `col=${r.column}`, `endLine=${r.endLine}`, `endColumn=${r.endColumn}`, `title=${ghProp(`keydocs ${r.code}`)}`];

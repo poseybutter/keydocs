@@ -3,7 +3,7 @@ import type { OptionItem, SnippetItem } from "../types/item";
 type Opt = { type?: string; def?: string; note?: string; tip?: string; kw?: string[] };
 const DOCS = "https://swiperjs.com/swiper-api";
 
-/** 이름 규칙(#param-…)으로 만들 수 없는 앵커 (swiperjs.com/swiper-api) */
+/** 이름 규칙으로 만들 수 없는 앵커 */
 const ANCHOR: Record<string, string> = {
   enabled: "param-enabled",
   observer: "param-observer",
@@ -23,7 +23,6 @@ const ANCHOR: Record<string, string> = {
   cards: "cards-effect",
   lazy: "lazy-loading",
 };
-// 별도 문서 페이지가 있는 항목
 const PAGE: Record<string, string> = { element: "https://swiperjs.com/element" };
 
 function docsUrl(id: string, name: string): string {
@@ -32,32 +31,31 @@ function docsUrl(id: string, name: string): string {
   return anchor ? `${DOCS}#${anchor}` : DOCS;
 }
 
-/** 추가 버전 (Swiper CHANGELOG.md, 2026-12-07 확인). 근거 없는 항목 제외, 묶은 항목은 가장 높은 버전 */
 export const SINCE: Record<string, string> = {
-  "container-class": "7.0.0", // swiper-container 클래스 → swiper
+  "container-class": "7.0.0",
   "auto-height": "3.2.5",
   parallax: "3.0.3",
   a11y: "3.0.5",
-  destroy: "3.0.6", // 두 번째 인자 cleanStyles
+  destroy: "3.0.6",
   "real-index": "3.4.0",
   zoom: "3.4.0",
   virtual: "4.0.0",
-  "watch-overflow": "4.1.0", // 7.0.0부터 기본값 true
+  "watch-overflow": "4.1.0",
   "autoplay-reverse": "4.1.0",
-  "slide-to": "4.1.5", // slideToLoop()
+  "slide-to": "4.1.5",
   "center-insufficient": "4.4.0",
   thumbs: "4.4.0",
   "css-mode": "5.0.0",
   "autoplay-hover": "6.6.0",
-  enabled: "6.6.0", // enabled · enable() · disable()
+  enabled: "6.6.0",
   modules: "7.0.0",
-  grid: "7.0.0", // slidesPerColumn → Grid 모듈
+  grid: "7.0.0",
   creative: "7.0.0",
   cards: "7.0.0",
   "per-group-auto": "7.0.0",
   rewind: "7.4.0",
   element: "9.0.0",
-  lazy: "9.0.0", // Lazy 모듈 → loading="lazy"
+  lazy: "9.0.0",
 };
 
 const make = (group: string) => (id: string, name: string, title: string, o: Opt = {}): OptionItem => ({
@@ -157,7 +155,6 @@ const options: OptionItem[] = [
   etc("transition-end", "slideChangeTransitionEnd · reachEnd", "넘김이 끝났을 때 · 마지막에 닿았을 때 이벤트", { type: "event", kw: ["이벤트", "끝", "마지막"] }),
 ];
 
-/** 공식 예제 (2026-12-08 확인). $0은 옵션 목록이 열리는 자리 */
 const sk = (id: string, title: string, code: string, keywords: string[], o: { lang?: "js" | "html"; note?: string; anchor?: string } = {}): SnippetItem => ({
   kind: "snippet",
   verified: true,

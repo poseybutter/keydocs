@@ -1,7 +1,6 @@
 import { codeParts } from "../lib/richtext";
 import { InlineKeys } from "./Kbd";
 
-/** 코드 이름은 코드 서체, [[shift+F2]]는 키캡 */
 export function RichText({ text }: { text: string }) {
   return (
     <>

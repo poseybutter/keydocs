@@ -2,7 +2,6 @@ package dev.keydocs.intellij
 
 import com.intellij.openapi.vfs.VirtualFile
 
-// vscode/src/editorContext.ts · diagnostics.ts와 같은 규칙 유지
 object EditorContext {
     private val TRACES = listOf(
         "swiper" to Regex("""from\s+["']swiper|require\(\s*["']swiper|\bnew\s+Swiper\s*\("""),

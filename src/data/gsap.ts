@@ -6,7 +6,6 @@ const TWEEN = `${V3}GSAP/Tween#`;
 const CSS = `${V3}GSAP/CorePlugins/CSS#`;
 const ST = `${V3}Plugins/ScrollTrigger/`;
 
-/** 항목별 공식 문서 주소 */
 const DOCS: Record<string, string> = {
   duration: `${TWEEN}duration`,
   delay: `${TWEEN}delay`,
@@ -68,17 +67,16 @@ const DOCS: Record<string, string> = {
   batch: `${ST}static.batch()`,
 };
 
-/** 추가 버전 (공식 문서 · gsap.com/blog/3-x, 2026-12-07 확인). 근거가 없거나 서로 다르면 제외 */
 export const SINCE: Record<string, string> = {
   "container-anim": "3.8.0",
-  "fast-end": "3.8.0", // fastScrollEnd · preventOverlaps
-  "quick-to": "3.10.0", // 문서: "requires GSAP 3.10.0 or later"
+  "fast-end": "3.8.0",
+  "quick-to": "3.10.0",
   normalize: "3.10.0",
   observer: "3.10.0",
   smoother: "3.10.0",
   "match-media": "3.11.0",
   context: "3.11.0",
-  free: "3.13.0", // 발표 글: "GSAP is now 100% FREE"
+  free: "3.13.0",
 };
 
 const make = (group: string) => (id: string, name: string, title: string, o: Opt = {}): OptionItem => ({
@@ -165,7 +163,6 @@ const options: OptionItem[] = [
 
 ];
 
-/** 공식 문서 예제 (2026-12-08 확인). $0은 옵션 목록이 열리는 자리 */
 const sk = (id: string, title: string, code: string, keywords: string[], o: { lang?: "js" | "html"; note?: string; docsUrl?: string } = {}): SnippetItem => ({
   kind: "snippet",
   verified: true,

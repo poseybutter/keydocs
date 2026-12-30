@@ -69,7 +69,7 @@ $breakpoints: (
   }
 }
 
-// background 단축 속성은 레이어를 지우므로 배경색은 background-color로만 변경
+// 배경색은 background-color로만 변경 (background는 레이어를 지움)
 @mixin interaction {
   --state: transparent;
   background-image: linear-gradient(var(--state), var(--state));

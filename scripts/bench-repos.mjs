@@ -1,4 +1,3 @@
-// 공개 저장소 검사: 규칙별 알림 수를 기록(bench/repos.json)과 비교. 검토 후 갱신: npm run bench:repos -- --update (인터넷 필요)
 import { execFile, execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -9,7 +8,6 @@ const run = promisify(execFile);
 const FILE = "bench/repos.json";
 const CACHE = join(tmpdir(), "keydocs-bench-repos");
 const PARALLEL = 4;
-/** 파일 100개당 알림 상한. 넘으면 실패 */
 const MAX_PER_100 = 5;
 const update = process.argv.includes("--update");
 const show = process.argv.includes("--show");

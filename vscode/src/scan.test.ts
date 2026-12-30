@@ -91,15 +91,12 @@ describe("끼워 넣는 조각 페이지 (JSP include · PHP include)", () => {
     "/w/a/inc/head.jsp": JQ("3.7.1") + '<script src="/js/common.js"></script>',
     "/w/a/inc/footer.jsp": '<%@ include file="banner.jsp" %>',
     "/w/a/inc/banner.jsp": "<div></div>",
-    // 다른 사이트의 같은 이름 조각
     "/w/b/main.jsp": JQ("1.12.4") + '<%@ include file="inc/footer.jsp" %>',
     "/w/b/inc/footer.jsp": "<div></div>",
     "/w/c/index.php": `<?php include_once(__DIR__ . '/inc/head.php'); require "inc/foot.php"; ?>`,
     "/w/c/inc/head.php": JQ("2.2.4"),
     "/w/c/inc/foot.php": "<div></div>",
-    // include되지 않는 조각
     "/w/a/inc/alone.jsp": "<div></div>",
-    // 공통 폴더에 있는 외부 에디터의 jQuery
     "/w/a/editor/lib/jquery-1.7.2.min.js": "",
     "/w/js/common.js": "",
   };

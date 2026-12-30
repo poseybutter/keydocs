@@ -1,9 +1,8 @@
-# 매달 라이브러리 새 버전 · 공식 타입 · 문서 링크 점검. 문제가 있으면 docs-check 이슈 생성
 name: 문서·버전 점검
 
 on:
   schedule:
-    - cron: "0 0 1 * *" # 매달 1일 09:00 (한국 시간)
+    - cron: "0 0 1 * *" # 매달 1일 09:00 KST
   workflow_dispatch:
 
 permissions:

@@ -1,4 +1,3 @@
-// dist → release/keydocs-<버전>.zip
 import { crc32, deflateRawSync } from "node:zlib";
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
@@ -9,7 +8,6 @@ const fail = (msg) => {
   process.exit(1);
 };
 
-// MV3 CSP: 인라인 스크립트 · 핸들러 · eval 금지
 const html = readFileSync(join(DIST, "index.html"), "utf8");
 for (const tag of html.match(/<script\b[^>]*>/gi) ?? []) {
   if (!/\bsrc=/.test(tag)) fail(`index.html에 인라인 스크립트가 있어요: ${tag}`);
@@ -31,7 +29,6 @@ for (const f of files.filter((f) => f.endsWith(".js"))) {
 }
 console.log("✓ CSP 검사 통과 (인라인 스크립트 · eval 없음)");
 
-// 버전은 package.json에서만 관리
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 const manifestPath = join(DIST, "manifest.json");
 const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
@@ -53,7 +50,7 @@ for (const f of files) {
   lh.writeUInt16LE(0x0800, 6); // UTF-8 파일 이름
   lh.writeUInt16LE(8, 8); // deflate
   lh.writeUInt16LE(0, 10); // time
-  lh.writeUInt16LE(0x21, 12); // date: 1980-01-01 (재현 가능한 zip)
+  lh.writeUInt16LE(0x21, 12); // date: 1980-01-01
   lh.writeUInt32LE(crc, 14);
   lh.writeUInt32LE(comp.length, 18);
   lh.writeUInt32LE(data.length, 22);

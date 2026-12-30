@@ -1,4 +1,3 @@
-// Next.js 15 · 16: 빌드와 타입 검사를 통과하지만 실행하면 깨지는 코드만 검사 (16.5.3으로 확인, 2026-12-30)
 import { legacyRules, type LegacyRule } from "../../src/data/legacy";
 import { compareVersions } from "../../src/lib/version";
 import type { FileKind } from "./check";
@@ -35,7 +34,7 @@ function split(code: string, from: number, to: number): Hit[] {
   return code.slice(start, to).trim() ? [...out, { start, end: to }] : out;
 }
 
-/** 매개변수 뒤의 본문. 반환 타입의 { }는 건너뜀 */
+/** 반환 타입의 { } 건너뛰기 */
 function bodyAfter(code: string, paramsEnd: number): Hit | undefined {
   for (let i = paramsEnd + 1; i < code.length; i++) {
     if (code.startsWith("=>", i)) {
@@ -53,7 +52,6 @@ function bodyAfter(code: string, paramsEnd: number): Hit | undefined {
   return undefined;
 }
 
-/** mask()에서 템플릿 문자열의 ${ } 안 코드만 복원 */
 function maskKeepingTemplates(text: string): string {
   const masked = mask(text);
   let out = masked;
@@ -69,7 +67,7 @@ function maskKeepingTemplates(text: string): string {
 
 const HANDLERS = "GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS";
 
-/** Next.js가 params를 넘기는 함수. route handler는 두 번째 인자 */
+/** route handler는 두 번째 인자 */
 function entryFunctions(code: string): { arg: Hit; body: Hit }[] {
   const names = [...code.matchAll(/export\s+default\s+([A-Za-z_$][\w$]*)\s*;?\s*$/gm)].map((m) => m[1]).filter((n) => n !== "async" && n !== "function");
   const own = `generateMetadata|generateViewport|${HANDLERS}`;
@@ -94,7 +92,6 @@ function entryFunctions(code: string): { arg: Hit; body: Hit }[] {
 const PROPS = ["params", "searchParams"];
 const escaped = (s: string) => s.replace(/[$.]/g, "\\$&");
 
-/** Promise인 params를 await · use() 없이 바로 읽는 첫 위치 */
 function firstSyncUse(code: string, body: Hit, expr: string): Hit | undefined {
   const src = code.slice(body.start, body.end);
   const name = `(?<![\\w$.])${escaped(expr)}(?![\\w$])`;
@@ -104,7 +101,6 @@ function firstSyncUse(code: string, body: Hit, expr: string): Hit | undefined {
   return use ? { start: body.start + use.index, end: body.start + use.index + expr.length } : undefined;
 }
 
-/** { params, searchParams: sp } → 원래 이름과 지역 이름. 안쪽 구조 분해는 그 자체가 동기 접근 */
 function destructured(code: string, open: number): { locals: string[]; nested: Hit[] } {
   const locals: string[] = [];
   const nested: Hit[] = [];
@@ -118,7 +114,7 @@ function destructured(code: string, open: number): { locals: string[]; nested: H
   return { locals, nested };
 }
 
-/** 같은 파일의 도우미 함수에 Promise를 그대로 넘기는 경우: getPost(params) */
+/** getPost(params) */
 function helperUses(code: string, body: Hit, expr: string): Hit[] {
   const src = code.slice(body.start, body.end);
   return [...src.matchAll(new RegExp(String.raw`(?<![\w$.])([A-Za-z_$][\w$]*)\s*\(\s*${escaped(expr)}\s*\)`, "g"))].flatMap((call) => {
@@ -152,7 +148,6 @@ function syncParams(code: string): Hit[] {
 
 const REQUEST_API = "cookies|headers|draftMode";
 
-/** await 없이 쓴 cookies() · headers() · draftMode(). 변수에 담아 넘기는 경우는 판단 제외 */
 function syncRequestApis(text: string, code: string): Hit[] {
   const strings = mask(text, true);
   const calls: string[] = [];
@@ -189,7 +184,6 @@ function tagEnd(code: string, start: number): number {
   return code.length;
 }
 
-/** 허용된 quality 값. 설정이 없으면 75만, 숫자 목록이 아니면 판단 제외 */
 function allowedQualities(config: string): string[] | undefined {
   const code = mask(config);
   if (!/\bqualities\b/.test(code)) return ["75"];
@@ -208,7 +202,6 @@ function imageQuality(text: string, code: string, config: string): Hit[] {
   });
 }
 
-/** config: 가장 가까운 next.config 내용. 버전을 모르면 빈 배열 */
 export function nextFindings(text: string, kind: FileKind, version: string | undefined, config = ""): Finding[] {
   if (!version || (kind.lang !== "js" && kind.lang !== "jsx") || kind.markup) return [];
   const code = mask(text);

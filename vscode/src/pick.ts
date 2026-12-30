@@ -11,7 +11,6 @@ import { optionAvailability } from "../../src/lib/versionDiff";
 import { insertCode } from "./insert";
 import { diagLang, tr } from "./messages";
 
-/** snippet: 자리 표시자 포함 · text: 그대로 삽입 · info: 알림만 */
 export type PickAction =
   | { type: "snippet"; code: string }
   | { type: "text"; text: string }
@@ -40,7 +39,7 @@ export function plainText(text: string, os: Os): string {
     .join("");
 }
 
-/** 스니펫의 $이름은 변수로 처리되므로 SCSS의 $는 \$로 변환 */
+/** 스니펫에서 $이름은 변수로 처리됨 */
 export function snippetCode(code: string): string {
   return code.replace(/\$(?!\{?\d)/g, () => "\\$");
 }
@@ -82,12 +81,10 @@ export function toPick(item: Resolved, os: Os): Pick {
     label: item.title,
     description: base.description + lib,
     detail: (item.preview ?? item.code).replace(/\$\{\d+:([^}]*)\}/g, "$1").replace(/\$\d+/g, "").split("\n")[0],
-    // Emmet 약어는 에디터마다 결과가 달라 펼친 코드 사용
     action: item.preview ? { type: "text", text: item.preview } : { type: "snippet", code: snippetCode(item.code) },
   };
 }
 
-/** Cursor 판별: vscode.env.appName */
 export type EditorTool = Extract<Tool, "vscode" | "cursor">;
 
 const cache = new Map<string, Resolved[]>();
@@ -113,7 +110,6 @@ const LANG_FIRST: Record<string, CategoryId[]> = {
   javascriptreact: ["react", "gsap", "swiper", "lenis"],
   typescriptreact: ["react", "gsap", "swiper", "lenis"],
 };
-/** 정확히 일치(100점)를 넘지 않는 범위의 가산점. src/sidebar/sections.ts와 같은 값 유지 */
 const LANG_BONUS = 14;
 const OTHER_APP_PENALTY = 10;
 const otherApp = (i: Resolved) => i.kind === "shortcut" && i.category !== "editor";
@@ -138,7 +134,6 @@ export function findPicks(query: string, os: Os, ctx: { tool?: EditorTool; langu
   return hits.map((i) => withMissing(toPick(i, os), i, ctx.versions ?? {}));
 }
 
-/** 현재 파일 카테고리 → 옵션 · 스니펫 → 에디터 단축키 → 그 밖 */
 function emptyOrder(items: Resolved[], first: CategoryId[]): Resolved[] {
   const rank = (i: Resolved) => {
     const f = first.indexOf(i.category);

@@ -1,4 +1,3 @@
-// Tailwind 3 → 4: 공식 도구(npx @tailwindcss/upgrade)가 처리하지 않는 부분만 검사 (4.3.5로 확인, 2026-12-30)
 import { legacyRules, type LegacyRule } from "../../src/data/legacy";
 import { compareVersions } from "../../src/lib/version";
 import type { FileKind } from "./check";
@@ -17,19 +16,16 @@ const TAIL = String.raw`(?![\w\-/.])`;
 const OPACITY = new RegExp(String.raw`${HEAD}(?:bg|text|border|divide|ring|placeholder)-opacity-(?:\d+${TAIL}|\[[^\]\s]+\])`, "g");
 const TRANSFORM_NONE = new RegExp(`${HEAD}transform-none${TAIL}`, "g");
 const TRANSITION = new RegExp(String.raw`${HEAD}transition-\[([^\]\s]*)\]`, "g");
-/** scale · rotate · translate와 함께 쓸 때만 문제 */
 const INDIVIDUAL = new RegExp(String.raw`${HEAD}-?(?:scale|rotate|translate)-[\w[(]`);
-/** 3과 4에서 크기가 다른 이름 */
+/** 3과 4에서 크기가 다름 */
 const RESIZED = String.raw`(?:drop-shadow|shadow|backdrop-blur|blur|rounded(?:-[trblse]{1,2})?)-`;
 const DISPLAY = /(?<![\w\-:[])(?:inline-flex|inline-block|inline-grid|flex|block|grid|inline|table|contents|flow-root)(?![\w\-/])/;
 const LOADED = /@reference\b|@import\s+(?:url\(\s*)?["'][^"']*tailwind/;
 
 function strings(text: string): Region[] {
-  // mask()가 내용을 공백으로 바꾸므로 따옴표 사이 공백이 문자열 하나
   return [...mask(text).matchAll(/(["'`])(\s*)\1/g)].map((m) => ({ start: m.index + 1, text: text.slice(m.index + 1, m.index + 1 + m[2].length) }));
 }
 
-/** <% %> · ${ } 안의 따옴표 무시 */
 function classAttributes(html: string): Region[] {
   return [...html.matchAll(/(?<=[\s:])class(?:Name)?\s*=\s*(["'])/g)].map((m) => {
     const start = m.index + m[0].length;
@@ -43,7 +39,6 @@ function classAttributes(html: string): Region[] {
   });
 }
 
-/** css는 주석을 제거한 글자 */
 const applies = (css: string, offset = 0): Region[] => [...css.matchAll(/@apply\s+([^;}]+)/g)].map((m) => ({ start: offset + m.index + m[0].length - m[1].length, text: m[1] }));
 
 const withoutCssComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, blank);
@@ -56,7 +51,6 @@ const first = (text: string, re: RegExp, offset = 0): Hit[] => {
   return m ? [{ start: offset + m.index, end: offset + m.index + m[0].length }] : [];
 };
 
-/** theme 안의 같은 이름 제외 */
 function configKeys(text: string): Hit[] {
   const code = mask(text);
   let depth = 0;
@@ -71,7 +65,6 @@ function configKeys(text: string): Hit[] {
 
 function hiddenTags(text: string): Hit[] {
   return [...text.matchAll(/<[a-zA-Z][^<>]*>/g)].flatMap((tag) => {
-    // 클래스 이름 hidden 제외
     const attr = /(?<=\s)hidden(?=[\s=/>])/.exec(tag[0].replace(/"[^"]*"|'[^']*'/g, blank));
     if (!attr || /^hidden\s*=\s*(?:\{\s*false\s*\}|["']until-found)/.test(tag[0].slice(attr.index))) return [];
     if (!classAttributes(tag[0]).some((r) => DISPLAY.test(r.text))) return [];
@@ -79,10 +72,8 @@ function hiddenTags(text: string): Hit[] {
   });
 }
 
-/** 닫는 >가 없는 코드 대비 */
 const MAX_TAG = 3000;
 
-/** 클래스를 class · :class · class: · cn()에 나눠 적은 경우 대응 */
 function tagAround(text: string, at: number): string {
   const before = text.slice(Math.max(0, at - MAX_TAG), at);
   const open = [...before.matchAll(/<[A-Za-z]/g)].pop();
@@ -101,13 +92,11 @@ function tagAround(text: string, at: number): string {
   return "";
 }
 
-/** `shadow-${size}` · "shadow-" + size */
 const assembled = (text: string, region: Region): Hit[] => [
   ...all(region, new RegExp(String.raw`${HEAD}${RESIZED}(?=\$\{)`, "g")),
   ...(/^["'`]\s*\+/.test(text.slice(region.start + region.text.length)) ? all(region, new RegExp(`${HEAD}${RESIZED}$`, "g")) : []),
 ];
 
-/** 버전을 모르거나 4 미만이면 빈 배열. upgrading: 3에서 올릴 때만 문제인 규칙 포함 */
 export function tailwindFindings(text: string, kind: FileKind, version: string | undefined, upgrading = false): Finding[] {
   if (!version || compareVersions(version, "4.0") < 0) return [];
   const out: Finding[] = [];
@@ -137,7 +126,7 @@ export function tailwindFindings(text: string, kind: FileKind, version: string |
       const attributes = classAttributes(outside);
       regions.push(...attributes);
       for (const r of attributes) add("tailwind-assembled-class", assembled(outside, r));
-      // 컴포넌트의 <style>은 따로 처리되어 메인 CSS를 참조하지 못함
+      // 컴포넌트의 style은 메인 CSS를 모름
       if (kind.role === "component")
         for (const m of html.matchAll(/(<style\b([^>]*)>)([\s\S]*?)<\/style\s*>/gi)) {
           const at = m.index + m[1].length;

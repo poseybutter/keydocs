@@ -1,4 +1,3 @@
-// CLI 번들 → npm/ 복사 + 실행 줄(#!) 추가. 배포는 수동
 import { copyFileSync, readFileSync, statSync, writeFileSync } from "node:fs";
 
 const from = "vscode/dist-cli/keydocs.cjs";

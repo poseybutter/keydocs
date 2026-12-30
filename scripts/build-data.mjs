@@ -1,8 +1,6 @@
-// src/data → generated/keydocs.json (원본은 src/data, JSON 직접 수정 금지)
 import { createServer } from "vite";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
-// JSON 구조 변경 시 증가
 const SCHEMA_VERSION = 1;
 
 const server = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
@@ -11,7 +9,6 @@ const { categories } = await server.ssrLoadModule("/src/data/categories.ts");
 await server.close();
 
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
-// 같은 데이터면 같은 파일이 나오도록 날짜 제외
 const out = { schemaVersion: SCHEMA_VERSION, dataVersion: pkg.version, categories, items: allItems };
 
 mkdirSync("generated", { recursive: true });

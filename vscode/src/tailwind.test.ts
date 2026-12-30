@@ -12,7 +12,7 @@ describe("Tailwind 4: 공식 도구가 지나치는 것", () => {
     expect(hits("a.tsx", 'const a = "bg-opacity-50"; <p className={cn("hover:text-opacity-75", on && "bg-black")} />')).toEqual(["opacity:bg-opacity-50", "opacity:text-opacity-75"]);
     expect(hits("a.jsp", `<div class="p-2 \${a > 1 ? "x" : 'y'} bg-opacity-[0.3]"></div>`)).toEqual(["opacity:bg-opacity-[0.3]"]);
     expect(hits("a.css", ".a { @apply bg-black bg-opacity-50; }")).toEqual(["opacity:bg-opacity-50"]);
-    // 가이드에는 삭제로 적혀 있지만 4.3.5에서 동작
+    // 가이드와 달리 4에서도 동작
     expect(hits("a.tsx", '<p className="flex-shrink-0 overflow-ellipsis bg-black/50 my-bg-opacity-50 opacity-50" />')).toEqual([]);
     expect(hits("a.html", "<p>bg-opacity-50</p><!-- <p class='bg-opacity-50'> -->")).toEqual([]);
     expect(hits("a.tsx", '// "bg-opacity-50"')).toEqual([]);

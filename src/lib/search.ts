@@ -6,7 +6,6 @@ import { chosungIndex, chosungQuery } from "./hangul";
 
 const norm = (s: string) => s.toLowerCase().replace(/\s+/g, "");
 
-/** 자음이 섞이면 초성 비교. at: 위치(-1이면 없음), full: 전체 일치 */
 type Matcher = { at(text: string): number; full(text: string): boolean };
 function matcher(query: string): Matcher {
   const q = norm(query);
@@ -17,7 +16,7 @@ function matcher(query: string): Matcher {
 }
 
 const LATIN = /^[\x21-\x7e]+$/;
-/** 띄어쓰기를 건너뛴 일치는 단어 처음부터만 ("gap"이 "using a plugin"에 걸리는 문제 방지) */
+/** "gap"이 "using a plugin"에 걸리는 문제 방지 */
 function latinIndex(text: string, q: string): number {
   let before = 0;
   const words = text.toLowerCase().split(/\s+/).filter(Boolean);
@@ -67,7 +66,6 @@ function scoreTerm(item: Resolved, term: string, os: Os): number {
   return 0;
 }
 
-/** 전체 문장 우선, 없으면 단어별 AND */
 export function scoreItem(item: Resolved, query: string, os: Os): number {
   const whole = scoreTerm(item, query, os);
   if (whole > 0) return whole;
@@ -82,7 +80,6 @@ export function scoreItem(item: Resolved, query: string, os: Os): number {
   return total / terms.length;
 }
 
-/** 키 조합 검색은 같은 단축키를 맨 위로 */
 function comboScore(item: Resolved, combo: string[] | null, os: Os): number {
   if (!combo || item.kind !== "shortcut") return 0;
   const k = item.resolvedKeys ?? item.keys;
@@ -91,7 +88,7 @@ function comboScore(item: Resolved, combo: string[] | null, os: Os): number {
   return 0;
 }
 
-/** bonus는 일치한 항목에만 적용. 최저 점수가 15라 -15 미만은 항목 누락 발생 */
+/** 최저 점수가 15라 -15 이하로 주면 결과에서 빠짐 */
 export function searchItems(items: Resolved[], query: string, os: Os, bonus?: (item: Resolved) => number): Resolved[] {
   if (!query.trim()) return items;
   const combo = parseComboQuery(query);

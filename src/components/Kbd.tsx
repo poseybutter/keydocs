@@ -5,7 +5,6 @@ import type { InlineKeys as InlineKeysValue } from "../lib/richtext";
 import { detectOs } from "../lib/storage";
 import { t } from "../lib/i18n";
 
-/** 스크린리더용 키 이름 */
 const SPOKEN: Record<Os, Record<string, string>> = {
   mac: { meta: "Command", alt: "Option", shift: "Shift", ctrl: "Control" },
   win: { meta: "Windows", alt: "Alt", shift: "Shift", ctrl: "Ctrl" },
@@ -55,7 +54,6 @@ export function KeyCols({ keys }: { keys: KeyCombo }) {
   );
 }
 
-/** Mac · Windows 키가 같으면 한 번만 표시 */
 export function InlineKeys({ value }: { value: InlineKeysValue }) {
   const { combo, only } = value;
   if (only) return <Kbd tokens={combo[only]} os={only} size="inline" />;

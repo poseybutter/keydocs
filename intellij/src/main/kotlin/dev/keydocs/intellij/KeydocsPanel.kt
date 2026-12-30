@@ -26,7 +26,6 @@ import com.intellij.ui.jcef.JBCefJSQuery
 import com.intellij.util.Alarm
 import javax.swing.JComponent
 
-// 메시지 형식은 vscode/src/sidebar.ts와 동일
 class KeydocsPanel(private val project: Project, parent: Disposable) {
     private val browser = JBCefBrowser.createBuilder().build()
     private val query = JBCefJSQuery.create(browser as JBCefBrowserBase)
@@ -112,10 +111,9 @@ class KeydocsPanel(private val project: Project, parent: Disposable) {
         alarm.addRequest({ pushContext() }, 150)
     }
 
-    // 늦게 끝난 이전 계산의 덮어쓰기 방지
     @Volatile private var pushSeq = 0
 
-    /** EDT에서는 편집기 · 키맵만 읽기, 파일 탐색은 백그라운드 */
+    /** EDT에서 파일 탐색 금지 */
     private fun pushContext() {
         val editor = FileEditorManager.getInstance(project).selectedTextEditor
         val file = editor?.virtualFile
@@ -143,7 +141,7 @@ class KeydocsPanel(private val project: Project, parent: Disposable) {
         }
     }
 
-    /** 사용자 복사본은 원본 키맵으로 판단. Eclipse 등도 부모가 기본 키맵이라 끝까지 올라가면 안 됨 */
+    /** Eclipse 키맵도 부모가 기본 키맵이라 끝까지 올라가면 안 됨 */
     private fun keymapKind(): Pair<String, String> {
         val active = KeymapManager.getInstance().activeKeymap
         var k: Keymap? = active

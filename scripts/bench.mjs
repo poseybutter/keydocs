@@ -1,4 +1,3 @@
-// AI 코드 샘플 검사 결과와 정답표(bench/expected.json) 비교. 검토 후 갱신: npm run bench -- --update
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
@@ -8,7 +7,6 @@ const update = process.argv.includes("--update");
 const out = execFileSync(process.execPath, ["vscode/dist-cli/keydocs.cjs", "check", "bench/fixtures", "--json", "--deprecated", "--fail-on", "none"], { encoding: "utf8" });
 const { results } = JSON.parse(out);
 
-/** 문구 수정에 영향받지 않도록 메시지 제외 */
 const actual = {};
 for (const r of results) {
   const file = r.file.replace(/\\/g, "/").replace(/^.*?bench\/fixtures\//, "");

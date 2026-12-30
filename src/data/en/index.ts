@@ -12,7 +12,6 @@ import { swiperEn } from "./swiper";
 
 export type { EnText } from "./types";
 
-/** 번역 누락을 테스트로 검사하는 카테고리 */
 export const EN_CATEGORIES: CategoryId[] = ["editor", "emmet", "swiper", "gsap", "lenis", "scss", "javascript", "jquery", "react"];
 
 export const EN_ITEMS: EnTable = {

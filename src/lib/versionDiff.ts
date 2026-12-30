@@ -1,4 +1,3 @@
-// 근거: 공식 타입 표(builtin-types.json) · 마이그레이션 규칙(legacy.ts)
 import types from "../data/builtin-types.json";
 import { legacyRules, type LegacyRule, type LegacyStatus } from "../data/legacy";
 import { LEGACY_EN } from "../data/legacy-en";
@@ -23,7 +22,6 @@ export function majorsOf(item: OptionItem): number[] | undefined {
   if (!k) return undefined;
   const lib = item.library!.name;
   const found = typedMajors(lib).filter((m) => TABLE[lib][m].scopes[k.scope]?.includes(k.key));
-  // 표에 없으면 판단 제외 (중첩 옵션 등)
   return found.length ? found : undefined;
 }
 
@@ -47,7 +45,6 @@ export function presenceOf(item: OptionItem): Presence | undefined {
 
 export type Change = { id: string; old: string; message: string; since: string; status: LegacyStatus; docsUrl: string };
 
-/** "8" → 8.999.999 */
 const upper = (v: string) => [...v.split("."), "999", "999"].slice(0, 3).join(".");
 
 function oldName(r: LegacyRule): string {
@@ -55,7 +52,6 @@ function oldName(r: LegacyRule): string {
   return getLang() === "en" ? old.replace("핸들러", "handler").replace("문자열", "string") : old;
 }
 
-/** latest 이후 규칙 제외 */
 export function changesAfter(lib: Library, choice: VersionChoice, latest?: string): Change[] {
   const after = (since: string) => (choice.below ? compareVersions(since, choice.min) >= 0 : compareVersions(since, upper(choice.max ?? choice.min)) > 0);
   return legacyRules
@@ -71,7 +67,6 @@ export function changesAfter(lib: Library, choice: VersionChoice, latest?: strin
     }));
 }
 
-/** 공식 타입 표 우선, 없으면 since */
 export function optionAvailability(item: OptionItem, selected: string | undefined): "ok" | "partial" | "missing" {
   const bySince = availability(item.since, selected);
   if (!selected || selected.startsWith("<")) return bySince;

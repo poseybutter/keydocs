@@ -1,4 +1,3 @@
-// 버전이 다른 페이지들이 함께 쓰는 파일은 모든 버전으로 검사
 import type { Library } from "../../src/types/item";
 import { legacyRules } from "../../src/data/legacy";
 import { compareVersions } from "../../src/lib/version";
@@ -9,12 +8,10 @@ import { shownVersion } from "./vendor";
 export type Use = { version: string; pages: number; example: string };
 export type Mixed = Partial<Record<Library, Use[]>>;
 
-/** 버전마다 다시 검사하므로 상한 필요 */
 const MAX_VERSIONS = 6;
 
-/** 대체 코드가 동작하는 최소 버전 (공식 문서, 2026-12-29 확인). 없는 규칙은 동작하지 않는 것으로 처리 */
+/** 대체 코드가 동작하기 시작한 버전 */
 export const REPLACEMENT_SINCE: Record<string, string> = {
-  // .on() · .off() 1.7
   "jquery-bind": "1.7",
   "jquery-unbind": "1.7",
   "jquery-delegate": "1.7",
@@ -24,7 +21,6 @@ export const REPLACEMENT_SINCE: Record<string, string> = {
   "jquery-load-shorthand": "1.7",
   "jquery-hover": "1.7",
   "jquery-toggle-functions": "1.7",
-  // .addBack() 1.8 · .prop() 1.6 · .always() 1.6
   "jquery-and-self": "1.8",
   "jquery-remove-attr-checked": "1.6",
   "jquery-ajax-success": "1.6",
@@ -32,14 +28,12 @@ export const REPLACEMENT_SINCE: Record<string, string> = {
   "jquery-ready-event": "1.0",
   "jquery-hash-selector": "1.4",
   "jquery-hover-event": "1.7",
-  // 자바스크립트 기본 기능으로 대체
   "jquery-browser": "1.0",
   "jquery-is-array": "1.0",
   "jquery-parse-json": "1.0",
   "jquery-now": "1.0",
   "jquery-trim": "1.0",
   "jquery-is-function": "1.0",
-  // createRoot 18 · act 18.3.1
   "react-default-props": "0.14",
   "react-prop-types": "0.14",
   "react-dom-render": "18.0",
@@ -53,7 +47,6 @@ export const REPLACEMENT_SINCE: Record<string, string> = {
   "react-test-utils": "18.3.1",
   "react-shallow-renderer": "18.0",
   "react-node-stream": "18.0",
-  // 모듈 시스템 1.23 · math.div() 1.33
   "sass-import": "1.23.0",
   "sass-map-get": "1.23.0",
   "sass-map-merge": "1.23.0",
@@ -64,11 +57,8 @@ export const REPLACEMENT_SINCE: Record<string, string> = {
   "sass-color-functions": "1.23.0",
   "sass-slash-div": "1.33.0",
   "sass-feature-exists": "1.0.0",
-  // bg-black/50 문법은 3부터
   "tailwind-opacity": "3.0.0",
-  // Promise가 아닌 값도 await 가능
   "next-sync-request-api": "13.0",
-  // gsap 객체 3.0 · easeReverse 3.15
   "gsap-tweenmax-call": "3.0.0",
   "gsap-timeline-new": "3.0.0",
   "gsap-old-class": "3.0.0",
@@ -102,7 +92,6 @@ const LIB_OF = new Map(legacyRules.map((r) => [r.id, r.library]));
 
 const keyOf = (f: Finding) => `${f.code}@${f.start}`;
 
-/** node_modules에 설치된 라이브러리는 버전이 하나라 제외 */
 export const mixedWithout = (mixed: Mixed, installed: Partial<Record<Library, string>> = {}): Mixed =>
   Object.fromEntries(Object.entries(mixed).filter(([lib]) => !installed[lib as Library]));
 
@@ -118,7 +107,6 @@ function whereText(lib: Library, hit: Use[], all: Use[]): string {
   );
 }
 
-/** 일부 버전에서만 나온 deprecated는 제외 (낮은 버전 때문에 수정 불가) */
 export function checkMixed(base: Finding[], mixed: Mixed, run: (lib: Library, version: string) => Finding[]): Finding[] {
   const out = new Map(base.map((f) => [keyOf(f), f]));
   for (const [lib, every] of Object.entries(mixed) as [Library, Use[]][]) {

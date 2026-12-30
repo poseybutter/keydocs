@@ -1,9 +1,8 @@
-// 함수 컴포넌트의 defaultProps → 매개변수 기본값
 import { mask } from "./context";
 
 export type FixEdit = { start: number; end: number; text: string };
 
-/** 객체 · 배열 · 함수는 렌더마다 새로 생겨 useEffect 반복을 일으키므로 제외 */
+/** 객체, 배열은 렌더마다 새로 만들어져 제외 */
 const LITERAL = /^(?:"[^"\n]*"|'[^'\n]*'|-?\d+(?:\.\d+)?|true|false|null)$/;
 
 function closing(src: string, open: number): number {
@@ -29,7 +28,6 @@ function parts(masked: string, open: number, close: number): { start: number; en
   return out;
 }
 
-/** 확실하지 않으면 undefined */
 export function defaultPropsEdits(text: string, name: string): FixEdit[] | undefined {
   const masked = mask(text);
   const assigns = [...masked.matchAll(new RegExp(String.raw`\b${name}\.defaultProps\b`, "g"))];

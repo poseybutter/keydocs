@@ -53,10 +53,8 @@ export const itemTitle = (item: OptionEntry["item"] | SnippetItem) => localizeIt
 
 const PREFIX_SNIPPETS = allItems.filter((i): i is SnippetItem => i.kind === "snippet" && i.prefix !== undefined);
 
-/** js에서는 ts 스니펫도 포함 */
 export function prefixSnippets(lang: "js" | "html" | "scss"): SnippetItem[] {
   return PREFIX_SNIPPETS.filter((s) => s.lang === lang || (lang === "js" && s.lang === "ts"));
 }
 
-/** 따옴표 안 자리 제외: gsap.fromTo("${1:.box}", { $2 }, { $0 }) → 2 */
 export const objectStops = (code: string) => code.match(/(?<!")\$\{?\d/g)?.length ?? 0;

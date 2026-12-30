@@ -1,12 +1,10 @@
 import type { KeyCombo, Os } from "../types/item";
 import { keys } from "./keys";
 
-/** 메모 표기: [[shift+F2]] 공통 키 · [[alt+↓|ctrl+shift+W]] OS별 키 · [[mac:fn+→]] 한쪽 OS · `백틱` 코드 */
-// [[mod+]]]처럼 ]가 키인 경우 포함
+// [[mod+]]]처럼 ]가 키인 경우
 const CODE_RE =
   /\[\[(.+?)\]\](?!\])|`([^`]+)`|(?<![\w$.])(?:[A-Za-z_$][\w$]*(?:[./][\w$-]+)+(?:\(\))?|\.[a-z][\w-]*(?:\(\))?|[a-z]+(?:-[a-z0-9]+)+|[a-z]+[A-Z][A-Za-z0-9]*|[\w$]+\(\))/g;
 
-// camelCase지만 코드가 아닌 이름
 const NOT_CODE = new Set(["jQuery", "iOS", "iPhone", "iPad", "macOS", "IntelliJ"]);
 
 export type Part = { text: string; code: boolean; keys?: InlineKeys };

@@ -1,9 +1,7 @@
-// 라이브러리 새 메이저 확인. 있으면 종료 코드 1 → docs-check.yml이 이슈 생성 (인터넷 필요)
 import { createServer } from "vite";
 
 const NPM = { swiper: "swiper", gsap: "gsap", lenis: "lenis", jquery: "jquery", sass: "sass", react: "react" };
 
-// 의도적으로 이전 버전을 유지하는 라이브러리 (알림 제외)
 const PINNED = { jquery: "데이터는 3.7.1 기준 유지. jQuery 4에서 삭제 · 변경된 것은 legacy.ts 검사 규칙(removedIn · 4.0 규칙)으로 대응" };
 
 const server = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" });

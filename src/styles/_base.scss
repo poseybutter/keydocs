@@ -109,7 +109,6 @@ code, pre, kbd {
   }
 }
 
-// 기본 화살표의 오른쪽 여백 문제로 직접 표시
 .select-wrap {
   position: relative;
   display: inline-flex;
@@ -225,12 +224,11 @@ code, pre, kbd {
   }
 }
 
-// Chrome 팝업 최대 800×600. 높이 고정으로 검색 중 흔들림 방지
+// Chrome 팝업 최대 800×600
 :root[data-ctx="popup"] body {
   width: 420px;
   min-height: 560px;
 }
-// 목록 상자의 overflow: hidden 때문에 옆으로 표시
 [data-tip] {
   position: relative;
 

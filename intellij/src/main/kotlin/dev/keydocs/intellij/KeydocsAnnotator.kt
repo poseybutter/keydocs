@@ -58,7 +58,7 @@ class KeydocsAnnotator : ExternalAnnotator<KeydocsAnnotator.Input, KeydocsAnnota
 
     override fun collectInformation(file: PsiFile): Input? {
         val views = file.viewProvider
-        // JSP · HTML은 언어마다 호출되므로 바탕 언어에서만 검사
+        // JSP, HTML은 언어마다 호출됨
         if (!LintSetting.on || !canCheck(file) || views.getPsi(views.baseLanguage) != file) return null
         val doc = views.document ?: return null
         return Input(file.project, file.virtualFile.path, doc.text, doc.modificationStamp)
@@ -67,7 +67,6 @@ class KeydocsAnnotator : ExternalAnnotator<KeydocsAnnotator.Input, KeydocsAnnota
     override fun doAnnotate(input: Input?): Output? {
         if (input == null) return null
         val job = KeydocsEngine.of(input.project).check(input.path, input.text)
-        // 첫 검사는 수 초 소요. 글자가 바뀌면 checkCanceled로 중단
         repeat(MAX_WAIT_MS / STEP_MS) {
             ProgressManager.checkCanceled()
             try {
@@ -114,7 +113,7 @@ class KeydocsAnnotator : ExternalAnnotator<KeydocsAnnotator.Input, KeydocsAnnota
 
 internal fun applyEdits(project: Project, doc: Document, edits: List<Edit>) {
     if (edits.isEmpty() || !FileDocumentManager.getInstance().requestWriting(doc, project)) return
-    // 위치가 밀리지 않도록 뒤에서부터 수정
+    // 뒤에서부터 바꿔야 위치가 안 밀림
     WriteCommandAction.runWriteCommandAction(project, "keydocs", null, {
         edits.sortedByDescending { it.start }.forEach { doc.replaceString(it.start, it.end, it.text) }
     })
@@ -127,7 +126,6 @@ private abstract class KeydocsFix(private val title: String) : IntentionAction {
     override fun generatePreview(project: Project, editor: Editor, file: PsiFile): IntentionPreviewInfo = IntentionPreviewInfo.EMPTY
 }
 
-/** 검사 후 글자가 바뀌면 숨김 */
 private class EditFix(title: String, private val edits: List<Edit>, private val stamp: Long) : KeydocsFix(title) {
     override fun isAvailable(project: Project, editor: Editor?, file: PsiFile?) = editor?.document?.modificationStamp == stamp
     override fun invoke(project: Project, editor: Editor?, file: PsiFile?) {

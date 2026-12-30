@@ -11,7 +11,6 @@ function localizeOverrides(overrides: ShortcutItem["overrides"], en: EnText): Sh
   return Object.fromEntries(entries);
 }
 
-/** 번역이 없으면 한국어 그대로. 한국어 제목은 검색어로 유지 */
 export function localizeItem<T extends Item>(item: T, lang: Lang): T {
   const en = lang === "en" ? EN_ITEMS[item.id] : undefined;
   if (!en) return item;

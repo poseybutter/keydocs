@@ -1,4 +1,3 @@
-// 내장 옵션 목록과 npm 최신 비교. 새 메이저면 종료 코드 1 (인터넷 필요)
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";

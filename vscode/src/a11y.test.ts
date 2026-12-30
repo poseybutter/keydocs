@@ -46,14 +46,12 @@ describe("a11y-motion-stop: Swiper 자동재생 + 정지 버튼 없음", () => {
 
   it("진행률 타이머 setInterval은 롤링 아님", () => {
     expect(a11y("manager.progressTimer = setInterval(manager.startProgressTimer, 500); // next file")).toEqual([]);
-    // scroll 안의 roll
     expect(a11y("grid.scrollRowToTop(0);\ntimer = setInterval(tick, 500);")).toEqual([]);
   });
 
   it("자동재생 끔 · 문자열 · 주석 안 · Swiper 아닌 객체는 안 걸림", () => {
     expect(a11y(`new Swiper(".s", { autoplay: false });`)).toEqual([]);
     expect(a11y(`const video = { autoplay: true }; // swiper 아님`)).toEqual([]);
-    // 주석 속 stop() 제외
     expect(a11y(`new Swiper(".s", { autoplay: true }); // sw.autoplay.stop()`)).toHaveLength(1);
   });
 

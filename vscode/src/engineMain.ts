@@ -1,8 +1,6 @@
-// engine.ts ↔ KeydocsEngine.kt 통신 (JSON 문자열)
 import { createEngine } from "./engine";
 
 type Bridge = {
-  /** KeydocsEngine이 페이지에 추가하는 함수 */
   keydocsSend(json: string): void;
   keydocsReply(answers: [number, unknown][]): void;
   keydocsCall(id: number, method: "check" | "changed" | "ruleOff" | "upgrade", args: unknown[]): void;
@@ -12,7 +10,6 @@ const w = globalThis as unknown as Bridge;
 
 const waiting = new Map<number, (value: unknown) => void>();
 let next = 0;
-/** 파일 수천 개를 읽을 때의 지연을 줄이는 묶음 요청 */
 let queue: { op: string; id: number; path: string }[] = [];
 function flush() {
   w.keydocsSend(JSON.stringify({ op: "files", asks: queue }));

@@ -39,7 +39,6 @@ async function readAll(folder: vscode.WorkspaceFolder, token: vscode.Cancellatio
   for (let i = 0; i < uris.length && !token.isCancellationRequested; i += PARALLEL) {
     await Promise.all(
       uris.slice(i, i + PARALLEL).map(async (uri) => {
-        // 저장하지 않은 글자 우선
         const open = vscode.workspace.textDocuments.find((d) => d.uri.path === uri.path);
         const text = open ? open.getText() : await vsFs.readText(uri);
         if (text !== undefined && text.length <= MAX_CHARS) all.set(uri.path, text);
@@ -85,7 +84,7 @@ export async function previewUpgrade(pageVersions: PageVersions, target?: vscode
   if (!files) return;
 
   const plan = planUpgrade(files.map((f) => f.file), picked.lib, version);
-  // file:// 링크가 막혀 첫 번째 작업 폴더만 링크 지원
+  // file:// 링크는 막힘
   const linkOf = folder.index === 0 ? (file: string, line: number) => `/${encodeURI(file)}#L${line}` : undefined;
   const doc = await vscode.workspace.openTextDocument({ language: "markdown", content: formatPlan(plan, { linkOf }) });
   await vscode.window.showTextDocument(doc, { preview: false });
@@ -105,7 +104,6 @@ export async function previewUpgrade(pageVersions: PageVersions, target?: vscode
   if (answer !== fix) return;
   const edit = new vscode.WorkspaceEdit();
   for (const { path, next } of ready) {
-    // 계획 이후 바뀐 파일 제외
     const open = await vscode.workspace.openTextDocument(folder.uri.with({ path }));
     const before = files.find((f) => f.path === path)!.file.text;
     if (open.getText().replace(/\r\n/g, "\n") !== before.replace(/\r\n/g, "\n") || before.includes("\uFFFD")) continue;

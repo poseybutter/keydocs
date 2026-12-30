@@ -1,4 +1,3 @@
-// CLI · 훅은 기본값 ko
 export type DiagLang = "ko" | "en";
 
 let lang: DiagLang = "ko";
