@@ -96,6 +96,10 @@ describe("a11y-motion-stop: 그 밖의 자동으로 움직이는 것 (AI 샘플 
     expect(a11y(opus)).toEqual([]);
     // 롤링이 아닌 setInterval(시계 등)은 안 봄
     expect(a11y("setInterval(updateClock, 1000);")).toEqual([]);
+    // controller 속의 roll · 각도 rotation은 롤링이 아님
+    expect(a11y("const controller = new AbortController();\nconst timer = setInterval(publish, 1000);")).toEqual([]);
+    expect(a11y('el.style.transition = "rotate 3s";\nhold = setInterval(() => { const rotation = 90 * t; }, 16);')).toEqual([]);
+    expect(a11y("setInterval(autoRoll, 3000);")).toHaveLength(1);
   });
 
   it("<video autoplay>: controls · 일시정지 버튼 있으면 통과", () => {

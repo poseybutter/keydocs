@@ -1130,6 +1130,8 @@ export const legacyRules: LegacyRule[] = [
     library: "react",
     status: "legacy",
     since: "19.0",
+    // 19에서도 정상 동작하고 아직 deprecated도 아님. 평소에 띄우면 shadcn 같은 요즘 프로젝트가 알림으로 덮여요 (공개 저장소 12곳 528건 중 508건)
+    upgradeOnly: true,
     find: { code: /\b(?<hit>forwardRef)\s*[(<]/ },
     message: "19부터 forwardRef 불필요. ref를 prop으로 바로 받기 (나중에 deprecated 예정)",
     docsUrl: "https://react.dev/reference/react/forwardRef",

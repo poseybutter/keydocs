@@ -6537,6 +6537,7 @@ var legacyRules = [
 		library: "react",
 		status: "legacy",
 		since: "19.0",
+		upgradeOnly: true,
 		find: { code: /\b(?<hit>forwardRef)\s*[(<]/ },
 		message: "19부터 forwardRef 불필요. ref를 prop으로 바로 받기 (나중에 deprecated 예정)",
 		docsUrl: "https://react.dev/reference/react/forwardRef"
@@ -7417,6 +7418,7 @@ var replaceTitle = (to) => tr(`${to}(으)로 바꾸기`, `Replace with '${to}'`)
 var libOfScope = (scope) => scope.split(".")[0];
 /** 규칙이 이 파일 · 버전에 해당하는지 */
 function applies$1(rule, env, text) {
+	if (env.lang === "css" || rule.upgradeOnly && !env.upgrading) return false;
 	if (rule.library === "sass" !== (env.lang === "scss")) return false;
 	if (rule.jsxOnly && env.lang !== "jsx") return false;
 	if (!usesLibrary(rule.library, text, env)) return false;
@@ -7653,6 +7655,11 @@ function closeOf$1(src, open) {
 	else if (src[i] === "}" && --depth === 0) return i;
 	return -1;
 }
+/**
+* 롤링 · 슬라이드 타이머로 볼 이름. controller · scroll · enroll 속의 roll과, 각도를 뜻하는 rotate · rotation은 아님
+* (공개 저장소에서 AbortController 옆 시계 · 돌아가는 버튼을 롤링으로 잘못 본 것)
+*/
+var ROLLING = /(?<![a-zA-Z])[rR]oll|(?<=[a-z\d])Roll|slide(?!down|up|toggle|Down|Up|Toggle)|Slide(?!down|up|toggle|Down|Up|Toggle)|[tT]icker|[cC]arousel|[bB]anner|[aA]uto[rR]otat|[rR]otat(?:or|ing)|[mM]arquee|ROLL|SLIDE|TICKER|CAROUSEL|BANNER|MARQUEE/;
 /** 자동으로 움직이는 것들의 위치 (Swiper autoplay · GSAP repeat: -1 · 롤링 setInterval · <video autoplay>) */
 function motions(text, masked) {
 	const out = [];
@@ -7709,7 +7716,7 @@ function motions(text, masked) {
 		while (from > 0 && /\w/.test(masked[from - 1])) from--;
 		while (to < masked.length && /\w/.test(masked[to])) to++;
 		const around = masked.slice(from, to);
-		if (/(?<!sc)roll|slide(?!down|up|toggle)|ticker|carousel|banner|rotat|marquee/i.test(around)) out.push({
+		if (ROLLING.test(around)) out.push({
 			start: m.index,
 			end: m.index + 11,
 			what: tr("자동으로 넘어가는 롤링(setInterval)", "Auto-rotating content (setInterval)")
@@ -8357,7 +8364,8 @@ function analyze(text, kind, project = {}, opts = {}) {
 		...kind.lang === "css" ? [] : lint(script, withBuiltinTypes({
 			lang: kind.lang,
 			...project,
-			installed: versions
+			installed: versions,
+			upgrading: opts.upgrading
 		})),
 		...kind.markup ? markupFindings(text, {
 			lang: kind.lang,

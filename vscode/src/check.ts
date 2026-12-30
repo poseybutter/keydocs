@@ -143,7 +143,7 @@ export function analyze(text: string, kind: FileKind, project: Project = {}, opt
   /** 버전에 따라 달라지는 검사 */
   const lintWith = (versions: typeof installed) => [
     // 설치된 .d.ts가 없으면 내장 공식 타입 (그 버전 메이저, 버전 모르면 전부 합친 것)
-    ...(kind.lang === "css" ? [] : lint(script, withBuiltinTypes({ lang: kind.lang, ...project, installed: versions }))),
+    ...(kind.lang === "css" ? [] : lint(script, withBuiltinTypes({ lang: kind.lang, ...project, installed: versions, upgrading: opts.upgrading }))),
     ...(kind.markup ? markupFindings(text, { lang: kind.lang, installed: versions }) : []),
     ...tailwindFindings(text, kind, versions.tailwind, opts.upgrading),
   ];

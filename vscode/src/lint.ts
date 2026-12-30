@@ -40,6 +40,8 @@ export type LintEnv = {
   types?: Partial<Record<TypedLib, TypeKeys>>;
   /** types가 내장 공식 타입일 때 메시지 · 세기 (없으면 설치된 타입) */
   typeNotes?: Partial<Record<TypedLib, TypeNote>>;
+  /** 버전 올리기 계획: upgradeOnly 규칙도 */
+  upgrading?: boolean;
 };
 
 export const LIB_LABEL: Record<Library, string> = { swiper: "Swiper", gsap: "GSAP", lenis: "Lenis", jquery: "jQuery", react: "React", sass: "Sass", tailwind: "Tailwind CSS" };
@@ -70,6 +72,7 @@ const libOfScope = (scope: Scope) => scope.split(".")[0] as Library;
 
 /** 규칙이 이 파일 · 버전에 해당하는지 */
 function applies(rule: LegacyRule, env: LintEnv, text: string): boolean {
+  if (env.lang === "css" || (rule.upgradeOnly && !env.upgrading)) return false;
   const scss = rule.library === "sass";
   if (scss !== (env.lang === "scss")) return false;
   if (rule.jsxOnly && env.lang !== "jsx") return false;

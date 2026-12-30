@@ -73,6 +73,12 @@ function closeOf(src: string, open: number): number {
   return -1;
 }
 
+/**
+ * 롤링 · 슬라이드 타이머로 볼 이름. controller · scroll · enroll 속의 roll과, 각도를 뜻하는 rotate · rotation은 아님
+ * (공개 저장소에서 AbortController 옆 시계 · 돌아가는 버튼을 롤링으로 잘못 본 것)
+ */
+const ROLLING = /(?<![a-zA-Z])[rR]oll|(?<=[a-z\d])Roll|slide(?!down|up|toggle|Down|Up|Toggle)|Slide(?!down|up|toggle|Down|Up|Toggle)|[tT]icker|[cC]arousel|[bB]anner|[aA]uto[rR]otat|[rR]otat(?:or|ing)|[mM]arquee|ROLL|SLIDE|TICKER|CAROUSEL|BANNER|MARQUEE/;
+
 /** 자동으로 움직이는 것들의 위치 (Swiper autoplay · GSAP repeat: -1 · 롤링 setInterval · <video autoplay>) */
 function motions(text: string, masked: string): Motion[] {
   const out: Motion[] = [];
@@ -117,7 +123,7 @@ function motions(text: string, masked: string): Motion[] {
     while (to < masked.length && /\w/.test(masked[to])) to++;
     const around = masked.slice(from, to);
     // slideDown · slideUp · slideToggle은 jQuery 펼치기 애니메이션 이름 (GNB 메뉴 타이머에 흔함)
-    if (/(?<!sc)roll|slide(?!down|up|toggle)|ticker|carousel|banner|rotat|marquee/i.test(around)) out.push({ start: m.index, end: m.index + "setInterval".length, what: tr("자동으로 넘어가는 롤링(setInterval)", "Auto-rotating content (setInterval)") });
+    if (ROLLING.test(around)) out.push({ start: m.index, end: m.index + "setInterval".length, what: tr("자동으로 넘어가는 롤링(setInterval)", "Auto-rotating content (setInterval)") });
   }
   // <video autoplay> (controls가 없을 때: controls가 있으면 브라우저 정지 버튼)
   // 주석 처리한 <!-- <video autoplay> -->는 빼요 (위치는 그대로 두려고 공백으로)

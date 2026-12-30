@@ -50,6 +50,12 @@ $.ajax("/api").success(function (d) {}).error(function () {});`;
     expect(phases(f("18.3.1"), "19.0", "react")).toEqual(["before react-dom-render:2", "before react-default-props:3"]);
   });
 
+  it("아직 멀쩡한 forwardRef는 계획의 나중에만, 평소 검사에는 안 나옴", () => {
+    const code = 'import { forwardRef } from "react";\nexport const A = forwardRef((p, ref) => <i ref={ref} />);';
+    expect(phases(file(code, ["18.3.1"], { file: "a.jsx" }), "19.0", "react")).toEqual(["later react-forward-ref:2"]);
+    expect(analyze(code, { lang: "jsx" }, { installed: { react: "19.3.1" } })).toEqual([]);
+  });
+
   it("Swiper: 새 버전 공식 타입에 없는 옵션", () => {
     expect(phases(file('new Swiper(".a", { loop: true, lazy: true });', ["8.4.7"]), "11.0", "swiper")).toEqual(["together swiper-lazy:1"]);
   });
