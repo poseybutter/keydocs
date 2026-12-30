@@ -21,7 +21,7 @@ const TEXT = {
 
 const DEMOS = {
   intro: { en: demoEn, ko: demoKo, ms: 23000 },
-  jsp: { en: jspEn, ko: jspKo, ms: 10500 },
+  jsp: { en: jspEn, ko: jspKo, ms: 11200 },
   fix: { en: fixEn, ko: fixKo, ms: 13000 },
   search: { en: searchEn, ko: searchKo, ms: 6500 },
   complete: { en: completeEn, ko: completeKo, ms: 7800 },
