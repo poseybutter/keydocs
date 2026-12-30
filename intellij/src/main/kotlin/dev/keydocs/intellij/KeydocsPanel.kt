@@ -24,6 +24,7 @@ import com.intellij.ui.jcef.JBCefBrowser
 import com.intellij.ui.jcef.JBCefBrowserBase
 import com.intellij.ui.jcef.JBCefJSQuery
 import com.intellij.util.Alarm
+import dev.keydocs.intellij.KeydocsEngine.Companion.tr
 import javax.swing.JComponent
 
 class KeydocsPanel(private val project: Project, parent: Disposable) {
@@ -88,7 +89,7 @@ class KeydocsPanel(private val project: Project, parent: Disposable) {
     private fun insert(text: String): Boolean {
         val editor = FileEditorManager.getInstance(project).selectedTextEditor ?: return false
         if (text.isEmpty() || !FileDocumentManager.getInstance().requestWriting(editor.document, project)) return false
-        WriteCommandAction.runWriteCommandAction(project, "keydocs 넣기", null, {
+        WriteCommandAction.runWriteCommandAction(project, tr("keydocs: 넣기", "keydocs: Insert"), null, {
             editor.caretModel.runForEachCaret { caret ->
                 val start = if (caret.hasSelection()) caret.selectionStart else caret.offset
                 val end = if (caret.hasSelection()) caret.selectionEnd else caret.offset

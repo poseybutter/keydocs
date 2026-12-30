@@ -16,6 +16,7 @@ import com.intellij.openapi.actionSystem.ex.AnActionListener
 import com.intellij.openapi.keymap.KeymapManager
 import com.intellij.openapi.keymap.KeymapUtil
 import com.intellij.openapi.project.DumbAwareToggleAction
+import dev.keydocs.intellij.KeydocsEngine.Companion.tr
 import java.awt.event.MouseEvent
 import java.time.LocalDate
 
@@ -38,9 +39,9 @@ class KeyTipListener : AnActionListener {
         if (!KeyTipSettings.shouldShow(id)) return
 
         NotificationGroupManager.getInstance().getNotificationGroup("keydocs.keyTips")
-            .createNotification("$name · ${keys.take(2).joinToString(" 또는 ")}", NotificationType.INFORMATION)
-            .addAction(NotificationAction.createSimpleExpiring("이 기능 다시 안 보기") { KeyTipSettings.mute(id) })
-            .addAction(NotificationAction.createSimpleExpiring("단축키 알림 끄기") { KeyTipSettings.enabled = false })
+            .createNotification("$name · ${keys.take(2).joinToString(tr(" 또는 ", " or "))}", NotificationType.INFORMATION)
+            .addAction(NotificationAction.createSimpleExpiring(tr("이 기능 다시 안 보기", "Don't show for this action")) { KeyTipSettings.mute(id) })
+            .addAction(NotificationAction.createSimpleExpiring(tr("단축키 알림 끄기", "Turn off shortcut tips")) { KeyTipSettings.enabled = false })
             .notify(project)
     }
 }
@@ -79,6 +80,11 @@ object KeyTipSettings {
 }
 
 class ToggleKeyTipsAction : DumbAwareToggleAction() {
+    override fun update(e: AnActionEvent) {
+        super.update(e)
+        e.presentation.text = tr("keydocs: 단축키 알림", "keydocs: Shortcut Tips")
+    }
+
     override fun isSelected(e: AnActionEvent) = KeyTipSettings.enabled
 
     override fun setSelected(e: AnActionEvent, state: Boolean) {

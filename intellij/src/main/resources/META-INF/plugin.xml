@@ -17,7 +17,7 @@
     <p>keydocs does not collect your code or usage data.</p>
     <p><a href="https://keydocs.netlify.app/help/">Help</a> · <a href="https://keydocs.netlify.app/ko/help/">한국어 도움말</a> · <a href="https://github.com/poseybutter/keydocs/issues">Issues</a></p>
   ]]></description>
-  <change-notes><![CDATA[<p>0.2.0: preview a library upgrade, check scripts shared by pages with different library versions against every version, and new rules for jQuery 1.9 and 3.0, Sass 2, React 18 and Swiper 9.</p><p>0.1.0: code check, quick fixes, library versions in the status bar, search tool window and shortcut tips.</p>]]></change-notes>
+  <change-notes><![CDATA[<p>0.2.0</p><ul><li>Preview a library upgrade to see what breaks before you change the version</li><li>Reports library versions with known vulnerabilities</li><li>Added Next.js and Tailwind CSS, and updated Sass to 2.x</li><li>New rules for jQuery 1.9 and 3.0, GSAP 3, React 18 and Swiper 9</li><li>Checks scripts shared by pages with different library versions against every version</li><li>Each finding shows the file and line that load the version it was checked against</li><li>Clearer messages, and English descriptions for every shortcut</li></ul><p>0.1.0: code check, quick fixes, library versions in the status bar, search tool window and shortcut tips.</p>]]></change-notes>
 
   <depends>com.intellij.modules.platform</depends>
   <depends>com.intellij.modules.lang</depends>
@@ -31,7 +31,6 @@
     <notificationGroup id="keydocs.keyTips" displayType="BALLOON" toolWindowId="keydocs"/>
   </extensions>
 
-  <!-- 마우스 · Find Action으로 실행한 기능에 단축키가 있으면 알려 주기 -->
   <applicationListeners>
     <listener class="dev.keydocs.intellij.KeyTipListener" topic="com.intellij.openapi.actionSystem.ex.AnActionListener"/>
   </applicationListeners>
@@ -48,7 +47,7 @@
       <add-to-group group-id="ToolsMenu" anchor="last"/>
     </action>
     <action id="keydocs.ToggleKeyTips" class="dev.keydocs.intellij.ToggleKeyTipsAction"
-            text="keydocs: 단축키 알림" description="마우스로 실행한 기능의 단축키 알려 주기 켜기 · 끄기">
+            text="keydocs: Shortcut Tips" description="Show the shortcut when you run an action with the mouse">
       <add-to-group group-id="ToolsMenu" anchor="last"/>
     </action>
   </actions>

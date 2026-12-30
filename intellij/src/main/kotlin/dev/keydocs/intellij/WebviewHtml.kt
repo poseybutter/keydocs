@@ -11,6 +11,7 @@ object WebviewHtml {
     fun build(raw: String, state: String, bridgeJs: String): String {
         val dark = !JBColor.isBright()
         val head = """
+    <meta name="keydocs-lang" content="${if (KeydocsEngine.isKorean()) "ko" else "en"}">
     <meta name="keydocs-state" content="${escapeAttr(state)}">
     <style>:root{${themeVars()}}</style>
     <script>

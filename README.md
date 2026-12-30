@@ -55,6 +55,10 @@ Claude가 파일을 고칠 때마다 바뀐 줄을 검사. [자세히](claude-pl
 
 [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=poseybutter.keydocs-vscode) 또는 [Open VSX](https://open-vsx.org/extension/poseybutter/keydocs-vscode)
 
+### IntelliJ
+
+[JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37931-keydocs) (IntelliJ 2026.3 이상)
+
 ### 터미널
 
 아직 npm에 배포하지 않아 저장소에서 실행
