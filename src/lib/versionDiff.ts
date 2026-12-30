@@ -54,8 +54,10 @@ function oldName(r: LegacyRule): string {
 
 export function changesAfter(lib: Library, choice: VersionChoice, latest?: string): Change[] {
   const after = (since: string) => (choice.below ? compareVersions(since, choice.min) >= 0 : compareVersions(since, upper(choice.max ?? choice.min)) > 0);
+  const inRange = (v: string | undefined): v is string => !!v && after(v) && (!latest || compareVersions(v, upper(latest)) <= 0);
   return legacyRules
-    .filter((r) => r.library === lib && after(r.since) && (!latest || compareVersions(r.since, upper(latest)) <= 0))
+    .filter((r) => r.library === lib)
+    .flatMap((r) => (inRange(r.removedIn) ? [{ ...r, since: r.removedIn, status: "removed" as const }] : inRange(r.since) ? [r] : []))
     .sort((a, b) => compareVersions(a.since, b.since))
     .map((r: LegacyRule) => ({
       id: r.id,

@@ -101,6 +101,8 @@ export const LEGACY_EN: Record<string, string> = {
   "sass-map-get": 'Use map.get() instead of the global map-get() (requires @use "sass:map")',
   "sass-map-merge": 'Use map.merge() instead of the global map-merge() (requires @use "sass:map")',
   "sass-map-has-key": 'Use map.has-key() instead of the global map-has-key() (requires @use "sass:map")',
+  "sass-color-channel": 'Use color.channel($color, "red") (@use "sass:color")',
+  "sass-elseif": "Write @else if with a space",
   "sass-color-functions": 'Use color.scale() or color.adjust() (@use "sass:color")',
   "tailwind-opacity": "Opacity utilities were removed. Set opacity on the color instead, such as bg-black/50",
   "tailwind-transition-transform": "Listing only transform no longer transitions scale, rotate or translate. List them, such as transition-[opacity,scale]",

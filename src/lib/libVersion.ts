@@ -7,6 +7,8 @@ import type { Lang } from "./i18n";
 import { availability, compareVersions, parseRange, UNRELEASED_MAJORS, versionChoices, versionLabel, type VersionChoice } from "./version";
 import { optionAvailability } from "./versionDiff";
 
+const RELEASES = releases as Partial<Record<Library, { latest: string; minors: string[] }>>;
+
 const FLOOR: Partial<Record<Library, string>> = { swiper: "4", gsap: "3", jquery: "1.7", react: "16", sass: "1.23" };
 const EXTRA: Partial<Record<Library, string[]>> = { jquery: ["2.0"] };
 
@@ -27,7 +29,16 @@ function build(category: CategoryId): LibVersions | undefined {
   ].filter(inData);
   if (!points.length) return undefined;
   const all = versionChoices(points, lib.versionRange, { skip: UNRELEASED_MAJORS[lib.name], minor: lib.name === "jquery" });
-  return { name: lib.name, base, end: parseRange(lib.versionRange)!.max, latest: all.find((c) => c.top), choices: all.filter((c) => !c.top && (c.below ? compareVersions(c.min, floor) > 0 : inData(c.min))) };
+  const lastMinorOf = (major: string) => {
+    const v = RELEASES[lib.name]?.minors.filter((m) => m.split(".")[0] === major).at(-1);
+    return v?.split(".").slice(0, 2).join(".");
+  };
+  const closed = all.map((c) => {
+    if (!c.max?.endsWith(".x") || c.min.endsWith(".0")) return c;
+    const last = lastMinorOf(c.max.slice(0, -2));
+    return { ...c, max: last === c.min ? undefined : (last ?? c.max) };
+  });
+  return { name: lib.name, base, end: parseRange(lib.versionRange)!.max, latest: all.find((c) => c.top), choices: closed.filter((c) => !c.top && (c.below ? compareVersions(c.min, floor) > 0 : inData(c.min))) };
 }
 
 const CACHE = new Map<CategoryId, LibVersions | undefined>();
@@ -67,7 +78,6 @@ export function allPatched(lib: LibVersions, hits: AdvisoryHit[], choice?: Versi
   return hits.every(({ fixed }) => fixed.length > 0 && !below(span, fixed.at(-1)!));
 }
 
-const RELEASES = releases as Partial<Record<Library, { latest: string; minors: string[] }>>;
 
 export type Release = { version: string; stable: boolean };
 /** stable: npm latest, 아니면 그 버전대의 마지막 릴리스 */

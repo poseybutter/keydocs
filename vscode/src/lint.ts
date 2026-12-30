@@ -90,6 +90,11 @@ export function ruleFinding(rule: LegacyRule, start: number, end: number, fixTex
   };
 }
 
+const isRemoved = (rule: LegacyRule, env: LintEnv) => {
+  const v = env.installed?.[rule.library];
+  return !!v && !!rule.removedIn && compareVersions(v, rule.removedIn) >= 0;
+};
+
 type CodeRule = LegacyRule & { find: Extract<LegacyRule["find"], { code: RegExp }> };
 const isCodeRule = (rule: LegacyRule): rule is CodeRule => "code" in rule.find;
 
@@ -97,7 +102,7 @@ function ruleMatches(rule: CodeRule, src: string, text: string, env: LintEnv, co
   if (!applies(rule, env, context)) return [];
   const re = new RegExp(rule.find.code.source, rule.find.code.flags.replace(/[gd]/g, "") + "gd");
   return [...src.matchAll(re)]
-    .filter((m) => !rule.test || rule.test(m, text))
+    .filter((m) => (!rule.test || rule.test(m, text)) && !(isRemoved(rule, env) && !env.upgrading && rule.validAfterRemoval?.(m, text)))
     .map((m) => {
       const [start, end] = m.indices?.groups?.hit ?? [m.index, m.index + m[0].length];
       const fix = typeof rule.fix === "function" ? rule.fix(m, text) : rule.fix;

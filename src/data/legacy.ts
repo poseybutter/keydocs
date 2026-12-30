@@ -30,6 +30,8 @@ export type LegacyRule = {
   caughtByTypes?: boolean;
   jsxOnly?: boolean;
   test?: (m: RegExpMatchArray, text: string) => boolean;
+  /** 삭제된 버전부터는 다른 뜻의 정상 코드 */
+  validAfterRemoval?: (m: RegExpMatchArray, text: string) => boolean;
   docsUrl: string;
 };
 
@@ -78,12 +80,26 @@ function dividesInSass(m: RegExpMatchArray, text: string): boolean {
   for (let i = before.length - 1; i >= 0; i--) {
     if (before[i] === ")") depth++;
     else if (before[i] === "(" && depth-- === 0) {
-      if (/(?:calc|min|max|clamp|url|var|rgba?|hsla?|color|oklch|lab|lch)$/i.test(before.slice(0, i))) return false;
+      if (/(?:calc|min|max|clamp|round|abs|sign|mod|rem|hypot|pow|sqrt|exp|log|sin|cos|tan|url|var|rgba?|hsla?|color|oklch|lab|lch)$/i.test(before.slice(0, i))) return false;
       depth = 0;
     }
   }
   return true;
 }
+
+const SLASH_PROPS = /(?:^|[\s;{])(?:aspect-ratio|grid(?:-area|-row|-column)?|font|border-radius)\s*:[^:;{}]*$/;
+const RADIUS_DIVIDED = /border-radius\s*:[^;{}]*$/;
+
+/** aspect-ratio: $w / $h, border-radius: $a / $b */
+function separatesInSass(m: RegExpMatchArray, text: string): boolean {
+  const at = m.index! + m[0].lastIndexOf("/");
+  const before = text.slice(Math.max(0, at - 300), at);
+  const value = SLASH_PROPS.exec(before)?.[0];
+  if (!value || value.split("(").length > value.split(")").length) return false;
+  return !(RADIUS_DIVIDED.test(before) && /^\/\s*[\d.]+\s*(?:[;})\s]|$)/.test(text.slice(at)));
+}
+
+const definedInSass = (name: string, text: string) => new RegExp(String.raw`@(?:function|mixin)\s+${name}\b`).test(text);
 
 function twoFunctions(text: string, open: number): boolean {
   let depth = 0;
@@ -1122,8 +1138,9 @@ export const legacyRules: LegacyRule[] = [
     since: "1.33.0",
     removedIn: "2.0.0",
     // 12px/1.5 같은 구분 기호 제외
-    find: { code: /(?<left>\$[\w-]+|\))\s*(?<hit>\/)\s*(?=\$?[\w.(])/ },
+    find: { code: /(?<left>\$[\w-]+(?:\s*\*\s*[\d.]+[a-z%]*|\s+[+-]\s+[\d.]+[a-z%]*)?|\))\s*(?<hit>\/)\s*(?=\$?[\w.(])/ },
     test: (m, text) => dividesInSass(m, text),
+    validAfterRemoval: separatesInSass,
     message: "나누기로 쓴 / 대신 math.div() (@use \"sass:math\" 필요). 2.0부터는 오류 없이 / 글자 그대로 출력",
     docsUrl: "https://sass-lang.com/documentation/breaking-changes/slash-div/",
   },
@@ -1155,9 +1172,33 @@ export const legacyRules: LegacyRule[] = [
     status: "deprecated",
     since: "1.79.0",
     removedIn: "2.0.0",
-    find: { code: /(?<![\w.$-])(?<hit>darken|lighten|adjust-hue|desaturate|transparentize|fade-out|fade-in|opacify)\s*\(/ },
+    find: { code: /(?<![\w.$-])(?<hit>darken|lighten|adjust-hue|desaturate|transparentize|fade-out|fade-in|opacify|saturate(?=\s*\([^(){};]*(?:\([^()]*\)[^(){};]*)*,))\s*\(/ },
     message: "color.scale(), color.adjust() 사용 (@use \"sass:color\")",
     docsUrl: "https://sass-lang.com/documentation/breaking-changes/color-functions/#single-channel-adjustment-functions",
+  },
+  {
+    id: "sass-color-channel",
+    old: "red() · hue() · lightness()",
+    library: "sass",
+    status: "deprecated",
+    since: "1.79.0",
+    removedIn: "2.0.0",
+    find: { code: /(?<![\w.$-]|@include\s+|@function\s+|@mixin\s+)(?<hit>red|green|blue|hue|saturation|lightness)\s*\(/ },
+    test: (m, text) => !definedInSass(m.groups!.hit, text),
+    message: "color.channel($색, \"red\") 사용 (@use \"sass:color\")",
+    docsUrl: "https://sass-lang.com/documentation/breaking-changes/color-functions/#old-channel-functions",
+  },
+  {
+    id: "sass-elseif",
+    old: "@elseif",
+    library: "sass",
+    status: "deprecated",
+    since: "1.3.2",
+    removedIn: "2.0.0",
+    find: { code: /(?<hit>@elseif)\b/ },
+    message: "@else if로 띄어 쓰기",
+    fix: "@else if",
+    docsUrl: "https://sass-lang.com/documentation/at-rules/control/if/#else-if",
   },
 
   {

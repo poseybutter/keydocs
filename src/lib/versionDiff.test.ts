@@ -53,4 +53,10 @@ describe("바뀐 것 (changesAfter)", () => {
     expect(below.length).toBeGreaterThan(0);
     expect(below.every((c) => c.since >= "3.0")).toBe(true);
   });
+
+  it("최신 버전에서 삭제된 문법은 삭제된 버전으로 표시", () => {
+    const sass = changesAfter("sass", { value: "1.92", min: "1.92", max: "1.109" }, "2");
+    expect(sass.find((c) => c.id === "sass-slash-div")).toMatchObject({ since: "2.0.0", status: "removed" });
+    expect(changesAfter("jquery", { value: "3.4", min: "3.4" }, "3.7").every((c) => c.status !== "removed")).toBe(true);
+  });
 });

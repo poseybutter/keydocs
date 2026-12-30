@@ -103,7 +103,7 @@ const make = (group: string) => (id: string, name: string, title: string, o: Opt
   note: o.note,
   keywords: o.kw ?? [],
   group,
-  library: { name: "sass", versionRange: ">=1 <2" },
+  library: { name: "sass", versionRange: ">=2 <3" },
   docsUrl: DOCS[id],
 });
 
@@ -149,14 +149,14 @@ const syntax: OptionItem[] = [
   mix("function", "@function · @return", "값을 반환하는 함수", { kw: ["함수", "return", "계산"] }),
   mix("debug", "@debug · @warn · @error", "컴파일 메시지 출력", { note: "@error는 컴파일 중단", kw: ["디버그", "로그", "에러", "console"] }),
 
-  ctl("if", "@if · @else if · @else", "조건문", { kw: ["조건", "if", "elseif"] }),
+  ctl("if", "@if · @else if · @else", "조건문", { note: "@elseif처럼 붙여 쓰면 동작하지 않음", kw: ["조건", "if", "elseif"] }),
   ctl("each", "@each", "리스트, 맵 반복", { kw: ["반복", "for each", "루프", "맵"] }),
   ctl("for", "@for", "숫자 반복", { note: "through는 끝값 포함, to는 제외", kw: ["반복", "through", "to", "루프"] }),
   ctl("while", "@while", "조건 반복", { kw: ["반복", "루프"] }),
 
   val("var", "$변수 · !global", "변수, 전역 변수", { kw: ["변수", "variable", "스코프", "scope"] }),
   val("interp", "#{}", "선택자, 속성, 문자열에 값 넣기", { kw: ["interpolation", "보간", "css 변수", "calc"], note: "CSS 변수에는 --gap: #{$gap}처럼 작성" }),
-  val("math-div", "math.div()", "나누기 (sass:math)", { note: "/로 나누는 방식은 사용 중단 예정", kw: ["나누기", "division", "slash"] }),
+  val("math-div", "math.div()", "나누기 (sass:math)", { note: "calc() 밖의 /는 나누기로 동작하지 않음", kw: ["나누기", "division", "slash"] }),
   val("map-get", "map.get()", "맵에서 값 가져오기 (sass:map)", { kw: ["맵", "map-get", "꺼내기"] }),
   val("map-merge", "map.merge()", "맵 합치기", { kw: ["맵", "합치기", "추가"] }),
   val("map-deep", "map.get($맵, 키1, 키2)", "중첩 맵에서 값 가져오기", { kw: ["중첩 맵", "nested", "깊이"] }),
@@ -170,10 +170,10 @@ const syntax: OptionItem[] = [
   val("math-etc", "math.round() · math.clamp() · math.pow()", "반올림, 범위 제한, 거듭제곱", { kw: ["반올림", "clamp", "제곱", "수학"] }),
   val("string", "string.index() · string.slice()", "문자열 위치 찾기, 자르기 (sass:string)", { kw: ["문자열", "자르기", "찾기"], note: "1부터 시작" }),
   val("load-css", "meta.load-css()", "다른 파일의 CSS 넣기", { kw: ["불러오기", "중첩 import"] }),
-  clr("color-adjust", "color.adjust()", "색 밝기, 투명도 조절 (sass:color)", { kw: ["색", "밝게", "어둡게", "lighten", "darken", "투명도"] }),
+  clr("color-adjust", "color.adjust()", "색 밝기, 투명도 조절 (sass:color)", { note: "lighten(), darken()은 2.0에서 삭제", kw: ["색", "밝게", "어둡게", "lighten", "darken", "투명도"] }),
   clr("color-scale", "color.scale()", "색을 비율로 조절", { kw: ["색", "팔레트", "단계", "밝게"] }),
   clr("color-change", "color.change()", "색 채널 값 지정", { kw: ["색", "투명도", "alpha"] }),
-  clr("color-channel", "color.channel()", "색 채널 값 가져오기", { kw: ["채널", "명도", "lightness", "hue"] }),
+  clr("color-channel", "color.channel()", "색 채널 값 가져오기", { note: "red(), hue(), lightness()는 2.0에서 삭제", kw: ["채널", "명도", "lightness", "hue"] }),
   clr("color-space", "color.to-space()", "다른 색 공간으로 변환", { kw: ["oklch", "색 공간", "p3", "변환"] }),
   clr("oklch", "oklch() · color-mix()", "CSS 색 함수", { kw: ["oklch", "color-mix", "최신 색"] }),
   clr("color-mix", "color.mix()", "두 색 섞기", { kw: ["색", "섞기", "mix"] }),

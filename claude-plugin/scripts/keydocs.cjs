@@ -3367,7 +3367,7 @@ var make$3 = (group) => (id, name, title, o = {}) => ({
 	group,
 	library: {
 		name: "sass",
-		versionRange: ">=1 <2"
+		versionRange: ">=2 <3"
 	},
 	docsUrl: DOCS$2[id]
 });
@@ -3527,11 +3527,14 @@ var scss = [
 			"console"
 		]
 	}),
-	ctl("if", "@if · @else if · @else", "조건문", { kw: [
-		"조건",
-		"if",
-		"elseif"
-	] }),
+	ctl("if", "@if · @else if · @else", "조건문", {
+		note: "@elseif처럼 붙여 쓰면 동작하지 않음",
+		kw: [
+			"조건",
+			"if",
+			"elseif"
+		]
+	}),
 	ctl("each", "@each", "리스트, 맵 반복", { kw: [
 		"반복",
 		"for each",
@@ -3564,7 +3567,7 @@ var scss = [
 		note: "CSS 변수에는 --gap: #{$gap}처럼 작성"
 	}),
 	val("math-div", "math.div()", "나누기 (sass:math)", {
-		note: "/로 나누는 방식은 사용 중단 예정",
+		note: "calc() 밖의 /는 나누기로 동작하지 않음",
 		kw: [
 			"나누기",
 			"division",
@@ -3639,14 +3642,17 @@ var scss = [
 		note: "1부터 시작"
 	}),
 	val("load-css", "meta.load-css()", "다른 파일의 CSS 넣기", { kw: ["불러오기", "중첩 import"] }),
-	clr("color-adjust", "color.adjust()", "색 밝기, 투명도 조절 (sass:color)", { kw: [
-		"색",
-		"밝게",
-		"어둡게",
-		"lighten",
-		"darken",
-		"투명도"
-	] }),
+	clr("color-adjust", "color.adjust()", "색 밝기, 투명도 조절 (sass:color)", {
+		note: "lighten(), darken()은 2.0에서 삭제",
+		kw: [
+			"색",
+			"밝게",
+			"어둡게",
+			"lighten",
+			"darken",
+			"투명도"
+		]
+	}),
 	clr("color-scale", "color.scale()", "색을 비율로 조절", { kw: [
 		"색",
 		"팔레트",
@@ -3658,12 +3664,15 @@ var scss = [
 		"투명도",
 		"alpha"
 	] }),
-	clr("color-channel", "color.channel()", "색 채널 값 가져오기", { kw: [
-		"채널",
-		"명도",
-		"lightness",
-		"hue"
-	] }),
+	clr("color-channel", "color.channel()", "색 채널 값 가져오기", {
+		note: "red(), hue(), lightness()는 2.0에서 삭제",
+		kw: [
+			"채널",
+			"명도",
+			"lightness",
+			"hue"
+		]
+	}),
 	clr("color-space", "color.to-space()", "다른 색 공간으로 변환", { kw: [
 		"oklch",
 		"색 공간",
@@ -4886,11 +4895,22 @@ function dividesInSass(m, text) {
 	let depth = 0;
 	for (let i = before.length - 1; i >= 0; i--) if (before[i] === ")") depth++;
 	else if (before[i] === "(" && depth-- === 0) {
-		if (/(?:calc|min|max|clamp|url|var|rgba?|hsla?|color|oklch|lab|lch)$/i.test(before.slice(0, i))) return false;
+		if (/(?:calc|min|max|clamp|round|abs|sign|mod|rem|hypot|pow|sqrt|exp|log|sin|cos|tan|url|var|rgba?|hsla?|color|oklch|lab|lch)$/i.test(before.slice(0, i))) return false;
 		depth = 0;
 	}
 	return true;
 }
+var SLASH_PROPS = /(?:^|[\s;{])(?:aspect-ratio|grid(?:-area|-row|-column)?|font|border-radius)\s*:[^:;{}]*$/;
+var RADIUS_DIVIDED = /border-radius\s*:[^;{}]*$/;
+/** aspect-ratio: $w / $h, border-radius: $a / $b */
+function separatesInSass(m, text) {
+	const at = m.index + m[0].lastIndexOf("/");
+	const before = text.slice(Math.max(0, at - 300), at);
+	const value = SLASH_PROPS.exec(before)?.[0];
+	if (!value || value.split("(").length > value.split(")").length) return false;
+	return !(RADIUS_DIVIDED.test(before) && /^\/\s*[\d.]+\s*(?:[;})\s]|$)/.test(text.slice(at)));
+}
+var definedInSass = (name, text) => new RegExp(String.raw`@(?:function|mixin)\s+${name}\b`).test(text);
 function twoFunctions(text, open) {
 	let depth = 0;
 	for (let i = open; i < text.length; i++) if ("([{".includes(text[i])) depth++;
@@ -6021,8 +6041,9 @@ var legacyRules = [
 		status: "deprecated",
 		since: "1.33.0",
 		removedIn: "2.0.0",
-		find: { code: /(?<left>\$[\w-]+|\))\s*(?<hit>\/)\s*(?=\$?[\w.(])/ },
+		find: { code: /(?<left>\$[\w-]+(?:\s*\*\s*[\d.]+[a-z%]*|\s+[+-]\s+[\d.]+[a-z%]*)?|\))\s*(?<hit>\/)\s*(?=\$?[\w.(])/ },
 		test: (m, text) => dividesInSass(m, text),
+		validAfterRemoval: separatesInSass,
 		message: "나누기로 쓴 / 대신 math.div() (@use \"sass:math\" 필요). 2.0부터는 오류 없이 / 글자 그대로 출력",
 		docsUrl: "https://sass-lang.com/documentation/breaking-changes/slash-div/"
 	},
@@ -6054,9 +6075,33 @@ var legacyRules = [
 		status: "deprecated",
 		since: "1.79.0",
 		removedIn: "2.0.0",
-		find: { code: /(?<![\w.$-])(?<hit>darken|lighten|adjust-hue|desaturate|transparentize|fade-out|fade-in|opacify)\s*\(/ },
+		find: { code: /(?<![\w.$-])(?<hit>darken|lighten|adjust-hue|desaturate|transparentize|fade-out|fade-in|opacify|saturate(?=\s*\([^(){};]*(?:\([^()]*\)[^(){};]*)*,))\s*\(/ },
 		message: "color.scale(), color.adjust() 사용 (@use \"sass:color\")",
 		docsUrl: "https://sass-lang.com/documentation/breaking-changes/color-functions/#single-channel-adjustment-functions"
+	},
+	{
+		id: "sass-color-channel",
+		old: "red() · hue() · lightness()",
+		library: "sass",
+		status: "deprecated",
+		since: "1.79.0",
+		removedIn: "2.0.0",
+		find: { code: /(?<![\w.$-]|@include\s+|@function\s+|@mixin\s+)(?<hit>red|green|blue|hue|saturation|lightness)\s*\(/ },
+		test: (m, text) => !definedInSass(m.groups.hit, text),
+		message: "color.channel($색, \"red\") 사용 (@use \"sass:color\")",
+		docsUrl: "https://sass-lang.com/documentation/breaking-changes/color-functions/#old-channel-functions"
+	},
+	{
+		id: "sass-elseif",
+		old: "@elseif",
+		library: "sass",
+		status: "deprecated",
+		since: "1.3.2",
+		removedIn: "2.0.0",
+		find: { code: /(?<hit>@elseif)\b/ },
+		message: "@else if로 띄어 쓰기",
+		fix: "@else if",
+		docsUrl: "https://sass-lang.com/documentation/at-rules/control/if/#else-if"
 	},
 	{
 		id: "tailwind-opacity",
@@ -6434,6 +6479,8 @@ var LEGACY_EN = {
 	"sass-map-get": "Use map.get() instead of the global map-get() (requires @use \"sass:map\")",
 	"sass-map-merge": "Use map.merge() instead of the global map-merge() (requires @use \"sass:map\")",
 	"sass-map-has-key": "Use map.has-key() instead of the global map-has-key() (requires @use \"sass:map\")",
+	"sass-color-channel": "Use color.channel($color, \"red\") (@use \"sass:color\")",
+	"sass-elseif": "Write @else if with a space",
 	"sass-color-functions": "Use color.scale() or color.adjust() (@use \"sass:color\")",
 	"tailwind-opacity": "Opacity utilities were removed. Set opacity on the color instead, such as bg-black/50",
 	"tailwind-transition-transform": "Listing only transform no longer transitions scale, rotate or translate. List them, such as transition-[opacity,scale]",
@@ -6954,11 +7001,15 @@ function ruleFinding(rule, start, end, fixText, env) {
 		}
 	};
 }
+var isRemoved = (rule, env) => {
+	const v = env.installed?.[rule.library];
+	return !!v && !!rule.removedIn && compareVersions(v, rule.removedIn) >= 0;
+};
 var isCodeRule = (rule) => "code" in rule.find;
 function ruleMatches(rule, src, text, env, context) {
 	if (!applies$1(rule, env, context)) return [];
 	const re = new RegExp(rule.find.code.source, rule.find.code.flags.replace(/[gd]/g, "") + "gd");
-	return [...src.matchAll(re)].filter((m) => !rule.test || rule.test(m, text)).map((m) => {
+	return [...src.matchAll(re)].filter((m) => (!rule.test || rule.test(m, text)) && !(isRemoved(rule, env) && !env.upgrading && rule.validAfterRemoval?.(m, text))).map((m) => {
 		const [start, end] = m.indices?.groups?.hit ?? [m.index, m.index + m[0].length];
 		const found = ruleFinding(rule, start, end, typeof rule.fix === "function" ? rule.fix(m, text) : rule.fix, env);
 		const edits = rule.id === "react-default-props" ? defaultPropsEdits(text, m.groups.name) : void 0;
@@ -7458,6 +7509,8 @@ var REPLACEMENT_SINCE = {
 	"sass-map-values": "1.23.0",
 	"sass-map-remove": "1.23.0",
 	"sass-color-functions": "1.23.0",
+	"sass-color-channel": "1.79.0",
+	"sass-elseif": "1.0.0",
 	"sass-slash-div": "1.33.0",
 	"sass-feature-exists": "1.0.0",
 	"tailwind-opacity": "3.0.0",
@@ -9090,7 +9143,8 @@ var SAFE = {
 	"sass-map-has-key": withSassMap,
 	"sass-map-keys": withSassMap,
 	"sass-map-values": withSassMap,
-	"sass-map-remove": withSassMap
+	"sass-map-remove": withSassMap,
+	"sass-elseif": always
 };
 var editsOf = (f) => f.fix ? f.fix.edits ?? [{
 	start: f.start,
@@ -9579,17 +9633,26 @@ var BY_HAND = {
 			url: "https://tailwindcss.com/docs/upgrade-guide#space-between-selector"
 		}
 	],
-	sass: [{
-		from: "1.92.0",
-		ko: "중첩 규칙 뒤에 쓴 속성이 앞으로 당겨지지 않고 쓴 순서대로 나옴: 덮어쓰는 순서가 달라질 수 있음",
-		en: "Declarations after nested rules stay in the order you wrote them, so what overrides what can change",
-		url: "https://sass-lang.com/documentation/breaking-changes/mixed-decls/"
-	}, {
-		from: "2.0.0",
-		ko: "`15px -$size`처럼 붙여 쓴 - · +의 뜻이 달라짐: 양쪽을 띄우거나 괄호로",
-		en: "Unary - and + such as `15px -$size` are read differently: add spaces on both sides or use parentheses",
-		url: "https://sass-lang.com/documentation/breaking-changes/strict-unary/"
-	}]
+	sass: [
+		{
+			from: "1.92.0",
+			ko: "중첩 규칙 뒤에 쓴 속성이 앞으로 당겨지지 않고 쓴 순서대로 나옴: 덮어쓰는 순서가 달라질 수 있음",
+			en: "Declarations after nested rules stay in the order you wrote them, so what overrides what can change",
+			url: "https://sass-lang.com/documentation/breaking-changes/mixed-decls/"
+		},
+		{
+			from: "2.0.0",
+			ko: "`15px -$size`처럼 앞만 띄운 - · +는 컴파일 오류: 양쪽을 띄우거나 괄호로",
+			en: "`15px -$size`, with a space only before the operator, no longer compiles: add spaces on both sides or use parentheses",
+			url: "https://sass-lang.com/documentation/breaking-changes/strict-unary/"
+		},
+		{
+			from: "2.0.0",
+			ko: "옛 JavaScript API(`sass.render()`)와 `import sass from \"sass\"`가 삭제됨: 빌드 도구와 플러그인도 새 버전으로",
+			en: "The legacy JavaScript API (`sass.render()`) and `import sass from \"sass\"` were removed: update build tools and plugins too",
+			url: "https://sass-lang.com/documentation/breaking-changes/legacy-js-api/"
+		}
+	]
 };
 var GUIDE = {
 	jquery: "https://jquery.com/upgrade-guide/",

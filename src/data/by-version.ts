@@ -108,5 +108,14 @@ export const VERSION_EDITS: Record<string, VersionEdit[]> = {
   "react-strict-mode": [{ before: "18.0.0", note: "" }],
 
   "scss-import": [{ before: "1.80.0", note: "" }],
-  "scss-math-div": [{ before: "1.33.0", name: "/", title: "나누기", note: "괄호로 감싸기: ($a / 2)", en: { title: "Division", note: "Wrap it in parentheses: ($a / 2)" } }],
+  "scss-math-div": [
+    { before: "1.33.0", name: "/", title: "나누기", note: "괄호로 감싸기: ($a / 2)", en: { title: "Division", note: "Wrap it in parentheses: ($a / 2)" } },
+    { before: "2.0.0", note: "/로 나누는 방식은 사용 중단 예정", en: { note: "Using / for division is deprecated" } },
+  ],
+  "scss-color-adjust": [
+    { before: "1.79.0", note: "" },
+    { before: "2.0.0", note: "lighten(), darken()은 사용 중단 예정", en: { note: "lighten() and darken() are deprecated" } },
+  ],
+  "scss-color-channel": [{ before: "2.0.0", note: "red(), hue(), lightness()는 사용 중단 예정", en: { note: "red(), hue() and lightness() are deprecated" } }],
+  "scss-if": [{ before: "2.0.0", note: "" }],
 };

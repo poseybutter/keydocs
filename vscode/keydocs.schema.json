@@ -553,6 +553,20 @@
             "warning"
           ]
         },
+        "sass-color-channel": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "sass-elseif": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
         "swiper-framework-import": {
           "enum": [
             "off",

@@ -4,6 +4,7 @@
 
 - Pages that load a library version with known security vulnerabilities are reported, with the version that fixes them
 - Added Next.js and Tailwind CSS
+- Updated Sass to 2.x, including removed color functions such as `red()` and `@elseif`
 - Upgrade previews support Tailwind CSS 4 and Next.js 16, and cover more of GSAP 3
 - More removed jQuery 4 features found in minified plugins
 - Old syntax that still works is struck through instead of highlighted

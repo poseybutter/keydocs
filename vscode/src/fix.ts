@@ -41,6 +41,7 @@ const SAFE: Record<string, Safe> = {
   "sass-map-keys": withSassMap,
   "sass-map-values": withSassMap,
   "sass-map-remove": withSassMap,
+  "sass-elseif": always,
 };
 
 export const editsOf = (f: Finding): FixEdit[] => (f.fix ? (f.fix.edits ?? [{ start: f.start, end: f.end, text: f.fix.text }]) : []);

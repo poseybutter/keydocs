@@ -55,6 +55,8 @@ export const REPLACEMENT_SINCE: Record<string, string> = {
   "sass-map-values": "1.23.0",
   "sass-map-remove": "1.23.0",
   "sass-color-functions": "1.23.0",
+  "sass-color-channel": "1.79.0",
+  "sass-elseif": "1.0.0",
   "sass-slash-div": "1.33.0",
   "sass-feature-exists": "1.0.0",
   "tailwind-opacity": "3.0.0",

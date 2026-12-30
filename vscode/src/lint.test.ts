@@ -356,6 +356,15 @@ describe("Sass 2 · React 18 · Swiper 9 규칙", () => {
     [".a { width: percentage($a / $b); }", "sass-slash-div"],
     [".a { color: transparentize($c, 0.5); }", "sass-color-functions"],
     ["@if feature-exists(at-error) { a { b: c; } }", "sass-feature-exists"],
+    [".a { color: saturate($c, 10%); }", "sass-color-functions"],
+    [".a { color: saturate(color.mix($a, $b), 10%); }", "sass-color-functions"],
+    [".a { --r: #{red($c)}; }", "sass-color-channel"],
+    [".a { width: lightness($c); }", "sass-color-channel"],
+    ["@if $a { a { b: c; } } @elseif $b { a { b: d; } }", "sass-elseif"],
+    [".a { border-radius: $r / 2; }", "sass-slash-div"],
+    [".a { width: $a * 2 / 3; }", "sass-slash-div"],
+    [".a { grid-area: 0 ($a / 2); }", "sass-slash-div"],
+    [".a { aspect-ratio: percentage($a / $b); }", "sass-slash-div"],
   ])("Sass 2에서 고장: %s", (text, code) => expect(scss(text)).toContain(`warning ${code}`));
 
   it.each([
@@ -367,7 +376,16 @@ describe("Sass 2 · React 18 · Swiper 9 규칙", () => {
     "// $a / 2\n/* $b / 2 */ .a { color: red; }",
     "@if $a == 1 { a { b: c; } } @else if ($a == 2) { a { b: d; } }",
     '.a { width: if(sass($a): 1px; else: 2px); }',
+    ".a { aspect-ratio: $w / $h; grid-area: $r / 2 / 3; font: $size/$lh $font; border-radius: $a / $b; }",
+    ".a { filter: saturate(1.5) hue-rotate(90deg); color: color.channel($c, 'red'); }",
+    "@function hue($x) { @return $x; } .a { width: hue(1); }",
+    ".a { @include red(); background: $red; }",
+    ".a { width: round($a / 3); height: hypot($a / 3, 1px); }",
   ])("안 잡기: %s", (text) => expect(scss(text)).toEqual([]));
+
+  it("aspect-ratio의 /는 1.x에서는 나누기", () => {
+    expect(scss(".a { aspect-ratio: $w / $h; }", "1.109.0")).toEqual(["info sass-slash-div"]);
+  });
 
   it("Sass 1.x에서는 아직 동작해서 정보", () => {
     expect(scss(".a { width: $w / 2; }", "1.90.0")).toEqual(["info sass-slash-div"]);

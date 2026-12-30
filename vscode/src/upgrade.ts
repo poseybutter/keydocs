@@ -187,7 +187,8 @@ const BY_HAND: Partial<Record<Library, { from: string; ko: string; en: string; u
   ],
   sass: [
     { from: "1.92.0", ko: "중첩 규칙 뒤에 쓴 속성이 앞으로 당겨지지 않고 쓴 순서대로 나옴: 덮어쓰는 순서가 달라질 수 있음", en: "Declarations after nested rules stay in the order you wrote them, so what overrides what can change", url: "https://sass-lang.com/documentation/breaking-changes/mixed-decls/" },
-    { from: "2.0.0", ko: "`15px -$size`처럼 붙여 쓴 - · +의 뜻이 달라짐: 양쪽을 띄우거나 괄호로", en: "Unary - and + such as `15px -$size` are read differently: add spaces on both sides or use parentheses", url: "https://sass-lang.com/documentation/breaking-changes/strict-unary/" },
+    { from: "2.0.0", ko: "`15px -$size`처럼 앞만 띄운 - · +는 컴파일 오류: 양쪽을 띄우거나 괄호로", en: "`15px -$size`, with a space only before the operator, no longer compiles: add spaces on both sides or use parentheses", url: "https://sass-lang.com/documentation/breaking-changes/strict-unary/" },
+    { from: "2.0.0", ko: "옛 JavaScript API(`sass.render()`)와 `import sass from \"sass\"`가 삭제됨: 빌드 도구와 플러그인도 새 버전으로", en: "The legacy JavaScript API (`sass.render()`) and `import sass from \"sass\"` were removed: update build tools and plugins too", url: "https://sass-lang.com/documentation/breaking-changes/legacy-js-api/" },
   ],
 };
 const GUIDE: Partial<Record<Library, string>> = {

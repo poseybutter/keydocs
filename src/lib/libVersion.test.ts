@@ -64,6 +64,7 @@ describe("버전별 내용", () => {
     expect(at("react-ref-prop", "18", "en").title).toBe("Expose a DOM node to the parent component");
     expect(at("gsap-sk-st", "<3.3").avail).toBe("missing");
     expect(at("gsap-split", "3.12").name).toBe("new SplitText()");
+    expect(at("scss-math-div", "1.92").note).toContain("사용 중단 예정");
   });
 
   it("이전 문서가 있는 버전은 그 버전 문서로 연결", () => {
@@ -113,7 +114,8 @@ describe("안정 버전과 지원 상태", () => {
   it("npm latest면 안정 버전, 아니면 그 버전대의 마지막 버전", () => {
     expect(at("swiper")[0]?.stable).toBe(true);
     expect(at("swiper", "8")[0]).toEqual({ version: "8.4.7", stable: false });
-    expect(at("scss")[0]?.stable).toBe(false);
+    expect(at("scss")[0]?.stable).toBe(true);
+    expect(at("scss", "1.92")[0]).toEqual({ version: "1.109.0", stable: false });
   });
   it("jQuery 공식 지원 정책", () => {
     expect(at("jquery")[1]).toBe("securityOnly");
