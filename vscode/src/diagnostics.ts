@@ -176,7 +176,7 @@ export function registerLint(context: vscode.ExtensionContext, pageVersions: Pag
     const on = vscode.workspace.getConfiguration("keydocs").get<boolean>("highlight", true);
     const list = (on && stored.get(editor.document.uri.toString())) || [];
     for (const severity of ["warning", "info"] as const) {
-      editor.setDecorations(highlights[severity], list.filter((s) => s.finding.severity === severity).map((s) => s.range));
+      editor.setDecorations(highlights[severity], list.filter((s) => !s.finding.quiet && s.finding.severity === severity).map((s) => s.range));
     }
   }
   const paintDoc = (doc: vscode.TextDocument) => vscode.window.visibleTextEditors.filter((e) => e.document === doc).forEach(paint);
@@ -221,7 +221,7 @@ export function registerLint(context: vscode.ExtensionContext, pageVersions: Pag
       const d = new vscode.Diagnostic(
         range,
         f.message,
-        f.severity === "warning" ? vscode.DiagnosticSeverity.Warning : vscode.DiagnosticSeverity.Information
+        f.quiet ? vscode.DiagnosticSeverity.Hint : f.severity === "warning" ? vscode.DiagnosticSeverity.Warning : vscode.DiagnosticSeverity.Information
       );
       d.source = "keydocs";
       d.code = f.docsUrl ? { value: f.code, target: vscode.Uri.parse(f.docsUrl) } : f.code;

@@ -90,11 +90,11 @@ class KeydocsAnnotator : ExternalAnnotator<KeydocsAnnotator.Input, KeydocsAnnota
         if (output == null || doc.modificationStamp != output.stamp) return
         for (f in output.result.findings) {
             if (f.end > doc.textLength || f.start >= f.end) continue
-            val severity = if (f.severity == "warning") HighlightSeverity.WARNING else HighlightSeverity.WEAK_WARNING
+            val severity = if (f.quiet) HighlightSeverity.INFORMATION else if (f.severity == "warning") HighlightSeverity.WARNING else HighlightSeverity.WEAK_WARNING
             val link = f.docsUrl?.let { """ <a href="${StringUtil.escapeXmlEntities(it)}">${tr("공식 문서", "Docs")}</a>""" }.orEmpty()
             var note = holder.newAnnotation(severity, "keydocs: ${f.message}")
                 .range(TextRange(f.start, f.end))
-                .enforcedTextAttributes(if (f.severity == "warning") WARNING else INFO)
+                .enforcedTextAttributes(if (f.quiet) QUIET else if (f.severity == "warning") WARNING else INFO)
                 .tooltip("<html>${StringUtil.escapeXmlEntities(f.message)} <code>${f.code}</code>$link</html>")
             for (fix in f.fixes) note = note.withFix(EditFix(fix.title, fix.edits, output.stamp))
             note.withFix(RuleOffFix(f.code)).create()
@@ -105,6 +105,7 @@ class KeydocsAnnotator : ExternalAnnotator<KeydocsAnnotator.Input, KeydocsAnnota
         private val LOG = logger<KeydocsAnnotator>()
         private val WARNING = mark(JBColor(0xFFE8A3, 0x57481A), JBColor(0xC28A00, 0xE0B040))
         private val INFO = mark(JBColor(0xD3E4FF, 0x24405F), JBColor(0x0066FF, 0x5B9DFF))
+        private val QUIET = TextAttributes(null, null, JBColor.GRAY, EffectType.STRIKEOUT, Font.PLAIN)
         private fun mark(back: Color, line: Color) = TextAttributes(null, back, line, EffectType.WAVE_UNDERSCORE, Font.PLAIN)
         private const val STEP_MS = 50
         private const val MAX_WAIT_MS = 60_000

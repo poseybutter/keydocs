@@ -38,7 +38,7 @@ data class Edit(val start: Int = 0, val end: Int = 0, val text: String = "")
 data class Fix(val title: String = "", val edits: List<Edit> = emptyList())
 data class Finding(
     val start: Int = 0, val end: Int = 0, val severity: String = "info", val code: String = "",
-    val message: String = "", val docsUrl: String? = null, val fixes: List<Fix> = emptyList(),
+    val message: String = "", val docsUrl: String? = null, val quiet: Boolean = false, val fixes: List<Fix> = emptyList(),
 )
 data class CheckResult(val versions: List<String> = emptyList(), val findings: List<Finding> = emptyList(), val fixAll: List<Edit> = emptyList())
 data class ReadyFile(val path: String = "", val before: String = "", val after: String = "", val count: Int = 0)

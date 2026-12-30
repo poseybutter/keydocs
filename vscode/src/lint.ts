@@ -22,6 +22,10 @@ export type Finding = {
   code: string;
   message: string;
   deprecated?: boolean;
+  /** 아직 동작하는 코드: 에디터는 취소선만, CLI · 훅은 숨김 */
+  quiet?: boolean;
+  /** 설치된 .d.ts 기준이라 TypeScript 파일에서는 중복 */
+  fromInstalledTypes?: boolean;
   docsUrl?: string;
   fix?: Fix;
 };
@@ -87,6 +91,7 @@ export function ruleFinding(rule: LegacyRule, start: number, end: number, fixTex
       ? `${STATUS_EN[status]} ${LIB_LABEL[rule.library]} ${since}: ${LEGACY_EN[rule.id]}`
       : `${LIB_LABEL[rule.library]} ${since}${STATUS_TEXT[status]}: ${rule.message}`,
     deprecated: status !== "removed",
+    quiet: status !== "removed",
     docsUrl: rule.docsUrl,
     fix: fixText === undefined ? undefined : { title: replaceTitle(fixText), text: fixText },
   };
@@ -183,7 +188,7 @@ function keyFindings(text: string, env: LintEnv): Finding[] {
       const entry = entries.find((e) => e.key === key.name);
       if (entry) {
         const f = versionFinding(entry, key, lib, installed);
-        if (f) out.push(f);
+        if (f) out.push(typed && !env.typeNotes?.[lib as TypedLib] ? { ...f, fromInstalledTypes: true } : f);
         continue;
       }
       if (typed) {
@@ -241,6 +246,7 @@ function unknownFinding(
     end: key.end,
     severity: note?.severity ?? "warning",
     code: "unknown-option",
+    fromInstalledTypes: !note,
     message: `${what}${near ? tr(`. ${near}의 오타?`, `. Did you mean '${near}'?`) : ""}`,
     fix: near ? { title: replaceTitle(near), text: near } : undefined,
   };

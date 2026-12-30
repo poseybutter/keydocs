@@ -18,7 +18,11 @@ export type ProjectFs<D> = {
   parent(at: D): D | undefined;
 };
 
-export type Project = Pick<LintEnv, "installed" | "types">;
+/** typed: TypeScript 타입이 설치된 라이브러리 → 타입 버전 */
+export type Project = Pick<LintEnv, "installed" | "types"> & { typed?: Partial<Record<Library, string>> };
+
+/** 타입이 별도 패키지인 라이브러리. 나머지는 자체 포함 */
+const TYPES_PACKAGE: Partial<Record<Library, string>> = { react: "@types/react", jquery: "@types/jquery" };
 
 /** 모노레포의 상위 node_modules 포함 */
 async function findPackage<D>(fs: ProjectFs<D>, dir: D, name: string): Promise<{ root: D; version: string } | undefined> {
@@ -69,11 +73,15 @@ export async function installedVersions<D>(fs: ProjectFs<D>, dir: D): Promise<Pa
 export async function loadProject<D>(fs: ProjectFs<D>, dir: D): Promise<Project> {
   const installed: Partial<Record<Library, string>> = {};
   const types: Partial<Record<TypedLib, TypeKeys>> = {};
+  const typed: Partial<Record<Library, string>> = {};
   await Promise.all(
     (Object.keys(NPM) as Library[]).map(async (lib) => {
       const found = await findPackage(fs, dir, NPM[lib]);
       if (!found) return;
       installed[lib] = found.version;
+      const own = TYPES_PACKAGE[lib];
+      const typesVersion = own ? (await findPackage(fs, dir, own))?.version : found.version;
+      if (typesVersion) typed[lib] = typesVersion;
       if (lib in TYPED_ROOT) {
         const known = (OPTION_SCOPES.get(lib) ?? []).map((e) => e.key);
         const keys = typeKeys(lib as TypedLib, await readDts(fs, found.root), known);
@@ -81,5 +89,5 @@ export async function loadProject<D>(fs: ProjectFs<D>, dir: D): Promise<Project>
       }
     })
   );
-  return { installed, types };
+  return { installed, types, typed };
 }

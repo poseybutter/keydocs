@@ -249,7 +249,7 @@ export function formatPlan(plan: UpgradePlan, options: FormatOptions = {}): stri
       tr("GSAP 4는 아직 베타라 계획을 만들지 않음", "GSAP 4 is still in beta, so keydocs does not plan this upgrade yet"),
       "",
       `- ${tr("베타에서는 `TweenMax` · `TimelineMax` · `Power2.easeOut` · `gsap.to(el, 1, { … })`처럼 옛 문법이 기본으로 동작하지 않음", "In the beta, old syntax such as `TweenMax`, `TimelineMax`, `Power2.easeOut` and `gsap.to(el, 1, { … })` does not work by default")} ([${tr("4.0.0-beta.6 안내", "4.0.0-beta.6 notes")}](https://unpkg.com/gsap@4.0.0-beta.6/AGENTS.md))`,
-      `- ${tr("미리 정리하려면 `keydocs check --fail-on info`로 옛 문법 확인", "To prepare, find old syntax with `keydocs check --fail-on info`")}`,
+      `- ${tr("미리 정리하려면 `keydocs check --deprecated`로 옛 문법 확인", "To prepare, find old syntax with `keydocs check --deprecated`")}`,
       "",
     ].join("\n");
   if (!plan.files) return [...lines, tr(`${shownVersion(to)}보다 낮은 ${name}를 쓰는 파일 없음`, `No files use ${name} below ${shownVersion(to)}`), ""].join("\n");

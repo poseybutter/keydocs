@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { checkText, formatGithub, formatJson, formatText, langOf, summarize } from "./check";
-import { installedVersions, loadProject, type ProjectFs } from "./project";
+import { analyze, checkText, formatGithub, formatJson, formatText, langOf, summarize } from "./check";
+import { installedVersions, loadProject, type Project, type ProjectFs } from "./project";
 
 describe("langOf: 확장자 → 검사 언어", () => {
   it("JS · TS · JSX · SCSS · 마크업", () => {
     expect(langOf("a.js")).toEqual({ lang: "js" });
-    expect(langOf("a.ts")).toEqual({ lang: "js" });
-    expect(langOf("a.tsx")).toEqual({ lang: "jsx" });
+    expect(langOf("a.ts")).toEqual({ lang: "js", ts: true });
+    expect(langOf("a.tsx")).toEqual({ lang: "jsx", ts: true });
     expect(langOf("a.scss")).toEqual({ lang: "scss" });
     expect(langOf("a.css")).toEqual({ lang: "css" });
     expect(langOf("a.html")).toEqual({ lang: "js", markup: true });
@@ -18,6 +18,40 @@ describe("langOf: 확장자 → 검사 언어", () => {
     expect(langOf("swiper.d.ts")).toBeUndefined();
     expect(langOf("a.min.css")).toBeUndefined();
     expect(langOf("README")).toBeUndefined();
+  });
+});
+
+describe("다른 도구와 겹치지 않기", () => {
+  const codes = (file: string, text: string, project: Project, opts = {}) => analyze(text, langOf(file)!, project, opts).map((f) => f.code);
+  const react = { installed: { react: "19.3.1" }, typed: { react: "19.2.0" } };
+  const code = 'import ReactDOM from "react-dom";\nReactDOM.render(<A />, el);\nfunction A({ a }) { return a; }\nA.defaultProps = { a: 1 };';
+
+  it("TypeScript가 잡는 오류는 .tsx에서 제외, 못 잡는 defaultProps는 유지", () => {
+    expect(codes("a.tsx", code, react)).toEqual(["react-default-props"]);
+    expect(codes("a.jsx", code, react)).toEqual(["react-dom-render", "react-default-props"]);
+    // 타입이 없거나 옛 버전이면 TypeScript도 모름
+    expect(codes("a.tsx", code, { installed: react.installed })).toContain("react-dom-render");
+    expect(codes("a.tsx", code, { ...react, typed: { react: "18.3.0" } })).toContain("react-dom-render");
+    // 버전 올리기 계획에는 모두 포함
+    expect(codes("a.tsx", code, react, { upgrading: true })).toContain("react-dom-render");
+  });
+
+  it("설치된 타입에 없는 옵션도 .ts에서는 제외", () => {
+    const types = { swiper: new Map([["swiper", new Set(["loop", "slidesPerView"])]]) };
+    const swiper = 'new Swiper(".a", { slidesPerVeiw: 2 });';
+    expect(codes("a.ts", swiper, { installed: { swiper: "14.2.0" }, types })).toEqual([]);
+    expect(codes("a.js", swiper, { installed: { swiper: "14.2.0" }, types })).toEqual(["unknown-option"]);
+  });
+
+  it("아직 동작하는 옛 문법은 조용히, 규칙 세기를 정하면 표시", () => {
+    const find = (jquery: string, rules = {}) => checkText("a.js", "if ($.isArray(a)) b();", { installed: { jquery } }, { config: { baseline: {}, rules } })[0];
+    expect(find("3.7.1").deprecated).toBe(true);
+    expect(find("4.0.0").deprecated).toBeUndefined();
+    expect(find("3.7.1", { "jquery-is-array": "info" }).deprecated).toBeUndefined();
+  });
+
+  it("숨긴 개수를 요약에 표시", () => {
+    expect(formatText([], summarize([], 3, [], 12))).toContain("12곳 숨김 (보기: --deprecated)");
   });
 });
 

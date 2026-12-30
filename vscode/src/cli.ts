@@ -49,6 +49,7 @@ const HELP = `keydocs: AI가 쓴 프론트엔드 코드 검수 (옛 문법 · �
   keydocs check --all              같은 내용 10곳 이상도 묶지 않고 전부
   keydocs check --format github    GitHub Actions: PR 화면 해당 줄에 경고 표시
   keydocs check --fail-on info     정보도 실패로 (기본 warning, none이면 항상 성공)
+  keydocs check --deprecated       아직 동작하는 옛 문법(.bind() · TweenMax 등)과 낮은 버전도 표시
   keydocs check --changed          git에서 바뀐 파일만 보고 (버전은 프로젝트 전체에서 찾음)
   keydocs check --base origin/main PR · CI: 기준 브랜치와 갈라진 뒤 바뀐 파일만
   keydocs upgrade jquery@3.7 [폴더]  버전을 올리면 깨지는 곳과 고치는 순서 (올리기 전에 확인)
@@ -172,10 +173,10 @@ function configReader() {
 }
 
 type Format = "text" | "json" | "github";
-type Args = { paths: string[]; format: Format; all: boolean; fix: boolean; changed: boolean; base?: string; failOn: "warning" | "info" | "none" };
+type Args = { paths: string[]; format: Format; all: boolean; deprecated: boolean; fix: boolean; changed: boolean; base?: string; failOn: "warning" | "info" | "none" };
 
 function parseCheck(rest: string[]): Args | string {
-  const args: Args = { paths: [], format: "text", all: false, fix: false, changed: false, failOn: "warning" };
+  const args: Args = { paths: [], format: "text", all: false, deprecated: false, fix: false, changed: false, failOn: "warning" };
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i];
     if (a === "--json") args.format = "json";
@@ -184,6 +185,7 @@ function parseCheck(rest: string[]): Args | string {
       if (v !== "text" && v !== "json" && v !== "github") return `--format은 text · json · github 중 하나\n\n${HELP}`;
       args.format = v;
     } else if (a === "--all") args.all = true;
+    else if (a === "--deprecated") args.deprecated = true;
     else if (a === "--fix") args.fix = true;
     else if (a === "--changed") args.changed = true;
     else if (a === "--base") {
@@ -218,6 +220,7 @@ async function runCheck(rest: string[]) {
   const used = new Map<string, UsedConfig>();
   const configErrors = new Map<string, string[]>();
   const results: CheckResult[] = [];
+  let hidden = 0;
   const fixed = { files: 0, count: 0, skipped: [] as string[] };
   const changed = args.changed || args.base ? changedFiles(cwd, args.base) : undefined;
   if (changed === null) {
@@ -243,7 +246,7 @@ async function runCheck(rest: string[]) {
     if (args.fix) {
       const kind = langOf(file)!;
       const bom = original.startsWith("\uFEFF") ? "\uFEFF" : "";
-      const next = fixText(original.slice(bom.length), (t) => analyze(t, kind, info, opts));
+      const next = fixText(original.slice(bom.length), (t) => analyze(t, kind, info, opts).filter((f) => args.deprecated || !f.quiet));
       if (next.count) {
         // UTF-8이 아닌 파일은 다시 쓰면 글자가 깨져 제외
         if (!original.includes("\uFFFD")) {
@@ -254,10 +257,13 @@ async function runCheck(rest: string[]) {
         } else fixed.skipped.push(shownPath(cwd, file));
       }
     }
-    results.push(...checkText(shownPath(cwd, file), text, info, opts));
+    const found = checkText(shownPath(cwd, file), text, info, opts);
+    const visible = args.deprecated ? found : found.filter((r) => !r.deprecated);
+    hidden += found.length - visible.length;
+    results.push(...visible);
   }
   const checked = changed ? [...texts.keys()].filter((f) => changed.has(resolve(f).toLowerCase())).length : texts.size;
-  const sum = summarize(results, checked, skipped.map((f) => shownPath(cwd, f)));
+  const sum = summarize(results, checked, skipped.map((f) => shownPath(cwd, f)), hidden);
   const configs = [...used.values()];
   const format = { text: formatText, json: formatJson, github: formatGithub }[args.format];
   process.stdout.write(format(results, sum, versions.fallback, configs, { all: args.all }));
@@ -424,7 +430,7 @@ async function runHook() {
   const config = await findConfig(nodeFs, dirname(file));
   const included = await includedTexts(nodeFs, dirname(file), text);
   const all = checkText(shown, text, { ...project, installed }, { resolveSrc: versions.resolveSrc, config, included, mixed: mixedWithout(versions.mixedOf(file), project.installed) });
-  const results = onlyEdited(all, text, editedRanges(input, text));
+  const results = onlyEdited(all.filter((r) => !r.deprecated), text, editedRanges(input, text));
   if (results.length === 0) return;
   process.stderr.write(hookMessage(shown, results) + "\n");
   process.exitCode = 2;

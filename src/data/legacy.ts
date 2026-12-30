@@ -34,6 +34,8 @@ export type LegacyRule = {
   fix?: string | ((m: RegExpMatchArray, text: string) => string | undefined);
   /** 버전 올리기 계획에서만 표시 (새 버전에서도 정상 코드) */
   upgradeOnly?: boolean;
+  /** TypeScript가 이미 오류로 알려 주는 규칙 (타입 패키지로 확인, 2026-12-30) */
+  caughtByTypes?: boolean;
   jsxOnly?: boolean;
   test?: (m: RegExpMatchArray, text: string) => boolean;
   docsUrl: string;
@@ -272,6 +274,7 @@ export const legacyRules: LegacyRule[] = [
   ),
   {
     id: "gsap-throwprops",
+    caughtByTypes: true,
     library: "gsap",
     status: "removed",
     since: "3.0",
@@ -403,6 +406,7 @@ export const legacyRules: LegacyRule[] = [
   },
   {
     id: "gsap-overwrite-mode",
+    caughtByTypes: true,
     old: 'overwrite: "concurrent" · "preexisting" · "allOnStart"',
     library: "gsap",
     status: "removed",
@@ -482,6 +486,7 @@ export const legacyRules: LegacyRule[] = [
   },
   {
     id: "swiper-lazy",
+    caughtByTypes: true,
     library: "swiper",
     status: "removed",
     since: "9.0",
@@ -491,6 +496,7 @@ export const legacyRules: LegacyRule[] = [
   },
   {
     id: "swiper-modules-import",
+    caughtByTypes: true,
     old: "import { Navigation } from \"swiper\"",
     library: "swiper",
     status: "removed",
@@ -641,6 +647,7 @@ export const legacyRules: LegacyRule[] = [
   },
   {
     id: "jquery-live",
+    caughtByTypes: true,
     library: "jquery",
     status: "removed",
     since: "1.9",
@@ -650,6 +657,7 @@ export const legacyRules: LegacyRule[] = [
   },
   {
     id: "jquery-and-self",
+    caughtByTypes: true,
     library: "jquery",
     status: "removed",
     since: "3.0",
@@ -660,6 +668,7 @@ export const legacyRules: LegacyRule[] = [
   },
   {
     id: "jquery-size",
+    caughtByTypes: true,
     library: "jquery",
     status: "removed",
     since: "3.0",
@@ -729,6 +738,7 @@ export const legacyRules: LegacyRule[] = [
   },
   {
     id: "jquery-browser",
+    caughtByTypes: true,
     old: "$.browser",
     library: "jquery",
     status: "removed",
@@ -962,6 +972,7 @@ export const legacyRules: LegacyRule[] = [
   /* React 19: 업그레이드 가이드 */
   {
     id: "react-dom-render",
+    caughtByTypes: true,
     old: "ReactDOM.render()",
     library: "react",
     status: "deprecated",
@@ -973,6 +984,7 @@ export const legacyRules: LegacyRule[] = [
   },
   {
     id: "react-dom-render-import",
+    caughtByTypes: true,
     library: "react",
     status: "deprecated",
     since: "18.0",
@@ -983,6 +995,7 @@ export const legacyRules: LegacyRule[] = [
   },
   {
     id: "react-dom-hydrate",
+    caughtByTypes: true,
     old: "ReactDOM.hydrate()",
     library: "react",
     status: "deprecated",
@@ -994,6 +1007,7 @@ export const legacyRules: LegacyRule[] = [
   },
   {
     id: "react-unmount",
+    caughtByTypes: true,
     old: "unmountComponentAtNode()",
     library: "react",
     status: "deprecated",
@@ -1005,6 +1019,7 @@ export const legacyRules: LegacyRule[] = [
   },
   {
     id: "react-find-dom-node",
+    caughtByTypes: true,
     old: "findDOMNode()",
     library: "react",
     status: "removed",
@@ -1045,6 +1060,7 @@ export const legacyRules: LegacyRule[] = [
   },
   {
     id: "react-string-ref",
+    caughtByTypes: true,
     old: "ref=\"문자열\"",
     library: "react",
     status: "removed",
@@ -1056,6 +1072,7 @@ export const legacyRules: LegacyRule[] = [
   },
   {
     id: "react-create-factory",
+    caughtByTypes: true,
     library: "react",
     status: "removed",
     since: "19.0",

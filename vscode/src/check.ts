@@ -1,5 +1,6 @@
 // 검사 공용 함수 (CLI · 훅 · VS Code · IntelliJ)
 import { allItems } from "../../src/data";
+import { legacyRules } from "../../src/data/legacy";
 import { compareVersions, parseRange } from "../../src/lib/version";
 import { a11yFindings } from "./a11y";
 import { withBuiltinTypes } from "./builtin";
@@ -17,11 +18,11 @@ const EXT: Record<string, FileKind> = {
   ".js": { lang: "js" },
   ".mjs": { lang: "js" },
   ".cjs": { lang: "js" },
-  ".ts": { lang: "js" },
-  ".mts": { lang: "js" },
-  ".cts": { lang: "js" },
+  ".ts": { lang: "js", ts: true },
+  ".mts": { lang: "js", ts: true },
+  ".cts": { lang: "js", ts: true },
   ".jsx": { lang: "jsx" },
-  ".tsx": { lang: "jsx" },
+  ".tsx": { lang: "jsx", ts: true },
   ".scss": { lang: "scss" },
   ".css": { lang: "css" },
   ".html": { lang: "js", markup: true },
@@ -55,6 +56,8 @@ export type CheckResult = {
   message: string;
   docsUrl?: string;
   fix?: string;
+  /** 아직 동작하는 옛 문법 */
+  deprecated?: true;
 };
 
 function positioner(text: string) {
@@ -94,12 +97,12 @@ export type CheckOptions = {
   ownBaselineOnly?: boolean;
   /** 여러 버전의 페이지가 함께 쓰는 파일 */
   mixed?: Mixed;
-  /** upgradeOnly 규칙 포함 */
+  /** 버전 올리기 계획용. true면 upgradeOnly 규칙 포함 */
   upgrading?: boolean;
 };
 
 /** Tailwind 규칙용 파일 구분 */
-export type FileKind = { lang: LintLang; markup?: boolean; role?: "module" | "component" | "config" };
+export type FileKind = { lang: LintLang; ts?: boolean; markup?: boolean; role?: "module" | "component" | "config" };
 
 function behindFindings(text: string, resolveSrc: (src: string) => Found | undefined, config: KeydocsConfig | undefined, ownBaselineOnly = false): Finding[] {
   const out: Finding[] = [];
@@ -115,6 +118,7 @@ function behindFindings(text: string, resolveSrc: (src: string) => Found | undef
       end,
       severity: "info",
       code: "version-behind",
+      quiet: !own,
       message: own
         ? tr(`${loaded} 불러옴: keydocs.json 기준 v${base}보다 낮음`, `Loads ${loaded}, which is below your baseline v${base}`)
         : tr(
@@ -126,6 +130,17 @@ function behindFindings(text: string, resolveSrc: (src: string) => Found | undef
   return out;
 }
 
+const TYPE_CAUGHT = new Set(legacyRules.filter((r) => r.caughtByTypes).map((r) => r.id));
+const LIB_OF = new Map(legacyRules.map((r) => [r.id, r]));
+
+/** TypeScript가 이미 같은 오류를 표시하는지. 설치된 타입이 삭제 버전 이상일 때만 */
+function shownByTypes(f: Finding, typed: Project["typed"] = {}): boolean {
+  if (f.fromInstalledTypes) return true;
+  const rule = TYPE_CAUGHT.has(f.code) ? LIB_OF.get(f.code)! : undefined;
+  const version = rule && typed[rule.library];
+  return !!version && compareVersions(version, rule.removedIn ?? rule.since) >= 0;
+}
+
 export function analyze(text: string, kind: FileKind, project: Project = {}, opts: CheckOptions = {}): Finding[] {
   // 실제로 찾은 버전이 기준 버전보다 우선
   const installed = { ...baselineVersions(opts.config?.baseline ?? {}), ...project.installed };
@@ -135,7 +150,8 @@ export function analyze(text: string, kind: FileKind, project: Project = {}, opt
     ...(kind.markup ? markupFindings(text, { lang: kind.lang, installed: versions }) : []),
     ...tailwindFindings(text, kind, versions.tailwind, opts.upgrading),
   ];
-  const findings = checkMixed(lintWith(installed), opts.mixed ?? {}, (lib, version) => lintWith({ ...installed, [lib]: version }));
+  const checked = checkMixed(lintWith(installed), opts.mixed ?? {}, (lib, version) => lintWith({ ...installed, [lib]: version }));
+  const findings = kind.ts && opts.upgrading === undefined ? checked.filter((f) => !shownByTypes(f, project.typed)) : checked;
   if (kind.lang === "js" || kind.lang === "jsx") findings.push(...a11yFindings(text, script, opts.included));
   if (kind.markup && opts.resolveSrc) findings.push(...behindFindings(text, opts.resolveSrc, opts.config, opts.ownBaselineOnly));
   return withoutDisabled(text, applyRules(findings, opts.config?.rules ?? {}));
@@ -162,6 +178,7 @@ export function checkText(file: string, raw: string, project: Project = {}, opts
         message: f.message,
         docsUrl: f.docsUrl,
         fix: f.fix?.text,
+        ...(f.quiet ? { deprecated: true as const } : {}),
       };
     })
     .sort((a, b) => a.line - b.line || a.column - b.column);
@@ -171,15 +188,18 @@ export type Summary = {
   files: number;
   warnings: number;
   infos: number;
+  /** 숨긴 옛 문법 */
+  hidden?: number;
   /** 라이선스 주석 · 예제 페이지로 제외된 파일 */
   skipped?: string[];
 };
 
-export function summarize(results: CheckResult[], files: number, skipped: string[] = []): Summary {
+export function summarize(results: CheckResult[], files: number, skipped: string[] = [], hidden = 0): Summary {
   return {
     files,
     warnings: results.filter((r) => r.severity === "warning").length,
     infos: results.filter((r) => r.severity === "info").length,
+    ...(hidden ? { hidden } : {}),
     ...(skipped.length ? { skipped } : {}),
   };
 }
@@ -212,6 +232,7 @@ function headLines(detected: Detected, configs: UsedConfig[]): string[] {
 
 function tailLines(sum: Summary): string[] {
   const out = [sum.warnings + sum.infos === 0 ? `✓ 파일 ${sum.files}개 검사, 문제 없음` : `파일 ${sum.files}개 검사: 경고 ${sum.warnings}개 · 정보 ${sum.infos}개`];
+  if (sum.hidden) out.push(`아직 동작하는 옛 문법 · 낮은 버전 ${sum.hidden}곳 숨김 (보기: --deprecated)`);
   if (sum.skipped?.length) {
     const shown = sum.skipped.slice(0, 5).join(", ");
     out.push(`외부 라이브러리로 보고 건너뜀 ${sum.skipped.length}개 (라이선스 주석 · 라이브러리 예제 페이지): ${shown}${sum.skipped.length > 5 ? " …" : ""}`);

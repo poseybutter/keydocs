@@ -5231,102 +5231,6 @@ function compareVersions(a, b) {
 	}
 	return 0;
 }
-// src/context.ts
-/** 이 호출의 인자 객체가 옵션 객체 */
-var CALLS = [
-	[/\bnew\s+Swiper\s*$/, "swiper"],
-	[/\bnew\s+Lenis\s*$/, "lenis"],
-	[/\bScrollTrigger\s*\.\s*create\s*$/, "gsap.scrollTrigger"],
-	[/[\w$)]\s*\.\s*(?:to|from|fromTo)\s*$/, "gsap"],
-	[/\bgsap\s*\.\s*set\s*$/, "gsap"],
-	[/[\w$)]\s*\.\s*stagger(?:To|From|FromTo)\s*$/, "gsap"],
-	[/\bnew\s+Tween(?:Max|Lite)\s*$/, "gsap"]
-];
-var NESTED = { "gsap.scrollTrigger": "gsap.scrollTrigger" };
-var keyBefore = (before) => /(?:^|[{,\s])(?:["']([^"']+)["']|([\w$]+))\s*:\s*$/.exec(before)?.slice(1).find(Boolean);
-var WINDOW = 200;
-function scopeOf$1(text, stack, idx, known) {
-	const open = stack[idx];
-	if (open.ch !== "{") return void 0;
-	const key = keyBefore(text.slice(Math.max(0, open.at - WINDOW), open.at));
-	if (key !== void 0) {
-		if (idx === 0 || stack[idx - 1].ch !== "{") return void 0;
-		const parent = scopeOf$1(text, stack, idx - 1, known);
-		if (!parent) return void 0;
-		if (parent === "swiper.breakpoints") return "swiper";
-		const nested = NESTED[`${parent}.${key}`] ?? `${parent}.${key}`;
-		return known(nested) || nested === "swiper.breakpoints" ? nested : void 0;
-	}
-	if (idx === 0 || stack[idx - 1].ch !== "(") return void 0;
-	const callee = text.slice(Math.max(0, stack[idx - 1].at - WINDOW), stack[idx - 1].at);
-	return CALLS.find(([re]) => re.test(callee))?.[1];
-}
-/** 주석 · 문자열 내용을 공백으로 치환 (위치 유지). keepStrings: 문자열 유지 */
-function mask(text, keepStrings = false) {
-	const out = text.split("");
-	const blank = (from, to) => {
-		for (let k = from; k < to; k++) if (out[k] !== "\n") out[k] = " ";
-	};
-	for (let i = 0; i < text.length; i++) {
-		const c = text[i];
-		if (c === "/" && text[i + 1] === "/") {
-			const end = text.indexOf("\n", i);
-			const to = end < 0 ? text.length : end;
-			blank(i, to);
-			i = to;
-		} else if (c === "/" && text[i + 1] === "*") {
-			const end = text.indexOf("*/", i + 2);
-			const to = end < 0 ? text.length : end + 2;
-			blank(i, to);
-			i = to - 1;
-		} else if (c === "\"" || c === "'" || c === "`") {
-			let j = i + 1;
-			while (j < text.length && text[j] !== c) {
-				if (text[j] === "\\") j++;
-				else if (text[j] === "\n" && c !== "`") break;
-				j++;
-			}
-			if (!keepStrings) blank(i + 1, Math.min(j, text.length));
-			i = j;
-		}
-	}
-	return out.join("");
-}
-/** masked는 mask() 결과 */
-function scanObjects(masked, known) {
-	const stack = [];
-	const objs = [];
-	const result = [];
-	for (let i = 0; i < masked.length; i++) {
-		const c = masked[i];
-		if (c === "{" || c === "(" || c === "[") {
-			stack.push({
-				ch: c,
-				at: i
-			});
-			const scope = c === "{" ? scopeOf$1(masked, stack, stack.length - 1, known) : void 0;
-			const obj = scope && scope !== "swiper.breakpoints" ? {
-				scope,
-				keys: []
-			} : void 0;
-			objs.push(obj);
-			if (obj) result.push(obj);
-		} else if (c === "}" || c === ")" || c === "]") {
-			stack.pop();
-			objs.pop();
-		} else if (/[A-Za-z_$]/.test(c) && !/[\w$.]/.test(masked[i - 1] ?? "")) {
-			const name = /^[A-Za-z_$][\w$]*/.exec(masked.slice(i, i + 80))[0];
-			const obj = objs[objs.length - 1];
-			if (obj && /^\s*:/.test(masked.slice(i + name.length, i + name.length + 40)) && /[{,]\s*$/.test(masked.slice(Math.max(0, i - 40), i))) obj.keys.push({
-				name,
-				start: i,
-				end: i + name.length
-			});
-			i += name.length - 1;
-		}
-	}
-	return result;
-}
 // ../src/data/legacy.ts
 /** 핸들러 함수가 첫 인자인 호출 */
 var HANDLER = String.raw`(?=function\b|async\b|\([^()]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>|[A-Za-z_$][\w$.]*\s*\))`;
@@ -5563,6 +5467,7 @@ var legacyRules = [
 	})),
 	{
 		id: "gsap-throwprops",
+		caughtByTypes: true,
 		library: "gsap",
 		status: "removed",
 		since: "3.0",
@@ -5704,6 +5609,7 @@ var legacyRules = [
 	},
 	{
 		id: "gsap-overwrite-mode",
+		caughtByTypes: true,
 		old: "overwrite: \"concurrent\" · \"preexisting\" · \"allOnStart\"",
 		library: "gsap",
 		status: "removed",
@@ -5799,6 +5705,7 @@ var legacyRules = [
 	},
 	{
 		id: "swiper-lazy",
+		caughtByTypes: true,
 		library: "swiper",
 		status: "removed",
 		since: "9.0",
@@ -5811,6 +5718,7 @@ var legacyRules = [
 	},
 	{
 		id: "swiper-modules-import",
+		caughtByTypes: true,
 		old: "import { Navigation } from \"swiper\"",
 		library: "swiper",
 		status: "removed",
@@ -5978,6 +5886,7 @@ var legacyRules = [
 	},
 	{
 		id: "jquery-live",
+		caughtByTypes: true,
 		library: "jquery",
 		status: "removed",
 		since: "1.9",
@@ -5987,6 +5896,7 @@ var legacyRules = [
 	},
 	{
 		id: "jquery-and-self",
+		caughtByTypes: true,
 		library: "jquery",
 		status: "removed",
 		since: "3.0",
@@ -5997,6 +5907,7 @@ var legacyRules = [
 	},
 	{
 		id: "jquery-size",
+		caughtByTypes: true,
 		library: "jquery",
 		status: "removed",
 		since: "3.0",
@@ -6076,6 +5987,7 @@ var legacyRules = [
 	},
 	{
 		id: "jquery-browser",
+		caughtByTypes: true,
 		old: "$.browser",
 		library: "jquery",
 		status: "removed",
@@ -6304,6 +6216,7 @@ var legacyRules = [
 	},
 	{
 		id: "react-dom-render",
+		caughtByTypes: true,
 		old: "ReactDOM.render()",
 		library: "react",
 		status: "deprecated",
@@ -6315,6 +6228,7 @@ var legacyRules = [
 	},
 	{
 		id: "react-dom-render-import",
+		caughtByTypes: true,
 		library: "react",
 		status: "deprecated",
 		since: "18.0",
@@ -6328,6 +6242,7 @@ var legacyRules = [
 	},
 	{
 		id: "react-dom-hydrate",
+		caughtByTypes: true,
 		old: "ReactDOM.hydrate()",
 		library: "react",
 		status: "deprecated",
@@ -6339,6 +6254,7 @@ var legacyRules = [
 	},
 	{
 		id: "react-unmount",
+		caughtByTypes: true,
 		old: "unmountComponentAtNode()",
 		library: "react",
 		status: "deprecated",
@@ -6350,6 +6266,7 @@ var legacyRules = [
 	},
 	{
 		id: "react-find-dom-node",
+		caughtByTypes: true,
 		old: "findDOMNode()",
 		library: "react",
 		status: "removed",
@@ -6389,6 +6306,7 @@ var legacyRules = [
 	},
 	{
 		id: "react-string-ref",
+		caughtByTypes: true,
 		old: "ref=\"문자열\"",
 		library: "react",
 		status: "removed",
@@ -6403,6 +6321,7 @@ var legacyRules = [
 	},
 	{
 		id: "react-create-factory",
+		caughtByTypes: true,
 		library: "react",
 		status: "removed",
 		since: "19.0",
@@ -6620,6 +6539,102 @@ var legacyRules = [
 		docsUrl: `${TAILWIND4}#hidden-attribute-takes-priority`
 	}
 ];
+// src/context.ts
+/** 이 호출의 인자 객체가 옵션 객체 */
+var CALLS = [
+	[/\bnew\s+Swiper\s*$/, "swiper"],
+	[/\bnew\s+Lenis\s*$/, "lenis"],
+	[/\bScrollTrigger\s*\.\s*create\s*$/, "gsap.scrollTrigger"],
+	[/[\w$)]\s*\.\s*(?:to|from|fromTo)\s*$/, "gsap"],
+	[/\bgsap\s*\.\s*set\s*$/, "gsap"],
+	[/[\w$)]\s*\.\s*stagger(?:To|From|FromTo)\s*$/, "gsap"],
+	[/\bnew\s+Tween(?:Max|Lite)\s*$/, "gsap"]
+];
+var NESTED = { "gsap.scrollTrigger": "gsap.scrollTrigger" };
+var keyBefore = (before) => /(?:^|[{,\s])(?:["']([^"']+)["']|([\w$]+))\s*:\s*$/.exec(before)?.slice(1).find(Boolean);
+var WINDOW = 200;
+function scopeOf$1(text, stack, idx, known) {
+	const open = stack[idx];
+	if (open.ch !== "{") return void 0;
+	const key = keyBefore(text.slice(Math.max(0, open.at - WINDOW), open.at));
+	if (key !== void 0) {
+		if (idx === 0 || stack[idx - 1].ch !== "{") return void 0;
+		const parent = scopeOf$1(text, stack, idx - 1, known);
+		if (!parent) return void 0;
+		if (parent === "swiper.breakpoints") return "swiper";
+		const nested = NESTED[`${parent}.${key}`] ?? `${parent}.${key}`;
+		return known(nested) || nested === "swiper.breakpoints" ? nested : void 0;
+	}
+	if (idx === 0 || stack[idx - 1].ch !== "(") return void 0;
+	const callee = text.slice(Math.max(0, stack[idx - 1].at - WINDOW), stack[idx - 1].at);
+	return CALLS.find(([re]) => re.test(callee))?.[1];
+}
+/** 주석 · 문자열 내용을 공백으로 치환 (위치 유지). keepStrings: 문자열 유지 */
+function mask(text, keepStrings = false) {
+	const out = text.split("");
+	const blank = (from, to) => {
+		for (let k = from; k < to; k++) if (out[k] !== "\n") out[k] = " ";
+	};
+	for (let i = 0; i < text.length; i++) {
+		const c = text[i];
+		if (c === "/" && text[i + 1] === "/") {
+			const end = text.indexOf("\n", i);
+			const to = end < 0 ? text.length : end;
+			blank(i, to);
+			i = to;
+		} else if (c === "/" && text[i + 1] === "*") {
+			const end = text.indexOf("*/", i + 2);
+			const to = end < 0 ? text.length : end + 2;
+			blank(i, to);
+			i = to - 1;
+		} else if (c === "\"" || c === "'" || c === "`") {
+			let j = i + 1;
+			while (j < text.length && text[j] !== c) {
+				if (text[j] === "\\") j++;
+				else if (text[j] === "\n" && c !== "`") break;
+				j++;
+			}
+			if (!keepStrings) blank(i + 1, Math.min(j, text.length));
+			i = j;
+		}
+	}
+	return out.join("");
+}
+/** masked는 mask() 결과 */
+function scanObjects(masked, known) {
+	const stack = [];
+	const objs = [];
+	const result = [];
+	for (let i = 0; i < masked.length; i++) {
+		const c = masked[i];
+		if (c === "{" || c === "(" || c === "[") {
+			stack.push({
+				ch: c,
+				at: i
+			});
+			const scope = c === "{" ? scopeOf$1(masked, stack, stack.length - 1, known) : void 0;
+			const obj = scope && scope !== "swiper.breakpoints" ? {
+				scope,
+				keys: []
+			} : void 0;
+			objs.push(obj);
+			if (obj) result.push(obj);
+		} else if (c === "}" || c === ")" || c === "]") {
+			stack.pop();
+			objs.pop();
+		} else if (/[A-Za-z_$]/.test(c) && !/[\w$.]/.test(masked[i - 1] ?? "")) {
+			const name = /^[A-Za-z_$][\w$]*/.exec(masked.slice(i, i + 80))[0];
+			const obj = objs[objs.length - 1];
+			if (obj && /^\s*:/.test(masked.slice(i + name.length, i + name.length + 40)) && /[{,]\s*$/.test(masked.slice(Math.max(0, i - 40), i))) obj.keys.push({
+				name,
+				start: i,
+				end: i + name.length
+			});
+			i += name.length - 1;
+		}
+	}
+	return result;
+}
 // src/options.ts
 /** insert.ts의 NOT_OPTION과 같은 의미 */
 var NOT_OPTION = /* @__PURE__ */ new Set([
@@ -7302,6 +7317,7 @@ function ruleFinding(rule, start, end, fixText, env) {
 		code: rule.id,
 		message: isEnglish() ? `${STATUS_EN[status]} ${LIB_LABEL[rule.library]} ${since}: ${LEGACY_EN[rule.id]}` : `${LIB_LABEL[rule.library]} ${since}${STATUS_TEXT[status]}: ${rule.message}`,
 		deprecated: status !== "removed",
+		quiet: status !== "removed",
 		docsUrl: rule.docsUrl,
 		fix: fixText === void 0 ? void 0 : {
 			title: replaceTitle(fixText),
@@ -7388,7 +7404,10 @@ function keyFindings(text, env) {
 			const entry = entries.find((e) => e.key === key.name);
 			if (entry) {
 				const f = versionFinding(entry, key, lib, installed);
-				if (f) out.push(f);
+				if (f) out.push(typed && !env.typeNotes?.[lib] ? {
+					...f,
+					fromInstalledTypes: true
+				} : f);
 				continue;
 			}
 			if (typed) {
@@ -7441,6 +7460,7 @@ function unknownFinding(key, scope, lib, installed, typed, note) {
 		end: key.end,
 		severity: note?.severity ?? "warning",
 		code: "unknown-option",
+		fromInstalledTypes: !note,
 		message: `${what}${near ? tr(`. ${near}의 오타?`, `. Did you mean '${near}'?`) : ""}`,
 		fix: near ? {
 			title: replaceTitle(near),
@@ -7732,6 +7752,7 @@ function asVersion(v) {
 	return parts.join(".");
 }
 var baselineVersions = (baseline) => Object.fromEntries(Object.entries(baseline).map(([lib, v]) => [lib, asVersion(v)]));
+/** 세기를 직접 정한 규칙은 옛 문법이어도 표시 */
 function applyRules(list, rules) {
 	const out = [];
 	for (const f of list) {
@@ -7739,7 +7760,8 @@ function applyRules(list, rules) {
 		if (level === "off") continue;
 		out.push(level ? {
 			...f,
-			severity: level
+			severity: level,
+			...f.quiet ? { quiet: false } : {}
 		} : f);
 	}
 	return out;
@@ -7852,7 +7874,7 @@ var REPLACEMENT_SINCE = {
 	"gsap-onCompleteScope": "3.0.0",
 	"gsap-onReverseCompleteScope": "3.0.0"
 };
-var LIB_OF = new Map(legacyRules.map((r) => [r.id, r.library]));
+var LIB_OF$1 = new Map(legacyRules.map((r) => [r.id, r.library]));
 var keyOf$1 = (f) => `${f.code}@${f.start}`;
 /** node_modules에 설치된 라이브러리는 버전이 하나라 제외 */
 var mixedWithout = (mixed, installed = {}) => Object.fromEntries(Object.entries(mixed).filter(([lib]) => !installed[lib]));
@@ -7878,7 +7900,7 @@ function checkMixed(base, mixed, run) {
 		}
 		for (const [key, { finding, hit }] of found) {
 			const partly = hit.length < uses.length;
-			if (partly ? finding.severity !== "warning" : LIB_OF.get(finding.code) !== lib) continue;
+			if (partly ? finding.severity !== "warning" : LIB_OF$1.get(finding.code) !== lib) continue;
 			const since = REPLACEMENT_SINCE[finding.code];
 			const safe = since !== void 0 && compareVersions(uses[0].version, since) >= 0;
 			out.set(key, {
@@ -8051,11 +8073,23 @@ var EXT = {
 	".js": { lang: "js" },
 	".mjs": { lang: "js" },
 	".cjs": { lang: "js" },
-	".ts": { lang: "js" },
-	".mts": { lang: "js" },
-	".cts": { lang: "js" },
+	".ts": {
+		lang: "js",
+		ts: true
+	},
+	".mts": {
+		lang: "js",
+		ts: true
+	},
+	".cts": {
+		lang: "js",
+		ts: true
+	},
 	".jsx": { lang: "jsx" },
-	".tsx": { lang: "jsx" },
+	".tsx": {
+		lang: "jsx",
+		ts: true
+	},
 	".scss": { lang: "scss" },
 	".css": { lang: "css" },
 	".html": {
@@ -8143,10 +8177,20 @@ function behindFindings(text, resolveSrc, config, ownBaselineOnly = false) {
 			end,
 			severity: "info",
 			code: "version-behind",
+			quiet: !own,
 			message: own ? tr(`${loaded} 불러옴: keydocs.json 기준 v${base}보다 낮음`, `Loads ${loaded}, which is below your baseline v${base}`) : tr(`${loaded} 불러옴: keydocs 기준 v${base}보다 낮음 (프로젝트 기준이 다르면 keydocs.json baseline에)`, `Loads ${loaded}, which is below the keydocs baseline v${base} (set baseline in keydocs.json if your project differs)`)
 		});
 	}
 	return out;
+}
+var TYPE_CAUGHT = new Set(legacyRules.filter((r) => r.caughtByTypes).map((r) => r.id));
+var LIB_OF = new Map(legacyRules.map((r) => [r.id, r]));
+/** TypeScript가 이미 같은 오류를 표시하는지. 설치된 타입이 삭제 버전 이상일 때만 */
+function shownByTypes(f, typed = {}) {
+	if (f.fromInstalledTypes) return true;
+	const rule = TYPE_CAUGHT.has(f.code) ? LIB_OF.get(f.code) : void 0;
+	const version = rule && typed[rule.library];
+	return !!version && compareVersions(version, rule.removedIn ?? rule.since) >= 0;
 }
 function analyze(text, kind, project = {}, opts = {}) {
 	const installed = {
@@ -8167,10 +8211,11 @@ function analyze(text, kind, project = {}, opts = {}) {
 		}) : [],
 		...tailwindFindings(text, kind, versions.tailwind, opts.upgrading)
 	];
-	const findings = checkMixed(lintWith(installed), opts.mixed ?? {}, (lib, version) => lintWith({
+	const checked = checkMixed(lintWith(installed), opts.mixed ?? {}, (lib, version) => lintWith({
 		...installed,
 		[lib]: version
 	}));
+	const findings = kind.ts && opts.upgrading === void 0 ? checked.filter((f) => !shownByTypes(f, project.typed)) : checked;
 	if (kind.lang === "js" || kind.lang === "jsx") findings.push(...a11yFindings(text, script, opts.included));
 	if (kind.markup && opts.resolveSrc) findings.push(...behindFindings(text, opts.resolveSrc, opts.config, opts.ownBaselineOnly));
 	return withoutDisabled(text, applyRules(findings, opts.config?.rules ?? {}));
@@ -8193,15 +8238,17 @@ function checkText(file, raw, project = {}, opts = {}) {
 			code: f.code,
 			message: f.message,
 			docsUrl: f.docsUrl,
-			fix: f.fix?.text
+			fix: f.fix?.text,
+			...f.quiet ? { deprecated: true } : {}
 		};
 	}).sort((a, b) => a.line - b.line || a.column - b.column);
 }
-function summarize(results, files, skipped = []) {
+function summarize(results, files, skipped = [], hidden = 0) {
 	return {
 		files,
 		warnings: results.filter((r) => r.severity === "warning").length,
 		infos: results.filter((r) => r.severity === "info").length,
+		...hidden ? { hidden } : {},
 		...skipped.length ? { skipped } : {}
 	};
 }
@@ -8226,6 +8273,7 @@ function headLines(detected, configs) {
 }
 function tailLines(sum) {
 	const out = [sum.warnings + sum.infos === 0 ? `✓ 파일 ${sum.files}개 검사, 문제 없음` : `파일 ${sum.files}개 검사: 경고 ${sum.warnings}개 · 정보 ${sum.infos}개`];
+	if (sum.hidden) out.push(`아직 동작하는 옛 문법 · 낮은 버전 ${sum.hidden}곳 숨김 (보기: --deprecated)`);
 	if (sum.skipped?.length) {
 		const shown = sum.skipped.slice(0, 5).join(", ");
 		out.push(`외부 라이브러리로 보고 건너뜀 ${sum.skipped.length}개 (라이선스 주석 · 라이브러리 예제 페이지): ${shown}${sum.skipped.length > 5 ? " …" : ""}`);
@@ -8409,6 +8457,11 @@ var NPM = {
 };
 var MAX_DTS = 400;
 var MAX_UP = 30;
+/** 타입이 별도 패키지인 라이브러리. 나머지는 자체 포함 */
+var TYPES_PACKAGE = {
+	react: "@types/react",
+	jquery: "@types/jquery"
+};
 /** 모노레포의 상위 node_modules 포함 */
 async function findPackage(fs, dir, name) {
 	let d = dir;
@@ -8454,10 +8507,14 @@ async function installedVersions(fs, dir) {
 async function loadProject(fs, dir) {
 	const installed = {};
 	const types = {};
+	const typed = {};
 	await Promise.all(Object.keys(NPM).map(async (lib) => {
 		const found = await findPackage(fs, dir, NPM[lib]);
 		if (!found) return;
 		installed[lib] = found.version;
+		const own = TYPES_PACKAGE[lib];
+		const typesVersion = own ? (await findPackage(fs, dir, own))?.version : found.version;
+		if (typesVersion) typed[lib] = typesVersion;
 		if (lib in TYPED_ROOT) {
 			const known = (OPTION_SCOPES.get(lib) ?? []).map((e) => e.key);
 			const keys = typeKeys(lib, await readDts(fs, found.root), known);
@@ -8466,7 +8523,8 @@ async function loadProject(fs, dir) {
 	}));
 	return {
 		installed,
-		types
+		types,
+		typed
 	};
 }
 // src/rules.ts
@@ -9344,7 +9402,7 @@ function formatPlan(plan, options = {}) {
 		tr("GSAP 4는 아직 베타라 계획을 만들지 않음", "GSAP 4 is still in beta, so keydocs does not plan this upgrade yet"),
 		"",
 		`- ${tr("베타에서는 `TweenMax` · `TimelineMax` · `Power2.easeOut` · `gsap.to(el, 1, { … })`처럼 옛 문법이 기본으로 동작하지 않음", "In the beta, old syntax such as `TweenMax`, `TimelineMax`, `Power2.easeOut` and `gsap.to(el, 1, { … })` does not work by default")} ([${tr("4.0.0-beta.6 안내", "4.0.0-beta.6 notes")}](https://unpkg.com/gsap@4.0.0-beta.6/AGENTS.md))`,
-		`- ${tr("미리 정리하려면 `keydocs check --fail-on info`로 옛 문법 확인", "To prepare, find old syntax with `keydocs check --fail-on info`")}`,
+		`- ${tr("미리 정리하려면 `keydocs check --deprecated`로 옛 문법 확인", "To prepare, find old syntax with `keydocs check --deprecated`")}`,
 		""
 	].join("\n");
 	if (!plan.files) return [
@@ -9438,6 +9496,7 @@ var HELP = `keydocs: AI가 쓴 프론트엔드 코드 검수 (옛 문법 · 버�
   keydocs check --all              같은 내용 10곳 이상도 묶지 않고 전부
   keydocs check --format github    GitHub Actions: PR 화면 해당 줄에 경고 표시
   keydocs check --fail-on info     정보도 실패로 (기본 warning, none이면 항상 성공)
+  keydocs check --deprecated       아직 동작하는 옛 문법(.bind() · TweenMax 등)과 낮은 버전도 표시
   keydocs check --changed          git에서 바뀐 파일만 보고 (버전은 프로젝트 전체에서 찾음)
   keydocs check --base origin/main PR · CI: 기준 브랜치와 갈라진 뒤 바뀐 파일만
   keydocs upgrade jquery@3.7 [폴더]  버전을 올리면 깨지는 곳과 고치는 순서 (올리기 전에 확인)
@@ -9567,6 +9626,7 @@ function parseCheck(rest) {
 		paths: [],
 		format: "text",
 		all: false,
+		deprecated: false,
 		fix: false,
 		changed: false,
 		failOn: "warning"
@@ -9579,6 +9639,7 @@ function parseCheck(rest) {
 			if (v !== "text" && v !== "json" && v !== "github") return `--format은 text · json · github 중 하나\n\n${HELP}`;
 			args.format = v;
 		} else if (a === "--all") args.all = true;
+		else if (a === "--deprecated") args.deprecated = true;
 		else if (a === "--fix") args.fix = true;
 		else if (a === "--changed") args.changed = true;
 		else if (a === "--base") {
@@ -9611,6 +9672,7 @@ async function runCheck(rest) {
 	const used = /* @__PURE__ */ new Map();
 	const configErrors = /* @__PURE__ */ new Map();
 	const results = [];
+	let hidden = 0;
 	const fixed = {
 		files: 0,
 		count: 0,
@@ -9654,7 +9716,7 @@ async function runCheck(rest) {
 		if (args.fix) {
 			const kind = langOf(file);
 			const bom = original.startsWith("﻿") ? "﻿" : "";
-			const next = fixText(original.slice(bom.length), (t) => analyze(t, kind, info, opts));
+			const next = fixText(original.slice(bom.length), (t) => analyze(t, kind, info, opts).filter((f) => args.deprecated || !f.quiet));
 			if (next.count) {
 				if (!original.includes("�")) {
 					text = bom + next.text;
@@ -9664,9 +9726,12 @@ async function runCheck(rest) {
 				} else fixed.skipped.push(shownPath(cwd, file));
 			}
 		}
-		results.push(...checkText(shownPath(cwd, file), text, info, opts));
+		const found = checkText(shownPath(cwd, file), text, info, opts);
+		const visible = args.deprecated ? found : found.filter((r) => !r.deprecated);
+		hidden += found.length - visible.length;
+		results.push(...visible);
 	}
-	const sum = summarize(results, changed ? [...texts.keys()].filter((f) => changed.has((0, node_path.resolve)(f).toLowerCase())).length : texts.size, skipped.map((f) => shownPath(cwd, f)));
+	const sum = summarize(results, changed ? [...texts.keys()].filter((f) => changed.has((0, node_path.resolve)(f).toLowerCase())).length : texts.size, skipped.map((f) => shownPath(cwd, f)), hidden);
 	const configs = [...used.values()];
 	const format = {
 		text: formatText,
@@ -9859,7 +9924,7 @@ async function runHook() {
 		config,
 		included,
 		mixed: mixedWithout(versions.mixedOf(file), project.installed)
-	}), text, editedRanges(input, text));
+	}).filter((r) => !r.deprecated), text, editedRanges(input, text));
 	if (results.length === 0) return;
 	process.stderr.write(hookMessage(shown, results) + "\n");
 	process.exitCode = 2;

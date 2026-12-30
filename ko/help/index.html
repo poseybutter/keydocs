@@ -87,18 +87,19 @@
 
     <section id="check">
     <h2>코드 검사</h2>
-    <p>고치지 않으면 동작하지 않는 코드는 경고(노란색), 동작은 하지만 바꾸는 편이 좋은 코드는 정보(파란색)로 표시합니다.</p>
+    <p>고치지 않으면 동작하지 않는 코드는 경고(노란색), 확인이 필요한 코드는 정보(파란색)로 표시합니다. 아직 동작하는 옛 문법에는 취소선만 표시하고 문제 창에는 넣지 않습니다.</p>
     <div class="table"><table>
       <thead><tr><th>찾는 문제</th><th>예시</th><th>수준</th></tr></thead>
       <tbody>
-        <tr><td>삭제된 함수와 옵션</td><td><code>.live()</code>, <code>.size()</code>, <code>ReactDOM.render</code>, <code>defaultProps</code></td><td>경고</td></tr>
+        <tr><td>삭제된 함수와 옵션</td><td><code>.live()</code>, <code>.size()</code>, <code>defaultProps</code>, Tailwind <code>bg-opacity-50</code></td><td>경고</td></tr>
         <tr><td>지금 버전에 없는 옵션</td><td>Swiper 6 페이지에서 쓴 <code>rewind</code></td><td>경고</td></tr>
         <tr><td>옵션 이름 오타</td><td><code>slidesPerVeiw</code></td><td>경고</td></tr>
-        <tr><td>사용 중단 예정인 문법</td><td><code>.bind()</code>, Sass <code>@import</code>, <code>darken()</code></td><td>정보</td></tr>
-        <tr><td>새 버전에서 바뀐 문법</td><td><code>TweenMax</code>, <code>Power3.easeInOut</code></td><td>정보</td></tr>
+        <tr><td>사용 중단 예정인 문법</td><td><code>.bind()</code>, Sass <code>@import</code>, <code>darken()</code></td><td>취소선</td></tr>
+        <tr><td>새 버전에서 바뀐 문법</td><td><code>TweenMax</code>, <code>Power3.easeInOut</code></td><td>취소선</td></tr>
         <tr><td>멈출 수 없는 움직임</td><td><a href="#a11y">접근성 검사</a> 참고</td><td>정보</td></tr>
       </tbody>
     </table></div>
+    <p>TypeScript 파일에서는 TypeScript가 이미 오류로 표시하는 문제를 다시 표시하지 않습니다.</p>
     <p>모든 규칙은 각 라이브러리의 공식 마이그레이션 가이드, 문서, 타입 정의를 근거로 만들었습니다.</p>
     <h3>버전을 찾는 순서</h3>
     <ol>
@@ -258,6 +259,7 @@ node vscode/dist-cli/keydocs.cjs check 프로젝트경로</code></pre>
         <tr><td><code>--format github</code></td><td>GitHub PR의 해당 줄에 결과를 표시합니다.</td></tr>
         <tr><td><code>--format json</code></td><td>결과를 JSON으로 출력합니다.</td></tr>
         <tr><td><code>--all</code></td><td>묶어서 보여 주던 결과를 모두 출력합니다.</td></tr>
+        <tr><td><code>--deprecated</code></td><td>아직 동작하는 옛 문법과 기준보다 낮은 버전도 출력합니다. 기본으로는 개수만 표시합니다.</td></tr>
         <tr><td><code>--fail-on info</code></td><td>정보 수준의 문제가 있어도 실패로 처리합니다. 기본값은 <code>warning</code>입니다.</td></tr>
       </tbody>
     </table></div>

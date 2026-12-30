@@ -87,18 +87,19 @@
 
     <section id="check">
     <h2>Code check</h2>
-    <p>Code that does not work is shown as a warning (yellow). Code that still works but should be updated is shown as information (blue).</p>
+    <p>Code that does not work is shown as a warning (yellow). Code you should review is shown as information (blue). Old syntax that still works is only struck through and is not listed in the Problems panel.</p>
     <div class="table"><table>
       <thead><tr><th>Problem</th><th>Examples</th><th>Level</th></tr></thead>
       <tbody>
-        <tr><td>Removed functions and options</td><td><code>.live()</code>, <code>.size()</code>, <code>ReactDOM.render</code>, <code>defaultProps</code></td><td>Warning</td></tr>
+        <tr><td>Removed functions and options</td><td><code>.live()</code>, <code>.size()</code>, <code>defaultProps</code>, Tailwind <code>bg-opacity-50</code></td><td>Warning</td></tr>
         <tr><td>Options your version does not have</td><td><code>rewind</code> on a page that loads Swiper 6</td><td>Warning</td></tr>
         <tr><td>Misspelled options</td><td><code>slidesPerVeiw</code></td><td>Warning</td></tr>
-        <tr><td>Deprecated syntax</td><td><code>.bind()</code>, Sass <code>@import</code>, <code>darken()</code></td><td>Information</td></tr>
-        <tr><td>Syntax replaced in newer versions</td><td><code>TweenMax</code>, <code>Power3.easeInOut</code></td><td>Information</td></tr>
+        <tr><td>Deprecated syntax</td><td><code>.bind()</code>, Sass <code>@import</code>, <code>darken()</code></td><td>Strikethrough</td></tr>
+        <tr><td>Syntax replaced in newer versions</td><td><code>TweenMax</code>, <code>Power3.easeInOut</code></td><td>Strikethrough</td></tr>
         <tr><td>Motion that cannot be stopped</td><td>See <a href="#a11y">Accessibility check</a></td><td>Information</td></tr>
       </tbody>
     </table></div>
+    <p>In TypeScript files, keydocs does not repeat problems that TypeScript already reports.</p>
     <p>Every rule is based on the library's official migration guide, documentation or type definitions.</p>
     <h3>How versions are found</h3>
     <ol>
@@ -258,6 +259,7 @@ node vscode/dist-cli/keydocs.cjs check path/to/project</code></pre>
         <tr><td><code>--format github</code></td><td>Shows results on the lines of a GitHub pull request.</td></tr>
         <tr><td><code>--format json</code></td><td>Prints results as JSON.</td></tr>
         <tr><td><code>--all</code></td><td>Prints every result instead of grouping repeated ones.</td></tr>
+        <tr><td><code>--deprecated</code></td><td>Also prints old syntax that still works and versions below the baseline. By default only the count is shown.</td></tr>
         <tr><td><code>--fail-on info</code></td><td>Fails on information as well. The default is <code>warning</code>.</td></tr>
       </tbody>
     </table></div>

@@ -96,12 +96,13 @@ export function asVersion(v: string): string {
 export const baselineVersions = (baseline: Baseline): Baseline =>
   Object.fromEntries(Object.entries(baseline).map(([lib, v]) => [lib, asVersion(v!)])) as Baseline;
 
-export function applyRules<T extends { code: string; severity: Severity }>(list: T[], rules: Record<string, RuleLevel>): T[] {
+/** 세기를 직접 정한 규칙은 옛 문법이어도 표시 */
+export function applyRules<T extends { code: string; severity: Severity; quiet?: boolean }>(list: T[], rules: Record<string, RuleLevel>): T[] {
   const out: T[] = [];
   for (const f of list) {
     const level = rules[f.code];
     if (level === "off") continue;
-    out.push(level ? { ...f, severity: level } : f);
+    out.push(level ? { ...f, severity: level, ...(f.quiet ? { quiet: false } : {}) } : f);
   }
   return out;
 }

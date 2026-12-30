@@ -11,13 +11,13 @@ keydocs checks front-end code against the library versions your pages load. It f
 | Library | Example | Message |
 |---|---|---|
 | React | `Card.defaultProps = { size: 16 }` | Removed in React 19.0. Use default parameters |
-| Sass | `darken($brand, 10%)` | Deprecated since Sass 1.79.0. Use `color.scale()` or `color.adjust()` |
-| jQuery | `$(".menu").bind("click", openMenu)` | Deprecated since jQuery 3.0. Use `.on()` |
-| GSAP | `ease: Power3.easeInOut` | Old syntax since GSAP 3.0. Use `"power3.inOut"` |
+| Tailwind CSS | `bg-black bg-opacity-50` | Removed in Tailwind CSS 4.0. Use `bg-black/50` |
+| jQuery | `$("#agree").removeAttr("checked")` | Removed in jQuery 3.0. Use `.prop("checked", false)` |
+| GSAP | `gsap.to(".box", { className: "+=on" })` | Removed in GSAP 3.0. Animate the properties directly |
 | Swiper | `slidesPerVeiw: 3` | Did you mean `slidesPerView`? |
 | Accessibility | `repeat: -1` | No pause button for a looping animation (WCAG 2.2.2) |
 
-Lenis is supported as well. Every rule is based on an official migration guide, type definition or documentation page, and each message links to its source.
+Sass and Lenis are supported as well. Old syntax that still works, such as `.bind()` or `darken()`, is only struck through. In TypeScript files, keydocs leaves out what TypeScript already reports. Every rule is based on an official migration guide, type definition or documentation page, and each message links to its source.
 
 Versions come from `node_modules`, or from the `<script src>` addresses and library files a page loads. This means CDN, JSP and PHP projects without npm are checked against the right versions too.
 

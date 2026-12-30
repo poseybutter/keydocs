@@ -5,7 +5,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 const EXPECTED = "bench/expected.json";
 const update = process.argv.includes("--update");
 
-const out = execFileSync(process.execPath, ["vscode/dist-cli/keydocs.cjs", "check", "bench/fixtures", "--json", "--fail-on", "none"], { encoding: "utf8" });
+const out = execFileSync(process.execPath, ["vscode/dist-cli/keydocs.cjs", "check", "bench/fixtures", "--json", "--deprecated", "--fail-on", "none"], { encoding: "utf8" });
 const { results } = JSON.parse(out);
 
 /** 문구 수정에 영향받지 않도록 메시지 제외 */

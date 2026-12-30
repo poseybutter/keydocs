@@ -21,6 +21,7 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/keydocs.cjs" check <경로...> --json
 
 - 프로젝트 루트(작업 폴더)에서 실행. `--changed`는 git 저장소에서만 동작 (아니면 종료 코드 2 → 경로를 물어보기)
 - 종료 코드 1은 경고가 있다는 뜻 (오류 아님)
+- 아직 동작하는 옛 문법은 개수(`summary.hidden`)만 나옴. 사용자가 옛 문법 정리를 원할 때만 `--deprecated` 추가
 - 옛 프로젝트 전체(`check .`)는 쌓인 경고가 수백 개일 수 있음. 사용자가 원할 때만
 
 ## 2. 결과 읽기

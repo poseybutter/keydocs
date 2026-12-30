@@ -27,7 +27,7 @@ export type EngineHost = {
 };
 
 export type EngineFix = { title: string; edits: FixEdit[] };
-export type EngineFinding = Pick<Finding, "start" | "end" | "severity" | "code" | "message" | "deprecated" | "docsUrl"> & { fixes: EngineFix[] };
+export type EngineFinding = Pick<Finding, "start" | "end" | "severity" | "code" | "message" | "deprecated" | "quiet" | "docsUrl"> & { fixes: EngineFix[] };
 export type EngineResult = {
   versions: string[];
   findings: EngineFinding[];
@@ -115,6 +115,7 @@ export function createEngine(host: EngineHost, roots: string[], lang: DiagLang) 
           code: f.code,
           message: f.message,
           deprecated: f.deprecated,
+          quiet: f.quiet,
           docsUrl: f.docsUrl,
           fixes: fixesOf(text, f, found, kind),
         })),
