@@ -16,7 +16,6 @@ import java.util.concurrent.ConcurrentHashMap
 
 private const val ID = "keydocs.versions"
 
-/** 파일마다 마지막 검사에 쓴 버전 */
 object Versions {
     private val KEY = Key.create<ConcurrentHashMap<String, List<String>>>("keydocs.versions")
     private fun map(project: Project) = project.getUserData(KEY) ?: ConcurrentHashMap<String, List<String>>().also { project.putUserData(KEY, it) }
@@ -29,7 +28,6 @@ object Versions {
     }
 }
 
-/** 상태 표시줄: 지금 파일이 쓰는 라이브러리와 검사 기준 버전 */
 class VersionsWidgetFactory : StatusBarWidgetFactory {
     override fun getId() = ID
     override fun getDisplayName() = tr("keydocs: 라이브러리 버전", "keydocs: Library Versions")

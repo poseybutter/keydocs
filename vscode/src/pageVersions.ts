@@ -1,5 +1,4 @@
-// npm 없는 프로젝트의 라이브러리 버전을 에디터에서: 작업 폴더의 페이지 <script src> · 라이브러리 파일로 색인을 한 번 만들고,
-// 파일이 바뀌면 그 파일만 다시 읽어요. 판단은 vendor.ts · scan.ts, 여기는 VS Code 파일 목록 · 감시만
+// 작업 폴더별 버전 색인. 변경된 파일만 다시 읽기
 import * as vscode from "vscode";
 import { MAX_FILES, SKIP_DIRS } from "./baseline";
 import type { ProjectFs } from "./project";
@@ -9,7 +8,6 @@ import { isVendorCandidate, versionsFromIndex, type ProjectIndex, type ProjectVe
 const FILES = "**/*.{html,htm,jsp,php,js}";
 const SKIPPED = `**/{${[...SKIP_DIRS].join(",")},.*}/**`;
 const EMPTY: ProjectIndex = { pages: [], scripts: [], vendors: [], roots: [] };
-/** 저장이 몰릴 때 한 번만 알림 */
 const CHANGE_DELAY_MS = 300;
 
 type Entry = { index: ProjectIndex; versions: ProjectVersions };
@@ -20,16 +18,12 @@ const inSkippedDir = (path: string) => path.split("/").slice(0, -1).some((d) => 
 export class PageVersions implements vscode.Disposable {
   private readonly folders = new Map<string, Promise<Entry>>();
   private readonly watcher = vscode.workspace.createFileSystemWatcher(FILES);
-  /** 처음 훑는 중인 작업 폴더 */
   private readonly building = new Set<string>();
   private readonly single = entryOf(EMPTY);
-  /** 다 만든 색인 (기다리지 않고 바로 쓰는 화면용) */
   private readonly done = new Map<string, Entry>();
   private readonly changes = new vscode.EventEmitter<void>();
   private readonly readies = new vscode.EventEmitter<void>();
-  /** 파일이 바뀌어 버전이 달라졌을 수 있음 */
   readonly onDidChange = this.changes.event;
-  /** 처음 훑기 끝 */
   readonly onReady = this.readies.event;
   private timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -39,7 +33,7 @@ export class PageVersions implements vscode.Disposable {
     this.watcher.onDidDelete((uri) => this.refresh(uri, false));
   }
 
-  /** 이 파일이 든 작업 폴더의 버전. 폴더 밖 파일 하나만 열었으면 자기 <script> 주소로만 알 수 있어요 */
+  /** 폴더 밖 파일은 자신의 <script> 주소로만 판단 */
   async of(uri: vscode.Uri): Promise<ProjectVersions> {
     const folder = vscode.workspace.getWorkspaceFolder(uri);
     if (!folder) return this.single.versions;
@@ -59,7 +53,7 @@ export class PageVersions implements vscode.Disposable {
     return (await entry).versions;
   }
 
-  /** 지금 바로 쓸 수 있으면 돌려주고, 아니면 훑기만 시작 (사이드바 · 자동완성이 몇 초 멈추지 않게) */
+  /** 색인이 없으면 만들기만 시작하고 undefined */
   peek(uri: vscode.Uri): ProjectVersions | undefined {
     const folder = vscode.workspace.getWorkspaceFolder(uri);
     if (!folder) return this.single.versions;
@@ -67,7 +61,7 @@ export class PageVersions implements vscode.Disposable {
     return this.done.get(folder.uri.toString())?.versions;
   }
 
-  /** 처음 훑는 중인지 (큰 프로젝트는 몇 초). 그동안은 틀린 버전으로 지적하지 않게 결과를 기다려요 */
+  /** 첫 탐색 중에는 잘못된 버전으로 지적하지 않도록 대기 */
   isBuilding(uri: vscode.Uri): boolean {
     const folder = vscode.workspace.getWorkspaceFolder(uri);
     return !!folder && this.building.has(folder.uri.toString());
@@ -83,12 +77,11 @@ export class PageVersions implements vscode.Disposable {
     const folder = vscode.workspace.getWorkspaceFolder(uri);
     const key = folder?.uri.toString();
     const entry = key && this.folders.get(key);
-    // 아직 안 만들었으면 나중에 만들 때 읽혀요
     if (!folder || !key || !entry || inSkippedDir(uri.path.slice(folder.uri.path.length))) return;
     this.folders.set(
       key,
       entry.then(async (now) => {
-        // 팀 스크립트는 경로만 쓰니까 내용이 바뀐 건 상관없음
+        // 스크립트는 경로만 사용하므로 내용 변경 무시
         if (exists && now.index.scripts.includes(uri.path) && !isVendorCandidate(uri.path)) return now;
         const next = entryOf(await updateIndex(now.index, uri.path, exists, () => this.fs.readText(uri)));
         this.done.set(key, next);

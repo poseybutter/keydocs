@@ -1,4 +1,3 @@
-# push · PR마다: 테스트 + 빌드 + AI 코드 벤치마크(정답표와 같은지)
 name: 테스트
 
 on:
@@ -21,7 +20,7 @@ jobs:
       - run: npm ci
       - run: npx vitest run
       - run: npm run build
-      # CLI를 빌드해서 bench/fixtures(AI가 짠 코드 90개)를 검사하고 bench/expected.json과 비교
+      # bench/fixtures 검사 결과와 bench/expected.json 비교
       - run: npm run bench
-      # 플러그인은 커밋된 실행 파일이 사용자 PC에서 그대로 돌아요 → 소스로 빌드한 것과 같아야 함
+      # 커밋된 플러그인 파일과 소스 빌드 결과 일치 확인
       - run: npm run build:plugin && git diff --exit-code --ignore-space-at-eol claude-plugin/scripts

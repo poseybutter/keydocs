@@ -1,8 +1,8 @@
-# VS Code 확장을 Open VSX · VS Code Marketplace에 게시 (Actions 탭에서 직접 실행할 때만, main에서만).
-# 토큰 없이 Trusted Publishing(OIDC): 두 곳 모두 저장소 · publish.yml · release 환경을 등록해 둠
+# Open VSX · VS Code Marketplace 게시 (수동 실행, main 전용)
+# 토큰 없는 Trusted Publishing(OIDC)
 # https://github.com/eclipse/openvsx/wiki/Trusted-Publishing
 # https://code.visualstudio.com/api/working-with-extensions/publishing-extension
-# 빌드와 게시를 나눠서, 의존성을 설치 · 실행하는 job에는 게시 권한(id-token)이 없음
+# 게시 권한 보호를 위해 빌드와 게시 job 분리
 name: 확장 게시 (Open VSX · Marketplace)
 
 on:
@@ -35,7 +35,7 @@ jobs:
     needs: build
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    environment: release # 승인해야 실행
+    environment: release # 승인 필요
     permissions:
       id-token: write
     steps:
@@ -45,10 +45,10 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      # 게시 권한이 있는 job이라 버전 고정 (올릴 때는 확인 후)
+      # 게시 권한이 있는 job이라 버전 고정
       - run: npx --yes ovsx@1.5.0 publish *.vsix --trusted-publishing --skip-duplicate
 
-  # 한쪽이 실패해도 다른 쪽은 게시되게 job을 나눔 (실패한 job만 다시 실행)
+  # 한쪽이 실패해도 다른 쪽은 게시되도록 job 분리
   marketplace:
     needs: build
     if: github.ref == 'refs/heads/main'

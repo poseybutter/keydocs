@@ -1,4 +1,4 @@
-# 의존성 · GitHub Actions 업데이트 PR (매달). 병합은 CI 통과 확인 후 사람이
+# 매달 의존성 업데이트 PR. 병합은 사람이 확인
 version: 2
 updates:
   - package-ecosystem: npm
@@ -9,9 +9,9 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
     ignore:
-      # 확장이 지원하는 최소 VS Code(engines ^1.74.0)에 맞춘 타입
+      # 최소 지원 VS Code(engines ^1.74.0)와 같은 버전 유지
       - dependency-name: "@types/vscode"
-      # 지금 Vite 8이 Sass 2를 받지 않음. 지원되면 이 두 줄 삭제
+      # Vite 8이 Sass 2를 지원하면 삭제
       - dependency-name: sass
         update-types: [version-update:semver-major]
   - package-ecosystem: github-actions

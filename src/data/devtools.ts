@@ -26,13 +26,11 @@ export const devtools: ShortcutItem[] = [
   s("hide-el", "선택 요소 숨기기", keys("H"), ["hide element", "visibility"], "Elements 패널에서 요소를 고른 상태로"),
   s("edit-html", "HTML로 편집", keys("F2"), ["edit as html", "마크업 수정"], "Elements 패널에서 요소를 고른 상태로"),
 
-  // Elements
   s("find-el", "Elements에서 찾기 (텍스트·선택자·XPath)", keys("mod+F"), ["find", "검색", "선택자 찾기", "selector"], "Elements 패널에서"),
   s("delete-el", "선택 요소 삭제", keys("Delete"), ["delete element", "요소 지우기", "팝업 지우기"], "Elements 패널에서 요소를 고른 상태로", "가리는 팝업·쿠키 배너를 잠깐 치우고 볼 때 유용"),
   s("value-10", "CSS 숫자 10씩 바꾸기", keys("shift+↑"), ["값 증가", "숫자 조절", "px 올리기"], "Styles에서 숫자 값을 고른 상태로. [[↑]] [[↓]]는 1씩, [[alt+↑]] [[alt+↓]]는 0.1씩"),
   s("console-el", "고른 요소를 콘솔에서 쓰기", keys("Esc"), ["$0", "콘솔", "drawer", "선택 요소"], "Esc로 아래에 콘솔을 열고 $0을 치면 방금 고른 요소"),
 
-  // Sources · 디버깅
   s("search-all", "모든 파일에서 검색", keys("meta+alt+F", "ctrl+shift+F"), ["search all", "전체 검색", "소스 검색"]),
   s("goto-symbol", "함수로 바로 이동", keys("mod+shift+O"), ["go to symbol", "함수 찾기", "메서드"], "Sources에서 파일을 연 상태로"),
   s("goto-line", "줄 번호로 이동", keys("ctrl+G"), ["go to line", "줄 이동"], "Sources에서 파일을 연 상태로 (Mac도 Control)"),
@@ -42,7 +40,6 @@ export const devtools: ShortcutItem[] = [
   s("step-into", "함수 안으로 (Step into)", keys("F11"), ["step into", "안으로", "디버깅"]),
   s("step-out", "함수 밖으로 (Step out)", keys("shift+F11"), ["step out", "밖으로", "디버깅"]),
 
-  // 콘솔 · 패널
   s("console-multi", "콘솔에서 줄바꿈", keys("shift+Enter"), ["multiline", "여러 줄", "줄바꿈"], "Enter는 바로 실행됨"),
   s("console-focus", "콘솔로 포커스", keys("ctrl+`"), ["focus console", "콘솔 이동"], "Mac도 Control"),
   s("record", "녹화 시작/정지 (Network·Performance)", keys("mod+E"), ["record", "녹화", "네트워크 기록", "performance"]),

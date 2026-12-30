@@ -26,7 +26,6 @@ describe("내 버전 고르기", () => {
     expect(versionChoices(["3.4.0", "7.4.0", "9.0.0"], ">=14 <15").map((c) => c.value)).toEqual(
       ["13", "12", "11", "10", "9", "8", "7", "6", "5", "4", "3"]
     );
-    // Swiper 13은 발매 안 됨
     expect(versionChoices(["3.4.0", "9.0.0"], ">=14 <15", [13]).map((c) => c.value).slice(0, 2)).toEqual(["12", "11"]);
   });
 

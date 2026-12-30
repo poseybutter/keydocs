@@ -53,7 +53,7 @@ describe("a11y-motion-stop: Swiper 자동재생 + 정지 버튼 없음", () => {
   it("자동재생 끔 · 문자열 · 주석 안 · Swiper 아닌 객체는 안 걸림", () => {
     expect(a11y(`new Swiper(".s", { autoplay: false });`)).toEqual([]);
     expect(a11y(`const video = { autoplay: true }; // swiper 아님`)).toEqual([]);
-    // 주석 속 stop() 호출은 근거 아님
+    // 주석 속 stop() 제외
     expect(a11y(`new Swiper(".s", { autoplay: true }); // sw.autoplay.stop()`)).toHaveLength(1);
   });
 
@@ -68,7 +68,6 @@ describe("a11y-motion-stop: Swiper 자동재생 + 정지 버튼 없음", () => {
       .filter((i): i is SnippetItem => i.kind === "snippet" && (i.lang === "js" || i.lang === "ts"))
       .filter((s) => a11y(plainCode(s.code)).length)
       .map((s) => s.id);
-    // 옵션 조각(autoplay: {...},)은 new Swiper 밖이라 안 걸림. 뼈대 코드에 autoplay가 있으면 여기 나옴
     expect(hits).toEqual([]);
   });
 });
@@ -85,7 +84,6 @@ describe("a11y-motion-stop: 그 밖의 자동으로 움직이는 것 (AI 샘플 
     expect(opus.slice(f.start, f.end)).toBe("repeat");
     expect(f.message).toContain("끝없이 반복");
     expect(a11y('gsap.to(".a", { x: 10, repeat: 2 });')).toEqual([]);
-    // 버튼 click에서 멈추면 통과
     expect(a11y(opus + '\nstopBtn.addEventListener("click", () => tween.pause());')).toEqual([]);
   });
 
@@ -94,9 +92,7 @@ describe("a11y-motion-stop: 그 밖의 자동으로 움직이는 것 (AI 샘플 
     expect(a11y(sonnet).map((f) => f.message.split("에 ")[0])).toEqual(["자동으로 넘어가는 롤링(setInterval)"]);
     const opus = '<button type="button" class="btn-stop">정지</button>\n<script>var timer = setInterval(rolling, 3000);</script>';
     expect(a11y(opus)).toEqual([]);
-    // 롤링이 아닌 setInterval(시계 등)은 안 봄
     expect(a11y("setInterval(updateClock, 1000);")).toEqual([]);
-    // controller 속의 roll · 각도 rotation은 롤링이 아님
     expect(a11y("const controller = new AbortController();\nconst timer = setInterval(publish, 1000);")).toEqual([]);
     expect(a11y('el.style.transition = "rotate 3s";\nhold = setInterval(() => { const rotation = 90 * t; }, 16);')).toEqual([]);
     expect(a11y("setInterval(autoRoll, 3000);")).toHaveLength(1);
@@ -165,7 +161,6 @@ describe("a11y-motion-stop: jQuery 슬라이더 (Slick · bxSlider)", () => {
 describe("a11y-motion-stop: 실제 프로젝트에서 나온 오탐", () => {
   it("GNB 메뉴 닫기 타이머(slideDown 옆 setInterval)는 롤링 아님", () => {
     expect(a11y("$('.menu-bg').slideDown(300);\ninterval = setInterval(\"closeMenu()\", 500);")).toEqual([]);
-    // slide 자체는 그대로 잡음
     expect(a11y("function nextSlide() {}\nsetInterval(nextSlide, 3000);")).toHaveLength(1);
   });
 

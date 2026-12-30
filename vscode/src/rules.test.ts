@@ -14,7 +14,6 @@ describe("rulesBlock", () => {
     const block = rulesBlock({ libs: [{ lib: "jquery", version: "3.7.1" }, { lib: "swiper", version: "14.5.0" }], conventions: [] });
     expect(block.startsWith('<!-- keydocs:start libs="swiper,jquery" conventions="" -->')).toBe(true);
     expect(block.endsWith("<!-- keydocs:end -->")).toBe(true);
-    // 정해진 순서(swiper 먼저) · 키 규칙은 키 이름, 코드 규칙은 old
     expect(block.indexOf("### Swiper 14.5.0")).toBeLessThan(block.indexOf("### jQuery 3.7.1"));
     expect(block).toContain("- `lazy` → ");
     expect(block).toContain("- `$.isArray()` → Array.isArray() 사용 (3.2부터 deprecated)");

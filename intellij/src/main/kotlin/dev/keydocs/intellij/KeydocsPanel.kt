@@ -26,8 +26,7 @@ import com.intellij.ui.jcef.JBCefJSQuery
 import com.intellij.util.Alarm
 import javax.swing.JComponent
 
-// 툴 창 하나 = JCEF 브라우저 하나. 메시지는 VS Code 확장(vscode/src/sidebar.ts)과 같은 약속
-// 사이드바 → 여기: ready · save · insert · focusEditor / 여기 → 사이드바: context · inserted
+// 메시지 형식은 vscode/src/sidebar.ts와 동일
 class KeydocsPanel(private val project: Project, parent: Disposable) {
     private val browser = JBCefBrowser.createBuilder().build()
     private val query = JBCefJSQuery.create(browser as JBCefBrowserBase)
@@ -52,14 +51,12 @@ class KeydocsPanel(private val project: Project, parent: Disposable) {
                 override fun selectionChanged(event: FileEditorManagerEvent) = pushContextSoon()
             },
         )
-        // 키맵을 바꾸면 단축키 표시도 바로
         ApplicationManager.getApplication().messageBus.connect(parent).subscribe(
             KeymapManagerListener.TOPIC,
             object : KeymapManagerListener {
                 override fun activeKeymapChanged(keymap: Keymap?) = pushContextSoon()
             },
         )
-        // 테마를 바꾸면 색 변수를 새로 넣어서 다시 그려요 (저장값은 그대로)
         ApplicationManager.getApplication().messageBus.connect(parent)
             .subscribe(LafManagerListener.TOPIC, LafManagerListener { browser.cefBrowser.reload() })
 
@@ -89,7 +86,6 @@ class KeydocsPanel(private val project: Project, parent: Disposable) {
         }
     }
 
-    /** 지금 편집기 커서(여러 개면 전부)에 넣기. 선택 영역은 바꿔치기 */
     private fun insert(text: String): Boolean {
         val editor = FileEditorManager.getInstance(project).selectedTextEditor ?: return false
         if (text.isEmpty() || !FileDocumentManager.getInstance().requestWriting(editor.document, project)) return false
@@ -116,10 +112,10 @@ class KeydocsPanel(private val project: Project, parent: Disposable) {
         alarm.addRequest({ pushContext() }, 150)
     }
 
-    // 늦게 끝난 옛 계산이 새 상황을 덮지 않게
+    // 늦게 끝난 이전 계산의 덮어쓰기 방지
     @Volatile private var pushSeq = 0
 
-    /** 화면 스레드(EDT)에서는 편집기 · 키맵만 읽고, 파일 훑기 · node_modules 찾기는 백그라운드에서 */
+    /** EDT에서는 편집기 · 키맵만 읽기, 파일 탐색은 백그라운드 */
     private fun pushContext() {
         val editor = FileEditorManager.getInstance(project).selectedTextEditor
         val file = editor?.virtualFile
@@ -147,10 +143,7 @@ class KeydocsPanel(private val project: Project, parent: Disposable) {
         }
     }
 
-    /**
-     * 지금 키맵 → 데이터 기준 (VS Code 키맵 / 기본 키맵 / 그 밖). 사용자가 복사해서 고친 키맵은 원본까지 올라가서 판단.
-     * 깔려 있는 키맵(Eclipse 등)도 부모가 기본 키맵이라 부모를 끝까지 따라가면 안 돼요
-     */
+    /** 사용자 복사본은 원본 키맵으로 판단. Eclipse 등도 부모가 기본 키맵이라 끝까지 올라가면 안 됨 */
     private fun keymapKind(): Pair<String, String> {
         val active = KeymapManager.getInstance().activeKeymap
         var k: Keymap? = active
@@ -168,7 +161,6 @@ class KeydocsPanel(private val project: Project, parent: Disposable) {
     }
 }
 
-/** 저장값 (즐겨찾기 · 단축키 OS …): IDE 전체 설정에 JSON 한 덩어리. VS Code globalState 자리 */
 object State {
     private const val KEY = "keydocs.state"
 
@@ -187,6 +179,5 @@ object State {
         PropertiesComponent.getInstance().setValue(KEY, all.toString())
     }
 
-    // 에디터 기준 IntelliJ (회사 VS Code 키맵)
     private fun defaults() = JsonObject().apply { addProperty("keydocs:tool", "intellij") }
 }

@@ -84,7 +84,6 @@ code, pre, kbd {
   }
 }
 
-// 데스크톱: LNB + 콘텐츠 2단 (본문은 남는 너비를 다 씀), 태블릿 이하: 콘텐츠 1단 가운데
 .layout {
   display: grid;
   grid-template-columns: $lnb-w minmax(0, 1fr);
@@ -110,7 +109,7 @@ code, pre, kbd {
   }
 }
 
-// 네이티브 select (내 버전 고르기). 목록은 브라우저 기본, 화살표만 직접 그려서 오른쪽 여백을 맞춤 (기본 화살표는 끝에 붙어 보임)
+// 기본 화살표의 오른쪽 여백 문제로 직접 표시
 .select-wrap {
   position: relative;
   display: inline-flex;
@@ -124,7 +123,6 @@ code, pre, kbd {
     height: sp(4);
     transform: translateY(-50%);
     background-color: var(--label-alternative);
-    // 아래 화살표 모양 (색은 위 background-color, 다크모드 자동)
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
     pointer-events: none;
   }
@@ -143,7 +141,6 @@ code, pre, kbd {
   @include focus-ring;
 }
 
-// 공통 세그먼트 컨트롤 (안쪽 반경 = 바깥 반경 - 패딩)
 .seg {
   display: inline-flex;
   padding: sp(1);
@@ -178,7 +175,6 @@ code, pre, kbd {
   white-space: nowrap;
   vertical-align: middle;
 
-  // since 배지: 최근 버전에 들어온 옵션 (옅은 파란 면 위 글자는 --primary-strong)
   &--lib,
   &--since {
     background-color: var(--primary-weak);
@@ -229,14 +225,12 @@ code, pre, kbd {
   }
 }
 
-// 확장 프로그램 팝업: Chrome 팝업은 최대 800×600이라 너비를 고정해요.
-// 420px이면 mq(tablet) 아래라 LNB 대신 칩이 나와요. 높이를 잡아 두면 검색할 때 팝업 크기가 덜 출렁여요
+// Chrome 팝업 최대 800×600. 높이 고정으로 검색 중 흔들림 방지
 :root[data-ctx="popup"] body {
   width: 420px;
   min-height: 560px;
 }
-// 아이콘 버튼 툴팁: data-tip 글자를 오른쪽에 띄워요 (목록 상자가 overflow: hidden이라 위아래 말고 옆으로).
-// 오른쪽 끝에 있는 버튼은 data-tip-pos="left". 스크린리더는 aria-label을 읽어요
+// 목록 상자의 overflow: hidden 때문에 옆으로 표시
 [data-tip] {
   position: relative;
 
@@ -260,7 +254,7 @@ code, pre, kbd {
   @include hover {
     &::after {
       opacity: 1;
-      transition-delay: 0.3s; // 스치기만 해도 뜨면 정신없어서
+      transition-delay: 0.3s;
     }
   }
   &:focus-visible::after {
@@ -272,7 +266,6 @@ code, pre, kbd {
   right: calc(100% + #{sp(1)});
 }
 
-// 칩 줄을 마우스로 끄는 중 (lib/hscroll.ts)
 .is-dragging,
 .is-dragging * {
   cursor: grabbing;

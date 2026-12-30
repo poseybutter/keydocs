@@ -1,7 +1,4 @@
-// 매달 자동 점검용: 공식 타입이 내장된 라이브러리(Swiper)의 npm 최신 버전 옵션 목록을 내장 목록과 비교.
-// 새 메이저면 "사라진 옵션 · 새 옵션"을 보여 주고 실패(종료 코드 1) → 이슈에 그대로 붙어서, 마이그레이션 문서에서 그 항목만 확인하면 됨.
-// 같은 메이저의 새 마이너에서 생긴 옵션은 참고로만 보여 줌. 실행: npm run check:types (인터넷 필요)
-// TypeScript 파서(vscode/src/types.ts)는 check-versions.mjs처럼 vite로 불러와서 CI(Node 22)에서도 동작
+// 내장 옵션 목록과 npm 최신 비교. 새 메이저면 종료 코드 1 (인터넷 필요)
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -28,7 +25,6 @@ function dtsFiles(dir) {
   return out;
 }
 
-/** npm 패키지 한 버전의 옵션 키 (scope → 키 목록) */
 function keysOf(pkg, lib, version) {
   const dir = mkdtempSync(join(tmpdir(), "keydocs-types-"));
   try {
@@ -42,7 +38,6 @@ function keysOf(pkg, lib, version) {
   }
 }
 
-/** 두 목록 차이: 옵션 이름은 scope 붙여서 (autoplay.delay) */
 function diff(before, after, lib) {
   const name = (scope, key) => (scope === lib ? key : `${scope.slice(lib.length + 1)}.${key}`);
   const flat = (t) => new Set(Object.entries(t).flatMap(([scope, keys]) => keys.map((k) => name(scope, k))));

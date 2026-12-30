@@ -26,7 +26,6 @@ describe("checkText", () => {
     const code = 'import { TweenMax } from "gsap";\n\nTweenMax.to(".box", 1, { x: 100 });\n';
     const r = checkText("menu.js", code);
     const hit = r.find((x) => x.line === 3);
-    // GSAP 옛 문법은 아직 동작해서 정보(info), 삭제된 옵션은 경고(warning)
     expect(hit).toMatchObject({ file: "menu.js", line: 3, column: 1, severity: "info", fix: "gsap" });
     expect(hit?.code).toMatch(/^gsap-/);
   });
@@ -70,7 +69,6 @@ describe("출력", () => {
 });
 
 describe("project: node_modules 찾기 (가짜 파일 시스템)", () => {
-  // 경로 문자열 "/" 구분
   const files: Record<string, string> = {
     "/app/node_modules/swiper/package.json": JSON.stringify({ version: "8.4.7" }),
     "/node_modules/gsap/package.json": JSON.stringify({ version: "3.12.5" }),

@@ -88,7 +88,6 @@ describe("기준 버전 · 규칙 적용", () => {
   });
 
   it("버전을 못 찾으면 baseline 버전으로 검사, 찾은 버전이 우선", () => {
-    // $.isArray: jQuery 3.2부터 deprecated → 1.12 기준이면 아직 쓰는 문법
     const code = "if ($.isArray(list)) {}\n";
     expect(checkText("a.js", code).map((r) => r.code)).toContain("jquery-is-array");
     expect(checkText("a.js", code, {}, { config: { baseline: { jquery: "1.12" }, rules: {} } })).toEqual([]);

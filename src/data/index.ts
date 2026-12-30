@@ -15,7 +15,6 @@ import { javascript } from "./javascript";
 import { jquery } from "./jquery";
 import { react } from "./react";
 
-/** 새 카테고리는 파일을 만들고 여기에 추가하면 돼요 */
 export const allItems: Item[] = [
   ...editor,
   ...figma,

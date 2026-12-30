@@ -12,7 +12,7 @@ describe("Tailwind 4: 공식 도구가 지나치는 것", () => {
     expect(hits("a.tsx", 'const a = "bg-opacity-50"; <p className={cn("hover:text-opacity-75", on && "bg-black")} />')).toEqual(["opacity:bg-opacity-50", "opacity:text-opacity-75"]);
     expect(hits("a.jsp", `<div class="p-2 \${a > 1 ? "x" : 'y'} bg-opacity-[0.3]"></div>`)).toEqual(["opacity:bg-opacity-[0.3]"]);
     expect(hits("a.css", ".a { @apply bg-black bg-opacity-50; }")).toEqual(["opacity:bg-opacity-50"]);
-    // 가이드에는 삭제라고 적혀 있지만 4.3.5에서 동작하는 것 · 클래스가 아닌 글자 · 주석
+    // 가이드에는 삭제로 적혀 있지만 4.3.5에서 동작
     expect(hits("a.tsx", '<p className="flex-shrink-0 overflow-ellipsis bg-black/50 my-bg-opacity-50 opacity-50" />')).toEqual([]);
     expect(hits("a.html", "<p>bg-opacity-50</p><!-- <p class='bg-opacity-50'> -->")).toEqual([]);
     expect(hits("a.tsx", '// "bg-opacity-50"')).toEqual([]);
@@ -29,7 +29,6 @@ describe("Tailwind 4: 공식 도구가 지나치는 것", () => {
     expect(hits("a.svelte", '<p class="p-2 transition-[opacity,transform]" class:translate-y-3={on && !off}>')).toEqual(one);
     expect(hits("a.vue", `<p class="transition-[opacity,transform]" :class="{ 'scale-105': n > 1 }"/>`)).toEqual(one);
     expect(hits("a.tsx", '<p onClick={() => go()} className={cn("transition-[opacity,transform]", on && "scale-105")} />')).toEqual(one);
-    // 다른 태그의 scale은 상관없음
     expect(hits("a.html", '<p class="scale-105"><b class="transition-[opacity,transform]"></b><i class="scale-105"></i></p>')).toEqual([]);
     expect(hits("a.tsx", 'const a = "transition-[opacity,transform]"; <p className="scale-105" />')).toEqual([]);
   });
@@ -38,7 +37,6 @@ describe("Tailwind 4: 공식 도구가 지나치는 것", () => {
     expect(hits("a.module.css", "/* @apply */ .a { @apply flex; } .b { @apply p-2; }")).toEqual(["apply-reference:@apply"]);
     expect(hits("a.module.css", '@reference "../app.css"; .a { @apply flex; }')).toEqual([]);
     expect(hits("a.vue", "<template><p/></template><style scoped>p { @apply flex; }</style>")).toEqual(["apply-reference:@apply"]);
-    // 메인 CSS가 불러오는 파일일 수 있음 · html의 <style>은 Tailwind가 안 봄
     expect(hits("a.css", ".a { @apply flex; }")).toEqual([]);
     expect(hits("a.html", "<style>p { @apply flex; }</style>")).toEqual([]);
   });

@@ -4,10 +4,7 @@ type Opt = { note?: string; tip?: string; kw?: string[] };
 const API = "https://api.jquery.com/";
 const MDN = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/";
 
-/**
- * jQuery는 메서드마다 문서 페이지가 따로 있어요: .closest() → api.jquery.com/closest/
- * 여러 개를 묶은 건 첫 번째 메서드 페이지로. "모던 JS랑 같이 쓰기"는 MDN 문법 페이지로
- */
+/** 메서드 이름으로 만들 수 없는 문서 주소 */
 const DOCS: Record<string, string> = {
   ready: `${API}ready/`,
   delegate: `${API}on/`,
@@ -26,16 +23,12 @@ const DOCS: Record<string, string> = {
   import: `${MDN}Statements/import`,
 };
 
-/** ".parent() · .parents()" → "parent", ".length" → "length" */
 function apiPage(name: string): string | undefined {
   const m = /^\.([A-Za-z]+)/.exec(name);
   return m ? `${API}${m[1]}/` : undefined;
 }
 
-/**
- * 처음 들어온 버전. api.jquery.com 각 페이지의 "version added" 중 가장 낮은 것 (2026-12-07 확인).
- * 여러 개를 묶은 건 전부 쓸 수 있는 버전(가장 높은 것). "모던 JS랑 같이 쓰기"는 jQuery 기능이 아니라서 없음
- */
+/** 추가 버전 (api.jquery.com "version added", 2026-12-07 확인). 묶은 항목은 가장 높은 버전 */
 export const SINCE: Record<string, string> = {
   ready: "1.0", on: "1.7", delegate: "1.7", off: "1.7", one: "1.1", trigger: "1.0",
   find: "1.0", closest: "1.3", parent: "1.0", siblings: "1.0", eq: "1.1.2", index: "1.0", filter: "1.0", each: "1.0", is: "1.0", length: "1.0",

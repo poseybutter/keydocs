@@ -29,7 +29,6 @@ describe("압축된 jQuery 플러그인", () => {
     ["참 · 거짓 toggleClass", 'a.fn.v=1;a(b).toggleClass(!0);a(b).toggleClass("on",!0)', ["jquery-toggle-class-boolean"]],
   ])("jQuery 4에서 삭제: %s", (_, text, found) => {
     expect(codes(text, "3.7.1", "4.0").sort()).toEqual([...found].sort());
-    // 3.x에서는 아직 동작
     expect(codes(text, "1.12.4", "3.7.1")).toEqual([]);
   });
 
@@ -48,7 +47,6 @@ describe("압축된 jQuery 플러그인", () => {
     expect(isMinifiedPlugin("js/d3.min.js", "a.size()")).toBe(false);
     expect(pluginVersion("js/owl.carousel.min.js", "/**\n * Owl Carousel v2.3.4\n */!function(){}")).toBe("2.3.4");
     expect(pluginVersion("a.min.js", "!function(){var a=1.5}")).toBeUndefined();
-    // 합친 파일: 앞에 있는 다른 라이브러리의 버전을 읽지 않음
     expect(pluginVersion("jquery.customSelect.min.js", "/*\n * jQuery UI 1.7.1\n */")).toBeUndefined();
     expect(pluginVersion("jquery-ui.min.js", "/*! jQuery UI - v1.13.2 */")).toBe("1.13.2");
   });
@@ -58,7 +56,6 @@ describe("압축된 jQuery 플러그인", () => {
     const plan = planUpgrade([file], "jquery", "3.7.1");
     expect(plan.items).toMatchObject([{ code: "jquery-and-self", external: true, auto: false, version: "2.2.1" }]);
     expect(planUpgrade([file], "react", "19.0").items).toEqual([]);
-    // 이미 3.x를 쓰는 페이지면 올리기와 상관없이 지금도 고장
     const now = planUpgrade([{ ...file, current: ["3.6.0"] }], "jquery", "4.0");
     expect(now.items).toEqual([]);
     expect(now.brokenPlugins).toEqual([{ file: "js/owl.carousel.min.js", version: "2.2.1", message: expect.stringContaining("andSelf") }]);

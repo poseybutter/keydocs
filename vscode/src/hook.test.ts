@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { checkText } from "./check";
 import { editedRanges, hookMessage, onlyEdited } from "./hook";
 
-// 옛 코드가 이미 있는 파일 (2줄 .click) + 에이전트가 새로 넣은 줄 (4줄 $.isArray)
 const OLD = '$(".a").click(function () {});\n$(".b").click(function () {});\n';
 const NEW = "var ok = $.isArray(list);\n";
 const file = OLD + "\n" + NEW;

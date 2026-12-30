@@ -1,10 +1,7 @@
 import { codeParts } from "../lib/richtext";
 import { InlineKeys } from "./Kbd";
 
-/**
- * 메모·팁 글에서 코드 이름(slidesPerView, data-lenis-prevent, .on() 등)은 코드 서체로,
- * [[shift+F2]]처럼 감싼 키는 작은 키캡으로 보여줘요
- */
+/** 코드 이름은 코드 서체, [[shift+F2]]는 키캡 */
 export function RichText({ text }: { text: string }) {
   return (
     <>

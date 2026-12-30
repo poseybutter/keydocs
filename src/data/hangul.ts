@@ -13,9 +13,7 @@ const s = (id: string, title: string, k: ShortcutItem["keys"], keywords: string[
   tip,
 });
 
-// Windows는 한컴오피스 한글 기준, Mac은 한/글 2014 for Mac 공식 도움말 "자주 사용하는 단축키" 기준
-// (help.hancom.com/hoffice_mac/ko_kr/hwp/view/toolbar/shortcut(table).htm). 최신 Mac판은 다를 수 있어요
-// Mac 키를 공식 문서에서 못 찾은 건 Windows 키만
+// Windows: 한컴오피스 한글, Mac: 한/글 2014 for Mac 공식 도움말 기준. 확인 못 한 Mac 키는 빈 칸
 const win = (spec: string): ShortcutItem["keys"] => ({ mac: [], win: keys(spec).win });
 
 export const hangul: ShortcutItem[] = [
@@ -56,7 +54,6 @@ export const hangul: ShortcutItem[] = [
   s("width-wide", "장평 넓게", keys("mod+shift+K", "alt+shift+K"), ["width", "장평", "글자 폭"]),
   s("row-add", "표 줄·칸 추가", keys("ctrl+I", "alt+Insert"), ["insert row", "insert column", "행 추가", "열 추가", "표"], "표 안에서 누르기"),
   s("row-del", "표 줄·칸 지우기", keys("ctrl+D", "alt+Delete"), ["delete row", "delete column", "행 삭제", "열 삭제", "표"], "표 안에서 누르기"),
-  // 차례로 누르는 키: [[win:ctrl+N]]을 누르고 손을 뗀 다음 [[T]]
   s("table", "표 만들기", keys("ctrl+N, T"), ["table", "표 넣기", "테이블"], "[[win:ctrl+N]]을 누르고 손을 뗀 다음 [[T]]"),
   s("image", "그림 넣기", keys("ctrl+N, I"), ["image", "picture", "사진", "이미지"]),
   s("page-num", "쪽 번호 매기기", keys("ctrl+N, P"), ["page number", "페이지 번호", "쪽번호"]),

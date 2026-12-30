@@ -1,16 +1,12 @@
 import type { ShortcutItem } from "../types/item";
 import { keys } from "../lib/keys";
 
-// IntelliJ 전용 항목은 기본 키맵 키로 적고, VS Code 키맵 키는 overrides.intellij로 덮어써요.
-// VS Code 키맵 키는 JetBrains intellij-community의 VSCode.xml / VSCode OSX.xml 기준 (안 적은 건 기본 키맵과 같은 키)
+// IntelliJ 전용 항목은 기본 키맵 기준, VS Code 키맵 키는 overrides.intellij (출처: intellij-community의 VSCode.xml · VSCode OSX.xml)
 const IJ_BOTH: ShortcutItem["tools"] = ["intellij", "intellij-default"];
 const vsk = (k: ShortcutItem["keys"], note?: string): ShortcutItem["overrides"] => ({ intellij: { keys: k, note } });
 const NO_KEY = vsk({ mac: [], win: [] }, "VS Code 키맵에는 키 없음. Find Action에서 이름으로 실행");
 
-/**
- * IntelliJ 기본 키맵 키. 여기 없는 공통 단축키는 기본 키맵 탭에서 안 보여요 (VS Code 키가 안 맞아서).
- * 기본 키가 없거나(에디터 분할 등) 키로 못 나타내는 것(Ctrl 두 번 누르고 화살표 = 커서 추가)은 일부러 뺐어요
- */
+/** IntelliJ 기본 키맵. 여기 없는 공통 단축키는 기본 키맵 탭에서 숨김 */
 const IJ: Record<string, { keys: ShortcutItem["keys"]; note?: string }> = {
   "quick-open": { keys: keys("mod+shift+O", "ctrl+shift+N"), note: "Go to File" },
   "find-all": { keys: keys("mod+shift+F") },
@@ -71,7 +67,6 @@ const s = (id: string, title: string, k: ShortcutItem["keys"], keywords: string[
 
 
 export const editor: ShortcutItem[] = [
-  // ── 공통 (VS Code 키맵) ──────────────────────────
   s("palette", "명령 팔레트", keys("mod+shift+P"), ["command palette", "커맨드", "명령어"], {
     overrides: { intellij: { note: "IntelliJ에선 Find Action이 열림" } },
   }),
@@ -104,7 +99,6 @@ export const editor: ShortcutItem[] = [
   }),
 
 
-  // 편집
   s("new-line-below", "아래에 새 줄 (커서 위치 상관없이)", keys("mod+Enter"), ["insert line below", "새 줄", "줄 추가"], {
     note: "[[mod+shift+Enter]]는 위에 새 줄",
   }),
@@ -127,13 +121,11 @@ export const editor: ShortcutItem[] = [
   s("suggest", "자동완성 목록 열기", keys("ctrl+Space"), ["trigger suggest", "자동완성", "intellisense"], { note: "Mac도 Control" }),
   s("param-hint", "매개변수 힌트 보기", keys("mod+shift+Space"), ["parameter hints", "인자", "파라미터"]),
 
-  // 찾기 · 바꾸기
   s("find", "파일 안에서 찾기", keys("mod+F"), ["find", "찾기", "검색"]),
   s("replace", "파일 안에서 바꾸기", keys("mod+alt+F", "ctrl+H"), ["replace", "바꾸기", "치환"]),
   s("replace-all-files", "전체 파일에서 바꾸기", keys("mod+shift+H"), ["replace in files", "전체 치환", "일괄 변경"]),
   s("workspace-symbol", "프로젝트 전체 심볼로 이동", keys("mod+T"), ["workspace symbol", "함수 찾기", "클래스 찾기"]),
 
-  // 코드 탐색
   s("references", "이 함수를 쓰는 곳 찾기", keys("shift+F12"), ["find references", "참조", "사용처", "usages"]),
   s("peek", "정의 미리보기 (이동 안 하고)", keys("alt+F12"), ["peek definition", "엿보기", "미리보기"]),
   s("nav-back", "이전 위치로 돌아가기", keys("ctrl+-", "alt+←"), ["go back", "뒤로", "이전 위치"], {
@@ -142,7 +134,6 @@ export const editor: ShortcutItem[] = [
   s("next-error", "다음 오류·경고로", keys("F8"), ["next problem", "다음 에러", "오류"]),
   s("problems", "문제(Problems) 패널", keys("mod+shift+M"), ["problems", "오류 목록", "에러 목록"]),
 
-  // 화면 · 패널
   s("panel", "아래 패널 열기/닫기", keys("mod+J"), ["panel", "패널", "터미널 영역"]),
   s("new-terminal", "새 터미널", keys("ctrl+shift+`"), ["new terminal", "터미널 추가"], { note: "Mac도 Control" }),
   s("explorer", "탐색기로 포커스", keys("mod+shift+E"), ["explorer", "파일 트리", "탐색기"]),
@@ -154,7 +145,6 @@ export const editor: ShortcutItem[] = [
   s("group-focus", "분할한 에디터로 포커스", keys("mod+1"), ["editor group", "분할 이동", "왼쪽 화면"], { note: "2, 3으로 바꾸면 두 번째·세 번째" }),
   s("zoom", "화면 확대", keys("mod+="), ["zoom in", "확대", "글자 크게"], { note: "[[mod+-]]는 축소" }),
 
-  // ── Cursor 전용 ─────────────────────────────────
   s("cursor-inline", "AI 인라인 편집", keys("mod+K"), ["cursor", "ai", "inline edit", "코드 수정 요청"], {
     tools: ["cursor"],
     note: "VS Code에선 [[mod+K]]가 연속 단축키 시작 키라 동작이 다름",
@@ -168,7 +158,6 @@ export const editor: ShortcutItem[] = [
     note: "터미널에 포커스가 있을 때 누르기",
   }),
 
-  // ── IntelliJ 전용 ───────────────────────────────
   s("ij-everywhere", "어디서나 검색", keys("shift+shift"), ["search everywhere", "전체 검색", "쉬프트 두번"], {
     tools: IJ_BOTH,
     note: "[[shift]]를 빠르게 두 번",

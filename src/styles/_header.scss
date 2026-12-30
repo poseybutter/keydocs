@@ -2,7 +2,6 @@
 @use "mixins" as *;
 
 .header {
-  // LNB와 콘텐츠를 나누는 선 대신 헤더 아래에만 얇게
   box-shadow: inset 0 -1px 0 var(--line-alternative);
   position: sticky;
   top: 0;
@@ -54,7 +53,7 @@
   }
   &__text {
     @include type(heading2, 700);
-    letter-spacing: -0.03em; // 워드마크라 자간만 따로 좁혀요
+    letter-spacing: -0.03em;
   }
 }
 

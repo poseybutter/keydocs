@@ -87,7 +87,7 @@
   background-color: var(--code-bg);
   color: var(--code-ink);
   @include type(label2);
-  line-height: 1.7; // 코드는 줄 간격을 넉넉하게
+  line-height: 1.7;
   letter-spacing: 0;
   overflow-x: auto;
   tab-size: 2;

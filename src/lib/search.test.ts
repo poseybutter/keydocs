@@ -39,7 +39,6 @@ describe("searchItems", () => {
     expect(r.map((i) => i.id)).toContain("swiper-autoplay-delay");
   });
   it("초성 · 글자가 섞여도 (입력 중인 자동ㅈ) · 띄어 써도", () => {
-    // 자동재생 · 자동 줄바꿈 둘 다 "자동ㅈ"으로 시작
     const ids = searchItems(items(), "자동ㅈ", "mac").map((i) => i.id);
     expect(ids).toEqual(expect.arrayContaining(["swiper-autoplay", "editor-word-wrap"]));
     expect(ids).not.toContain("swiper-loop");
@@ -79,18 +78,13 @@ describe("data", () => {
 
   it("IntelliJ 기본 키맵은 기본 키맵 키가 있는 것만, 그 키로 보여줘요", () => {
     const d = items("intellij-default");
-    // 공통 단축키는 기본 키맵 키로 바뀌어요 (줄 복제: VS Code 키맵 ⇧⌥↓ → 기본 키맵 ⌘D)
     expect(d.find((i) => i.id === "editor-dup-line")?.resolvedKeys?.mac).toEqual(["meta", "D"]);
-    // 기본 키맵 키를 안 적은 건(에디터 분할) 안 보여요
     expect(d.some((i) => i.id === "editor-split")).toBe(false);
-    // IntelliJ 전용은 두 키맵 다 보이고, 키맵마다 그 키맵 키로 (코드 생성: 기본 ⌘N / VS Code 키맵 ⌃Enter)
     expect(d.find((i) => i.id === "editor-ij-generate")?.resolvedKeys?.mac).toEqual(["meta", "N"]);
     expect(items("intellij").find((i) => i.id === "editor-ij-generate")?.resolvedKeys?.mac).toEqual(["ctrl", "Enter"]);
-    // VS Code 키맵에 키가 없는 건 빈 칸 + 안내
     const live = items("intellij").find((i) => i.id === "editor-ij-live");
     expect(live?.resolvedKeys).toEqual({ mac: [], win: [] });
     expect(live?.resolvedNote).toContain("Find Action");
-    // Cursor 전용은 안 보여요
     expect(d.some((i) => i.id === "editor-cursor-chat")).toBe(false);
   });
 

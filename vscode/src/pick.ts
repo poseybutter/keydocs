@@ -1,4 +1,3 @@
-// 검색 결과(Resolved) → QuickPick 한 줄. vscode 모듈을 안 써서 vitest로 바로 테스트해요
 import type { CategoryId, Item, Library, Os, Tool } from "../../src/types/item";
 import { allItems } from "../../src/data";
 import { categories } from "../../src/data/categories";
@@ -12,12 +11,7 @@ import { optionAvailability } from "../../src/lib/versionDiff";
 import { insertCode } from "./insert";
 import { diagLang, tr } from "./messages";
 
-/**
- * Enter를 눌렀을 때 할 일
- * - snippet: 자리 표시자(${1:3000}) 있는 코드 → insertSnippet (나머지 $는 snippetCode()로 이스케이프)
- * - text: 그대로 넣기 (Emmet 펼친 결과처럼 $가 들어가도 자리 표시자로 안 바뀌게)
- * - info: 넣지 않고 알림만 (단축키, 아직 넣기 규칙이 없는 옵션)
- */
+/** snippet: 자리 표시자 포함 · text: 그대로 삽입 · info: 알림만 */
 export type PickAction =
   | { type: "snippet"; code: string }
   | { type: "text"; text: string }
@@ -30,29 +24,23 @@ const catName = (id: Resolved["category"]) => {
   return c ? tr(c.label, c.en?.label ?? c.label) : id;
 };
 
-/** ["meta", "shift", "P"] → Mac "⌘⇧P", Windows "Ctrl+Shift+P". 차례로 누르는 키는 "다음"으로 이어요 */
 export function keyLabel(tokens: string[], os: Os): string {
   return steps(tokens)
     .map((step) => step.map((t) => labelOf(t, os)).join(os === "mac" ? "" : "+"))
     .join(tr(" 다음 ", " then "));
 }
 
-/** 메모·팁의 [[키]] · `백틱` 표기를 알림용 글자로: "[[mod+S]] 저장" → Mac "⌘S 저장" */
 export function plainText(text: string, os: Os): string {
   return codeParts(text)
     .map((p) => {
       if (!p.keys) return p.text;
       const { combo, only } = p.keys;
-      // 한쪽 OS 키만 적힌 건 그 OS 이름을 붙여요: "[[win:F5]]" → "Windows F5"
       return only ? `${OS_LABEL[only]} ${keyLabel(combo[only], only)}` : keyLabel(combo[os], os);
     })
     .join("");
 }
 
-/**
- * 스니펫 문법에서 $이름은 변수라서 SCSS의 $lines가 "lines"로 바뀌어 들어가요.
- * 자리 표시자($1, ${1:3000})가 아닌 $는 \$로 바꿔요
- */
+/** 스니펫의 $이름은 변수로 처리되므로 SCSS의 $는 \$로 변환 */
 export function snippetCode(code: string): string {
   return code.replace(/\$(?!\{?\d)/g, () => "\\$");
 }
@@ -72,10 +60,9 @@ export function toPick(item: Resolved, os: Os): Pick {
   }
   if (item.kind === "option") {
     const code = insertCode(item);
-    // 한 줄에 "Swiper v14 · number | "auto" · 기본값 1 · 7.0부터"
     const meta = [
       item.library ? `${base.description} v${versionLabel(item.library.versionRange)}` : base.description,
-      item.type === "method" ? undefined : item.type, // 웹 화면처럼 "method"는 안 보여줘요
+      item.type === "method" ? undefined : item.type,
       item.default !== undefined ? `${tr("기본값", "Default")} ${item.default}` : undefined,
       item.since ? tr(`${item.since}부터`, `Since ${item.since}`) : undefined,
     ].filter(Boolean);
@@ -84,7 +71,6 @@ export function toPick(item: Resolved, os: Os): Pick {
       label: item.name,
       description: item.title,
       detail: meta.join(" · "),
-      // 넣기 규칙은 insert.ts. 규칙이 없는 이름(x · y 묶음, 문법 설명)은 설명 알림 + 공식 문서
       action: code
         ? { type: "snippet", code }
         : { type: "info", message: `${item.name}: ${item.title}${item.note ? ` (${plainText(item.note, os)})` : ""}`, url: item.docsUrl },
@@ -95,17 +81,15 @@ export function toPick(item: Resolved, os: Os): Pick {
     ...base,
     label: item.title,
     description: base.description + lib,
-    // 자리 표시자는 기본값만 남겨서 보여줘요: ${1:3000} → 3000
     detail: (item.preview ?? item.code).replace(/\$\{\d+:([^}]*)\}/g, "$1").replace(/\$\d+/g, "").split("\n")[0],
-    // Emmet 약어("!")는 넣어도 에디터마다 펼쳐지는 게 달라서 펼친 결과를 넣어요
+    // Emmet 약어는 에디터마다 결과가 달라 펼친 코드 사용
     action: item.preview ? { type: "text", text: item.preview } : { type: "snippet", code: snippetCode(item.code) },
   };
 }
 
-/** 확장이 도는 에디터. vscode.env.appName이 "Cursor"면 cursor (Cursor product.json의 nameLong) */
+/** Cursor 판별: vscode.env.appName */
 export type EditorTool = Extract<Tool, "vscode" | "cursor">;
 
-/** 에디터 · 언어 기준으로 푼 전체 데이터. Cursor 전용 단축키는 Cursor에서만 나와요 */
 const cache = new Map<string, Resolved[]>();
 function itemsFor(tool: EditorTool): Resolved[] {
   const lang = diagLang();
@@ -119,7 +103,6 @@ function itemsFor(tool: EditorTool): Resolved[] {
 }
 
 const JS: CategoryId[] = ["swiper", "gsap", "lenis", "jquery", "react", "javascript"];
-/** 파일 언어(languageId) → 먼저 보여줄 카테고리 (앞에 있을수록 먼저) */
 const LANG_FIRST: Record<string, CategoryId[]> = {
   scss: ["scss"],
   sass: ["scss"],
@@ -130,23 +113,16 @@ const LANG_FIRST: Record<string, CategoryId[]> = {
   javascriptreact: ["react", "gsap", "swiper", "lenis"],
   typescriptreact: ["react", "gsap", "swiper", "lenis"],
 };
-/**
- * 지금 파일에 맞는 카테고리에 더하는 점수. 이름이 정확히 맞는 것(100)은 못 넘고,
- * "키워드에 들어감"(40)은 "키워드와 같음"(55) 바로 아래까지, "키워드와 같음"은 다른 언어 이름 속 글자(65) 위로 올려요
- * (JS에서 "gap" → calc(100% - $gap)보다 spaceBetween 먼저)
- */
+/** 정확히 일치(100점)를 넘지 않는 범위의 가산점. src/sidebar/sections.ts와 같은 값 유지 */
 const LANG_BONUS = 14;
-/** 에디터 밖 프로그램(Figma·Excel·한글 …) 단축키는 내려요. 빠지진 않고 순서만 뒤로 */
 const OTHER_APP_PENALTY = 10;
 const otherApp = (i: Resolved) => i.kind === "shortcut" && i.category !== "editor";
 
 type Versions = Partial<Record<Library, string>>;
 
-/** 이 파일이 쓰는 버전에 없는 옵션인지 (공식 타입 표 · since). 버전을 모르면 false */
 export const isMissing = (item: Item, versions: Versions): boolean =>
   item.kind === "option" && !!item.library && optionAvailability(item, versions[item.library.name]) === "missing";
 
-/** 없는 옵션이면 고르기 전에 알 수 있게 아래 줄에 표시 */
 function withMissing(pick: Pick, item: Resolved, versions: Versions): Pick {
   if (!isMissing(item, versions) || !("library" in item) || !item.library) return pick;
   const used = `${catName(item.category)} ${shownVersion(versions[item.library.name]!)}`;
@@ -162,13 +138,12 @@ export function findPicks(query: string, os: Os, ctx: { tool?: EditorTool; langu
   return hits.map((i) => withMissing(toPick(i, os), i, ctx.versions ?? {}));
 }
 
-/** 검색어가 비면: 지금 파일에 맞는 카테고리(정한 순서) → 나머지 옵션·스니펫 → 에디터 단축키 → 다른 프로그램 단축키 */
+/** 현재 파일 카테고리 → 옵션 · 스니펫 → 에디터 단축키 → 그 밖 */
 function emptyOrder(items: Resolved[], first: CategoryId[]): Resolved[] {
   const rank = (i: Resolved) => {
     const f = first.indexOf(i.category);
     if (f >= 0) return f;
     return first.length + (i.kind !== "shortcut" ? 0 : otherApp(i) ? 2 : 1);
   };
-  // sort는 같은 순위끼리 원래 순서를 지켜요 (ES2019부터 안정 정렬)
   return [...items].sort((a, b) => rank(a) - rank(b));
 }

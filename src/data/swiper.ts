@@ -3,11 +3,7 @@ import type { OptionItem, SnippetItem } from "../types/item";
 type Opt = { type?: string; def?: string; note?: string; tip?: string; kw?: string[] };
 const DOCS = "https://swiperjs.com/swiper-api";
 
-/**
- * 공식 문서에서 그 옵션 위치로 바로 가는 #앵커. 옵션은 규칙대로 만들어요:
- *   slidesPerView → #param-slidesPerView, autoplay.delay → #param-autoplay-delay
- * 메서드·속성·이벤트, 이름을 여러 개 묶은 건 규칙이 달라서 여기 따로 적어요 (swiperjs.com/swiper-api에서 확인)
- */
+/** 이름 규칙(#param-…)으로 만들 수 없는 앵커 (swiperjs.com/swiper-api) */
 const ANCHOR: Record<string, string> = {
   enabled: "param-enabled",
   observer: "param-observer",
@@ -23,12 +19,11 @@ const ANCHOR: Record<string, string> = {
   destroy: "method-swiper-destroy",
   "time-left": "event-autoplayTimeLeft",
   "transition-end": "event-slideChangeTransitionEnd",
-  // 효과 · 지연 로딩은 옵션 하나보다 섹션 전체를 보는 게 나아서 섹션 앵커로
   creative: "creative-effect",
   cards: "cards-effect",
   lazy: "lazy-loading",
 };
-// Swiper Element(웹 컴포넌트)는 문서 페이지가 따로 있어요
+// 별도 문서 페이지가 있는 항목
 const PAGE: Record<string, string> = { element: "https://swiperjs.com/element" };
 
 function docsUrl(id: string, name: string): string {
@@ -37,13 +32,9 @@ function docsUrl(id: string, name: string): string {
   return anchor ? `${DOCS}#${anchor}` : DOCS;
 }
 
-/**
- * 처음 들어온 버전. Swiper CHANGELOG.md(v3.0.0부터 있음)에서 "New ~" · "add ~"로 적힌 것만 (2026-12-07 확인).
- * v3 이전부터 있던 기본 옵션(slidesPerView, loop …)과 추가 시점이 안 적힌 것(breakpointsBase, autoplayTimeLeft, hashNavigation …)은 비움.
- * 여러 개 묶은 건 전부 쓸 수 있는 버전
- */
+/** 추가 버전 (Swiper CHANGELOG.md, 2026-12-07 확인). 근거 없는 항목 제외, 묶은 항목은 가장 높은 버전 */
 export const SINCE: Record<string, string> = {
-  "container-class": "7.0.0", // CHANGELOG 7.0.0 "swiper-container class to swiper"
+  "container-class": "7.0.0", // swiper-container 클래스 → swiper
   "auto-height": "3.2.5",
   parallax: "3.0.3",
   a11y: "3.0.5",
@@ -66,7 +57,7 @@ export const SINCE: Record<string, string> = {
   "per-group-auto": "7.0.0",
   rewind: "7.4.0",
   element: "9.0.0",
-  lazy: "9.0.0", // Lazy 모듈 대신 네이티브 loading="lazy"
+  lazy: "9.0.0", // Lazy 모듈 → loading="lazy"
 };
 
 const make = (group: string) => (id: string, name: string, title: string, o: Opt = {}): OptionItem => ({
@@ -166,10 +157,7 @@ const options: OptionItem[] = [
   etc("transition-end", "slideChangeTransitionEnd · reachEnd", "넘김이 끝났을 때 · 마지막에 닿았을 때 이벤트", { type: "event", kw: ["이벤트", "끝", "마지막"] }),
 ];
 
-/**
- * 뼈대 코드. 에디터에서 접두어(sw-)로 넣으면 $0 자리(옵션 객체 안)에서 옵션 목록이 바로 떠요.
- * 코드는 swiperjs.com/get-started 예제 그대로 (2026-12-08 확인), 웹 화면 · 복사는 자리 표시자를 뺀 코드(lib/snippet.ts)
- */
+/** 공식 예제 (2026-12-08 확인). $0은 옵션 목록이 열리는 자리 */
 const sk = (id: string, title: string, code: string, keywords: string[], o: { lang?: "js" | "html"; note?: string; anchor?: string } = {}): SnippetItem => ({
   kind: "snippet",
   verified: true,

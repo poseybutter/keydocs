@@ -1,6 +1,4 @@
-// Tailwind 3 → 4: 공식 변환 도구(npx @tailwindcss/upgrade)가 안 고치고 알려 주지도 않는 것만.
-// 이름 바꾸기(shadow-sm → shadow-xs)는 도구 몫. 2026-12-30 도구 4.3.5를 샘플에 돌리고, 남은 것을 4.3.5로 컴파일해서 확인.
-// 버전을 모르면 안 띄워요 (3에서는 전부 정상 코드)
+// Tailwind 3 → 4: 공식 도구(npx @tailwindcss/upgrade)가 처리하지 않는 부분만 검사 (4.3.5로 확인, 2026-12-30)
 import { legacyRules, type LegacyRule } from "../../src/data/legacy";
 import { compareVersions } from "../../src/lib/version";
 import type { FileKind } from "./check";
@@ -8,34 +6,30 @@ import { mask } from "./context";
 import { ruleFinding, scriptOnly, type Finding } from "./lint";
 
 type Hit = { start: number; end: number };
-/** 클래스 이름이 들어 있는 글자 한 덩어리 (문자열 · class 속성 · @apply) */
 type Region = { start: number; text: string };
 
 const RULES = new Map<string, LegacyRule>(legacyRules.filter((r) => r.library === "tailwind").map((r) => [r.id, r]));
 
 const blank = (s: string) => s.replace(/[^\n]/g, " ");
-/** 클래스 이름 앞(변형 hover: · ! 포함)과 뒤 */
 const HEAD = String.raw`(?<![\w\-./[])`;
 const TAIL = String.raw`(?![\w\-/.])`;
 
 const OPACITY = new RegExp(String.raw`${HEAD}(?:bg|text|border|divide|ring|placeholder)-opacity-(?:\d+${TAIL}|\[[^\]\s]+\])`, "g");
 const TRANSFORM_NONE = new RegExp(`${HEAD}transform-none${TAIL}`, "g");
 const TRANSITION = new RegExp(String.raw`${HEAD}transition-\[([^\]\s]*)\]`, "g");
-/** scale · rotate · translate를 같이 쓰는 덩어리에서만 문제 */
+/** scale · rotate · translate와 함께 쓸 때만 문제 */
 const INDIVIDUAL = new RegExp(String.raw`${HEAD}-?(?:scale|rotate|translate)-[\w[(]`);
-/** 3과 4에서 같은 이름이 다른 크기인 것 */
+/** 3과 4에서 크기가 다른 이름 */
 const RESIZED = String.raw`(?:drop-shadow|shadow|backdrop-blur|blur|rounded(?:-[trblse]{1,2})?)-`;
 const DISPLAY = /(?<![\w\-:[])(?:inline-flex|inline-block|inline-grid|flex|block|grid|inline|table|contents|flow-root)(?![\w\-/])/;
-/** 이 파일 안에서 Tailwind를 이미 불러옴 */
 const LOADED = /@reference\b|@import\s+(?:url\(\s*)?["'][^"']*tailwind/;
 
-/** 문자열 리터럴의 안쪽 (주석 제외) */
 function strings(text: string): Region[] {
-  // mask는 문자열 내용을 공백으로 바꿔서, 따옴표 사이가 공백뿐이면 문자열 하나
+  // mask()가 내용을 공백으로 바꾸므로 따옴표 사이 공백이 문자열 하나
   return [...mask(text).matchAll(/(["'`])(\s*)\1/g)].map((m) => ({ start: m.index + 1, text: text.slice(m.index + 1, m.index + 1 + m[2].length) }));
 }
 
-/** 마크업의 class 속성 값. JSP의 <% %> · ${ } 안에 있는 따옴표에서는 안 끊겨요 */
+/** <% %> · ${ } 안의 따옴표 무시 */
 function classAttributes(html: string): Region[] {
   return [...html.matchAll(/(?<=[\s:])class(?:Name)?\s*=\s*(["'])/g)].map((m) => {
     const start = m.index + m[0].length;
@@ -49,7 +43,7 @@ function classAttributes(html: string): Region[] {
   });
 }
 
-/** @apply 뒤 클래스 이름들. css는 주석을 지운 글자 */
+/** css는 주석을 제거한 글자 */
 const applies = (css: string, offset = 0): Region[] => [...css.matchAll(/@apply\s+([^;}]+)/g)].map((m) => ({ start: offset + m.index + m[0].length - m[1].length, text: m[1] }));
 
 const withoutCssComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, blank);
@@ -57,13 +51,12 @@ const withoutCssComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, bla
 const all = (region: Region, re: RegExp, keep: (m: RegExpMatchArray) => boolean = () => true): Hit[] =>
   [...region.text.matchAll(re)].filter(keep).map((m) => ({ start: region.start + m.index, end: region.start + m.index + m[0].length }));
 
-/** 파일에서 한 번만 (같은 이유가 줄마다 반복되지 않게) */
 const first = (text: string, re: RegExp, offset = 0): Hit[] => {
   const m = re.exec(text);
   return m ? [{ start: offset + m.index, end: offset + m.index + m[0].length }] : [];
 };
 
-/** 설정 객체 맨 바깥에 있는 키 (theme 안의 같은 이름 제외) */
+/** theme 안의 같은 이름 제외 */
 function configKeys(text: string): Hit[] {
   const code = mask(text);
   let depth = 0;
@@ -76,10 +69,9 @@ function configKeys(text: string): Hit[] {
   return out;
 }
 
-/** hidden 속성과 flex · block 같은 클래스를 같이 쓰는 태그 */
 function hiddenTags(text: string): Hit[] {
   return [...text.matchAll(/<[a-zA-Z][^<>]*>/g)].flatMap((tag) => {
-    // 클래스 이름 hidden과 헷갈리지 않게 따옴표 안을 지우고 찾기
+    // 클래스 이름 hidden 제외
     const attr = /(?<=\s)hidden(?=[\s=/>])/.exec(tag[0].replace(/"[^"]*"|'[^']*'/g, blank));
     if (!attr || /^hidden\s*=\s*(?:\{\s*false\s*\}|["']until-found)/.test(tag[0].slice(attr.index))) return [];
     if (!classAttributes(tag[0]).some((r) => DISPLAY.test(r.text))) return [];
@@ -87,13 +79,10 @@ function hiddenTags(text: string): Hit[] {
   });
 }
 
-/** 태그 하나를 이 글자 안에서만 찾아요 (닫는 >가 없는 깨진 코드 대비) */
+/** 닫는 >가 없는 코드 대비 */
 const MAX_TAG = 3000;
 
-/**
- * 이 자리를 감싸는 태그 전체. 클래스를 나눠 적는 경우가 많아서:
- * class="transition-[…]" :class="{ 'scale-105': on }" · class:translate-y-3={on} · cn("transition-[…]", on && "scale-105")
- */
+/** 클래스를 class · :class · class: · cn()에 나눠 적은 경우 대응 */
 function tagAround(text: string, at: number): string {
   const before = text.slice(Math.max(0, at - MAX_TAG), at);
   const open = [...before.matchAll(/<[A-Za-z]/g)].pop();
@@ -112,16 +101,13 @@ function tagAround(text: string, at: number): string {
   return "";
 }
 
-/** 이름을 조립하는 곳: `shadow-${size}` · "shadow-" + size */
+/** `shadow-${size}` · "shadow-" + size */
 const assembled = (text: string, region: Region): Hit[] => [
   ...all(region, new RegExp(String.raw`${HEAD}${RESIZED}(?=\$\{)`, "g")),
   ...(/^["'`]\s*\+/.test(text.slice(region.start + region.text.length)) ? all(region, new RegExp(`${HEAD}${RESIZED}$`, "g")) : []),
 ];
 
-/**
- * @param version 쓰는 Tailwind 버전. 모르거나 4보다 낮으면 빈 배열
- * @param upgrading 버전 올리기 계획: 3에서 넘어올 때만 문제인 것도 (4에서 새로 쓴 코드면 정상)
- */
+/** 버전을 모르거나 4 미만이면 빈 배열. upgrading: 3에서 올릴 때만 문제인 규칙 포함 */
 export function tailwindFindings(text: string, kind: FileKind, version: string | undefined, upgrading = false): Finding[] {
   if (!version || compareVersions(version, "4.0") < 0) return [];
   const out: Finding[] = [];
@@ -151,7 +137,7 @@ export function tailwindFindings(text: string, kind: FileKind, version: string |
       const attributes = classAttributes(outside);
       regions.push(...attributes);
       for (const r of attributes) add("tailwind-assembled-class", assembled(outside, r));
-      // .vue · .svelte의 <style>은 따로 묶여서 메인 CSS의 Tailwind를 몰라요. html의 <style>은 Tailwind가 처리하지 않음
+      // 컴포넌트의 <style>은 따로 처리되어 메인 CSS를 참조하지 못함
       if (kind.role === "component")
         for (const m of html.matchAll(/(<style\b([^>]*)>)([\s\S]*?)<\/style\s*>/gi)) {
           const at = m.index + m[1].length;

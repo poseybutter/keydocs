@@ -1,5 +1,3 @@
-// 버전 올리기 계획에 넣을 파일 고르기: 올리는 범위(폴더)의 페이지가 쓰는 파일과, 그 페이지들이 지금 쓰는 버전.
-// 파일 읽기는 밖에서 (CLI는 node:fs, VS Code는 workspace.fs)
 import type { Library } from "../../src/types/item";
 import type { KeydocsConfig } from "./config";
 import type { Project } from "./project";
@@ -9,21 +7,16 @@ import { isMinifiedPlugin } from "./minified";
 import { isLibraryFile, isThirdParty, isVendorCandidate, vendorDirsOf, type ProjectVersions } from "./vendor";
 
 export type UpgradeSource = {
-  /** 팀 코드 · 외부 코드(플러그인): 경로 → 글자 */
   texts: Map<string, string>;
   external: Map<string, string>;
-  /** 압축된 jQuery 플러그인 (isMinifiedPlugin) */
   minified: Map<string, string>;
   versions: ProjectVersions;
   projectOf(path: string): Promise<Project>;
   configOf(path: string): Promise<KeydocsConfig>;
-  /** 올리는 범위 안인지 */
   inScope(path: string): boolean;
-  /** 화면에 보일 경로 */
   shown(path: string): string;
 };
 
-/** 읽은 파일들을 팀 코드 · 외부 코드 · 압축된 플러그인으로 */
 export function sortSources(all: Map<string, string>): Pick<UpgradeSource, "texts" | "external" | "minified"> {
   const out = { texts: new Map<string, string>(), external: new Map<string, string>(), minified: new Map<string, string>() };
   const vendorDirs = vendorDirsOf([...all.keys()].filter((p) => isVendorCandidate(p.slice(p.lastIndexOf("/") + 1))));
@@ -35,13 +28,13 @@ export function sortSources(all: Map<string, string>): Pick<UpgradeSource, "text
   return out;
 }
 
-/** jquery.이름.js로 $.fn에 기능을 더하는 파일: 라이선스 주석이 없어도 받아 온 플러그인으로 봐요 (고치지 말고 새 버전으로) */
+/** 라이선스 주석이 없는 플러그인 판별 */
 const isPlugin = (path: string, text: string) => /(?:^|[\\/])jquery\.[^\\/]+\.js$/i.test(path) && /\.fn\b/.test(text);
 
-/** GSAP 2는 파일 이름이 gsap.js가 아니에요 (TweenMax.js 하나 · 플러그인마다 따로) */
+/** GSAP 2는 플러그인마다 별도 파일 */
 const GSAP_OWN = /(?:^|[\\/])(?:gsap-core|TweenMax|TweenLite|TimelineMax|TimelineLite|EasePack|jquery\.gsap|(?:Attr|Bezier|ColorProps|CSS|CSSRule|DirectionalRotation|Easel|EndArray|Modifiers|Pixi|RoundProps|ScrollTo|Text|MotionPath|Inertia|ThrowProps|MorphSVG|DrawSVG)Plugin|ScrollTrigger|ScrollSmoother|SplitText|Draggable)(?:\.min)?\.js$/;
 
-/** 올리는 라이브러리 자신: 통째로 바뀌는 파일이라 볼 게 없어요. 그 위에서 도는 것(jquery-ui · owl.carousel)은 봐야 해요 */
+/** 통째로 교체되는 라이브러리 원본. jquery-ui 등 플러그인은 검사 대상 */
 const isOwnSource = (lib: Library, path: string) => (lib === "gsap" && GSAP_OWN.test(path)) || new RegExp(String.raw`(?:^|[\\/])${lib}(?:-bundle)?(?:[.-]\d[\d.]*)?(?:\.slim)?(?:\.min)?\.js$`, "i").test(path);
 
 export async function upgradeFiles(lib: Library, src: UpgradeSource): Promise<{ path: string; file: UpgradeFile }[]> {
@@ -63,7 +56,7 @@ export async function upgradeFiles(lib: Library, src: UpgradeSource): Promise<{ 
       file: {
         file: src.shown(path),
         text,
-        // node_modules > 페이지가 실제로 불러오는 버전들 > 근처에서 짐작한 버전
+        // node_modules > 페이지가 불러오는 버전 > 주변에서 추정한 버전
         current: npm ? [npm] : loaded.length ? loaded : guess ? [guess] : [],
         keep: npm ? [] : versionsIn(false),
         project: { ...project, installed: { ...byPage, ...project.installed } },

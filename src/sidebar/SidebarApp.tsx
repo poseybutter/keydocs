@@ -1,6 +1,4 @@
-// VS Code · Cursor 사이드바 전용 화면. 웹 App.tsx 대신 main.tsx가 isVscode()일 때 그려요.
-// 웹과 다른 점: 편집기 상황(커서 위치 · 파일 · 설치 버전)을 따라가고, 줄을 누르면 바로 편집기에 넣고,
-// 단축키는 내 OS 키만, 생김새는 VS Code 테마 변수(_sidebar.scss)
+// VS Code · Cursor · IntelliJ 사이드바 화면
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import type { CategoryId, Keymap, OptionItem, Os, SnippetItem, Tool } from "../types/item";
 import { allItems } from "../data";
@@ -20,9 +18,9 @@ import { OS_LABEL, OS_ORDER } from "../lib/keys";
 import { Icon } from "../components/Icon";
 import { RESULT_LIMIT, buildSections, startsCollapsed, type SbView, type Section } from "./sections";
 
-// 이스터에그: 검색창에 "386"을 치면 레트로(초록 터미널) 모드 켜고 끄기. 화면엔 버튼 없음 (덜 보여주기)
+// 숨은 레트로 모드 전환어
 const RETRO_CODE = "386";
-// 찾아볼 만한 사람만 걸리는 힌트: 이 말로 검색하면 "> 386_" (README 끝 "숨은 모드" 한 줄과 짝). 띄어쓰기 무시, 앞부분만 맞으면
+// 레트로 모드 힌트 검색어 (vscode/README.md와 짝)
 const RETRO_HINT = /^(레트로|retro|도스|dos|이스터에그|easteregg|숨은|숨겨진|비밀|hidden|secret)/;
 const isRetroHint = (q: string) => RETRO_HINT.test(q.toLowerCase().replace(/\s+/g, ""));
 
@@ -32,10 +30,9 @@ const nameOf = (id: CategoryId) => {
   return c ? catLabel(c) : id;
 };
 
-/** 바로 넣을 수 있는 것: 스니펫 · 옵션(묶음 이름 "a · b"는 그대로 못 넣어서 제외) */
+/** 묶음 이름("a · b")은 삽입 불가 */
 const insertable = (i: Resolved) => i.kind === "snippet" || (i.kind === "option" && !i.name.includes(" · "));
 
-/** 펼쳐서 보여줄 게 있는지 */
 function hasDetail(i: Resolved): boolean {
   if (i.note || i.tip) return true;
   if (i.kind === "snippet") return true;
@@ -43,7 +40,6 @@ function hasDetail(i: Resolved): boolean {
   return !!(i.resolvedNote ?? i.note);
 }
 
-/** 커서 위치 섹션 제목: "swiper.autoplay" → Swiper › autoplay */
 function scopeTitle(scope: string): string {
   const [lib, ...rest] = scope.split(".");
   return t().sbScope(nameOf(lib as CategoryId), rest.join(".") || undefined);
@@ -63,7 +59,7 @@ export default function SidebarApp() {
   const [query, setQuery] = useState("");
   const [view, setView] = useState<SbView>("auto");
   const [favs, setFavs] = useState<string[]>(() => load<string[]>("keydocs:favs", []));
-  // 접고 편 섹션 (기본값과 다를 때만 기록)
+  // 기본값과 다른 섹션만 기록
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
   const [openId, setOpenId] = useState<string | null>(null);
   const [status, setStatus] = useState("");
@@ -73,7 +69,6 @@ export default function SidebarApp() {
   const statusTimer = useRef<number>(undefined);
   const [retro, setRetro] = useState(() => load<boolean>("keydocs:sbRetro", false));
 
-  // 아래 상태줄에 잠깐 띄우기 (role=status라 스크린리더도 읽음)
   const flash = (msg: string) => {
     setStatus(msg);
     window.clearTimeout(statusTimer.current);
@@ -96,7 +91,6 @@ export default function SidebarApp() {
     setQuery(v);
   };
 
-  // 단축키를 어느 OS 키로 볼지. 고르기 전엔 지금 OS (Mac 쓰는 사람이 Windows 팀원에게 알려 줄 때 등)
   const [osPick, setOsPick] = useState<Os | null>(() => load<Os | null>("keydocs:sbOs", null));
   const os: Os = osPick ?? ctx?.os ?? detectOs();
   const pickOs = (o: Os) => {
@@ -104,7 +98,7 @@ export default function SidebarApp() {
     save("keydocs:sbOs", o);
   };
   const tool = ctx?.tool ?? load<Tool>("keydocs:tool", "vscode");
-  // IntelliJ 키맵: 고르기 전엔 IDE가 알려 준 지금 키맵. 데이터 없는 키맵(Eclipse 등)은 기본 키맵으로
+  // 데이터 없는 키맵(Eclipse 등)은 기본 키맵으로 표시
   const [keymapPick, setKeymapPick] = useState<Keymap | null>(() => load<Keymap | null>("keydocs:sbKeymap", null));
   const keymap: Keymap = keymapPick ?? (ctx?.keymap === "default" || ctx?.keymap === "other" ? "default" : "vscode");
   const pickKeymap = (k: Keymap) => {
@@ -124,16 +118,14 @@ export default function SidebarApp() {
     return off;
   }, []);
 
-  // 검색어 · 보기가 바뀌면 "더 보기"는 처음으로
   useEffect(() => setShowAll(false), [query, view]);
 
-  // 커서가 다른 이름으로 옮겨 가면 그 설명을 펼쳐요 (같은 이름에 머무는 동안 접으면 접힌 채로)
   const focusId = ctx?.focusId;
   useEffect(() => {
     if (focusId) setOpenId(focusId);
   }, [focusId]);
 
-  // 저장은 누를 때만 (그려질 때 저장하면 옛 값으로 덮어쓸 수 있어서)
+  // 이전 값 덮어쓰기 방지를 위해 클릭 시에만 저장
   const toggleFav = (id: string) => {
     const next = favs.includes(id) ? favs.filter((x) => x !== id) : [...favs, id];
     setFavs(next);
@@ -148,7 +140,6 @@ export default function SidebarApp() {
 
   const isOpen = (s: Section) => toggled[s.key] ?? !startsCollapsed(s, sections);
   const limitOf = (s: Section) => (s.kind === "results" && !showAll ? RESULT_LIMIT : Infinity);
-  // Mac | Win · 키맵 버튼은 펼쳐져 보이는 단축키가 있을 때만 (옵션만 보일 때는 눌러도 바뀌는 게 없어서)
   const shortcuts = sections.filter(isOpen).flatMap((s) => s.items.slice(0, limitOf(s)).filter((i) => i.kind === "shortcut"));
   const showOs = shortcuts.length > 0;
   const showKeymap = tool === "intellij" && shortcuts.some((i) => i.category === "editor");
@@ -158,7 +149,6 @@ export default function SidebarApp() {
     hostInsert(i.id, i.kind === "option" ? i.name : i.kind === "snippet" ? plainCode(i.code) : "");
   }, []);
 
-  /** ↑↓ 줄 이동 · → 펼치기 · ← 접기 · Esc 편집기로 */
   const onListKey = (e: KeyboardEvent) => {
     const nav = [...(listRef.current?.querySelectorAll<HTMLElement>("[data-nav]") ?? [])];
     const at = nav.indexOf(document.activeElement as HTMLElement);
@@ -177,7 +167,6 @@ export default function SidebarApp() {
     else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
       const el = document.activeElement as HTMLElement | null;
       const want = e.key === "ArrowRight";
-      // 섹션 머리 · 펼칠 수 있는 줄이면 열고 닫기
       if (el?.dataset.expanded !== undefined && (el.dataset.expanded === "true") !== want) {
         e.preventDefault();
         el.click();
@@ -205,7 +194,6 @@ export default function SidebarApp() {
       e.preventDefault();
       listRef.current?.querySelector<HTMLElement>("[data-nav]")?.focus();
     } else if (e.key === "Enter") {
-      // 검색 중 Enter = 첫 결과 넣기
       const first = sections[0]?.items.find(insertable);
       if (query.trim() && first) insert(first);
     }

@@ -1,4 +1,4 @@
-// cli.ts가 쓰는 Node API만 직접 선언 (@types/node 의존성 없이). 쓰는 API가 늘면 여기에 추가
+// @types/node 대신 사용하는 API만 선언
 declare module "node:fs/promises" {
   export function readFile(path: string, encoding: "utf8"): Promise<string>;
   export function readdir(path: string, options: { withFileTypes: true }): Promise<{ name: string; isDirectory(): boolean; isFile(): boolean }[]>;

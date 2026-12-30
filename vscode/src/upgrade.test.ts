@@ -28,7 +28,6 @@ $.ajax("/api").success(function (d) {}).error(function () {});`;
   it("지금 버전이 낮아서 새 코드가 안 되면 버전과 같이", () => {
     // .addBack()은 1.8부터
     expect(phases(file('$(".b").find("i").andSelf();', ["1.7.2"]), "3.7.1")).toEqual(["together+auto jquery-and-self:1"]);
-    // 같이 쓰는 페이지 중 가장 낮은 버전 기준
     expect(phases(file('$(".b").find("i").andSelf();', ["1.7.2", "1.12.4"]), "3.7.1")).toEqual(["together+auto jquery-and-self:1"]);
   });
 
@@ -96,7 +95,6 @@ describe("1단계 자동 수정", () => {
     const f = file('$(".a").size();\n$.ajax("/x").complete(f);\n$("#a").prop("id"), $("#a").removeAttr("selected");\n$(".c").bind("click", f);', ["1.12.4"]);
     const next = prepare(f, "jquery", "3.7.1");
     expect(next.count).toBe(3);
-    // 급하지 않은 .bind()는 안 건드림
     expect(next.text).toBe('$(".a").length;\n$.ajax("/x").always(f);\n$("#a").prop("id"), $("#a").prop("selected", false);\n$(".c").bind("click", f);');
     expect(analyze(next.text, { lang: "js" }, { installed: { jquery: "1.12.4" } })).toEqual([]);
     expect(phases({ ...f, text: next.text }, "3.7.1")).toEqual(["later+auto jquery-bind:4"]);
@@ -125,7 +123,6 @@ it("보고서: 순서 · 같이 쓰는 파일 · 외부 플러그인 · 직접 �
   expect(md).toContain("미리 고칠 수 있음 2 · 같이 바꿔야 함 1 · 외부 코드 1");
   expect(md.indexOf("js/a.js:1")).toBeLessThan(md.indexOf("js/common.js:1 (안 올리는 페이지도 같이 씀)"));
   expect(md.indexOf("js/common.js:1")).toBeLessThan(md.indexOf("js/plugin/slider.js:1"));
-  // 3.5 전후로 올릴 때만 해당하는 항목도 포함
   expect(md).toContain("upgrade-guide/3.5/");
   expect(formatPlan(planUpgrade([file("$(1)", ["3.4.0"])], "jquery", "3.7.1"))).not.toContain("upgrade-guide/1.9/#attr");
 });

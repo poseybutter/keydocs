@@ -1,13 +1,9 @@
-// 라이브러리 새 메이저 버전 확인: 데이터의 library.versionRange와 npm 최신 버전 비교.
-// 범위 하한의 메이저(">=14 <15" → 14) 기준이라 메이저가 올라갔을 때만 알려요.
-// 사용: npm run check:versions   (인터넷 필요, 의존성 없음)
-// 새 버전이 있으면 종료 코드 1 → GitHub Actions(.github/workflows/docs-check.yml)가 이슈로 알림
+// 라이브러리 새 메이저 확인. 있으면 종료 코드 1 → docs-check.yml이 이슈 생성 (인터넷 필요)
 import { createServer } from "vite";
 
-// 데이터의 library.name → npm 패키지 이름
 const NPM = { swiper: "swiper", gsap: "gsap", lenis: "lenis", jquery: "jquery", sass: "sass", react: "react" };
 
-// 회사에서 일부러 예전 버전을 쓰는 라이브러리: 새 버전이 나와도 알림 안 보냄 (결과에만 표시)
+// 의도적으로 이전 버전을 유지하는 라이브러리 (알림 제외)
 const PINNED = { jquery: "데이터는 3.7.1 기준 유지. jQuery 4에서 삭제 · 변경된 것은 legacy.ts 검사 규칙(removedIn · 4.0 규칙)으로 대응" };
 
 const server = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
@@ -15,7 +11,6 @@ const { allItems } = await server.ssrLoadModule("/src/data/index.ts");
 const { majorOf, versionLabel } = await server.ssrLoadModule("/src/lib/version.ts");
 await server.close();
 
-// 라이브러리마다 데이터가 기준으로 삼는 버전 (한 라이브러리 안에서 다르면 그것도 알려요)
 const ours = new Map();
 for (const item of allItems) {
   if (!item.library) continue;

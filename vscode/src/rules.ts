@@ -1,7 +1,4 @@
-// AI 규칙 파일(AGENTS.md · CLAUDE.md) 만들기. vscode 모듈 없이 글자만 만들어요 (vitest로 테스트)
-// AGENTS.md: Cursor · Copilot · Codex 등이 읽는 공통 파일 → 실제 내용
-// CLAUDE.md: Claude Code(VS Code의 Claude 포함)가 읽는 파일 → 첫 줄 @AGENTS.md 로 불러오기만 (Claude Code 공식 권장 방식)
-// 사람이 쓴 내용은 안 건드리고 <!-- keydocs:start --> ~ <!-- keydocs:end --> 구간만 바꿔요
+// AGENTS.md의 <!-- keydocs:start --> ~ <!-- keydocs:end --> 구간만 교체. CLAUDE.md는 @AGENTS.md 불러오기만 추가
 import type { Library } from "../../src/types/item";
 import { allItems } from "../../src/data";
 import { effectiveRule, legacyRules, type LegacyRule } from "../../src/data/legacy";
@@ -11,7 +8,6 @@ import { shownVersion } from "./vendor";
 
 export const LIBRARIES: Library[] = ["swiper", "gsap", "lenis", "jquery", "react", "sass", "tailwind"];
 
-/** 고를 수 있는 팀 컨벤션 (회사 밖 프로젝트엔 안 맞을 수 있어서 기본은 꺼짐) */
 export type Convention = "jquery" | "a11y";
 
 export const CONVENTIONS: Record<Convention, { label: string; description: string; lines: string[] }> = {
@@ -39,13 +35,12 @@ export const CONVENTIONS: Record<Convention, { label: string; description: strin
   },
 };
 
-export type RuleLib = { lib: Library; /** 설치된 버전. 없으면 keydocs 기준 버전으로 표시, 옛 문법은 전부 */ version?: string };
+export type RuleLib = { lib: Library; /** 없으면 keydocs 기준 버전 */ version?: string };
 export type RulesInput = { libs: RuleLib[]; conventions: Convention[] };
 
 const START = /<!-- keydocs:start([^>]*)-->/;
 const END = "<!-- keydocs:end -->";
 
-/** keydocs 데이터의 기준 버전 (swiper → "14") */
 export function baseline(lib: Library): string | undefined {
   for (const item of allItems) {
     if (item.kind !== "shortcut" && item.library?.name === lib) return versionLabel(item.library.versionRange);
@@ -53,26 +48,22 @@ export function baseline(lib: Library): string | undefined {
   return undefined;
 }
 
-/** 이 버전에 해당하는 옛 문법 (설치 버전이 since보다 낮으면 아직 쓰는 문법이라 빼요) */
 export function rulesFor(lib: Library, version?: string): LegacyRule[] {
   return legacyRules.filter((r) => r.library === lib && !r.upgradeOnly && (!version || compareVersions(version, r.since) >= 0));
 }
 
-/** 옛 문법 한 줄: `lazy` → Lazy 모듈 삭제 … (9.0에서 삭제). 같은 문구는 한 번만 */
 export function ruleLine(r: LegacyRule, version?: string): string {
   const { status, since } = effectiveRule(r, version);
   const old = "key" in r.find ? r.find.key : r.old;
   return `- ${old ? `\`${old}\` → ` : ""}${r.message} (${since}${STATUS_TEXT[status]})`;
 }
 
-/** 표시용 라이브러리 이름 */
 function libTitle({ lib, version }: RuleLib): string {
   if (version) return `${LIB_LABEL[lib]} ${shownVersion(version)}`;
   const base = baseline(lib);
   return `${LIB_LABEL[lib]} (설치 정보 없음${base ? `, v${base} 기준` : ""})`;
 }
 
-/** keydocs 구간 전체 (시작 · 끝 표시 포함) */
 export function rulesBlock({ libs, conventions }: RulesInput): string {
   const order = (l: Library) => LIBRARIES.indexOf(l);
   const sorted = [...libs].sort((a, b) => order(a.lib) - order(b.lib));
@@ -109,7 +100,6 @@ export function rulesBlock({ libs, conventions }: RulesInput): string {
   return out.join("\n");
 }
 
-/** AGENTS.md에 구간 넣기 · 바꾸기. 파일이 없으면 구간만 */
 export function upsertBlock(existing: string | undefined, block: string): string {
   if (!existing?.trim()) return `${block}\n`;
   const start = START.exec(existing);
@@ -118,7 +108,6 @@ export function upsertBlock(existing: string | undefined, block: string): string
   return `${existing.replace(/\s*$/, "")}\n\n${block}\n`;
 }
 
-/** 지난번에 고른 것 (구간 시작 표시에서 읽기) */
 export function previousChoices(agents: string | undefined): { libs?: Library[]; conventions?: Convention[] } {
   const attrs = agents && START.exec(agents)?.[1];
   if (!attrs) return {};
@@ -129,7 +118,7 @@ export function previousChoices(agents: string | undefined): { libs?: Library[];
   };
 }
 
-/** CLAUDE.md: @AGENTS.md 불러오기가 없으면 맨 위에 추가. 이미 있으면 undefined (안 바꿈) */
+/** 변경이 필요 없으면 undefined */
 export function withClaudeImport(existing: string | undefined): string | undefined {
   const line = "@AGENTS.md";
   if (!existing?.trim()) return `${line}\n`;

@@ -36,7 +36,6 @@ export const figma: ShortcutItem[] = [
   s("frame", "프레임 도구", keys("F"), ["frame", "artboard", "대지"], "A도 같은 기능"),
   s("text", "텍스트 도구", keys("T"), ["text", "글자"]),
 
-  // 도구
   s("move", "이동 도구", keys("V"), ["move", "선택", "화살표 도구"]),
   s("hand", "화면 끌어서 이동", keys("Space"), ["hand", "손", "패닝", "pan"], "누른 채로 드래그"),
   s("rect", "사각형 도구", keys("R"), ["rectangle", "네모", "박스"]),
@@ -50,7 +49,6 @@ export const figma: ShortcutItem[] = [
   s("eyedropper", "스포이드 (색 뽑기)", keys("I"), ["eyedropper", "색 추출", "color picker"]),
   s("image", "이미지 넣기", keys("mod+shift+K"), ["place image", "이미지 삽입", "사진"]),
 
-  // 선택 · 레이어
   s("deep-select", "그룹 안쪽 요소 바로 선택", keys("mod"), ["deep select", "안쪽 선택", "그룹 무시"], "누른 채로 클릭", "시안에서 텍스트 하나만 재고 싶을 때 그룹을 여러 번 더블클릭할 필요 없음"),
   s("select-child", "자식 레이어 선택", keys("Enter"), ["select children", "하위 선택", "안으로"]),
   s("select-parent", "부모 레이어 선택", keys("shift+Enter"), ["select parent", "상위 선택", "밖으로"]),
@@ -63,19 +61,16 @@ export const figma: ShortcutItem[] = [
   s("flip-h", "가로 뒤집기", keys("shift+H"), ["flip horizontal", "좌우 반전"]),
   s("flip-v", "세로 뒤집기", keys("shift+V"), ["flip vertical", "상하 반전"]),
 
-  // 정렬
   s("align-left", "왼쪽 정렬", keys("alt+A"), ["align left", "정렬"]),
   s("align-right", "오른쪽 정렬", keys("alt+D"), ["align right", "정렬"]),
   s("align-top", "위쪽 정렬", keys("alt+W"), ["align top", "정렬"]),
   s("align-bottom", "아래쪽 정렬", keys("alt+S"), ["align bottom", "정렬"]),
   s("tidy", "간격 균등하게 (Tidy up)", keys("ctrl+alt+T"), ["tidy up", "균등 배치", "간격 맞추기", "distribute"]),
 
-  // 텍스트
   s("bold", "굵게", keys("mod+B"), ["bold", "볼드"]),
   s("italic", "기울임", keys("mod+I"), ["italic", "이탤릭"]),
   s("underline", "밑줄", keys("mod+U"), ["underline", "밑줄"]),
 
-  // 보기 · 탐색
   s("layers-panel", "레이어 패널 보기", keys("alt+1"), ["layers", "레이어 목록"]),
   s("assets-panel", "에셋 패널 보기", keys("alt+2"), ["assets", "컴포넌트 목록", "라이브러리"]),
   s("hide-ui", "UI 숨기기 (캔버스만 보기)", keys("mod+\\"), ["hide ui", "패널 숨기기", "전체 화면"]),

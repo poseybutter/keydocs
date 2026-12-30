@@ -1,5 +1,3 @@
-// 항목 설명의 영어. id로 짝을 맞추고, 화면에 나가기 직전에 lib/localize.ts가 끼워요.
-// 아직 없는 카테고리(업무 툴 단축키)는 한국어 그대로
 import type { CategoryId } from "../../types/item";
 import type { EnTable } from "./types";
 import { editorEn } from "./editor";
@@ -14,7 +12,7 @@ import { swiperEn } from "./swiper";
 
 export type { EnText } from "./types";
 
-/** 영어를 다 채운 카테고리. 여기 있으면 항목마다 번역이 있어야 테스트 통과 */
+/** 번역 누락을 테스트로 검사하는 카테고리 */
 export const EN_CATEGORIES: CategoryId[] = ["editor", "emmet", "swiper", "gsap", "lenis", "scss", "javascript", "jquery", "react"];
 
 export const EN_ITEMS: EnTable = {
@@ -29,7 +27,6 @@ export const EN_ITEMS: EnTable = {
   ...reactEn,
 };
 
-/** 카테고리 안 소제목 */
 export const EN_GROUPS: Record<string, string> = {
   "뼈대 코드": "Starter code",
   기본: "Basics",
@@ -67,7 +64,6 @@ export const EN_GROUPS: Record<string, string> = {
   "JSX (HTML이랑 다른 점)": "JSX (differences from HTML)",
 };
 
-/** 옵션 타입 칸에 쓴 한국어 */
 export const EN_TYPES: Record<string, string> = {
   "CSS 클래스": "CSS class",
   "HTML 속성": "HTML attribute",

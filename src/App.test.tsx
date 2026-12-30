@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import App from "./App";
 import { setLang } from "./lib/i18n";
 
-// jsdom에는 없는 브라우저 API만 최소로 채워요
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 window.matchMedia ??= (() => ({ matches: false })) as unknown as typeof window.matchMedia;
 window.scrollTo = () => {};
@@ -12,7 +11,7 @@ window.scrollTo = () => {};
 let host: HTMLDivElement;
 let root: Root;
 
-// 흐름 테스트는 한국어 화면 기준 (jsdom 브라우저 언어는 en-US라서 고정)
+// jsdom 언어가 en-US라 한국어로 고정
 const mount = () => act(() => root.render(<App />));
 
 beforeEach(() => {
@@ -36,7 +35,7 @@ const click = (el: Element | null | undefined) => act(() => (el as HTMLElement).
 const type = (text: string) => {
   const input = q(".search__input") as HTMLInputElement;
   act(() => {
-    // React가 값 변경을 알아채게 setter로 넣어요
+    // React가 변경을 감지하도록 setter 사용
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, text);
     input.dispatchEvent(new Event("input", { bubbles: true }));
   });
@@ -68,7 +67,6 @@ describe("App 흐름", () => {
     const sheet = q(".sheet") as HTMLDialogElement;
     expect(sheet.hasAttribute("open")).toBe(true);
     expect(btn.getAttribute("aria-expanded")).toBe("true");
-    // LNB와 같은 그룹으로 보여주고, 지금 메뉴는 눌린 상태
     expect(all(".sheet__group-title").map((e) => e.textContent)).toEqual(["단축키", "옵션 · 문법", "스니펫"]);
     expect(all('.sheet__item[aria-pressed="true"]').map((e) => e.textContent)).toEqual(["Swiper"]);
     click(all(".sheet__item").find((e) => e.textContent === "Excel"));
@@ -94,7 +92,6 @@ describe("App 흐름", () => {
     expect(head.getAttribute("aria-expanded")).toBe("true");
     expect(body.hidden).toBe(false);
     expect(body.querySelector(".tip")?.textContent).toContain("팝업존");
-    // 즐겨찾기는 펼친 내용이 아니라 줄 앞 별
     expect(body.querySelector("[aria-pressed]")).toBeNull();
     const star = row.querySelector(".row__fav") as HTMLButtonElement;
     expect(star.getAttribute("aria-pressed")).toBe("false");
@@ -108,7 +105,6 @@ describe("App 흐름", () => {
     const btn = q(".row .opt__copy") as HTMLButtonElement;
     expect(btn.dataset.tip).toBe("이름 복사");
     expect(btn.getAttribute("aria-label")).toContain("이름 복사");
-    // 펼친 내용에는 복사 버튼이 없어요
     expect(q(".row__body .act:not(.act--primary)")).toBeNull();
   });
 
@@ -137,10 +133,8 @@ describe("App 흐름", () => {
     expect(row("rewind").classList).toContain("is-missing");
     expect(row("rewind").querySelector(".blind")?.textContent).toContain("이 버전에 없음");
     expect(row("slidesPerView").classList).not.toContain("is-missing");
-    // 6.6.0부터: v6 안에서는 중간부터라 옅게 하지 않고 배지만
     expect(row("autoplay.pauseOnMouseEnter").classList).not.toContain("is-missing");
     expect(row("autoplay.pauseOnMouseEnter").querySelector(".badge--since")).not.toBeNull();
-    // v6 → 최신 바뀐 것: 공식 마이그레이션 문서 규칙 (오래된 것부터, 줄마다 문서로)
     expect(q(".vdiff__title")?.textContent).toBe("v6 → v14 바뀐 것 8개");
     const changes = all(".vdiff__item").map((a) => a.textContent);
     expect(changes[0]).toContain("v7.0");
@@ -175,15 +169,13 @@ describe("App 흐름", () => {
     const oses = Array.from(row.querySelectorAll(".keycol__os")).map((e) => e.textContent);
     expect(oses).toEqual(["Mac", "Windows"]);
     expect(row.querySelectorAll(".keycol .kbd-group").length).toBe(2);
-    // 열 순서는 OS와 상관없이 항상 Mac → Windows, 머리줄과 칸 순서도 같아요
     expect(Array.from(q(".list__head")!.children).map((e) => e.textContent)).toEqual(["기능", "Mac", "Windows", ""]);
     expect(Array.from(row.querySelectorAll(".keycol__os")).map((e) => e.textContent)).toEqual(["Mac", "Windows"]);
-    expect(q(".header .seg")).toBeNull(); // OS 토글은 이제 없어요
+    expect(q(".header .seg")).toBeNull();
   });
 
   it("한쪽 OS 키를 모르면 그 칸은 비워 둬요", () => {
     click(all(".card").find((c) => c.textContent?.includes("한글")));
-    // 개체 속성은 Mac 키를 공식 문서에서 못 찾아서 Windows 키만
     const row = all(".row--key").find((r) => r.textContent?.includes("개체 속성"))!;
     expect(row.querySelectorAll(".keycol .kbd-group").length).toBe(1);
     expect(row.querySelector(".keycol__none")?.textContent).toContain("키 없음");
@@ -217,7 +209,6 @@ describe("다국어 화면 문구", () => {
     mount();
     expect(q(".hero__title")?.textContent).toBe("Shortcut & Code Search");
     expect(all(".card__label").map((e) => e.textContent)).toContain("Editor");
-    // 영어 추천 검색어도 실제로 결과가 나와요
     click(all(".home .chip").find((c) => c.textContent === "autoplay"));
     expect(all(".row").length).toBeGreaterThan(0);
   });

@@ -60,7 +60,6 @@ describe("내장 공식 타입 (Swiper 6~14)", () => {
   it("node_modules 없는 프로젝트: 찾은 버전 메이저의 공식 타입으로", () => {
     const r = checkText("a.js", code, { installed: { swiper: "8.4.7" } });
     const msg = r.map((x) => x.message);
-    // v8에는 lazy 있음, loopAddBlankSlides 없음
     expect(msg.some((m) => m.includes("Swiper 8 공식 타입에 없는 옵션") && m.includes("slidesPerView의 오타?"))).toBe(true);
     expect(r.map((x) => `${x.code}:${x.message.split(" ")[0]}`)).toHaveLength(3);
     expect(code.split("\n")[0].slice(r[1].column - 1, r[1].endColumn - 1)).toBe("loopAddBlankSlides");
@@ -68,12 +67,11 @@ describe("내장 공식 타입 (Swiper 6~14)", () => {
 
   it("keydocs.json baseline 메이저로도", () => {
     const r = checkText("a.js", code, {}, { config: { baseline: { swiper: "11" }, rules: {} } });
-    // v11: lazy는 legacy 규칙(swiper-lazy)이 먼저 잡음, loopAddBlankSlides는 있음
     expect(r.map((x) => x.code)).toEqual(["swiper-lazy", "unknown-option", "unknown-option"]);
   });
 
   it("버전 모르면 어느 버전에도 없는 것만, 정보로", () => {
-    // lazy · loopAddBlankSlides는 어느 버전엔 있음 → 안 잡음 (lazy는 최신 기준 legacy 규칙이 잡음)
+    // 버전을 모를 때 일부 버전에만 있는 옵션은 제외
     expect(codes("a.js", code)).toEqual(["swiper-lazy:warning", "unknown-option:info", "unknown-option:info"]);
   });
 

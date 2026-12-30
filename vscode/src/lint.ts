@@ -1,5 +1,4 @@
-// AI 코드 검사: 옛 문법 · 버전 안 맞음 · 설치된 타입에 없는 옵션 · 오타 의심. vscode 모듈 없이 글자만 보고 판단해요 (vitest로 테스트)
-// 근거는 keydocs 데이터(since) · src/data/legacy.ts(공식 문서 확인) · 프로젝트에 설치된 .d.ts 세 가지뿐. 근거 없으면 안 띄워요
+// 근거: 데이터의 since · legacy.ts · 설치된 .d.ts. 근거가 없으면 표시 제외
 import type { Library } from "../../src/types/item";
 import { effectiveRule, legacyRules, type LegacyRule, type LegacyStatus } from "../../src/data/legacy";
 import { compareVersions } from "../../src/lib/version";
@@ -13,40 +12,36 @@ import { defaultPropsEdits, type FixEdit } from "./reactFix";
 import { shownVersion } from "./vendor";
 
 export type Severity = "warning" | "info";
-/** edits: 여러 곳을 같이 바꿔야 하는 수정 (없으면 밑줄 자리를 text로) */
+/** edits: 여러 곳을 함께 바꾸는 수정 */
 export type Fix = { title: string; text: string; edits?: FixEdit[] };
 
 export type Finding = {
   start: number;
   end: number;
   severity: Severity;
-  /** 규칙 id (legacy) 또는 "unknown-option" · "typo" · "version" */
   code: string;
   message: string;
-  /** VS Code에서 취소선 (deprecated · 옛 문법) */
   deprecated?: boolean;
   docsUrl?: string;
   fix?: Fix;
 };
 
-/** 파일 종류: js(ts 포함) · jsx(tsx) · scss · css(Tailwind만) */
 export type LintLang = "js" | "jsx" | "scss" | "css";
 
 export type LintEnv = {
   lang: LintLang;
-  /** 프로젝트에 설치된 버전. 모르면 비워요 (옛 문법은 최신 기준으로 보고, 버전 검사는 안 함) */
+  /** 모르면 생략: 옛 문법은 최신 기준, 버전 검사는 제외 */
   installed?: Partial<Record<Library, string>>;
-  /** 설치된 .d.ts에서 읽은 옵션 키 (없으면 builtin.ts의 내장 공식 타입) */
   types?: Partial<Record<TypedLib, TypeKeys>>;
-  /** types가 내장 공식 타입일 때 메시지 · 세기 (없으면 설치된 타입) */
+  /** 내장 공식 타입을 쓸 때의 메시지 · 세기 */
   typeNotes?: Partial<Record<TypedLib, TypeNote>>;
-  /** 버전 올리기 계획: upgradeOnly 규칙도 */
+  /** upgradeOnly 규칙 포함 */
   upgrading?: boolean;
 };
 
 export const LIB_LABEL: Record<Library, string> = { swiper: "Swiper", gsap: "GSAP", lenis: "Lenis", jquery: "jQuery", react: "React", sass: "Sass", tailwind: "Tailwind CSS" };
 
-/** 이 라이브러리를 쓰는 파일인지 (아니면 그 라이브러리 규칙은 안 봐요: 다른 코드의 .bind()에 안 걸리게) */
+/** 다른 라이브러리의 같은 이름 메서드 제외용 */
 const USES: Record<Library, RegExp> = {
   swiper: /swiper/i,
   gsap: /\b(?:gsap|TweenMax|TweenLite|TimelineMax|TimelineLite|ScrollTrigger)\b/,
@@ -57,7 +52,7 @@ const USES: Record<Library, RegExp> = {
   tailwind: /\bclass(?:Name|List)?\b|@apply\b|@tailwind\b|tailwindcss|corePlugins|safelist/,
 };
 
-/** 새 JSX 방식(React 17+)은 import 없이도 React라서, React를 설치한 프로젝트의 .jsx · .tsx는 전부 */
+/** React 17+ JSX는 import가 없으므로 설치 여부로 판단 */
 export function usesLibrary(lib: Library, text: string, { lang, installed }: LintEnv): boolean {
   if (lib === "sass") return lang === "scss";
   return USES[lib].test(text) || (lib === "react" && lang === "jsx" && installed?.react !== undefined);
@@ -70,7 +65,6 @@ const replaceTitle = (to: string) => tr(`${to}(으)로 바꾸기`, `Replace with
 
 const libOfScope = (scope: Scope) => scope.split(".")[0] as Library;
 
-/** 규칙이 이 파일 · 버전에 해당하는지 */
 function applies(rule: LegacyRule, env: LintEnv, text: string): boolean {
   if (env.lang === "css" || (rule.upgradeOnly && !env.upgrading)) return false;
   const scss = rule.library === "sass";
@@ -82,12 +76,11 @@ function applies(rule: LegacyRule, env: LintEnv, text: string): boolean {
 }
 
 export function ruleFinding(rule: LegacyRule, start: number, end: number, fixText: string | undefined, env?: LintEnv): Finding {
-  // 설치 버전이 removedIn 이상이면 "삭제"로 (jQuery 3.2 deprecated → 4.0 삭제)
   const { status, since } = effectiveRule(rule, env?.installed?.[rule.library]);
   return {
     start,
     end,
-    // 이미 삭제돼서 안 되는 것만 경고. 아직 동작하는 건(deprecated · 옛 문법) 정보: 옛 페이지에서 진짜 고장이 묻히지 않게
+    // 삭제된 기능만 경고, 동작하는 옛 문법은 정보
     severity: status === "removed" ? "warning" : "info",
     code: rule.id,
     message: isEnglish()
@@ -102,10 +95,10 @@ export function ruleFinding(rule: LegacyRule, start: number, end: number, fixTex
 type CodeRule = LegacyRule & { find: Extract<LegacyRule["find"], { code: RegExp }> };
 const isCodeRule = (rule: LegacyRule): rule is CodeRule => "code" in rule.find;
 
-/** 글자 규칙 하나를 src에서 찾기. text는 원래 글자 (test · fix가 봄), context는 라이브러리 흔적을 볼 글자 */
+/** text: 원본 · context: 라이브러리 사용 여부 확인용 */
 function ruleMatches(rule: CodeRule, src: string, text: string, env: LintEnv, context: string): Finding[] {
   if (!applies(rule, env, context)) return [];
-  // d: 그룹 위치(indices)까지 → hit만 밑줄
+  // d 플래그: 그룹 위치 확인용
   const re = new RegExp(rule.find.code.source, rule.find.code.flags.replace(/[gd]/g, "") + "gd");
   return [...src.matchAll(re)]
     .filter((m) => !rule.test || rule.test(m, text))
@@ -122,24 +115,20 @@ function ruleMatches(rule: CodeRule, src: string, text: string, env: LintEnv, co
     });
 }
 
-/** 코드 글자 규칙 */
 function codeFindings(text: string, env: LintEnv): Finding[] {
   const masked = mask(text);
   const withStrings = mask(text, true);
   return legacyRules.filter(isCodeRule).flatMap((rule) => ruleMatches(rule, rule.find.strings ? withStrings : masked, text, env, withStrings));
 }
 
-/**
- * 마크업 규칙(find.markup): HTML · JSP의 <script> · <style> · <!-- --> 밖 글자에서 (class 속성 같은 것).
- * JS 주석 처리(mask)는 https:// 같은 글자를 주석으로 잘못 볼 수 있어서 안 써요
- */
+/** https:// 가 주석으로 처리되므로 mask() 사용 금지 */
 export function markupFindings(text: string, env: LintEnv): Finding[] {
   const blank = (s: string) => s.replace(/[^\n]/g, " ");
   const src = text.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>|<!--[\s\S]*?-->/gi, blank);
   return legacyRules.filter(isCodeRule).filter((rule) => rule.find.markup).flatMap((rule) => ruleMatches(rule, src, text, env, src));
 }
 
-/** 두 글자 거리 (편집 거리 + 이웃 글자 순서 바뀜도 1: dealy → delay) */
+/** 이웃 글자 교환도 거리 1 (dealy → delay) */
 export function distance(a: string, b: string): number {
   const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)));
   for (let i = 1; i <= a.length; i++) {
@@ -152,10 +141,7 @@ export function distance(a: string, b: string): number {
   return d[a.length][b.length];
 }
 
-/**
- * 비슷한 이름 하나. 대소문자만 다르면 바로, 아니면 5~7글자 1자 · 8글자 이상 2자 차이까지.
- * 4글자 이하(loop · lerp)는 짧은 진짜 옵션과 헷갈려서 안 봐요
- */
+/** 4글자 이하는 실제 옵션과 혼동되어 제외 */
 export function closest(key: string, candidates: Iterable<string>): string | undefined {
   const lower = key.toLowerCase();
   let best: string | undefined;
@@ -171,10 +157,9 @@ export function closest(key: string, candidates: Iterable<string>): string | und
   return bestD <= limit ? best : undefined;
 }
 
-/** 오타 검사를 하는 scope. GSAP 트윈 옵션은 CSS 속성을 아무거나 받아서 빼요 */
+/** GSAP 트윈은 CSS 속성을 모두 허용하므로 제외 */
 const TYPO_SCOPES = (scope: Scope) => scope !== "gsap";
 
-/** 옵션 객체 키 검사 */
 function keyFindings(text: string, env: LintEnv): Finding[] {
   if (env.lang === "scss") return [];
   const typeScopes = (scope: Scope) => env.types?.[libOfScope(scope) as TypedLib]?.get(scope);
@@ -225,7 +210,6 @@ function keyFindings(text: string, env: LintEnv): Finding[] {
   return out;
 }
 
-/** 설치된 버전보다 나중에 들어온 옵션 */
 function versionFinding(e: OptionEntry, key: KeyAt, lib: Library, installed: string | undefined): Finding | undefined {
   const since = e.item.since?.replace(/^v/, "");
   if (!installed || !since || compareVersions(installed, since) >= 0) return undefined;
@@ -249,7 +233,6 @@ function unknownFinding(
 ): Finding {
   const near = closest(key.name, typed);
   const later = note?.later?.(scope, key.name);
-  // 나중 메이저에 있는 옵션이면 오타가 아니라 버전 문제
   if (later) return { start: key.start, end: key.end, severity: note!.severity, code: "unknown-option", message: `${note!.label} (${later})` };
   const name = `${LIB_LABEL[lib]}${installed ? ` ${installed}` : ""}`;
   const what = note ? note.label : tr(`설치된 ${name} 타입에 없는 옵션`, `Option not found in the installed ${name} types`);
@@ -263,13 +246,12 @@ function unknownFinding(
   };
 }
 
-/** 파일 전체 검사. 위치 순, 같은 자리 중복은 하나만 */
 export function lint(text: string, env: LintEnv): Finding[] {
   const all = [...keyFindings(text, env), ...codeFindings(text, env)].sort((a, b) => a.start - b.start || b.end - a.end);
   return all.filter((f, i) => i === 0 || f.start >= all[i - 1].end || f.start !== all[i - 1].start);
 }
 
-/** HTML · Vue · Svelte: <script> 안만 남기고 나머지는 공백 (글자 위치 그대로) */
+/** <script> 밖을 공백으로 치환 (위치 유지) */
 export function scriptOnly(text: string): string {
   let out = "";
   let at = 0;

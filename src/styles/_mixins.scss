@@ -1,4 +1,3 @@
-// keydocs 데이터에 들어 있는 믹스인을 이 프로젝트에서도 그대로 써요
 @use "sass:list";
 @use "sass:map";
 @use "sass:math";
@@ -57,7 +56,6 @@ $breakpoints: (
   }
 }
 
-// 타이포 토큰: @include type(body1) → 크기·줄높이·자간
 @mixin type($name, $weight: null) {
   $t: map.get(tokens.$type, $name);
   @if not $t {
@@ -71,8 +69,7 @@ $breakpoints: (
   }
 }
 
-// 누를 수 있는 것: 배경 위에 반투명 레이어를 겹쳐요 (hover 5% / pressed 12%).
-// background-image로 겹치니까 배경색은 background-color로만 바꿔야 해요 (background 단축 속성 금지)
+// background 단축 속성은 레이어를 지우므로 배경색은 background-color로만 변경
 @mixin interaction {
   --state: transparent;
   background-image: linear-gradient(var(--state), var(--state));

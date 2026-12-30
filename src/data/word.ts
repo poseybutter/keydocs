@@ -13,7 +13,7 @@ const s = (id: string, title: string, k: ShortcutItem["keys"], keywords: string[
   tip,
 });
 
-// Microsoft 365 기준. Mac은 Word for Mac 기본 키
+// Microsoft 365 기준
 
 export const word: ShortcutItem[] = [
   s("bold", "굵게", keys("mod+B"), ["bold", "진하게", "볼드"]),

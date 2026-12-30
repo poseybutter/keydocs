@@ -1,12 +1,11 @@
-// 함수 컴포넌트의 defaultProps → 매개변수 기본값. 떨어진 두 곳을 같이 바꿔야 해서 규칙의 fix(글자 하나) 대신 여기서
+// 함수 컴포넌트의 defaultProps → 매개변수 기본값
 import { mask } from "./context";
 
 export type FixEdit = { start: number; end: number; text: string };
 
-/** 값이 렌더마다 새로 생기지 않는 것만. 객체 · 배열 · 함수는 매개변수로 옮기면 매번 새것이라 useEffect가 계속 돌 수 있어요 */
+/** 객체 · 배열 · 함수는 렌더마다 새로 생겨 useEffect 반복을 일으키므로 제외 */
 const LITERAL = /^(?:"[^"\n]*"|'[^'\n]*'|-?\d+(?:\.\d+)?|true|false|null)$/;
 
-/** open 자리의 괄호와 짝인 닫는 괄호 */
 function closing(src: string, open: number): number {
   let depth = 0;
   for (let i = open; i < src.length; i++) {
@@ -16,7 +15,6 @@ function closing(src: string, open: number): number {
   return -1;
 }
 
-/** { a, b: 1 } 안을 쉼표로 나눈 조각 (안쪽 괄호 · 문자열 속 쉼표는 빼고) */
 function parts(masked: string, open: number, close: number): { start: number; end: number }[] {
   const out: { start: number; end: number }[] = [];
   let start = open + 1;
@@ -31,7 +29,7 @@ function parts(masked: string, open: number, close: number): { start: number; en
   return out;
 }
 
-/** 이름.defaultProps = { … } 를 옮기는 수정. 하나라도 확실하지 않으면 undefined (사람이 직접) */
+/** 확실하지 않으면 undefined */
 export function defaultPropsEdits(text: string, name: string): FixEdit[] | undefined {
   const masked = mask(text);
   const assigns = [...masked.matchAll(new RegExp(String.raw`\b${name}\.defaultProps\b`, "g"))];
@@ -60,7 +58,6 @@ export function defaultPropsEdits(text: string, name: string): FixEdit[] | undef
     edits.push({ start: to, end: to, text: ` = ${value}` });
   }
   if (!edits.length) return undefined;
-  // 앞의 빈 줄 하나도 같이 지우기
   const blank = /\n(\r?\n)$/.exec(text.slice(0, lineStart))?.[1].length ?? 0;
   return [...edits, { start: lineStart - blank, end: bodyClose + 1 + rest[0].length, text: "" }].sort((a, b) => a.start - b.start);
 }

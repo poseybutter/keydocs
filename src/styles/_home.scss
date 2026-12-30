@@ -1,7 +1,6 @@
 @use "tokens" as *;
 @use "mixins" as *;
 
-// 첫 화면: 카테고리 카드 + 많이 찾는 것
 .home {
   display: grid;
   gap: sp(10);
@@ -37,7 +36,6 @@
   }
 }
 
-// 본문이 넓어져서 데스크톱은 4열
 .cards {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -78,7 +76,6 @@
   }
 }
 
-// 검색 중: 카테고리별 결과 개수로 거르기
 .hit-filter,
 .jump {
   display: flex;
@@ -129,7 +126,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-// 카테고리 안 목차: 지금 보는 곳은 파랗게
 .jump {
   @media (min-width: 769px) {
     gap: sp(1);
@@ -143,7 +139,6 @@
   }
 }
 
-// 검색어 강조
 .hl {
   padding: 0 1px;
   border-radius: $radius-2xs;
@@ -151,7 +146,6 @@
   color: inherit;
 }
 
-// 목차로 이동할 때 포커스만 받는 자리 (프로그램으로만 포커스)
 .opt-group:focus {
   outline: 0;
 }

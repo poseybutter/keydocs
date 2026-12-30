@@ -1,11 +1,8 @@
 @use "tokens" as *;
 @use "mixins" as *;
 
-// VS Code · Cursor 사이드바 (src/sidebar). 웹 토큰 규칙의 예외:
-// 글자 크기 · 색 · 글꼴은 VS Code 테마 변수(--vscode-*)를 그대로 써서 탐색기 같은 기본 패널처럼 보이게 해요.
-// 색 대비는 사용자가 고른 VS Code 테마가 책임져요. 간격 · 반경만 우리 토큰
+// VS Code · Cursor · IntelliJ 사이드바. 색 · 글꼴은 에디터 테마 변수 사용 (웹 토큰 규칙 예외)
 :root[data-ctx="vscode"] {
-  // 웹 화면용 semantic 변수도 VS Code 색으로 (Kbd · RichText처럼 같이 쓰는 컴포넌트용)
   --bg-normal: var(--vscode-sideBar-background, var(--vscode-editor-background));
   --bg-alternative: var(--vscode-textCodeBlock-background, var(--vscode-editorWidget-background));
   --label-strong: var(--vscode-foreground);
@@ -18,7 +15,7 @@
   --primary-strong: var(--vscode-textLink-activeForeground);
 
   body {
-    // VS Code가 webview body에 넣는 좌우 여백 제거
+    // VS Code가 body에 넣는 여백 제거
     padding: 0;
     background-color: var(--bg-normal);
     color: var(--vscode-foreground);
@@ -29,8 +26,6 @@
   code {
     color: inherit;
   }
-  // 레트로 포인트(에디터 전용, 웹은 그대로): 모서리 덜 둥글고 아래가 두꺼운 물리 키 모양.
-  // 색은 VS Code 단축키 라벨 변수, IntelliJ처럼 없으면 우리 semantic 변수로
   .kbd {
     border: 0;
     border-radius: $radius-2xs;
@@ -42,12 +37,10 @@
   }
 }
 
-// 레트로 색: 검정 바탕 초록 터미널. 웹 토큰 예외 (에디터 사이드바 전용 재미 요소)
 $retro-fg: lime; // #00FF00, 검정 대비 15.3:1
-$retro-muted: #00c000; // 설명 글자, 검정 대비 약 8.6:1
+$retro-muted: #00c000; // 검정 대비 8.6:1
 $retro-bg: #000;
 
-// 깜빡이는 커서 (레트로 포인트)
 @keyframes sb-blink {
   50% {
     opacity: 0;
@@ -60,7 +53,6 @@ $retro-bg: #000;
   min-height: 100vh;
 }
 
-// 검색 + 보기: 맨 위 고정
 .sb__top {
   position: sticky;
   top: 0;
@@ -96,7 +88,7 @@ $retro-bg: #000;
     background: transparent;
     color: var(--vscode-input-foreground);
     font: inherit;
-    outline: none; // 테두리(:focus-within)가 포커스 표시
+    outline: none; // 포커스 표시는 :focus-within 테두리
 
     &::placeholder {
       color: var(--vscode-input-placeholderForeground);
@@ -117,7 +109,6 @@ $retro-bg: #000;
   min-width: 0;
 }
 
-// Mac | Win: VS Code 토글 버튼처럼 작게
 .sb-os {
   display: flex;
   flex: none;
@@ -162,8 +153,7 @@ $retro-bg: #000;
   padding-bottom: sp(6);
 }
 
-// 안내 · 결과 없음: 터미널 프롬프트처럼 "> 문구_" (기호는 스크린리더에 안 읽히게 대체 글자 "")
-// 색은 터미널 초록 lime. 밝은 테마에선 흰 바탕 대비 1.4:1이라 Git "추가됨" 초록으로 (없으면 설명 글자색)
+// 기호는 스크린리더 제외. 밝은 테마는 lime 대비 부족(1.4:1)으로 다른 색
 .sb__hint {
   margin: sp(2) sp(3);
   color: $retro-fg;
@@ -194,7 +184,7 @@ $retro-bg: #000;
   padding: 0 sp(3);
   background-color: var(--vscode-statusBar-background, var(--bg-normal));
   color: var(--vscode-statusBar-foreground, var(--vscode-foreground));
-  font-family: var(--vscode-editor-font-family); // DOS 상태줄 느낌
+  font-family: var(--vscode-editor-font-family);
 
   &:empty {
     display: none;
@@ -204,7 +194,6 @@ $retro-bg: #000;
   }
 }
 
-// 섹션: 탐색기의 접는 머리처럼
 .sb-sec__title {
   margin: 0;
   font: inherit;
@@ -265,7 +254,6 @@ $retro-bg: #000;
   }
 }
 
-// 한 줄: 별 · 이름 + 설명 (누르면 넣기) · 펼치기
 .sb-row__line {
   display: flex;
   align-items: center;
@@ -305,7 +293,6 @@ $retro-bg: #000;
   &:focus-visible {
     outline: 1px solid var(--vscode-focusBorder);
   }
-  // 마우스 없는 화면(터치)에선 항상 보이게
   @media (hover: none) {
     opacity: 1;
   }
@@ -369,7 +356,6 @@ $retro-bg: #000;
   color: var(--vscode-descriptionForeground);
 }
 
-// 넣기 아이콘: 올리거나 포커스했을 때만
 .sb-row__ins {
   display: inline-grid;
   flex: none;
@@ -407,7 +393,6 @@ $retro-bg: #000;
   }
 }
 
-// 설치 버전에 없는 옵션: 옅게(투명도 대신 설명 글자색) + 배지
 .sb-row.is-missing .sb-row__name {
   color: var(--vscode-descriptionForeground);
 }
@@ -438,7 +423,6 @@ $retro-bg: #000;
   }
 }
 
-// 펼친 설명
 .sb-detail {
   display: flex;
   flex-direction: column;
@@ -505,9 +489,7 @@ $retro-bg: #000;
   }
 }
 
-// 이스터에그: 검색창에 386 → 레트로 모드 (SidebarApp RETRO_CODE, html[data-retro]).
-// 사이드바가 쓰는 --vscode-* 변수를 body에서 덮어써서 화면 전체를 초록 터미널로.
-// (VS Code는 변수를 html 인라인 스타일로 넣어서 :root에선 못 이김 → body에서 선언)
+// 레트로 모드. VS Code 변수는 html 인라인 스타일이라 body에서 재정의
 :root[data-ctx="vscode"][data-retro] body {
   --vscode-font-family: var(--vscode-editor-font-family);
   --vscode-foreground: #{$retro-fg};
@@ -544,7 +526,7 @@ $retro-bg: #000;
   --vscode-keybindingLabel-border: #{$retro-fg};
   --vscode-keybindingLabel-bottomBorder: #{$retro-fg};
   --vscode-gitDecoration-addedResourceForeground: #{$retro-fg};
-  // semantic 변수는 :root에서 이미 계산돼서 여기서 다시
+  // :root에서 이미 계산된 값이라 재선언 필요
   --bg-normal: #{$retro-bg};
   --bg-alternative: rgb(0 255 0 / 0.08);
   --label-strong: #{$retro-fg};
@@ -560,7 +542,6 @@ $retro-bg: #000;
     background-color: $retro-fg;
     color: $retro-bg;
   }
-  // DOS 이중선
   .sb__top {
     border-bottom: 3px double $retro-fg;
   }

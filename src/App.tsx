@@ -20,10 +20,8 @@ import { Lnb } from "./components/Lnb";
 import { Home } from "./components/Home";
 import { HitFilter, JumpNav, type JumpTarget } from "./components/InPageNav";
 
-/** 단축키가 없는 카테고리. 여기서는 키로 찾기를 꺼요 */
 const NO_CAPTURE: Scope[] = categories.filter((c) => c.type !== "shortcut").map((c) => c.id);
 
-// "내 버전" select: 옵션 카테고리마다 라이브러리 · 기준 버전 · 고를 수 있는 버전 (since가 있는 것만)
 type LibInfo = { name: Library; range: string; choices: VersionChoice[] };
 const LIB_OF = new Map<CategoryId, LibInfo>();
 for (const c of categories) {
@@ -36,14 +34,13 @@ for (const c of categories) {
 }
 const CHOICES_BY_LIB = new Map([...LIB_OF.values()].map((l) => [l.name, l.choices]));
 
-// #swiper 같은 해시로 카테고리를 바로 열어요 (공유용)
+// 공유용 해시 (#swiper)
 const SCOPES: Scope[] = ["all", "fav", ...categories.map((c) => c.id)];
 const scopeFromHash = (): Scope | null => {
   const h = decodeURIComponent(window.location.hash.slice(1)) as Scope;
   return SCOPES.includes(h) ? h : null;
 };
 
-/** 한 카테고리 안을 화면에 그릴 덩어리로 나눠요: 단축키 목록 / 옵션 소제목별 / 스니펫 */
 type Block =
   | { kind: "shortcut"; title?: string; items: Resolved[] }
   | { kind: "option"; title?: string; items: Resolved[] }
@@ -53,7 +50,6 @@ function toBlocks(items: Resolved[]): Block[] {
   const blocks: Block[] = [];
   const shortcuts = items.filter((i) => i.kind === "shortcut");
   if (shortcuts.length) blocks.push({ kind: "shortcut", items: shortcuts });
-  // 옵션은 group(소제목)별로. 검색 중이면 점수 순서 그대로 첫 등장 순
   const groups = new Map<string, Resolved[]>();
   for (const o of items) {
     if (o.kind !== "option") continue;
@@ -65,7 +61,6 @@ function toBlocks(items: Resolved[]): Block[] {
   const snippets = items.filter((i) => i.kind === "snippet");
   if (snippets.length) {
     const g = snippets[0].kind === "snippet" ? snippets[0].group : undefined;
-    // 옵션이랑 같이 있을 때만 소제목을 붙여요 (SCSS: 문법 + 믹스인)
     blocks.push({ kind: "snippet", title: groups.size ? g : undefined, items: snippets });
   }
   return blocks;
@@ -74,7 +69,7 @@ function toBlocks(items: Resolved[]): Block[] {
 const blockId = (cat: CategoryId, i: number) => `sg-${cat}-${i}`;
 
 export default function App() {
-  // Mac · Windows 키는 항상 같이 보여줘요. os는 검색 점수와 "키로 찾기" 표시에만 써요
+  // 검색 점수 · "키로 찾기" 표시에만 사용
   const [os] = useState<Os>(detectOs);
   const [tool, setTool] = useState<Tool>(() => load("keydocs:tool", "vscode"));
   const [keymap, setKeymap] = useState<Keymap>(() => load("keydocs:keymap", "vscode"));
@@ -94,7 +89,7 @@ export default function App() {
   useEffect(() => save("keydocs:keymap", keymap), [keymap]);
   useEffect(() => save("keydocs:favs", favs), [favs]);
   useEffect(() => save("keydocs:libVersion", libVersion), [libVersion]);
-  // 저장된 값이 지금 선택지에 없으면(데이터가 바뀐 경우) 최신으로
+  // 저장된 버전이 선택지에 없으면 최신으로
   const versionFor = (name: Library) => {
     const v = libVersion[name];
     return v && CHOICES_BY_LIB.get(name)?.some((c) => c.value === v) ? v : undefined;
@@ -114,12 +109,10 @@ export default function App() {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
-  // 팝업은 열자마자 바로 칠 수 있게
   useEffect(() => {
     if (isExtension()) inputRef.current?.focus();
   }, []);
 
-  // "/" 로 검색창 포커스
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
@@ -166,11 +159,10 @@ export default function App() {
 
   const searching = capture || query.trim() !== "";
 
-  // 검색은 항상 전체에서 해요. 지금 카테고리에 없어도 다른 데 있는 걸 알려주려고
+  // 다른 카테고리의 결과도 알려 주기 위해 항상 전체 검색
   const hits = useMemo(() => {
     if (capture) {
       if (!captured) return [];
-      // 어느 OS 키든 맞으면 보여줘요
       return resolved.filter((i) => {
         if (i.kind !== "shortcut") return false;
         const k = i.resolvedKeys ?? i.keys;
@@ -192,12 +184,10 @@ export default function App() {
     for (const r of list) m[r.category] = (m[r.category] ?? 0) + 1;
     return m;
   };
-  // LNB 개수는 선택한 에디터 기준. 검색 중이면 검색 결과 개수로 바뀌어요
   const catCounts = useMemo(() => countBy(resolved), [resolved]);
   const hitCounts = useMemo(() => countBy(hits), [hits]);
 
 
-  // 카테고리별로 묶되, 검색 중이면 점수 높은 카테고리가 먼저 오게
   const sections = useMemo(() => {
     const map = new Map<CategoryId, Resolved[]>();
     for (const r of results) {
@@ -212,7 +202,6 @@ export default function App() {
   const currentLib = LIB_OF.get(scope as CategoryId);
   const showHome = scope === "all" && !searching;
 
-  // 카테고리 안 목차: 소제목이 2개 이상일 때만
   const jumpTargets: JumpTarget[] = useMemo(() => {
     if (!currentCat || searching || sections.length !== 1) return [];
     const t = sections[0].blocks
@@ -221,14 +210,14 @@ export default function App() {
     return t.length > 1 ? t : [];
   }, [currentCat, searching, sections]);
 
-  // 스크롤 위치에 맞춰 목차에서 지금 보는 곳 표시: 기준선(sticky 아래)을 지난 마지막 섹션
+  // 기준선(sticky 아래)을 지난 마지막 섹션
   useEffect(() => {
     if (!jumpTargets.length) return;
     const ids = jumpTargets.map((t) => t.id);
     let raf = 0;
     const update = () => {
       raf = 0;
-      if (jumpLock.current) return; // 목차로 이동하는 중에는 누른 곳 그대로
+      if (jumpLock.current) return;
       const cur = currentSection(ids);
       if (cur) setActiveBlock(cur);
     };
@@ -245,8 +234,7 @@ export default function App() {
     };
   }, [jumpTargets]);
 
-  // 목차를 누르면 바로 그곳을 칠하고, 부드러운 스크롤이 끝날 때까지 스크롤 계산을 멈춰요.
-  // (안 멈추면 지나가는 섹션이 깜빡이고, 짧은 마지막 섹션 근처에선 엉뚱한 곳이 칠해져요)
+  // 이동 중 지나가는 섹션이 깜빡이지 않도록 스크롤 계산 중지
   const onJump = (id: string) => {
     setActiveBlock(id);
     jumpLock.current = id;
@@ -256,15 +244,13 @@ export default function App() {
       window.clearTimeout(timer);
     };
     window.addEventListener("scrollend", release);
-    const timer = window.setTimeout(release, 1000); // scrollend 미지원 · 이미 그 자리라 스크롤이 없을 때
+    const timer = window.setTimeout(release, 1000); // scrollend 미지원 · 스크롤이 없는 경우
   };
 
-  // 에디터 단축키가 화면에 있을 때만 "에디터 기준" 탭을 보여줘요
   const showToolBar = scope === "editor" || (!showHome && results.some((i) => i.category === "editor"));
 
   const changeScope = (s: Scope) => {
     setScope(s);
-    // 아래로 내려간 상태에서 메뉴를 바꾸면 목록 처음부터 보이게
     if (window.scrollY > 120) window.scrollTo({ top: 0 });
     if (NO_CAPTURE.includes(s) && capture) {
       setCapture(false);
@@ -362,7 +348,6 @@ export default function App() {
             )}
           </div>
 
-          {/* 에디터 메뉴에서는 데스크톱 LNB 2depth가 툴 선택을 대신해요 (IntelliJ 키맵 탭은 남겨요) */}
           {showToolBar && (
             <ToolSegment value={tool} onChange={setTool} keymap={keymap} onKeymapChange={setKeymap} lnbCovers={scope === "editor"} />
           )}
@@ -381,7 +366,7 @@ export default function App() {
             {statusText}
           </p>
 
-          {/* 카테고리를 바꾸면 다시 그려서 등장 애니메이션이 나와요 */}
+          {/* 등장 애니메이션 재생용 key */}
           <div id="results" key={scope} className="results" tabIndex={-1}>
             {showHome ? (
               <Home favCount={favs.length} popular={s.popular} onPick={changeScope} onSearch={searchAll} />
@@ -389,7 +374,6 @@ export default function App() {
               renderEmpty()
             ) : (
               sections.map(({ cat, blocks }) => {
-                // 카테고리 하나만 보고 있으면 제목이 히어로와 겹쳐서 숨겨요
                 const soloHead = currentCat?.id === cat.id;
                 return (
                   <section key={cat.id} className="group" aria-labelledby={`g-${cat.id}`}>
@@ -410,7 +394,7 @@ export default function App() {
                           </div>
                         ) : (
                           <div className="list">
-                            {/* 표처럼: 단축키는 기능 | Mac | Windows, 옵션은 이름 | 설명. 장식용 머리줄이라 스크린리더에는 숨겨요 */}
+                            {/* 장식용 머리줄 (스크린리더 제외) */}
                             {b.kind === "shortcut" ? (
                               <div className="list__head" aria-hidden="true">
                                 <span>{s.colFeature}</span>
@@ -474,7 +458,6 @@ export default function App() {
         </div>
       );
     }
-    // 여기엔 없지만 다른 카테고리엔 있을 때: 바로 넘어가게
     if (hits.length > 0) {
       return (
         <div className="empty">

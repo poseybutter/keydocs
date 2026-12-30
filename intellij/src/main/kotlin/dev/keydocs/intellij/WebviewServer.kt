@@ -14,8 +14,7 @@ import org.cef.misc.StringRef
 import org.cef.network.CefRequest
 import org.cef.network.CefResponse
 
-// 웹 빌드(플러그인 리소스 /webview)를 가짜 주소 https://keydocs.local/ 로 내줘요.
-// file:// 로 열면 type="module" 스크립트가 출처(origin null) 때문에 막혀서, 요청을 가로채 직접 응답해요 (네트워크 안 씀)
+// file://은 module 스크립트가 막히므로 가짜 주소 요청을 리소스로 응답
 const val ORIGIN = "https://keydocs.local"
 
 class WebviewServer(private val index: () -> String) : CefRequestHandlerAdapter() {
@@ -32,7 +31,7 @@ class WebviewServer(private val index: () -> String) : CefRequestHandlerAdapter(
 
     private fun respond(path: String): CefResourceHandler {
         if (path == "/" || path == "/index.html") return Bytes(index().toByteArray(), "text/html")
-        // ../ 로 리소스 밖을 읽지 않게
+        // 리소스 폴더 밖 접근 차단
         val bytes = if (".." in path) null else javaClass.getResourceAsStream("/webview$path")?.use { it.readBytes() }
         return if (bytes == null) Bytes(ByteArray(0), "text/plain", 404) else Bytes(bytes, mimeOf(path))
     }

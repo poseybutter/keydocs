@@ -7,9 +7,7 @@ import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
 import java.awt.Color
 
-// 웹 빌드 index.html → JCEF 패널용 HTML (vscode/src/webview.ts의 IntelliJ판)
-// - acquireVsCodeApi 흉내: 웹(lib/host.ts)은 고칠 것 없이 VS Code 사이드바처럼 동작해요
-// - 저장값 meta, VS Code 테마 변수(--vscode-*)를 IntelliJ 테마 색으로, body class로 다크/라이트
+// 웹 빌드 index.html → JCEF용 HTML: acquireVsCodeApi 대체 · 저장값 · 테마 변수 추가
 object WebviewHtml {
     fun build(raw: String, state: String, bridgeJs: String): String {
         val dark = !JBColor.isBright()
@@ -40,7 +38,7 @@ object WebviewHtml {
         val link = JBUI.CurrentTheme.Link.Foreground.ENABLED
         val focus = JBUI.CurrentTheme.Focus.focusColor()
         val scheme = EditorColorsManager.getInstance().globalScheme
-        // Swing 글자 크기는 IDE 배율이 들어간 값이라 CSS px로 되돌려요 (JCEF도 화면 배율을 따로 적용)
+        // IDE 배율이 포함된 Swing 글자 크기 → CSS px
         val font = UIUtil.getLabelFont()
         val fontPx = font.size2D / JBUIScale.scale(1f)
         val editorPx = scheme.editorFontSize2D / JBUIScale.scale(1f)

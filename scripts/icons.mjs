@@ -1,12 +1,11 @@
-// public/favicon.svg 로고를 확장 프로그램용 PNG(16/32/48/128)와 VS Code 확장 아이콘(256)으로 그려요.
-// 의존성 없이 Node zlib만 써요. 로고를 바꾸면 이 도형 값도 같이 바꾸고 `npm run icons` 다시 실행
+// 로고 PNG 생성. 로고 변경 시 public/favicon.svg와 도형 값 동기화
 import { deflateSync, crc32 } from "node:zlib";
 import { mkdirSync, writeFileSync } from "node:fs";
 
 const BLUE = [0x00, 0x66, 0xff];
 const WHITE = [255, 255, 255];
 
-// 28×28 좌표계 (favicon.svg와 같은 값)
+// favicon.svg와 같은 28×28 좌표계
 const layers = [
   { shape: rrect(0, 0, 28, 28, 8), color: BLUE, alpha: 1 },
   { shape: rrect(6, 8, 16, 14, 4), color: WHITE, alpha: 0.45 },
@@ -30,7 +29,6 @@ function segment(x1, y1, x2, y2, halfWidth) {
   };
 }
 
-/** 픽셀마다 n×n 샘플을 찍어서 가장자리를 부드럽게 (안티앨리어싱) */
 function render(size, pad) {
   const n = 8;
   const scale = (size - pad * 2) / 28;
@@ -42,7 +40,7 @@ function render(size, pad) {
         for (let sx = 0; sx < n; sx++) {
           const px = (x + (sx + 0.5) / n - pad) / scale;
           const py = (y + (sy + 0.5) / n - pad) / scale;
-          // 샘플 하나를 premultiplied로 겹쳐 칠해요
+          // premultiplied alpha 합성
           let sr = 0, sg = 0, sb = 0, sa = 0;
           for (const l of layers) {
             if (!l.shape(px, py)) continue;
@@ -82,7 +80,7 @@ function png(size, rgba) {
   ihdr.writeUInt32BE(size, 4);
   ihdr[8] = 8; // bit depth
   ihdr[9] = 6; // RGBA
-  // 줄마다 앞에 필터 0(None) 1바이트
+  // 줄마다 필터 바이트 0(None)
   const raw = Buffer.alloc(size * (size * 4 + 1));
   for (let y = 0; y < size; y++) rgba.copy(raw, y * (size * 4 + 1) + 1, y * size * 4, (y + 1) * size * 4);
   return Buffer.concat([
@@ -94,12 +92,12 @@ function png(size, rgba) {
 }
 
 mkdirSync("public/icons", { recursive: true });
-// 웹스토어 권장: 128은 실제 그림 96px + 사방 16px 투명 여백. 작은 건 꽉 채워요
+// 웹스토어 권장: 128은 그림 96px + 여백 16px
 for (const [size, pad] of [[16, 0], [32, 0], [48, 0], [128, 16]]) {
   writeFileSync(`public/icons/icon-${size}.png`, png(size, render(size, pad)));
   console.log(`public/icons/icon-${size}.png`);
 }
 
-// VS Code 마켓플레이스: 128px 이상 PNG (레티나는 256 권장, SVG 금지). 웹스토어처럼 큰 여백은 없이 살짝만
+// VS Code 마켓플레이스: 256px PNG 권장, SVG 금지
 writeFileSync("vscode/icon.png", png(256, render(256, 8)));
 console.log("vscode/icon.png");

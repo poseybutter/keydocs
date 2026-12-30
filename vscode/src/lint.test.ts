@@ -9,7 +9,6 @@ import { OPTION_SCOPES } from "./options";
 import { typeKeys } from "./types";
 
 const js: LintEnv = { lang: "js" };
-/** 걸린 규칙 id · 밑줄 글자 */
 const hits = (text: string, env: LintEnv = js) => lint(text, env).map((f) => `${f.code}:${text.slice(f.start, f.end)}`);
 const fixOf = (text: string, env: LintEnv = js) => lint(text, env).map((f) => f.fix?.text);
 
@@ -37,7 +36,6 @@ describe("옛 문법", () => {
     expect(hits("TweenMax.pauseAll();")).toEqual(["gsap-global-controls:TweenMax.pauseAll"]);
     expect(fixOf("TweenMax.pauseAll();")).toEqual(["gsap.globalTimeline.pause"]);
     expect(fixOf("TweenMax.globalTimeScale(0.5);")).toEqual(["gsap.globalTimeline.timeScale"]);
-    // 인자가 있거나 killAll이면 뜻이 달라서 자동으로 안 바꿈
     expect(fixOf("TweenMax.pauseAll(true, false);")).toEqual([undefined]);
     expect(fixOf("TweenMax.killAll();")).toEqual([undefined]);
     expect(hits('TweenLite.ticker.addEventListener("tick", draw);')).toEqual(["gsap-ticker-events:TweenLite.ticker.addEventListener"]);
@@ -46,12 +44,10 @@ describe("옛 문법", () => {
       "gsap-static-config:CSSPlugin.defaultForce3D",
       "gsap-selector:TweenLite.selector",
     ]);
-    // 뉴스 티커 요소 · 새 문법 · 다른 객체의 이름은 아님
     expect(hits('gsap.to(a, { x: 1 }); ticker.addEventListener("click", f); gsap.ticker.add(f); gsap.globalTimeline.pause(); player.pauseAll();')).toEqual([]);
   });
 
   it("GSAP 3에서 삭제: 트윈 옵션", () => {
-    // cycle은 원래 stagger 메서드에서만 쓰던 것
     expect(hits("gsap.registerPlugin(); tl.staggerFromTo(el, 1, { cycle: { x: [1] } }, { cycle: { y: [1] } }, 0.1);")).toEqual([
       "gsap-stagger-methods:staggerFromTo",
       "gsap-cycle:cycle",
@@ -77,14 +73,11 @@ describe("옛 문법", () => {
     expect(fixOf("TweenLite.from(el, { x: 1 })")).toEqual(["gsap"]);
     expect(hits("const tl = new TimelineMax({ repeat: 1 });")).toEqual(["gsap-timeline-new:new TimelineMax("]);
     expect(hits('import { TweenMax } from "gsap";')).toEqual(["gsap-old-class:TweenMax"]);
-    // ease: 객체면 따옴표 붙이고, 문자열 안이면 그대로
     expect(fixOf("gsap.to(el, { ease: Power3.easeInOut })")).toEqual(['"power3.inOut"']);
     expect(fixOf('gsap.to(el, { ease: "Power2.easeOut" })')).toEqual(["power2.out"]);
     expect(fixOf("gsap.to(el, { ease: Linear.easeNone })")).toEqual(['"none"']);
-    // Elastic.easeOut.config()는 바꾸는 법이 달라서 안 건드려요
     expect(hits("gsap.to(el, { ease: Elastic.easeOut.config(1, 0.3) })")).toEqual([]);
     expect(hits("gsap.to(el, { cycle: { x: [1, 2] }, className: '+=on' })")).toEqual(["gsap-cycle:cycle", "gsap-classname:className"]);
-    // 새 문법은 조용히
     expect(hits('gsap.to(".box", { x: 100, ease: "power2.out", stagger: 0.1 })')).toEqual([]);
   });
 
@@ -94,10 +87,8 @@ describe("옛 문법", () => {
       "swiper-watch-visibility:watchSlidesVisibility",
     ]);
     expect(fixOf('import { Navigation, Pagination } from "swiper";')).toEqual(['"swiper/modules"']);
-    // 본체와 같이 불러오면 두 줄로 나눠야 해서 수정 없이 안내만
     expect(hits("import Swiper, { Navigation } from 'swiper';")).toEqual(["swiper-modules-import:'swiper'"]);
     expect(fixOf("import Swiper, { Navigation } from 'swiper';")).toEqual([undefined]);
-    // import { Swiper } from "swiper"는 v14에서도 맞는 문법
     expect(hits('import { Swiper } from "swiper";')).toEqual([]);
     expect(fixOf('import "swiper/scss/navigation";')).toEqual(["swiper/css"]);
   });
@@ -124,7 +115,6 @@ $("li:first, li:first-child");`;
       "jquery-position-selector::first",
     ]);
     expect(fixOf(src).slice(0, 4)).toEqual(["on", 'on("click", ', "length", "Array.isArray"]);
-    // jQuery를 안 쓰는 파일이면 아무것도
     expect(hits('el.click(handler);\nconst n = list.size();')).toEqual([]);
   });
 
@@ -137,7 +127,6 @@ class Old extends React.Component {}
 Old.defaultProps = { a: 1 };`;
     expect(hits(src, { lang: "jsx" })).toEqual(["react-dom-render:render", "react-default-props:defaultProps"]);
     expect(hits('import React from "react";\n<input ref="name" />', { lang: "jsx" })).toEqual(['react-string-ref:"name"']);
-    // .js에선 문자열 ref를 안 봐요 (JSX 아님)
     expect(hits('import React from "react";\nconst a = { ref: "x" }', js)).toEqual([]);
   });
 
@@ -148,7 +137,6 @@ Old.defaultProps = { a: 1 };`;
       "sass-color-functions:darken",
       "sass-map-get:map-get",
     ]);
-    // scss 규칙은 js 파일에서 안 봐요
     expect(hits('const s = "@import \\"x\\""', js)).toEqual([]);
   });
 
@@ -163,7 +151,6 @@ Old.defaultProps = { a: 1 };`;
     expect(new Set(ids).size).toBe(ids.length);
     expect(legacyRules.filter((r) => !r.docsUrl.startsWith("https://")).map((r) => r.id)).toEqual([]);
     expect(legacyRules.filter((r) => "code" in r.find && /g/.test(r.find.code.flags)).map((r) => r.id)).toEqual([]);
-    // 키 규칙의 scope는 자동완성이 아는 scope
     expect(legacyRules.filter((r) => "scope" in r.find && !OPTION_SCOPES.has(r.find.scope)).map((r) => r.id)).toEqual([]);
   });
 });
@@ -201,7 +188,6 @@ export interface AutoplayOptions { delay?: number; disableOnInteraction?: boolea
     const t = typeKeys("swiper", [DTS])!;
     expect([...t.get("swiper")!]).toContain("slidesPerView");
     expect([...t.get("swiper.autoplay")!]).toEqual(["delay", "disableOnInteraction"]);
-    // 너무 적게 읽히면 파싱이 깨진 걸로
     expect(typeKeys("swiper", ["export interface SwiperOptions { a?: 1 }"])).toBeUndefined();
   });
 
@@ -231,7 +217,6 @@ it("keydocs 스니펫(최신 문법)은 밑줄 없음: 오탐 검사", () => {
   const wrong = allItems
     .filter((i): i is SnippetItem => i.kind === "snippet" && i.lang !== "emmet" && i.lang !== "html")
     .flatMap((s) => {
-      // jQuery 4 · React 19처럼 데이터 기준 버전으로 검사
       const lang = s.lang === "scss" ? "scss" : "jsx";
       return lint(plainCode(s.code), { lang }).map((f) => `${s.id} ${f.code}: ${plainCode(s.code).slice(f.start, f.end)}`);
     });
@@ -267,7 +252,7 @@ describe("jQuery 4.0 (업그레이드 가이드 Deprecated APIs removed)", () =>
     const msg = (version: string) => lint("if ($.isArray(a)) $.trim(s);", v(version)).map((f) => f.message.split(":")[0]);
     expect(msg("3.7.1")).toEqual(["jQuery 3.2부터 deprecated", "jQuery 3.5부터 deprecated"]);
     expect(msg("4.0.0")).toEqual(["jQuery 4.0에서 삭제", "jQuery 4.0에서 삭제"]);
-    // $.proxy는 4.0 삭제 목록에 없어서 그대로 deprecated
+    // $.proxy는 4.0 삭제 목록에 없음
     expect(lint("$.proxy(fn, this);", v("4.1.0"))[0].message).toContain("3.3부터 deprecated");
   });
 
@@ -290,14 +275,13 @@ describe("세기: 삭제된 것만 경고", () => {
   it("아직 동작하면 정보, 그 버전에서 삭제됐으면 경고", () => {
     expect(severity('$(".a").click(function () {});', "3.7.1")).toEqual(["info"]);
     expect(severity('$(".a").live("click", fn);', "3.7.1")).toEqual(["warning"]);
-    // 같은 문법도 버전에 따라: $.trim은 3.5부터 deprecated, 4.0에서 삭제
     expect(severity("$.trim(x);", "3.7.1")).toEqual(["info"]);
     expect(severity("$.trim(x);", "4.0.0")).toEqual(["warning"]);
   });
 });
 
 describe("jQuery 메서드: 다른 객체의 같은 이름은 제외 (점검에서 나온 오탐)", () => {
-  // jQuery 파일로 보이게 $( 한 줄을 같이
+  // jQuery 파일로 인식시키기 위한 $(
   const found = (code: string) => lint(`$(init);\n${code}`, { lang: "js", installed: {} }).map((f) => f.code);
 
   it.each([

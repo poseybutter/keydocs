@@ -76,7 +76,7 @@ describe("에디터 · 파일 종류", () => {
     expect(findPicks("loop", "win", { languageId: "scss" })[0].id).toBe("swiper-loop");
   });
   it("에디터 밖 프로그램 단축키는 뒤로 (빠지진 않음)", () => {
-    // 둘 다 키워드 일치(60점). 웹에서는 데이터 순서대로 Figma가 앞
+    // 둘 다 키워드 일치(60점)
     const ids = findPicks("간격", "win").map((p) => p.id);
     expect(ids.indexOf("swiper-space")).toBeLessThan(ids.indexOf("figma-measure"));
     expect(ids).toContain("figma-measure");

@@ -1,6 +1,4 @@
-// 에이전트가 코드를 짜기 전에 알려 줄 프로젝트 버전 (Claude Code SessionStart 훅 · keydocs init).
-// 검증 결과 AI의 진짜 문제는 옛 문법보다 학습 시점 버전을 CDN으로 끌어오는 것(Swiper 11 · GSAP 3.12) → 고친 뒤 잡기 전에 미리 알려 줘요.
-// 근거는 프로젝트에서 찾은 것(<script src> · 라이브러리 파일 · node_modules) · keydocs.json뿐. 못 찾으면 아무것도 안 넣어요
+// 에이전트에게 미리 알려 줄 프로젝트 버전 (SessionStart 훅 · keydocs init)
 import type { Library } from "../../src/types/item";
 import type { KeydocsConfig } from "./config";
 import { LIB_LABEL } from "./lint";
@@ -10,16 +8,13 @@ import { shownVersion, VENDOR_LIBS, versionsFromIndex, type ProjectIndex, type V
 export type LibInfo = {
   lib: Library;
   version: string;
-  /** 어디서 알았는지: "node_modules" · "<script src> 12개 페이지" · "라이브러리 파일" */
   where: string;
-  /** 같은 프로젝트에서 다른 버전을 불러오는 페이지 (버전 → 페이지 수) */
+  /** 다른 버전 → 페이지 수 */
   others?: [string, number][];
 };
 
-/** 프로젝트에서 찾은 라이브러리 버전. node_modules가 있으면 그게 우선 (npm 프로젝트) */
 export function projectLibs(ix: ProjectIndex, installed: Partial<Record<Library, string>> = {}): LibInfo[] {
   const v = versionsFromIndex(ix);
-  // 페이지마다 실제로 불러오는 버전 세기
   const counts = new Map<VendorLib, Map<string, number>>();
   for (const [, srcs] of ix.pages) {
     const seen = new Set<string>();
@@ -46,15 +41,14 @@ export function projectLibs(ix: ProjectIndex, installed: Partial<Record<Library,
     const others = pages ? [...pages].filter(([ver]) => ver !== e.version) : [];
     out.push({ lib, version: e.version, where: e.via === "script" && n ? `<script src> ${n}개 페이지` : "라이브러리 파일", others: others.length ? others : undefined });
   }
-  // npm으로만 쓰는 것 (React · Sass · Tailwind)
+  // npm으로만 확인하는 라이브러리
   for (const lib of ["react", "sass", "tailwind"] as const) if (installed[lib]) out.push({ lib, version: installed[lib]!, where: "node_modules" });
   return out.map((l) => (l.others?.length ? l : { ...l, others: undefined }));
 }
 
-/** 컨텍스트 최대 길이 (Claude Code는 1만 자에서 자름, 여유 있게) */
+/** Claude Code 제한(1만 자)보다 여유 있게 설정 */
 const MAX = 6000;
 
-/** 세션 시작 때 에이전트에게 줄 글. 찾은 게 없으면 빈 글자 */
 export function sessionContext(libs: LibInfo[], config?: KeydocsConfig): string {
   const base = Object.entries(config?.baseline ?? {});
   if (!libs.length && !base.length) return "";
@@ -64,7 +58,7 @@ export function sessionContext(libs: LibInfo[], config?: KeydocsConfig): string 
       lines.push(`- ${LIB_LABEL[l.lib]} ${shownVersion(l.version)} (${l.where})`);
       continue;
     }
-    // 섞여 있으면 하나를 고르지 않고 그대로 (반반인데 낮은 쪽을 내세우면 새 코드를 옛 버전으로 짬). 많은 순 3개
+    // 버전이 섞이면 하나로 정하지 않고 많은 순으로 표시
     const main = l.where === "node_modules" ? `${shownVersion(l.version)} (node_modules)` : undefined;
     const pages = [...(main ? [] : [[l.version, Number(/(\d+)개 페이지/.exec(l.where)?.[1] ?? 0)] as [string, number]]), ...l.others].sort((a, b) => b[1] - a[1]);
     const shown = pages.slice(0, 3).map(([ver, n]) => `${shownVersion(ver)} ${n}개 페이지`);

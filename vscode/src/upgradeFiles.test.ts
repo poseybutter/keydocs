@@ -38,7 +38,6 @@ describe("버전 올리기: 파일 고르기", () => {
     expect(all.map((f) => f.path).filter((p) => /jquery-1/.test(p))).toEqual([]);
     expect((await find("/w/js/common.js")).current.sort()).toEqual(["1.12.4", "1.7.2"]);
     expect(all.filter((f) => f.file.external).map((f) => f.path)).toEqual(expect.arrayContaining(["/w/js/jquery.slider.js", "/w/js/owl.carousel.min.js", "/w/js/jquery-ui.js"]));
-    // 올리는 라이브러리 위에서 도는 플러그인도 빠지지 않음
     const items = planUpgrade(all.map((f) => f.file), "jquery", "3.7.1").items.filter((i) => i.external);
     expect(items.map((i) => i.file).sort()).toEqual(["js/jquery-ui.js", "js/jquery.slider.js", "js/owl.carousel.min.js"]);
   });
@@ -50,7 +49,7 @@ describe("버전 올리기: 파일 고르기", () => {
   it("안 올리는 페이지에서 안 되는 수정은 먼저 고치기에 안 넣음", async () => {
     const shared = await find("/w/js/common.js", "/w/shop/");
     expect(shared).toMatchObject({ current: ["1.12.4"], keep: ["1.7.2"], shared: true });
-    // .addBack()은 1.8부터라 1.7.2를 쓰는 intro가 깨짐. .length는 어디서나 됨
+    // .addBack()은 1.8부터
     expect(await phases("/w/js/common.js", "/w/shop/")).toEqual(["together jquery-and-self", "before jquery-size"]);
     expect(prepare(shared, "jquery", "3.7.1").text).toBe('$(".a").find("b").andSelf();\n$(".a").length;');
   });

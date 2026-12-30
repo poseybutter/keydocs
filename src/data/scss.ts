@@ -3,7 +3,7 @@ import type { OptionItem } from "../types/item";
 type Opt = { note?: string; tip?: string; kw?: string[] };
 const S = "https://sass-lang.com/documentation/";
 const MDN = "https://developer.mozilla.org/en-US/docs/Web/CSS/";
-/** 항목 id → 공식 문서 위치(#앵커까지). sass-lang.com 페이지에서 앵커 확인 (2026-12-23, npm run check:links). CSS 기능은 MDN */
+/** 항목별 문서 앵커 (2026-12-23 확인). CSS 기능은 MDN */
 const DOCS: Record<string, string> = {
   use: `${S}at-rules/use/`,
   "use-as-star": `${S}at-rules/use/#choosing-a-namespace`,
@@ -72,11 +72,7 @@ const DOCS: Record<string, string> = {
   embedded: "https://github.com/sass/embedded-host-node#usage",
   comment: `${S}syntax/comments/`,
 };
-/**
- * 처음 들어온 Dart Sass 버전. sass-lang.com 문서의 Compatibility 표 + dart-sass CHANGELOG 기준 (2026-12-07 확인).
- * sass:map 같은 내장 모듈 함수는 모듈 시스템이 들어온 1.23.0부터. 여러 개 묶은 건 전부 쓸 수 있는 버전.
- * 문서에 버전이 없는 오래된 문법(&, @mixin, @if …)과 도구 항목은 비움
- */
+/** 추가 버전 (sass-lang.com Compatibility 표 · CHANGELOG, 2026-12-07 확인). 근거 없는 항목 제외 */
 export const SINCE: Record<string, string> = {
   use: "1.23.0", "use-as-star": "1.23.0", "use-as": "1.23.0", "use-with": "1.23.0",
   forward: "1.23.0", "forward-show": "1.23.0", "forward-prefix": "1.23.0",
@@ -89,13 +85,13 @@ export const SINCE: Record<string, string> = {
   "map-set": "1.27.0",
   "map-deep-merge": "1.27.0",
   "list-append": "1.23.0", "list-length": "1.23.0", nth: "1.23.0",
-  "math-etc": "1.25.0", // math.clamp() · math.pow()가 1.25.0
+  "math-etc": "1.25.0", // math.clamp() · math.pow() 기준
   string: "1.23.0",
   "load-css": "1.23.0",
   "color-adjust": "1.23.0", "color-scale": "1.23.0", "color-change": "1.23.0", "color-mix": "1.23.0",
   "color-channel": "1.79.0", "color-space": "1.79.0",
-  "mixed-decls": "1.92.0", // 1.77.7에 경고, 1.92.0부터 CSS 중첩과 같은 순서로 출력
-  calc: "1.40.0", // calc() 안 Sass 변수를 계산식으로 읽기 시작
+  "mixed-decls": "1.92.0", // 1.77.7부터 경고, 1.92.0부터 출력 순서 변경
+  calc: "1.40.0", // calc() 안 Sass 변수 계산 지원
 };
 
 const make = (group: string) => (id: string, name: string, title: string, o: Opt = {}): OptionItem => ({
@@ -123,7 +119,6 @@ const clr = make("색 · CSS Color 4");
 const css = make("최신 CSS랑 같이 쓰기");
 const tool = make("도구 · 빌드");
 
-/** Dart Sass 1.x 모듈 시스템 기준 문법·용어 */
 const syntax: OptionItem[] = [
   mod("use", "@use", "다른 SCSS 파일을 모듈로 불러오기", { note: "불러온 변수·믹스인은 tokens.$bg처럼 파일 이름(네임스페이스)을 붙여서 사용. @forward 말고는 다른 규칙보다 위에 둬야 함", kw: ["import", "불러오기", "모듈"] }),
   mod("use-as-star", '@use "파일" as *', "네임스페이스 없이 바로 쓰기", { note: "토큰·믹스인 파일처럼 이름이 겹칠 일 없는 곳에만 사용", kw: ["as", "네임스페이스 생략", "전역처럼"] }),

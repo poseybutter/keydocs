@@ -3,11 +3,7 @@ import type { VersionChoice } from "./version";
 import type { Presence } from "./versionDiff";
 import type { LegacyStatus } from "../data/legacy";
 
-/**
- * 화면 문구 ko / en. 브라우저 언어가 한국어면 ko, 아니면 en (토글은 일부러 안 둬요: 덜 보여주기).
- * VS Code 사이드바는 확장이 정한 언어(<meta name="keydocs-lang">: 설정 keydocs.language · VS Code 표시 언어)를 따라요.
- * 데이터(제목·메모)의 영어는 data/en/, 끼우는 곳은 localize.ts
- */
+/** 화면 문구 ko · en. 웹은 브라우저 언어, 사이드바는 <meta name="keydocs-lang"> 기준 */
 export type Lang = "ko" | "en";
 
 export function detectLang(): Lang {
@@ -23,7 +19,7 @@ export function detectLang(): Lang {
 
 let current: Lang = detectLang();
 export const getLang = () => current;
-/** 테스트용. 화면에서는 시작할 때 한 번 정해져요 */
+/** 테스트용 */
 export const setLang = (l: Lang) => {
   current = l;
 };
@@ -115,7 +111,6 @@ const ko = {
   then: "다음",
   noKey: "키 없음",
 
-  // VS Code · Cursor 사이드바 (src/sidebar)
   sbSearch: "검색 (예: 자동재생, 간격, 줄 복제)",
   sbView: "보기",
   sbOs: "단축키 OS",
@@ -245,9 +240,8 @@ const en: Strings = {
 
 const STRINGS: Record<Lang, Strings> = { ko, en };
 
-/** 지금 언어의 문구. 렌더할 때마다 부르기 (모듈 맨 위에서 고정해 두면 언어가 안 바뀜) */
+/** 모듈 최상단에 저장 금지 (언어 변경 미반영) */
 export const t = (): Strings => STRINGS[current];
 
-/** 카테고리 이름·설명. 영어 문구가 없으면 한국어 그대로 */
 export const catLabel = (c: Category) => (current === "en" ? (c.en?.label ?? c.label) : c.label);
 export const catDesc = (c: Category) => (current === "en" ? (c.en?.desc ?? c.desc) : c.desc);

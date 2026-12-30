@@ -9,7 +9,6 @@ import { SINCE as LENIS_SINCE } from "./lenis";
 import { SINCE as REACT_SINCE } from "./react";
 import type { Item, Library, LibraryRef, SnippetItem } from "../types/item";
 
-// 데이터 스키마 검사. 다른 입구(VS Code 확장, MCP)가 같은 JSON을 읽어서 여기서 막아요
 const snippets = allItems.filter((i): i is SnippetItem => i.kind === "snippet");
 const withLib = allItems.filter((i): i is Item & { library: LibraryRef } => "library" in i && !!i.library);
 
@@ -21,7 +20,6 @@ const isHttps = (s: string) => {
   }
 };
 
-/** 접두어 → 라이브러리 (스니펫 prefix는 라이브러리와 맞아야 함) */
 const PREFIX: Record<string, Library> = { sw: "swiper", gs: "gsap", ln: "lenis", jq: "jquery" };
 
 describe("데이터 스키마", () => {

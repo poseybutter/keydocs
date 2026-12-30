@@ -7,11 +7,6 @@ import { catLabel, t } from "../lib/i18n";
 
 const GROUPS: CategoryType[] = ["shortcut", "option", "snippet"];
 
-/**
- * 태블릿 이하 메뉴: "옵션 · 문법 › Swiper ▾" 버튼 + 바텀시트.
- * 데스크톱 LNB와 같은 그룹으로 보여줘서 메뉴처럼 느껴지게 해요.
- * 시트는 <dialog>라 포커스 가두기·Esc 닫기를 브라우저가 해 줘요
- */
 export function CatMenu({ value, onChange }: { value: Scope; onChange: (v: Scope) => void }) {
   const s = t();
   const ref = useRef<HTMLDialogElement>(null);
@@ -22,10 +17,9 @@ export function CatMenu({ value, onChange }: { value: Scope; onChange: (v: Scope
     const d = ref.current;
     if (!d) return;
     if (open && !d.open) {
-      // jsdom처럼 showModal이 없는 환경은 그냥 열어요
+      // showModal이 없는 환경(jsdom) 대응
       if (typeof d.showModal === "function") d.showModal();
       else d.setAttribute("open", "");
-      // 포커스는 닫기 버튼 말고 지금 보고 있는 메뉴에서 시작
       d.querySelector<HTMLElement>('.sheet__item[aria-pressed="true"]')?.focus();
     } else if (!open && d.open) {
       if (typeof d.close === "function") d.close();
@@ -33,13 +27,11 @@ export function CatMenu({ value, onChange }: { value: Scope; onChange: (v: Scope
     }
   }, [open]);
 
-  // 손잡이(머리 줄)를 아래로 끌어서 닫기. 조금만 끌면 제자리로 돌아가요.
-  // 넓은 화면에서도 잡기 쉽게 시트 전체 폭에서 머리 줄 높이까지를 손잡이로 봐요
   const head = useRef<HTMLDivElement>(null);
   const drag = useRef<{ y: number; dy: number; id: number } | null>(null);
-  const justDragged = useRef(false); // 끌고 놓을 때 생기는 클릭은 무시
+  const justDragged = useRef(false); // 끌기 직후 발생하는 클릭 무시
   const onGrabDown = (e: PointerEvent<HTMLDialogElement>) => {
-    if ((e.target as HTMLElement).closest("button")) return; // 닫기 버튼·메뉴 항목은 그냥 클릭
+    if ((e.target as HTMLElement).closest("button")) return;
     const bottom = head.current?.getBoundingClientRect().bottom ?? 0;
     if (e.clientY > bottom) return;
     drag.current = { y: e.clientY, dy: 0, id: e.pointerId };
@@ -49,7 +41,7 @@ export function CatMenu({ value, onChange }: { value: Scope; onChange: (v: Scope
   const onGrabMove = (e: PointerEvent<HTMLDialogElement>) => {
     const g = drag.current;
     if (!g || g.id !== e.pointerId || !ref.current) return;
-    g.dy = Math.max(0, e.clientY - g.y); // 위로는 안 끌려요
+    g.dy = Math.max(0, e.clientY - g.y);
     ref.current.style.transform = g.dy ? `translateY(${g.dy}px)` : "";
   };
   const onGrabUp = () => {
@@ -58,7 +50,6 @@ export function CatMenu({ value, onChange }: { value: Scope; onChange: (v: Scope
     drag.current = null;
     if (!g || !d) return;
     justDragged.current = g.dy > 0;
-    // 충분히 끌었으면 그대로 닫고, 아니면 부드럽게 제자리로
     if (g.dy > 80) {
       d.style.transform = "";
       setOpen(false);
@@ -109,7 +100,7 @@ export function CatMenu({ value, onChange }: { value: Scope; onChange: (v: Scope
         onPointerMove={onGrabMove}
         onPointerUp={onGrabUp}
         onPointerCancel={onGrabUp}
-        // 바깥(어두운 배경)을 누르면 닫기. 시트 안 빈 곳도 target이 dialog라서 좌표로 구분해요
+        // 시트 안 빈 곳도 target이 dialog라 좌표로 구분
         onClick={(e) => {
           if (justDragged.current) {
             justDragged.current = false;

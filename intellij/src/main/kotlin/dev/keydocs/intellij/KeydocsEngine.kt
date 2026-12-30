@@ -33,7 +33,7 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 
-// 코드 검사 결과 (vscode/src/engine.ts의 EngineResult와 같은 모양)
+// vscode/src/engine.ts의 EngineResult와 같은 모양 유지
 data class Edit(val start: Int = 0, val end: Int = 0, val text: String = "")
 data class Fix(val title: String = "", val edits: List<Edit> = emptyList())
 data class Finding(
@@ -45,16 +45,12 @@ data class ReadyFile(val path: String = "", val before: String = "", val after: 
 data class UpgradeResult(val markdown: String = "", val ready: List<ReadyFile> = emptyList())
 data class RuleOff(val path: String = "", val text: String = "")
 
-/**
- * VS Code 확장과 같은 검사 코드(vscode/src/engine.ts)를 화면에 안 보이는 JCEF 브라우저에서 돌려요.
- * 사용자 PC에 Node가 없어도 되고, 규칙을 Kotlin으로 다시 안 만들어도 돼요. 파일 읽기만 여기서.
- */
+/** vscode/src/engine.ts를 숨긴 JCEF 브라우저에서 실행 (Node 불필요) */
 @Service(Service.Level.PROJECT)
 class KeydocsEngine(private val project: Project) : Disposable {
     private val gson = Gson()
     private val ids = AtomicInteger()
     private val waiting = ConcurrentHashMap<Int, CompletableFuture<JsonElement?>>()
-    /** 엔진이 준비되면 끝나는 약속. 처음 쓸 때 브라우저를 띄워요 */
     private val browser: CompletableFuture<JBCefBrowserBase> by lazy { start() }
 
     @Volatile private var disposed = false
@@ -66,7 +62,6 @@ class KeydocsEngine(private val project: Project) : Disposable {
     fun ruleOff(path: String, rule: String): CompletableFuture<RuleOff> =
         call("ruleOff", path, rule).thenApply { gson.fromJson(it, RuleOff::class.java) }
 
-    /** 버전 올리기 계획. scope: 이 폴더 페이지만 */
     fun upgrade(lib: String, to: String, root: String, scope: String?): CompletableFuture<UpgradeResult> =
         call("upgrade", lib, to, root, *listOfNotNull(scope).toTypedArray()).thenApply { gson.fromJson(it, UpgradeResult::class.java) }
 
@@ -97,13 +92,13 @@ class KeydocsEngine(private val project: Project) : Disposable {
             val query = JBCefJSQuery.create(b as JBCefBrowserBase)
             Disposer.register(this, query)
             query.addHandler { raw ->
-                // 파일 읽기로 브라우저 스레드를 붙잡지 않게
+                // 브라우저 스레드 점유 방지
                 AppExecutorUtil.getAppExecutorService().execute { handle(b, raw, ready) }
                 null
             }
             b.jbCefClient.addRequestHandler(WebviewServer { page(query) }, b.cefBrowser)
             b.loadURL("$ORIGIN/index.html")
-            // 화면에 붙이지 않은 브라우저라 직접 만들어 줘야 해요
+            // 화면에 붙이지 않은 브라우저는 직접 생성 필요
             b.cefBrowser.createImmediately()
         }
         project.messageBus.connect(this).subscribe(VirtualFileManager.VFS_CHANGES, object : BulkFileListener {
@@ -155,7 +150,6 @@ class KeydocsEngine(private val project: Project) : Disposable {
         }
     }
 
-    /** 열린 파일들을 다시 검사 */
     fun recheck() = ApplicationManager.getApplication().invokeLater({ DaemonCodeAnalyzer.getInstance(project).restart("keydocs") }, project.disposed)
 
     override fun dispose() {
@@ -167,9 +161,9 @@ class KeydocsEngine(private val project: Project) : Disposable {
         private val LOG = logger<KeydocsEngine>()
         private val WATCHED = Regex("""\.(?:html?|jsp|php|js)$|/(?:package\.json|package-lock\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|keydocs\.json)$""", RegexOption.IGNORE_CASE)
         private val INDEXED = Regex("""\.(?:html?|jsp|php|js)$""", RegexOption.IGNORE_CASE)
-        // vscode/src/check.ts의 EXT와 같게
+        // vscode/src/check.ts의 EXT와 동일하게 유지
         private val CHECKED = Regex("""\.(?:[cm]?[jt]s|[jt]sx|scss|css|html?|vue|svelte|jsp|php)$""", RegexOption.IGNORE_CASE)
-        // vscode/src/baseline.ts의 SKIP_DIRS · MAX_FILES와 같게
+        // vscode/src/baseline.ts의 SKIP_DIRS · MAX_FILES와 동일하게 유지
         private val SKIP_DIRS = setOf("node_modules", "dist", "build", "out", "coverage", "vendor", "target", "fixtures", "__fixtures__")
         private const val MAX_FILES = 30_000
         private const val MAX_BYTES = 4_000_000L
@@ -178,7 +172,6 @@ class KeydocsEngine(private val project: Project) : Disposable {
 
         fun isKorean() = Locale.getDefault().language == "ko"
 
-        /** 지금 언어 쪽 글자 */
         fun tr(ko: String, en: String) = if (isKorean()) ko else en
 
         private fun readText(path: String): String? = try {

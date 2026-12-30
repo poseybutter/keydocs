@@ -1,7 +1,4 @@
-// `npm run build:ext`: vite build 결과(dist)를 확장 프로그램 zip으로 묶어요.
-// 1) 확장 프로그램 CSP에 걸리는 인라인 스크립트가 없는지 검사
-// 2) manifest.json 버전을 package.json에 맞춤 (버전은 package.json 한 곳에서만 관리)
-// 3) release/keydocs-<버전>.zip 생성. 의존성 없이 Node zlib로 직접 써요
+// dist → release/keydocs-<버전>.zip
 import { crc32, deflateRawSync } from "node:zlib";
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
@@ -12,7 +9,7 @@ const fail = (msg) => {
   process.exit(1);
 };
 
-// 1) CSP 검사: MV3 기본 CSP는 script-src 'self'라 인라인 스크립트·핸들러·eval이 막혀요
+// MV3 CSP: 인라인 스크립트 · 핸들러 · eval 금지
 const html = readFileSync(join(DIST, "index.html"), "utf8");
 for (const tag of html.match(/<script\b[^>]*>/gi) ?? []) {
   if (!/\bsrc=/.test(tag)) fail(`index.html에 인라인 스크립트가 있어요: ${tag}`);
@@ -34,14 +31,13 @@ for (const f of files.filter((f) => f.endsWith(".js"))) {
 }
 console.log("✓ CSP 검사 통과 (인라인 스크립트 · eval 없음)");
 
-// 2) 매니페스트 버전 맞추기
+// 버전은 package.json에서만 관리
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 const manifestPath = join(DIST, "manifest.json");
 const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
 manifest.version = pkg.version;
 writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
 
-// 3) zip (STORE 대신 DEFLATE, 폴더 없이 루트에 manifest.json이 오게)
 const local = [];
 const central = [];
 let offset = 0;
@@ -57,7 +53,7 @@ for (const f of files) {
   lh.writeUInt16LE(0x0800, 6); // UTF-8 파일 이름
   lh.writeUInt16LE(8, 8); // deflate
   lh.writeUInt16LE(0, 10); // time
-  lh.writeUInt16LE(0x21, 12); // date: 1980-01-01 (빌드마다 같은 zip이 나오게)
+  lh.writeUInt16LE(0x21, 12); // date: 1980-01-01 (재현 가능한 zip)
   lh.writeUInt32LE(crc, 14);
   lh.writeUInt32LE(comp.length, 18);
   lh.writeUInt32LE(data.length, 22);

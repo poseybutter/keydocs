@@ -1,23 +1,20 @@
-// 프로젝트에 설치된 라이브러리 .d.ts → 옵션 키 목록. "그 버전에 정말 없는 옵션"을 판단하는 근거
-// 정규식으로 읽어서 TypeScript 컴파일러(무거운 의존성) 없이. 못 읽으면 undefined → 이 검사만 꺼요
+// 설치된 .d.ts → 옵션 목록. TypeScript 의존성 없이 정규식으로 읽고, 실패하면 undefined
 import type { Scope } from "./context";
 
-/** 타입을 읽을 수 있는 라이브러리와 최상위 옵션 타입 이름. GSAP 트윈 옵션은 아무 키나 받는 타입이라 제외 */
+/** GSAP 트윈은 모든 키를 허용하므로 제외 */
 export const TYPED_ROOT = { swiper: "SwiperOptions", lenis: "LenisOptions" } as const;
 export type TypedLib = keyof typeof TYPED_ROOT;
 
-/** scope("swiper" · "swiper.autoplay") → 키 */
 export type TypeKeys = Map<Scope, Set<string>>;
 
 type Member = { name: string; type: string };
 type Block = { members: Member[]; extends: string[] };
 
-/** 이보다 적게 읽히면 파싱이 깨진 걸로 보고 안 써요 (Swiper 14 약 100개, Lenis 1.3 약 27개) */
+/** 이보다 적으면 읽기 실패로 처리 (Swiper 14 약 100개, Lenis 1.3 약 27개) */
 const MIN_ROOT_KEYS = 10;
 
 const stripComments = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:])\/\/[^\n]*/g, "$1");
 
-/** 짝 맞는 } 위치 */
 function closeOf(src: string, open: number): number {
   let depth = 0;
   for (let i = open; i < src.length; i++) {
@@ -27,7 +24,6 @@ function closeOf(src: string, open: number): number {
   return -1;
 }
 
-/** 블록 맨 바깥 멤버: `name?: type;` · `name(...)` · `readonly name: type` */
 function membersOf(body: string): Member[] {
   const out: Member[] = [];
   let depth = 0;
@@ -48,7 +44,7 @@ function membersOf(body: string): Member[] {
   return out;
 }
 
-/** 파일들 → 이름별 블록 (같은 이름 interface는 합쳐요: Swiper 모듈이 SwiperOptions에 키를 더하는 방식) */
+/** Swiper 모듈처럼 나뉜 같은 이름의 interface 병합 */
 function blocksOf(files: string[]): { blocks: Map<string, Block[]>; alias: Map<string, string> } {
   const blocks = new Map<string, Block[]>();
   const alias = new Map<string, string>();
@@ -77,10 +73,7 @@ function membersFor(name: string, data: ReturnType<typeof blocksOf>, seen = new 
   return (data.blocks.get(real) ?? []).flatMap((b) => [...b.members, ...b.extends.flatMap((e) => membersFor(e, data, seen))]);
 }
 
-/**
- * .d.ts 글자들 → scope별 옵션 키. 최상위 키의 타입이 XxxOptions면 그 키 안도 scope로 (swiper.autoplay)
- * @param known 데이터에 있는 키 (이게 타입에서 거의 안 보이면 파싱이 깨진 걸로 봐요)
- */
+/** known: 읽기 실패 확인용 */
 export function typeKeys(lib: TypedLib, files: string[], known: string[] = []): TypeKeys | undefined {
   const data = blocksOf(files);
   const root = membersFor(TYPED_ROOT[lib], data);
@@ -97,5 +90,5 @@ export function typeKeys(lib: TypedLib, files: string[], known: string[] = []): 
   return out;
 }
 
-/** 이 폴더들은 프레임워크 래퍼 타입이라 안 읽어요 (vue/swiper.d.ts의 props 목록 등) */
+/** 프레임워크 래퍼 타입 */
 export const SKIP_TYPE_DIRS = new Set(["react", "vue", "element", "angular", "svelte", "solid", "node_modules"]);

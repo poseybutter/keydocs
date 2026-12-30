@@ -1,9 +1,6 @@
-// 디자인 토큰. 화면에서 값을 직접 쓰지 말고 여기 있는 것만 써요
+// 디자인 토큰. 다른 파일에 px · 색 직접 작성 금지
 @use "sass:map";
 
-// ─── 색 ──────────────────────────────────────────────
-// 의미(semantic)로 이름을 붙여요. 다크모드는 변수만 갈아끼워요.
-// label: 글자·아이콘 / background: 바탕 / line: 선 / fill: 회색 면(반투명이라 어느 바탕 위에서도 자연스러움)
 @mixin light {
   --primary-normal: #0066ff;
   --primary-strong: #005eeb;
@@ -13,8 +10,8 @@
   --label-strong: #000000;
   --label-normal: #171719;
   --label-neutral: rgba(46, 47, 51, 0.88);
-  --label-alternative: rgba(55, 56, 60, 0.74); // 글자 대비 4.5:1(KWCAG 2.2)이 나오는 최소값 근처
-  --label-assistive: rgba(55, 56, 60, 0.28); // 대비가 낮아서 글자·아이콘에는 쓰지 않아요 (장식용만)
+  --label-alternative: rgba(55, 56, 60, 0.74); // 글자 대비 4.5:1
+  --label-assistive: rgba(55, 56, 60, 0.28); // 장식 전용 (대비 부족)
   --label-disable: rgba(55, 56, 60, 0.16);
   --label-inverse: #ffffff;
 
@@ -28,10 +25,8 @@
   --fill-strong: rgba(112, 115, 124, 0.16);
   --fill-alternative: rgba(112, 115, 124, 0.05);
 
-  // 인터랙션 겹침 레이어 (hover 5% / pressed 12%)
   --state-base: 23, 23, 25;
 
-  // 앱 전용
   --code-bg: #f7f7f8;
   --code-ink: #2e2f33;
   --star: #ffb800;
@@ -39,11 +34,11 @@
   --hl-bg: #ffeb99;
   --chip-on-bg: #171719;
   --chip-on-ink: #ffffff;
-  // 파란 버튼(공식 문서). 흰 글자 대비 4.8:1
+  // 흰 글자 대비 4.8:1
   --button-primary-bg: #0066ff;
   --button-primary-ink: #ffffff;
   --toast-bg: rgba(23, 23, 25, 0.92);
-  --dim: rgba(23, 23, 25, 0.48); // 바텀시트 뒤 어두운 배경
+  --dim: rgba(23, 23, 25, 0.48);
   --header-bg: rgba(255, 255, 255, 0.84);
   --shadow-color: 23, 23, 25;
 }
@@ -57,7 +52,7 @@
   --label-strong: #ffffff;
   --label-normal: #f7f7f8;
   --label-neutral: rgba(194, 196, 200, 0.88);
-  --label-alternative: rgba(174, 176, 182, 0.8); // 대비 4.5:1 맞추려고 올림
+  --label-alternative: rgba(174, 176, 182, 0.8); // 글자 대비 4.5:1
   --label-assistive: rgba(174, 176, 182, 0.28);
   --label-disable: rgba(174, 176, 182, 0.16);
   --label-inverse: #171719;
@@ -81,7 +76,7 @@
   --hl-bg: #5c4a10;
   --chip-on-bg: #f7f7f8;
   --chip-on-ink: #171719;
-  // 다크도 같은 파랑: --primary-normal(#3385ff)은 흰 글자 대비가 3.6:1이라 4.5:1에 못 미쳐요
+  // --primary-normal(#3385ff)은 흰 글자 대비 3.6:1로 미달
   --button-primary-bg: #0066ff;
   --button-primary-ink: #ffffff;
   --toast-bg: rgba(247, 247, 248, 0.94);
@@ -90,8 +85,7 @@
   --shadow-color: 0, 0, 0;
 }
 
-// ─── 글자 ────────────────────────────────────────────
-// 타이포 스케일: (크기, 줄높이, 자간). 굵기는 따로 줘요 (400 / 500 / 600 / 700)
+// 크기, 줄높이, 자간
 $type: (
   display1: (56px, 72px, -0.0319em),
   display2: (40px, 52px, -0.0282em),
@@ -117,8 +111,7 @@ $type: (
 $font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
 $mono: ui-monospace, "SF Mono", "Cascadia Code", "D2Coding", Menlo, Consolas, "Pretendard Variable", Pretendard, monospace;
 
-// ─── 간격 ────────────────────────────────────────────
-// 4px 단위로만 써요 (8px 그리드 기준, 광학 보정만 2px)
+// 4px 단위 (광학 보정만 2px)
 $space: (
   1: 4px,
   2: 8px,
@@ -133,7 +126,6 @@ $space: (
   20: 80px,
 );
 
-// ─── 반경 ────────────────────────────────────────────
 $radius-2xs: 4px; // 형광펜, 인라인 코드
 $radius-xs: 6px; // 배지, 작은 키캡
 $radius-sm: 8px; // 작은 버튼, 키캡
@@ -142,8 +134,6 @@ $radius-lg: 16px; // 입력창, 카드, 목록 상자
 $radius-xl: 20px; // 토스트
 $radius-pill: 999px; // 칩
 
-// ─── 컨트롤 높이 ──────────────────────────────────────
-// 버튼·칩·입력창은 이 높이 중에서만 골라요
 $control: (
   xl: 56px, // 메인 검색창
   lg: 48px, // 메뉴 항목, 큰 버튼
@@ -152,18 +142,16 @@ $control: (
   xs: 24px, // 배지
 );
 
-// ─── 그림자 ───────────────────────────────────────────
-// 단계로만 써요. 평소엔 면 색으로 나누고 그림자는 떠 있는 것에만
+// 떠 있는 요소에만 사용
 $shadow-xs: 0 1px 2px rgba(var(--shadow-color), 0.08);
 $shadow-md: 0 0 0 1px var(--line-alternative), 0 4px 12px rgba(var(--shadow-color), 0.08), 0 8px 24px rgba(var(--shadow-color), 0.06);
 
-// ─── 레이아웃 ─────────────────────────────────────────
 $header-h: 64px;
 $lnb-w: 240px;
 $layout-gap: 48px;
 $layout-pad: 24px;
-$layout-w: 1280px; // 양옆 패딩 포함. 본문은 남는 너비를 다 써요 (약 944px)
-$content-w: 760px; // 태블릿 이하 1단일 때 최대 너비
+$layout-w: 1280px; // 양옆 패딩 포함
+$content-w: 760px; // 태블릿 이하 1단 최대 너비
 
 @function sp($n) {
   @return map.get($space, $n);

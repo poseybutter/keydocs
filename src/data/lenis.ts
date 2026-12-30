@@ -1,10 +1,7 @@
 import type { OptionItem, SnippetItem } from "../types/item";
 
 type Opt = { type?: string; def?: string; note?: string; tip?: string; kw?: string[] };
-/**
- * 처음 들어온 버전. github.com/darkroomengineering/lenis 릴리스 노트에 "add ~" 등으로 적힌 것만 (2026-12-07 확인).
- * 1.0 이전(0.2.x) 버전도 기록 그대로. lerp · smoothWheel처럼 언제 들어왔는지 안 적힌 건 비움
- */
+/** 추가 버전 (GitHub 릴리스 노트, 2026-12-07 확인). 근거 없는 항목 제외 */
 export const SINCE: Record<string, string> = {
   infinite: "0.2.12",
   prevent: "0.2.15", // data-lenis-prevent
@@ -20,7 +17,7 @@ export const SINCE: Record<string, string> = {
 };
 
 const GH = "https://github.com/darkroomengineering/lenis";
-/** README 제목 앵커 (2026-12-23 README 확인). 없으면 옵션 표 #settings */
+/** README 앵커 (2026-12-23 확인). 기본값은 #settings */
 const ANCHOR: Record<string, string> = {
   setup: "gsap-scrolltrigger",
   anchor: "methods",
@@ -80,10 +77,7 @@ const options: OptionItem[] = [
   st("react", "<ReactLenis root>", "React에서 쓰기 (lenis/react)", { type: "component", note: "useLenis() 훅으로 인스턴스 받기", kw: ["react", "컴포넌트", "훅"] }),
 ];
 
-/**
- * 뼈대 코드. 에디터에서 접두어(ln-)로 넣으면 $0 자리(옵션 객체 안)에서 옵션 목록이 바로 떠요.
- * 코드는 Lenis README 예제 그대로 (2026-12-08 확인), 웹 화면 · 복사는 자리 표시자를 뺀 코드(lib/snippet.ts)
- */
+/** README 예제 (2026-12-08 확인). $0은 옵션 목록이 열리는 자리 */
 const sk = (id: string, title: string, code: string, keywords: string[], o: { lang?: "js" | "html"; note?: string; docsUrl?: string } = {}): SnippetItem => ({
   kind: "snippet",
   verified: true,

@@ -1,4 +1,4 @@
-// legacy.ts 규칙 message의 영어 (VS Code 진단, 영어 화면). 규칙을 추가하면 여기도 (messages.test.ts가 검사)
+// legacy.ts message의 영어. 규칙 추가 시 함께 작성
 const callbackScope = (key: string) => `${key} was removed. Use callbackScope or .bind() on the function`;
 
 export const LEGACY_EN: Record<string, string> = {

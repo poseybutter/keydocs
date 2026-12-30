@@ -1,5 +1,4 @@
-// 프로젝트 파일 목록 → 버전 색인(ProjectIndex). 버전 판단에 쓰는 것만 읽어요: 페이지(<script src>) · 라이브러리 파일(맨 위 주석).
-// 스크립트는 어느 페이지가 불러오는지만 알면 돼서 경로만. 파일 읽기는 주입 (VS Code 확장 · CLI config 명령 공용)
+// 버전 색인 생성. 스크립트는 경로만 필요
 import { langOf } from "./check";
 import { includePaths } from "./include";
 import { isThirdParty, isVendorCandidate, scriptSrcs, vendorDirsOf, versionFromBanner, versionFromName, type Found, type ProjectIndex } from "./vendor";
@@ -7,18 +6,16 @@ import { isThirdParty, isVendorCandidate, scriptSrcs, vendorDirsOf, versionFromB
 type Read = (path: string) => Promise<string | undefined>;
 
 const MAX_CHARS = 1_000_000;
-/** 한 번에 여는 파일 수 (수천 개를 한꺼번에 열지 않게) */
 const PARALLEL = 32;
 
 const isPage = (path: string) => /\.(?:html?|jsp|php)$/i.test(path);
 const isScript = (path: string) => {
-  // .min.js는 검사는 안 해도, 어느 페이지가 불러오는지는 알아야 해요 (압축된 플러그인)
+  // 압축 플러그인을 불러오는 페이지 확인용
   const kind = langOf(path.replace(/\.min\.js$/i, ".js"));
   return !!kind && !kind.markup && kind.lang !== "scss" && kind.lang !== "css";
 };
 const nameOf = (path: string) => path.slice(path.lastIndexOf("/") + 1);
 
-/** 순서를 지키면서 PARALLEL개씩 */
 async function mapLimit<T, R>(items: T[], fn: (item: T) => Promise<R>): Promise<R[]> {
   const out = new Array<R>(items.length);
   let next = 0;
@@ -57,7 +54,7 @@ export async function indexFiles(paths: string[], read: Read, roots: string[]): 
   return { pages: pagesOf(pages), includes: includesOf(pages), scripts: paths.filter(isScript), vendors, roots };
 }
 
-/** 파일 하나가 생김 · 바뀜 · 지워짐(exists: false) → 그 파일만 다시 읽은 새 색인 */
+/** exists: false면 삭제 */
 export async function updateIndex(index: ProjectIndex, path: string, exists: boolean, read: Read): Promise<ProjectIndex> {
   const others = <T>(list: [string, T][]) => list.filter(([p]) => p !== path);
   const vendors = others(index.vendors);

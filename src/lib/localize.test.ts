@@ -10,7 +10,6 @@ const targets = allItems.filter((i) => EN_CATEGORIES.includes(i.category));
 const overrideNotes = (i: Item) =>
   i.kind === "shortcut" ? Object.entries(i.overrides ?? {}).flatMap(([t, o]) => (o.note ? [[t, o.note] as const] : [])) : [];
 
-/** 화면에 보이는 글 전부 (keywords는 검색용이라 제외) */
 const shown = (i: Item) =>
   [
     i.title,
@@ -41,7 +40,6 @@ describe("항목 설명 영어", () => {
     const keysOf = (s = "") => codeParts(s).flatMap((p) => (p.keys ? [p.text] : []));
     const wrong = targets.flatMap((ko) => {
       const en = localizeItem(ko, "en");
-      // 코드 예시 속 한국어 자리 이름은 영어 이름으로
       const source = shown(ko).join("\n").replace("초기값", "initialState");
       const pairs = [
         [ko.note, en.note],

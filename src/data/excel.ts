@@ -13,8 +13,7 @@ const s = (id: string, title: string, k: ShortcutItem["keys"], keywords: string[
   tip,
 });
 
-// Microsoft 365 기준. Mac은 Excel for Mac 기본 키
-// Mac 키를 확실히 모르는 건 Windows 키만 (Mac 칸은 "—")
+// Microsoft 365 기준. 확인 못 한 Mac 키는 빈 칸
 const winOnly = (spec: string): ShortcutItem["keys"] => ({ mac: [], win: keys(spec).win });
 
 export const excel: ShortcutItem[] = [

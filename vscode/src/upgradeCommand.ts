@@ -1,4 +1,3 @@
-// 명령 "keydocs: 버전 올리기 미리 보기": 라이브러리 · 버전을 고르면 계획(upgrade.ts)을 마크다운으로 열고, 1단계 수정은 원할 때만
 import * as vscode from "vscode";
 import { allItems } from "../../src/data";
 import { parseRange } from "../../src/lib/version";
@@ -18,13 +17,11 @@ import { shownVersion } from "./vendor";
 const MAX_CHARS = 1_000_000;
 const PARALLEL = 32;
 
-/** 데이터 기준 버전: 처음 적혀 있는 값으로 */
 function suggested(lib: Library): string {
   const item = allItems.find((i) => "library" in i && i.library?.name === lib);
   return (item && "library" in item && item.library && parseRange(item.library.versionRange)?.min) || (lib === "tailwind" ? "4.0" : "");
 }
 
-/** 폴더마다 한 번만 */
 function perDir<T>(load: (dir: vscode.Uri) => Promise<T>) {
   const cache = new Map<string, Promise<T>>();
   return (path: string, base: vscode.Uri) => {
@@ -42,7 +39,7 @@ async function readAll(folder: vscode.WorkspaceFolder, token: vscode.Cancellatio
   for (let i = 0; i < uris.length && !token.isCancellationRequested; i += PARALLEL) {
     await Promise.all(
       uris.slice(i, i + PARALLEL).map(async (uri) => {
-        // 저장 안 한 글자가 있으면 그걸로
+        // 저장하지 않은 글자 우선
         const open = vscode.workspace.textDocuments.find((d) => d.uri.path === uri.path);
         const text = open ? open.getText() : await vsFs.readText(uri);
         if (text !== undefined && text.length <= MAX_CHARS) all.set(uri.path, text);
@@ -52,7 +49,6 @@ async function readAll(folder: vscode.WorkspaceFolder, token: vscode.Cancellatio
   return sortSources(all);
 }
 
-/** target: 탐색기에서 폴더를 눌러 실행하면 그 폴더 페이지만 */
 export async function previewUpgrade(pageVersions: PageVersions, target?: vscode.Uri) {
   const folder = target ? vscode.workspace.getWorkspaceFolder(target) : (vscode.workspace.workspaceFolders?.length ?? 0) > 1 ? await vscode.window.showWorkspaceFolderPick() : vscode.workspace.workspaceFolders?.[0];
   if (!folder) return void vscode.window.showWarningMessage(tr("keydocs: 폴더를 먼저 열어 주세요", "keydocs: open a folder first"));
@@ -89,10 +85,9 @@ export async function previewUpgrade(pageVersions: PageVersions, target?: vscode
   if (!files) return;
 
   const plan = planUpgrade(files.map((f) => f.file), picked.lib, version);
-  // 미리 보기는 /로 시작하는 경로를 첫 번째 작업 폴더 기준으로 열어요 (file://은 막힘). 다른 폴더면 링크 없이
+  // file:// 링크가 막혀 첫 번째 작업 폴더만 링크 지원
   const linkOf = folder.index === 0 ? (file: string, line: number) => `/${encodeURI(file)}#L${line}` : undefined;
   const doc = await vscode.workspace.openTextDocument({ language: "markdown", content: formatPlan(plan, { linkOf }) });
-  // 정리된 화면으로. 원문은 저장하거나 복사할 수 있게 탭으로 남겨 둬요
   await vscode.window.showTextDocument(doc, { preview: false });
   await vscode.commands.executeCommand("markdown.showPreview", doc.uri);
 
@@ -110,7 +105,7 @@ export async function previewUpgrade(pageVersions: PageVersions, target?: vscode
   if (answer !== fix) return;
   const edit = new vscode.WorkspaceEdit();
   for (const { path, next } of ready) {
-    // 계획을 보는 사이 바뀐 파일은 건너뛰기. 저장은 사용자가 확인하고 직접
+    // 계획 이후 바뀐 파일 제외
     const open = await vscode.workspace.openTextDocument(folder.uri.with({ path }));
     const before = files.find((f) => f.path === path)!.file.text;
     if (open.getText().replace(/\r\n/g, "\n") !== before.replace(/\r\n/g, "\n") || before.includes("\uFFFD")) continue;

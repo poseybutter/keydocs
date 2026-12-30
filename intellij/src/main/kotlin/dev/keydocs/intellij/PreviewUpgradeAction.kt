@@ -31,10 +31,6 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 import javax.swing.JComponent
 
-/**
- * 버전 올리기 미리 보기 (vscode/src/upgradeCommand.ts의 IntelliJ판): 도구 메뉴 · 프로젝트 창의 폴더 우클릭(그 폴더 페이지만).
- * 계획은 마크다운 탭으로, 1단계 수정은 알림의 단추를 눌렀을 때만
- */
 class PreviewUpgradeAction : AnAction(), DumbAware {
     override fun getActionUpdateThread() = ActionUpdateThread.BGT
 
@@ -55,7 +51,7 @@ class PreviewUpgradeAction : AnAction(), DumbAware {
 }
 
 internal fun previewUpgrade(project: Project, root: String, lib: String, version: String, scope: String?) {
-    // 엔진은 디스크의 글자를 읽어서, 편집 중인 것부터 저장
+    // 엔진이 디스크에서 읽으므로 먼저 저장
     FileDocumentManager.getInstance().saveAllDocuments()
     object : Task.Backgroundable(project, tr("keydocs: 버전 올리기 계획 만드는 중", "keydocs: planning the upgrade"), true) {
         private var result: UpgradeResult? = null
@@ -68,7 +64,6 @@ internal fun previewUpgrade(project: Project, root: String, lib: String, version
                 try {
                     result = job.get(100, TimeUnit.MILLISECONDS)
                 } catch (_: TimeoutException) {
-                    // 계속 기다리기
                 }
             }
         }
@@ -93,12 +88,12 @@ private fun offerFix(project: Project, ready: List<ReadyFile>) {
     ).addAction(NotificationAction.createSimpleExpiring(tr("${count}곳 먼저 고치기", "Fix $count now")) { applyReady(project, ready) }).notify(project)
 }
 
-/** 1단계 수정. 한 번에 실행 취소할 수 있게 명령 하나로 */
+/** 실행 취소 한 번으로 되돌리기 위한 단일 명령 */
 internal fun applyReady(project: Project, ready: List<ReadyFile>) {
     val targets = ready.mapNotNull { r ->
         val file = LocalFileSystem.getInstance().refreshAndFindFileByPath(r.path) ?: return@mapNotNull null
         val doc = FileDocumentManager.getInstance().getDocument(file) ?: return@mapNotNull null
-        // 계획을 보는 사이 바뀐 파일은 건너뛰기
+        // 계획 이후 바뀐 파일 제외
         if (doc.text == r.before) Triple(file, doc, r.after) else null
     }
     if (targets.isEmpty() || ReadonlyStatusHandler.getInstance(project).ensureFilesWritable(targets.map { it.first }).hasReadonlyFiles()) return
@@ -109,7 +104,6 @@ internal fun applyReady(project: Project, ready: List<ReadyFile>) {
 }
 
 private class UpgradeDialog(project: Project, private val folder: String?) : DialogWrapper(project) {
-    // 이름 → 처음 적혀 있는 버전 (데이터 기준 버전)
     private val libs = linkedMapOf("jQuery" to "3.7.1", "React" to "19", "Swiper" to "14", "GSAP" to "3.15", "Sass" to "2", "Lenis" to "1", "Tailwind" to "4")
     private val libBox = ComboBox(libs.keys.toTypedArray())
     private val versionField = JBTextField(libs.values.first(), 12)

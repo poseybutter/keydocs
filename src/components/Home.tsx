@@ -6,7 +6,6 @@ import { catDesc, catLabel, t } from "../lib/i18n";
 
 const GROUPS: CategoryType[] = ["shortcut", "option", "snippet"];
 
-/** "전체"에서 검색 안 할 때 보여주는 첫 화면. 전부 늘어놓는 대신 어디로 갈지 고르게 해요 */
 export function Home({
   favCount,
   popular,

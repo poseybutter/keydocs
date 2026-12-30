@@ -15,7 +15,6 @@ type Props = {
   onCaptured: (combo: string[] | null) => void;
   captureDisabled: boolean;
   os: Os;
-  /** 자동완성 후보. 고르면 그 말로 검색해요 */
   suggestions: string[];
   placeholder: string;
 };
@@ -45,7 +44,7 @@ export function SearchBar(p: Props) {
       e.preventDefault();
       pick(list[active]);
     } else if (e.key === "Escape") {
-      // 목록이 열려 있으면 목록만 닫고, 한 번 더 누르면 검색어를 지워요
+      // 첫 Esc는 목록 닫기, 다음 Esc는 검색어 삭제
       if (showList) {
         e.preventDefault();
         setOpen(false);
@@ -67,7 +66,7 @@ export function SearchBar(p: Props) {
   };
 
   const onCaptureKey = (e: React.KeyboardEvent) => {
-    // Tab / Shift+Tab은 포커스 이동용으로 남겨 둬요 (키보드 사용자 갇힘 방지)
+    // 포커스 갇힘 방지를 위해 Tab 허용
     if (e.key === "Tab" && !e.metaKey && !e.ctrlKey && !e.altKey) return;
     if (e.key === "Escape") {
       e.preventDefault();

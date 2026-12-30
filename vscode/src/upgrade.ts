@@ -1,5 +1,4 @@
-// 버전 올리기 미리 보기: "이 라이브러리를 이 버전으로 올리면?" → 파일마다 지금 버전 · 새 버전으로 두 번 검사해서 차이만.
-// 결과는 문제 목록이 아니라 순서: 지금 버전에서도 되는 수정을 먼저 배포해 두면, 버전을 바꾸는 날 같이 바꿀 게 줄어요
+// 지금 버전과 새 버전의 검사 결과 차이로 만드는 버전 올리기 계획
 import type { Library } from "../../src/types/item";
 import { legacyRules } from "../../src/data/legacy";
 import { LEGACY_EN } from "../../src/data/legacy-en";
@@ -13,11 +12,7 @@ import { REPLACEMENT_SINCE } from "./mixed";
 import type { Project } from "./project";
 import { shownVersion } from "./vendor";
 
-/**
- * before: 지금 버전에서도 되는 코드로 바꿀 수 있음 → 버전 올리기 전에 먼저
- * together: 새 버전에서만 되는 코드 → 버전 바꿀 때 같이
- * later: 새 버전에서도 아직 동작 (deprecated) → 급하지 않음
- */
+/** before: 지금 버전에서도 동작하는 수정 · together: 새 버전 필요 · later: 아직 동작하는 옛 문법 */
 export type Phase = "before" | "together" | "later";
 
 export type UpgradeItem = {
@@ -26,48 +21,42 @@ export type UpgradeItem = {
   code: string;
   message: string;
   phase: Phase;
-  /** 자동으로 고칠 수 있음 (fix.ts의 안전한 규칙만) */
   auto: boolean;
   docsUrl?: string;
-  /** 안 올리는 페이지도 같이 쓰는 파일 */
+  /** 올리지 않는 페이지도 함께 쓰는 파일 */
   shared: boolean;
-  /** 복사해 넣은 플러그인 · 외부 코드: 고치지 말고 새 버전으로 */
+  /** 직접 수정하지 않는 외부 코드 */
   external: boolean;
-  /** 압축된 플러그인의 지금 버전 (맨 위 주석) */
   version?: string;
 };
 
 export type UpgradeFile = {
-  /** 화면에 보일 경로 */
   file: string;
   text: string;
-  /** 지금 이 파일이 쓰는 버전들 (공통 JS는 여럿) */
+  /** 공통 JS는 여러 버전 가능 */
   current: string[];
-  /** 이 파일을 같이 쓰지만 안 올리는 페이지들의 버전. 고친 코드가 여기서도 돼야 해요 */
+  /** 함께 쓰지만 올리지 않는 페이지의 버전 */
   keep?: string[];
   project: Project;
   opts?: CheckOptions;
   shared?: boolean;
   external?: boolean;
-  /** 압축된 jQuery 플러그인: 확실한 모양만 찾아요 (minified.ts) */
   minified?: boolean;
 };
 
 export type UpgradePlan = {
   lib: Library;
   to: string;
-  /** 지금 버전 → 파일 수, 낮은 것부터 */
+  /** 지금 버전 → 파일 수 */
   from: [string, number][];
-  /** 살펴본 파일 수 (이 라이브러리를 쓰는 것만) */
   files: number;
   items: UpgradeItem[];
-  /** 올리기와 상관없이 지금도 고장 난 곳 */
+  /** 올리기와 무관하게 이미 고장 난 곳 */
   brokenNow: number;
-  /** 지금 버전에 이미 없는 기능을 쓰는 압축 플러그인 */
   brokenPlugins: { file: string; version?: string; message: string }[];
 };
 
-/** GSAP 4는 베타(2026-12-30 4.0.0-beta.6)이고 공식 업그레이드 가이드도 아직 없어서 규칙이 없어요. 3 기준 결과는 "4에서도 된다"로 읽혀서 계획을 안 만들어요 */
+/** GSAP 4는 베타이며 공식 가이드 미공개 (2026-12-30) */
 export const notReleased = (lib: Library, to: string): boolean => lib === "gsap" && compareVersions(to, "4.0") >= 0;
 
 const RULES = new Map(legacyRules.map((r) => [r.id, r]));
@@ -79,7 +68,6 @@ function lineOf(text: string, offset: number): number {
   return n;
 }
 
-/** 바꿀 코드가 지금 쓰는 가장 낮은 버전에서도 되는지 */
 const worksNow = (code: string, lowest: string) => {
   const since = REPLACEMENT_SINCE[code];
   return since !== undefined && compareVersions(lowest, since) >= 0;
@@ -87,7 +75,6 @@ const worksNow = (code: string, lowest: string) => {
 
 const lowestOf = (versions: string[]) => versions.reduce((a, b) => (compareVersions(b, a) < 0 ? b : a));
 
-/** 파일 하나에서 새로 생기는 문제 */
 function diff(f: UpgradeFile, lib: Library, to: string): { fresh: Finding[]; brokenNow: number } {
   const kind = langOf(f.file)!;
   const at = (version: string, upgrading = false) => analyze(f.text, kind, { ...f.project, installed: { ...f.project.installed, [lib]: version }, types: undefined }, { ...f.opts, mixed: undefined, upgrading });
@@ -97,7 +84,6 @@ function diff(f: UpgradeFile, lib: Library, to: string): { fresh: Finding[]; bro
     const before = now.get(keyOf(x));
     return x.code !== "version-behind" && (!before || (before.severity !== "warning" && x.severity === "warning"));
   });
-  // 라이브러리와 상관있는 것만: 다른 라이브러리 · 접근성은 두 번 다 똑같아서 이미 빠짐
   return { fresh, brokenNow: next.filter((x) => now.get(keyOf(x))?.severity === "warning" && x.severity === "warning" && RULES.get(x.code)?.library === lib).length };
 }
 
@@ -109,7 +95,6 @@ export function planUpgrade(files: UpgradeFile[], lib: Library, to: string): Upg
   let looked = 0;
   for (const f of files) {
     const kind = langOf(f.file);
-    // 이미 새 버전 이상인 파일은 볼 게 없어요
     const current = f.current.filter((v) => compareVersions(v, to) < 0);
     if (f.minified) {
       if (lib !== "jquery") continue;
@@ -120,7 +105,7 @@ export function planUpgrade(files: UpgradeFile[], lib: Library, to: string): Upg
         const highest = f.current.reduce((x, y) => (compareVersions(y, x) > 0 ? y : x));
         for (const x of minifiedFindings(f.text, undefined, highest, english)) brokenPlugins.push({ file: f.file, version, message: x.message });
       }
-      // 압축 파일은 많고 대부분 문제없어서, 찾은 것만 세요
+      // 문제가 있는 압축 파일만 집계
       if (!gone.length) continue;
       looked++;
       for (const v of current) from.set(v, (from.get(v) ?? 0) + 1);
@@ -129,7 +114,7 @@ export function planUpgrade(files: UpgradeFile[], lib: Library, to: string): Upg
     }
     if (!kind || !current.length) continue;
     const uses = usesLibrary(lib, f.text, { lang: kind.lang, installed: f.project.installed });
-    // 클래스 이름은 상수만 모아 둔 파일에도 있어서 Tailwind는 찾아보고 결정
+    // 클래스 이름만 모은 파일도 포함
     if (!uses && lib !== "tailwind") continue;
     const { fresh, brokenNow: broken } = diff({ ...f, current }, lib, to);
     if (!uses && !fresh.length) continue;
@@ -154,13 +139,12 @@ export function planUpgrade(files: UpgradeFile[], lib: Library, to: string): Upg
   return { lib, to, from: [...from].sort((a, b) => compareVersions(a[0], b[0])), files: looked, items, brokenNow, brokenPlugins };
 }
 
-/** 1단계만 고친 글자: 지금 버전에서도 되는 자동 수정. 고칠 게 없으면 count 0 */
 export function prepare(f: UpgradeFile, lib: Library, to: string): { text: string; count: number } {
   const current = f.current.filter((v) => compareVersions(v, to) < 0);
   if (notReleased(lib, to) || f.external || f.minified || !langOf(f.file) || !current.length) return { text: f.text, count: 0 };
   let text = f.text;
   let count = 0;
-  // 고친 자리에서 새로 나올 수 있어서 몇 번 되풀이
+  // 수정한 자리에서 새 문제가 나올 수 있어 반복
   for (let pass = 0; pass < 5; pass++) {
     const { fresh } = diff({ ...f, text, current }, lib, to);
     const ready = fixable(text, fresh.filter((x) => x.severity === "warning" && worksNow(x.code, lowestOf([...current, ...(f.keep ?? [])]))));
@@ -171,9 +155,7 @@ export function prepare(f: UpgradeFile, lib: Library, to: string): { text: strin
   return { text, count };
 }
 
-/* ── 보고서 (마크다운: 터미널 · VS Code · PR 설명에 그대로) ───────────────── */
-
-/** 글자만 봐서는 알 수 없는 것. 공식 가이드의 해당 절 */
+/** 코드만으로 알 수 없는 변화 (공식 가이드) */
 const BY_HAND: Partial<Record<Library, { from: string; ko: string; en: string; url: string }[]>> = {
   jquery: [
     { from: "1.9", ko: '`.attr("checked")` · `.attr("value")`로 지금 상태를 읽는 곳: `.prop()` · `.val()`이어야 함', en: 'Code that reads the current state with `.attr("checked")` or `.attr("value")` needs `.prop()` or `.val()`', url: "https://jquery.com/upgrade-guide/1.9/#attr-versus-prop-" },
@@ -226,13 +208,11 @@ const MAX_PLACES = 5;
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export type FormatOptions = {
-  /** 곳마다 전부 (기본은 규칙마다 5곳) */
+  /** 기본은 규칙마다 5곳 */
   all?: boolean;
-  /** 파일 · 줄을 눌러서 여는 주소 (에디터) */
   linkOf?: (file: string, line: number) => string;
 };
 
-/** 같은 규칙끼리 묶어서 많은 순 */
 function section(items: UpgradeItem[], { all, linkOf }: FormatOptions): string[] {
   const groups = new Map<string, UpgradeItem[]>();
   for (const i of items) groups.set(i.message, [...(groups.get(i.message) ?? []), i]);
@@ -284,7 +264,6 @@ export function formatPlan(plan: UpgradePlan, options: FormatOptions = {}): stri
       .map((p) => `- ${tr("지금도 고장이 의심되는 플러그인", "Plugin that may be broken today")}: ${p.file}${p.version ? ` v${p.version}` : ""} (${p.message})`),
     ""
   );
-  // 클래스 이름 · 설정 변환은 공식 도구가 잘해서, 여기는 도구가 지나치는 것만
   if (lib === "tailwind" && compareVersions(lowest, "4.0") < 0 && compareVersions(to, "4.0") >= 0)
     lines.push(
       `> ${tr("클래스 이름과 설정은 공식 도구로 변환: 새 브랜치에서 `npx @tailwindcss/upgrade`. 아래는 그 도구가 고치지 않는 것", "Convert class names and config with the official tool: run `npx @tailwindcss/upgrade` on a new branch. The list below is what the tool leaves behind")} ([${tr("공식 문서", "docs")}](https://tailwindcss.com/docs/upgrade-guide#using-the-upgrade-tool))`,

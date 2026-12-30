@@ -1,4 +1,3 @@
-/* 도움말 페이지 전용 (앱 SCSS와 별개). 색은 앱 토큰과 같은 계열, 글꼴은 앱과 같은 Pretendard */
 @import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 
 :root { --bg: #fff; --bg-alt: #f7f8fa; --tint: #f2f7ff; --text: #171719; --sub: #5a5c63; --line: #e3e4e8; --link: #005eeb; --accent: #005eeb; --accent-ink: #fff; --shadow: 0 24px 60px rgba(0, 40, 110, 0.16); }
@@ -15,7 +14,6 @@ a { color: var(--link); }
 .skip { position: absolute; left: -9999px; }
 .skip:focus { left: 16px; top: 16px; background: var(--bg); padding: 8px 12px; z-index: 3; }
 
-/* 상단 바 */
 .top { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); }
 .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 68px; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-size: 20px; font-weight: 800; letter-spacing: -0.02em; text-decoration: none; }
@@ -25,7 +23,6 @@ a { color: var(--link); }
 .top nav a:hover { color: var(--link); }
 .top nav .lang { border: 1px solid var(--line); border-radius: 8px; padding: 4px 12px; color: var(--link); }
 
-/* 제품 소개 영역 */
 .hero { background: radial-gradient(70% 120% at 90% 0%, var(--tint), transparent 70%); border-bottom: 1px solid var(--line); }
 .hero .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px; align-items: center; padding-top: 64px; padding-bottom: 64px; }
 .badge-row { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
@@ -43,14 +40,13 @@ h1 { font-size: clamp(36px, 5vw, 60px); line-height: 1.1; letter-spacing: -0.035
 .demo img { width: 100%; height: auto; }
 .shot { border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
 
-/* 목차 + 본문 */
 .layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 72px; padding-top: 72px; padding-bottom: 96px; }
 .toc { position: sticky; top: 92px; align-self: start; max-height: calc(100vh - 116px); overflow-y: auto; border-left: 1px solid var(--line); padding: 4px 0 4px 22px; }
 .toc p { color: var(--sub); font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 12px; }
 .toc ul { list-style: none; margin: 0; padding: 0; }
 .toc a { display: block; color: var(--sub); font-size: 15px; padding: 5px 0; text-decoration: none; }
 .toc a:hover { color: var(--link); }
-/* 지금 읽는 곳: 색 + 굵기 (색만으로 구분하지 않게) */
+/* 색 외에 굵기로도 구분 (접근성) */
 .toc a[aria-current] { color: var(--link); font-weight: 700; }
 section { scroll-margin-top: 92px; }
 section + section { border-top: 1px solid var(--line); margin-top: 64px; padding-top: 64px; }
@@ -66,7 +62,6 @@ figcaption { color: var(--sub); font-size: 14px; }
 section .demo { margin: 24px 0 32px; gap: 12px; }
 section .demo img { margin: 0; }
 
-/* 카드 · 단계 · 강조 상자 */
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 24px 0; }
 .card { border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; }
 .card h3 { font-size: 16px; margin: 0 0 6px; }
@@ -79,7 +74,6 @@ section .demo img { margin: 0; }
 .note strong { display: block; margin-bottom: 4px; }
 .note p { color: var(--sub); margin: 0; }
 
-/* 코드 · 터미널: 앱 토큰($mono)과 같은 글꼴 */
 code, pre { font-family: ui-monospace, "SF Mono", "Cascadia Code", "D2Coding", Menlo, Consolas, "Pretendard Variable", Pretendard, monospace; font-variant-ligatures: none; }
 code { background: var(--bg-alt); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; font-size: 0.86em; color: var(--text); }
 pre { background: var(--bg-alt); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; overflow-x: auto; }
@@ -100,7 +94,6 @@ footer .wrap { padding-top: 28px; padding-bottom: 36px; }
   .layout { grid-template-columns: minmax(0, 1fr); gap: 40px; padding-top: 40px; }
   .toc { position: static; max-height: none; }
   .toc ul { columns: 2; }
-  /* 위에 고정되지 않아서 지금 위치 표시가 필요 없음 */
   .toc a[aria-current] { color: var(--sub); font-weight: inherit; }
 }
 @media (max-width: 560px) {

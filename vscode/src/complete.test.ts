@@ -25,7 +25,6 @@ describe("objectContext: 어느 옵션 객체 안인지", () => {
     expect(scope('new Swiper(".x", { autoplay: { ')).toBe("swiper.autoplay");
     expect(scope('new Swiper(".x", {\n  pagination: {\n    el: ".p",\n    ')).toBe("swiper.pagination");
     expect(scope('gsap.to(el, { scrollTrigger: { trigger: ".a", ')).toBe("gsap.scrollTrigger");
-    // breakpoints 안 화면 너비 객체는 다시 Swiper 옵션
     expect(scope('new Swiper(".x", { breakpoints: { 768: { ')).toBe("swiper");
     expect(scope('new Swiper(".x", { breakpoints: { ')).toBeUndefined();
   });
@@ -37,7 +36,6 @@ describe("objectContext: 어느 옵션 객체 안인지", () => {
     expect(scope("const o = { ")).toBeUndefined();
     expect(scope("map.set(k, { ")).toBeUndefined();
     expect(scope("foo({ ")).toBeUndefined();
-    // 옵션이 없는 중첩 키 (on: { … } 이벤트)
     expect(scope('new Swiper(".x", { on: { ')).toBeUndefined();
   });
   it("닫힌 괄호 · 값 안 괄호는 무시", () => {
@@ -141,7 +139,6 @@ describe("접두어 뼈대 스니펫", () => {
   it("뼈대의 옵션 자리는 전부 옵션 객체로 인식돼요", () => {
     const wrong = prefixSnippets("js").flatMap((s) =>
       [...s.code.matchAll(/(?<!")\$\{?\d/g)].flatMap((m) => {
-        // 그 자리 앞 코드 (앞 자리 표시자는 기본값으로)
         const before = s.code.slice(0, m.index).replace(/\$\{\d+:([^}]*)\}/g, "$1").replace(/\$\d+/g, "");
         return optionCompletions(before).length > 0 ? [] : [`${s.prefix} @${m.index}`];
       })

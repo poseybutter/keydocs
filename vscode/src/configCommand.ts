@@ -1,4 +1,3 @@
-// 명령 "keydocs: 프로젝트 설정 맞추기" 화면: 프로젝트에서 찾은 버전과 keydocs.json 비교 → 고른 것만 반영. 판단은 baseline.ts
 import * as vscode from "vscode";
 import { applyBaseline, compareBaseline, CONFIG_FILE, detectLibs, readBaseline, type BaselineRow } from "./baseline";
 import { vsFs } from "./diagnostics";
@@ -6,7 +5,6 @@ import { LIB_LABEL } from "./lint";
 import { tr } from "./messages";
 import { shownVersion } from "./vendor";
 
-/** 어디서 알았는지 (영어 화면) */
 const whereText = (where: string) =>
   tr(where, where.replace(/(\d+)개 페이지/, "in $1 page(s)").replace("라이브러리 파일", "library file"));
 

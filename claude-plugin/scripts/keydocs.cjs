@@ -10,15 +10,11 @@ var MODIFIERS = [
 	"meta"
 ];
 var isModifier = (t) => MODIFIERS.includes(t);
-/** "mod"는 Mac에선 ⌘, Windows에선 Ctrl */
 var MOD = {
 	mac: "meta",
 	win: "ctrl"
 };
-/**
-* 차례로 누르는 키(한글 Ctrl+N 다음 T)는 단계 사이에 이 토큰을 끼워요.
-* 데이터에서는 "ctrl+N, T"처럼 쉼표 + 공백으로 나눠 써요 ("mod+shift+,"의 쉼표 키와 헷갈리지 않게 공백 필수)
-*/
+/** 차례로 누르는 키의 구분 토큰. 데이터 표기는 "ctrl+N, T" (공백 필수) */
 var THEN = "then";
 var joinSteps = (list) => list.flatMap((step, i) => i ? [THEN, ...step] : step);
 function parse(spec, os) {
@@ -32,11 +28,7 @@ function parseStep(spec, os) {
 		return t.length === 1 ? t.toUpperCase() : t;
 	});
 }
-/**
-* 데이터 작성용 헬퍼.
-*   keys("mod+shift+P")            → Mac ⌘⇧P / Win Ctrl+Shift+P
-*   keys("mod+N", "alt+Insert")    → OS마다 다를 때
-*/
+/** keys("mod+N", "alt+Insert"): mod는 Mac ⌘ · Windows Ctrl, OS별로 다르면 두 번째 인자 */
 function keys(spec, winSpec) {
 	return {
 		mac: parse(spec, "mac"),
@@ -53,10 +45,7 @@ var NO_KEY = vsk({
 	mac: [],
 	win: []
 }, "VS Code 키맵에는 키 없음. Find Action에서 이름으로 실행");
-/**
-* IntelliJ 기본 키맵 키. 여기 없는 공통 단축키는 기본 키맵 탭에서 안 보여요 (VS Code 키가 안 맞아서).
-* 기본 키가 없거나(에디터 분할 등) 키로 못 나타내는 것(Ctrl 두 번 누르고 화살표 = 커서 추가)은 일부러 뺐어요
-*/
+/** IntelliJ 기본 키맵. 여기 없는 공통 단축키는 기본 키맵 탭에서 숨김 */
 var IJ = {
 	"quick-open": {
 		keys: keys("mod+shift+O", "ctrl+shift+N"),
@@ -1699,11 +1688,7 @@ var emmet = [
 ];
 // ../src/data/swiper.ts
 var DOCS$4 = "https://swiperjs.com/swiper-api";
-/**
-* 공식 문서에서 그 옵션 위치로 바로 가는 #앵커. 옵션은 규칙대로 만들어요:
-*   slidesPerView → #param-slidesPerView, autoplay.delay → #param-autoplay-delay
-* 메서드·속성·이벤트, 이름을 여러 개 묶은 건 규칙이 달라서 여기 따로 적어요 (swiperjs.com/swiper-api에서 확인)
-*/
+/** 이름 규칙(#param-…)으로 만들 수 없는 앵커 (swiperjs.com/swiper-api) */
 var ANCHOR$1 = {
 	enabled: "param-enabled",
 	observer: "param-observer",
@@ -1729,11 +1714,7 @@ function docsUrl(id, name) {
 	const anchor = ANCHOR$1[id] ?? (/^[A-Za-z0-9.]+$/.test(name) ? `param-${name.replace(/\./g, "-")}` : void 0);
 	return anchor ? `${DOCS$4}#${anchor}` : DOCS$4;
 }
-/**
-* 처음 들어온 버전. Swiper CHANGELOG.md(v3.0.0부터 있음)에서 "New ~" · "add ~"로 적힌 것만 (2026-12-07 확인).
-* v3 이전부터 있던 기본 옵션(slidesPerView, loop …)과 추가 시점이 안 적힌 것(breakpointsBase, autoplayTimeLeft, hashNavigation …)은 비움.
-* 여러 개 묶은 건 전부 쓸 수 있는 버전
-*/
+/** 추가 버전 (Swiper CHANGELOG.md, 2026-12-07 확인). 근거 없는 항목 제외, 묶은 항목은 가장 높은 버전 */
 var SINCE$5 = {
 	"container-class": "7.0.0",
 	"auto-height": "3.2.5",
@@ -2339,10 +2320,7 @@ var options$2 = [
 		]
 	})
 ];
-/**
-* 뼈대 코드. 에디터에서 접두어(sw-)로 넣으면 $0 자리(옵션 객체 안)에서 옵션 목록이 바로 떠요.
-* 코드는 swiperjs.com/get-started 예제 그대로 (2026-12-08 확인), 웹 화면 · 복사는 자리 표시자를 뺀 코드(lib/snippet.ts)
-*/
+/** 공식 예제 (2026-12-08 확인). $0은 옵션 목록이 열리는 자리 */
 var sk$2 = (id, title, code, keywords, o = {}) => ({
 	kind: "snippet",
 	verified: true,
@@ -2428,10 +2406,7 @@ var V3 = "https://gsap.com/docs/v3/";
 var TWEEN = `${V3}GSAP/Tween#`;
 var CSS = `${V3}GSAP/CorePlugins/CSS#`;
 var ST = `${V3}Plugins/ScrollTrigger/`;
-/**
-* 공식 문서에서 그 항목 위치로 바로 가는 주소 (gsap.com에서 확인).
-* 트윈 옵션은 Tween 페이지 #앵커, 메서드는 페이지가 따로, ScrollTrigger 옵션은 ScrollTrigger 페이지 #앵커
-*/
+/** 항목별 공식 문서 주소 */
 var DOCS$3 = {
 	duration: `${TWEEN}duration`,
 	delay: `${TWEEN}delay`,
@@ -2490,12 +2465,7 @@ var DOCS$3 = {
 	refresh: `${ST}static.refresh()`,
 	batch: `${ST}static.batch()`
 };
-/**
-* 처음 들어온 버전 (2026-12-07 확인). GSAP은 CHANGELOG가 없어서
-* 공식 문서의 "added in v3.x" 표기 + gsap.com/blog/3-x 버전별 발표 글에 새 기능으로 적힌 것만.
-* 문서와 발표 글이 다르면 비움 (Flip: 발표 글은 3.6 "Introducing", 문서 머리는 3.9)
-* ScrollTrigger 기본 옵션은 플러그인이 3.3.0에 나왔다는 것만 확인돼서 비움. useGSAP()은 @gsap/react 별도 패키지라 없음
-*/
+/** 추가 버전 (공식 문서 · gsap.com/blog/3-x, 2026-12-07 확인). 근거가 없거나 서로 다르면 제외 */
 var SINCE$4 = {
 	"container-anim": "3.8.0",
 	"fast-end": "3.8.0",
@@ -2979,10 +2949,7 @@ var options$1 = [
 		]
 	})
 ];
-/**
-* 뼈대 코드. 에디터에서 접두어(gs-)로 넣으면 $0 자리(옵션 객체 안)에서 옵션 목록이 바로 떠요.
-* 코드는 gsap.com 문서 · GSAP README 예제 그대로 (2026-12-08 확인), 웹 화면 · 복사는 자리 표시자를 뺀 코드(lib/snippet.ts)
-*/
+/** 공식 문서 예제 (2026-12-08 확인). $0은 옵션 목록이 열리는 자리 */
 var sk$1 = (id, title, code, keywords, o = {}) => ({
 	kind: "snippet",
 	verified: true,
@@ -3063,10 +3030,7 @@ gsap.registerPlugin(ScrollTrigger);`, [
 	], { docsUrl: "https://github.com/greensock/GSAP#npm" })
 ], ...options$1];
 // ../src/data/lenis.ts
-/**
-* 처음 들어온 버전. github.com/darkroomengineering/lenis 릴리스 노트에 "add ~" 등으로 적힌 것만 (2026-12-07 확인).
-* 1.0 이전(0.2.x) 버전도 기록 그대로. lerp · smoothWheel처럼 언제 들어왔는지 안 적힌 건 비움
-*/
+/** 추가 버전 (GitHub 릴리스 노트, 2026-12-07 확인). 근거 없는 항목 제외 */
 var SINCE$3 = {
 	infinite: "0.2.12",
 	prevent: "0.2.15",
@@ -3081,7 +3045,7 @@ var SINCE$3 = {
 	anchors: "1.1.19"
 };
 var GH = "https://github.com/darkroomengineering/lenis";
-/** README 제목 앵커 (2026-12-23 README 확인). 없으면 옵션 표 #settings */
+/** README 앵커 (2026-12-23 확인). 기본값은 #settings */
 var ANCHOR = {
 	setup: "gsap-scrolltrigger",
 	anchor: "methods",
@@ -3278,10 +3242,7 @@ var options = [
 		]
 	})
 ];
-/**
-* 뼈대 코드. 에디터에서 접두어(ln-)로 넣으면 $0 자리(옵션 객체 안)에서 옵션 목록이 바로 떠요.
-* 코드는 Lenis README 예제 그대로 (2026-12-08 확인), 웹 화면 · 복사는 자리 표시자를 뺀 코드(lib/snippet.ts)
-*/
+/** README 예제 (2026-12-08 확인). $0은 옵션 목록이 열리는 자리 */
 var sk = (id, title, code, keywords, o = {}) => ({
 	kind: "snippet",
 	verified: true,
@@ -3341,7 +3302,7 @@ import "lenis/dist/lenis.css";`, [
 // ../src/data/scss.ts
 var S = "https://sass-lang.com/documentation/";
 var MDN$1 = "https://developer.mozilla.org/en-US/docs/Web/CSS/";
-/** 항목 id → 공식 문서 위치(#앵커까지). sass-lang.com 페이지에서 앵커 확인 (2026-12-23, npm run check:links). CSS 기능은 MDN */
+/** 항목별 문서 앵커 (2026-12-23 확인). CSS 기능은 MDN */
 var DOCS$2 = {
 	use: `${S}at-rules/use/`,
 	"use-as-star": `${S}at-rules/use/#choosing-a-namespace`,
@@ -3410,11 +3371,7 @@ var DOCS$2 = {
 	embedded: "https://github.com/sass/embedded-host-node#usage",
 	comment: `${S}syntax/comments/`
 };
-/**
-* 처음 들어온 Dart Sass 버전. sass-lang.com 문서의 Compatibility 표 + dart-sass CHANGELOG 기준 (2026-12-07 확인).
-* sass:map 같은 내장 모듈 함수는 모듈 시스템이 들어온 1.23.0부터. 여러 개 묶은 건 전부 쓸 수 있는 버전.
-* 문서에 버전이 없는 오래된 문법(&, @mixin, @if …)과 도구 항목은 비움
-*/
+/** 추가 버전 (sass-lang.com Compatibility 표 · CHANGELOG, 2026-12-07 확인). 근거 없는 항목 제외 */
 var SINCE$2 = {
 	use: "1.23.0",
 	"use-as-star": "1.23.0",
@@ -3958,10 +3915,7 @@ var scss = [
 // ../src/data/javascript.ts
 var API$1 = "https://developer.mozilla.org/en-US/docs/Web/API/";
 var JS = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/";
-/**
-* 순수 JavaScript (브라우저 내장 API · 언어 기본 객체). 라이브러리가 아니라서 library · since 없음.
-* 문서는 MDN 항목 페이지 (여러 개를 묶은 건 첫 번째). jQuery 파일의 "모던 JS랑 같이 쓰기"(const · 화살표 함수 등)는 거기 그대로
-*/
+/** MDN 문서 경로. 묶은 항목은 첫 번째 기준 */
 var DOCS$1 = {
 	qs: `${API$1}Document/querySelector`,
 	closest: `${API$1}Element/closest`,
@@ -4416,10 +4370,7 @@ var javascript = [
 // ../src/data/jquery.ts
 var API = "https://api.jquery.com/";
 var MDN = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/";
-/**
-* jQuery는 메서드마다 문서 페이지가 따로 있어요: .closest() → api.jquery.com/closest/
-* 여러 개를 묶은 건 첫 번째 메서드 페이지로. "모던 JS랑 같이 쓰기"는 MDN 문법 페이지로
-*/
+/** 메서드 이름으로 만들 수 없는 문서 주소 */
 var DOCS = {
 	ready: `${API}ready/`,
 	delegate: `${API}on/`,
@@ -4437,15 +4388,11 @@ var DOCS = {
 	passive: "https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener#passive",
 	import: `${MDN}Statements/import`
 };
-/** ".parent() · .parents()" → "parent", ".length" → "length" */
 function apiPage(name) {
 	const m = /^\.([A-Za-z]+)/.exec(name);
 	return m ? `${API}${m[1]}/` : void 0;
 }
-/**
-* 처음 들어온 버전. api.jquery.com 각 페이지의 "version added" 중 가장 낮은 것 (2026-12-07 확인).
-* 여러 개를 묶은 건 전부 쓸 수 있는 버전(가장 높은 것). "모던 JS랑 같이 쓰기"는 jQuery 기능이 아니라서 없음
-*/
+/** 추가 버전 (api.jquery.com "version added", 2026-12-07 확인). 묶은 항목은 가장 높은 버전 */
 var SINCE$1 = {
 	ready: "1.0",
 	on: "1.7",
@@ -4799,10 +4746,7 @@ var REF = "https://react.dev/reference/react/";
 var DOM = "https://react.dev/reference/react-dom/";
 var COMMON = `${DOM}components/common`;
 var BLOG_19 = "https://react.dev/blog/2024/12/05/react-19";
-/**
-* 처음 들어온 버전. facebook/react CHANGELOG.md의 "Add ~" · "New ~" 기준 (2026-12-07 확인).
-* JSX 속성(className, key …)처럼 처음부터 있던 건 비움
-*/
+/** 추가 버전 (facebook/react CHANGELOG.md, 2026-12-07 확인). 처음부터 있던 항목 제외 */
 var SINCE = {
 	portal: "16.0.0",
 	fragment: "16.2.0",
@@ -5245,7 +5189,6 @@ var react = [
 	})
 ];
 // ../src/data/index.ts
-/** 새 카테고리는 파일을 만들고 여기에 추가하면 돼요 */
 var allItems = [
 	...editor,
 	...figma,
@@ -5264,10 +5207,7 @@ var allItems = [
 	...react
 ];
 // ../src/lib/version.ts
-/**
-* 데이터의 versionRange는 ">=14 <15", ">=3.7 <4"처럼 하한 + 상한 한 가지 꼴만 써요.
-* semver 범위 문법의 일부라 나중에 semver 패키지로 그대로 비교할 수 있어요.
-*/
+/** ">=14 <15" 형식만 허용 */
 var RANGE = /^>=(\d+(?:\.\d+){0,2}) <(\d+(?:\.\d+){0,2})$/;
 function parseRange(range) {
 	const m = RANGE.exec(range);
@@ -5276,12 +5216,11 @@ function parseRange(range) {
 		max: m[2]
 	} : void 0;
 }
-/** 화면에 보여줄 버전: ">=3.7 <4" → "3.7" */
 function versionLabel(range) {
 	return parseRange(range)?.min ?? range;
 }
-/** "3.7" vs "4" 비교. 빠진 자리는 0: 음수면 a가 낮음 */
-/** 화면용: 메이저만 아는 버전 "11.999.999" → "11.x" */
+/** 음수면 a가 낮은 버전 */
+/** "11.999.999" → "11.x" */
 var shownVersion = (v) => v.replace(/(?:\.999)+$/, ".x");
 function compareVersions(a, b) {
 	const pa = a.split(".").map(Number);
@@ -5293,7 +5232,7 @@ function compareVersions(a, b) {
 	return 0;
 }
 // src/context.ts
-/** 괄호 앞 글자 끝이 이 모양이면 그 괄호 안 객체가 옵션 객체 */
+/** 이 호출의 인자 객체가 옵션 객체 */
 var CALLS = [
 	[/\bnew\s+Swiper\s*$/, "swiper"],
 	[/\bnew\s+Lenis\s*$/, "lenis"],
@@ -5303,12 +5242,9 @@ var CALLS = [
 	[/[\w$)]\s*\.\s*stagger(?:To|From|FromTo)\s*$/, "gsap"],
 	[/\bnew\s+Tween(?:Max|Lite)\s*$/, "gsap"]
 ];
-/** 객체 안 키 이름 → 그 값 객체의 scope. 데이터로 못 정하는 것만 (나머지는 "부모.키") */
 var NESTED = { "gsap.scrollTrigger": "gsap.scrollTrigger" };
-/** 이 `{` 앞이 `키:`면 그 키 이름 (따옴표 키 · 숫자 키 포함) */
 var keyBefore = (before) => /(?:^|[{,\s])(?:["']([^"']+)["']|([\w$]+))\s*:\s*$/.exec(before)?.slice(1).find(Boolean);
 var WINDOW = 200;
-/** `{` 하나(stack[idx])가 어떤 옵션 객체인지. 키 값이면 부모를 거슬러 올라가요 */
 function scopeOf$1(text, stack, idx, known) {
 	const open = stack[idx];
 	if (open.ch !== "{") return void 0;
@@ -5325,10 +5261,7 @@ function scopeOf$1(text, stack, idx, known) {
 	const callee = text.slice(Math.max(0, stack[idx - 1].at - WINDOW), stack[idx - 1].at);
 	return CALLS.find(([re]) => re.test(callee))?.[1];
 }
-/**
-* 주석은 공백으로, 문자열은 따옴표만 남기고 내용을 공백으로 (글자 위치 · 줄바꿈은 그대로).
-* keepStrings면 문자열 내용은 남겨요 (import 경로 · ease 이름 검사용)
-*/
+/** 주석 · 문자열 내용을 공백으로 치환 (위치 유지). keepStrings: 문자열 유지 */
 function mask(text, keepStrings = false) {
 	const out = text.split("");
 	const blank = (from, to) => {
@@ -5359,10 +5292,7 @@ function mask(text, keepStrings = false) {
 	}
 	return out.join("");
 }
-/**
-* 파일 전체의 옵션 객체와 그 안에 바로 적은 키 위치.
-* masked는 mask()를 거친 글자 (문자열 · 주석 안 괄호에 안 걸리게)
-*/
+/** masked는 mask() 결과 */
 function scanObjects(masked, known) {
 	const stack = [];
 	const objs = [];
@@ -5398,14 +5328,11 @@ function scanObjects(masked, known) {
 	return result;
 }
 // ../src/data/legacy.ts
-/** 핸들러 함수가 바로 오는 인자: function · async · (a) => · a => · 함수 이름 하나 */
+/** 핸들러 함수가 첫 인자인 호출 */
 var HANDLER = String.raw`(?=function\b|async\b|\([^()]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>|[A-Za-z_$][\w$.]*\s*\))`;
-/** DOM 요소에는 없고 jQuery 객체에만 있는 이동 메서드 */
+/** DOM 요소에 없는 jQuery 이동 메서드 */
 var TRAVERSE = /\.(?:find|children|filter|parent|parents|siblings|closest|eq|not|next|prev|first|last|end)\([^()]*(?:\([^()]*\)[^()]*)*\)\s*$/;
-/**
-* jQuery 객체로 볼 근거가 있는지: $(…) 체인 · $이름 · .find(…) 같은 이동 메서드 뒤 · 같은 파일에서 $(…)를 넣은 변수.
-* Map · 자바 코드 · d3처럼 같은 이름(.size())을 쓰는 다른 객체가 많아서
-*/
+/** Map · d3 등 같은 이름의 메서드를 가진 객체 제외 */
 function likelyJquery(text, dot) {
 	if (onJquery(text, dot)) return true;
 	const before = text.slice(Math.max(0, dot - 300), dot);
@@ -5413,14 +5340,12 @@ function likelyJquery(text, dot) {
 	const name = /(?:^|[^\w$.])([A-Za-z_][\w$]*)\s*$/.exec(before)?.[1];
 	return !!name && new RegExp(String.raw`(?:^|[^\w$.])${name}\s*=\s*(?:\$|jQuery)\s*\(`).test(text);
 }
-/** 닫는 괄호 자리 → 짝인 여는 괄호 자리 */
 function openingOf(text, close) {
 	let depth = 0;
 	for (let i = close; i >= 0; i--) if (text[i] === ")") depth++;
 	else if (text[i] === "(" && --depth === 0) return i;
 	return -1;
 }
-/** 점 앞이 $.ajax(…) · $.get(…) 같은 요청인지 (.success(…).error(…)처럼 이어 붙인 것도) */
 function onAjax(text, dot) {
 	let i = dot;
 	for (;;) {
@@ -5434,7 +5359,7 @@ function onAjax(text, dot) {
 		i = call.index;
 	}
 }
-/** Sass의 / 가 나누기인지: 그 줄에서 calc() 같은 CSS 계산 · 주석 주소 · 이미 math.div인 곳은 빼요 */
+/** CSS 구분 기호 · calc() · math.div 제외 */
 function dividesInSass(m, text) {
 	const at = m.index + m[0].lastIndexOf("/");
 	const start = Math.max(text.lastIndexOf(";", at), text.lastIndexOf("{", at), text.lastIndexOf("}", at)) + 1;
@@ -5448,7 +5373,6 @@ function dividesInSass(m, text) {
 	}
 	return true;
 }
-/** 여는 괄호 다음 인자 둘이 다 함수인지: .toggle(function(){…}, function(){…}) */
 function twoFunctions(text, open) {
 	let depth = 0;
 	for (let i = open; i < text.length; i++) if ("([{".includes(text[i])) depth++;
@@ -5456,16 +5380,13 @@ function twoFunctions(text, open) {
 	else if (text[i] === "," && depth === 1) return /^\s*(?:function\b|\([^()]*\)\s*=>|\w+\s*=>)/.test(text.slice(i + 1, i + 200));
 	return false;
 }
-/** jQuery 객체가 아닌 것을 돌려주는 메서드: $(x).data("plugin").select(fn) · $(x).get(0).click(fn) */
+/** jQuery 객체가 아닌 값을 반환하는 메서드 */
 var NOT_CHAINED = /* @__PURE__ */ new Set([
 	"get",
 	"data",
 	"toArray"
 ]);
-/**
-* `.메서드(`의 앞이 jQuery 객체인지: 점 앞 체인을 거슬러 올라가 $(…) · jQuery(…) · $이름 변수로 시작하면.
-* $Fn(…) · $Element(…)처럼 $로 시작하는 다른 함수(네이버 jindo)와 $items[0] 같은 DOM 요소는 아님
-*/
+/** $Fn(…) 같은 다른 함수와 $items[0] 같은 DOM 요소 제외 */
 function onJquery(text, dot) {
 	let i = dot - 1;
 	const skipSpace = () => {
@@ -5497,31 +5418,26 @@ function onJquery(text, dot) {
 		i--;
 	}
 }
-/**
-* 단축 메서드: 함수를 바로 적었으면 그대로, 변수 이름만 넘기면 jQuery 객체일 때만
-* (console.error(y) · list.select(digit) 같은 다른 객체의 메서드). .load(url)은 Ajax라서 주소 같은 이름은 제외
-*/
+/** 변수만 넘기면 jQuery 객체일 때만 인정. .load(url)은 Ajax라 제외 */
 function isHandlerCall(m, text) {
 	const arg = text.slice(m.index + m[0].length);
 	if (/^(?:function\b|async\b|\([^()]*\)\s*=>|[\w$]+\s*=>)/.test(arg)) return true;
 	if (m.groups?.ev === "load" && /^[\w$.]*(?:url|path|href|src|page)\b/i.test(arg)) return false;
 	return onJquery(text, m.index);
 }
-/** $.이름( · jQuery.이름( 찾기. property면 호출이 아닌 속성 ($.cssProps) */
 var jqStatic = (name, kind = "call") => new RegExp(String.raw`(?<hit>(?:\$|\bjQuery)\.` + name.replace(/\./g, "\\.") + ")" + (kind === "call" ? String.raw`\s*\(` : String.raw`\b`));
 var GSAP3 = "https://gsap.com/resources/3-migration/";
 var GSAP_SPLIT = "https://gsap.com/blog/3-13/#a-few-very-uncommon-breaking-changes-in-splittext-v313";
-/** GSAP 2에서 클래스에 바로 붙어 있던 것 중 3에서 사라진 것 (gsap-old-class 말고 아래 전용 규칙이 잡아요) */
+/** GSAP 3에서 삭제된 클래스 속성 (전용 규칙에서 처리) */
 var GSAP2_GLOBAL = "pauseAll|resumeAll|killAll|globalTimeScale";
 var GSAP2_DEFAULTS = "defaultEase|defaultOverwrite";
-/** new SplitText(대상, { … 옵션 · SplitText.create(대상, { … 옵션 */
+/** new SplitText(대상, { … }) · SplitText.create(대상, { … }) */
 var splitTextOption = (option) => new RegExp(String.raw`\bSplitText(?:\s*\.\s*create)?\s*\([^{};]*\{[^{}]*?\b` + option);
 var TAILWIND4 = "https://tailwindcss.com/docs/upgrade-guide";
 var SWIPER_CHANGELOG = "https://github.com/nolimits4web/swiper/blob/master/CHANGELOG.md";
 var R19 = "https://react.dev/blog/2024/04/25/react-19-upgrade-guide";
 var jq = (name) => `https://api.jquery.com/${name}/`;
 var JQ4_REMOVED = "https://jquery.com/upgrade-guide/4.0/#breaking-change-deprecated-apis-removed";
-/** 설치 버전 기준 상태: removedIn 이상이면 그 버전에 "삭제" (jQuery 3.2 deprecated → 4.0 삭제) */
 function effectiveRule(rule, version) {
 	if (rule.removedIn && version && compareVersions(version, rule.removedIn) >= 0) return {
 		status: "removed",
@@ -5532,13 +5448,11 @@ function effectiveRule(rule, version) {
 		since: rule.since
 	};
 }
-/** ease 이름 바꾸기: Power3.easeInOut → "power3.inOut". 문자열 안이면 따옴표 없이 */
 function easeFix(m, text) {
 	const { name, type } = m.groups;
 	const ease = `${name.toLowerCase()}.${type === "InOut" ? "inOut" : type.toLowerCase()}`;
 	return /["'`]/.test(text[m.index - 1] ?? "") ? ease : `"${ease}"`;
 }
-/** Swiper 모듈 이름 (swiper/modules에서 불러오는 것) */
 var SWIPER_MODULES = "Navigation|Pagination|Scrollbar|Autoplay|A11y|Grid|FreeMode|Thumbs|Mousewheel|Keyboard|Parallax|Zoom|Controller|History|HashNavigation|Virtual|Manipulation|EffectFade|EffectCube|EffectFlip|EffectCoverflow|EffectCards|EffectCreative";
 var legacyRules = [
 	{
@@ -6707,7 +6621,7 @@ var legacyRules = [
 	}
 ];
 // src/options.ts
-/** 옵션이 아닌 type (insert.ts의 NOT_OPTION과 같은 뜻) */
+/** insert.ts의 NOT_OPTION과 같은 의미 */
 var NOT_OPTION = /* @__PURE__ */ new Set([
 	"method",
 	"hook",
@@ -6716,21 +6630,20 @@ var NOT_OPTION = /* @__PURE__ */ new Set([
 	"info",
 	"component"
 ]);
-/** 옵션이 아니라 인스턴스 속성: swiper.realIndex */
+/** 인스턴스 속성: swiper.realIndex */
 var INSTANCE = /* @__PURE__ */ new Set([
 	"swiper",
 	"lenis",
 	"tl",
 	"gsap"
 ]);
-/** "autoplay.delay" · "init: false" · "prevent: (node) => boolean" → 키 이름만 */
 var PIECE = /^([A-Za-z_$][\w$]*)(?:\.([A-Za-z_$][\w$]*))?(?:\s*:.*)?$/;
 function scopeOf(item, parent) {
 	if (item.category === "swiper") return parent ? `swiper.${parent}` : "swiper";
 	if (item.category === "gsap" && !parent) return item.group === "ScrollTrigger" ? "gsap.scrollTrigger" : "gsap";
 	if (item.category === "lenis" && !parent) return "lenis";
 }
-/** 데이터 한 줄 → 키 목록. 메서드 · 이벤트 · HTML 속성처럼 객체 키가 아닌 건 빈 배열 */
+/** 객체 키가 아니면 빈 배열 */
 function entriesOf(item) {
 	if (item.type !== void 0 && NOT_OPTION.has(item.type)) return [];
 	const pieces = item.name.split(" · ");
@@ -6756,7 +6669,6 @@ function entriesOf(item) {
 	});
 	return out;
 }
-/** scope → 키 목록 (데이터 순서, 같은 키는 처음 것만: stagger와 "stagger: { each … }") */
 var OPTION_SCOPES = /* @__PURE__ */ new Map();
 for (const item of allItems) {
 	if (item.kind !== "option") continue;
@@ -6883,19 +6795,16 @@ var LEGACY_EN = {
 // src/messages.ts
 var lang = "ko";
 var isEnglish = () => lang === "en";
-/** 지금 언어 쪽 글자 */
 var tr = (ko, en) => lang === "en" ? en : ko;
 // src/reactFix.ts
-/** 값이 렌더마다 새로 생기지 않는 것만. 객체 · 배열 · 함수는 매개변수로 옮기면 매번 새것이라 useEffect가 계속 돌 수 있어요 */
+/** 객체 · 배열 · 함수는 렌더마다 새로 생겨 useEffect 반복을 일으키므로 제외 */
 var LITERAL = /^(?:"[^"\n]*"|'[^'\n]*'|-?\d+(?:\.\d+)?|true|false|null)$/;
-/** open 자리의 괄호와 짝인 닫는 괄호 */
 function closing(src, open) {
 	let depth = 0;
 	for (let i = open; i < src.length; i++) if ("{[(".includes(src[i])) depth++;
 	else if ("}])".includes(src[i]) && --depth === 0) return i;
 	return -1;
 }
-/** { a, b: 1 } 안을 쉼표로 나눈 조각 (안쪽 괄호 · 문자열 속 쉼표는 빼고) */
 function parts(masked, open, close) {
 	const out = [];
 	let start = open + 1;
@@ -6910,7 +6819,7 @@ function parts(masked, open, close) {
 	else if ("}])".includes(masked[i])) depth--;
 	return out;
 }
-/** 이름.defaultProps = { … } 를 옮기는 수정. 하나라도 확실하지 않으면 undefined (사람이 직접) */
+/** 확실하지 않으면 undefined */
 function defaultPropsEdits(text, name) {
 	const masked = mask(text);
 	const assigns = [...masked.matchAll(new RegExp(String.raw`\b${name}\.defaultProps\b`, "g"))];
@@ -6948,14 +6857,13 @@ function defaultPropsEdits(text, name) {
 	}].sort((a, b) => a.start - b.start);
 }
 // src/include.ts
-/** 따라가는 깊이 · 파일 수 · 위로 올라가는 단계 */
 var MAX_DEPTH = 3;
 var MAX_FILES$1 = 40;
 var MAX_UP$2 = 15;
 var INCLUDE = /(?:<%@\s*include\s+file|<jsp:include\b[^>]*?\bpage|<c:import\b[^>]*?\burl)\s*=\s*(["'])([^"']+)\1/g;
-/** PHP: include "inc/head.php"; · require_once(__DIR__ . '/../inc/head.php'); → 마지막 글자 부분만 */
+/** require_once(__DIR__ . '/../inc/head.php')는 문자열 부분만 */
 var PHP_INCLUDE = /\b(?:include|require)(?:_once)?\b[^;'"\n]*(?:['"][A-Z_]+['"]\][^;'"\n]*)?(["'])([^"'\n]+)\1/g;
-/** 파일 글자 → 불러오는 경로들. JSP 주석 안은 빼고, 실행해야 아는 경로(<%= %> · ${})는 건너뜀 */
+/** 실행해야 알 수 있는 경로(<%= %> · ${}) 제외 */
 function includePaths(text) {
 	const out = [];
 	const php = [...text.matchAll(/<\?(?:php|=)?([\s\S]*?)(?:\?>|$)/g)].flatMap((b) => [...b[1].replace(/\/\*[\s\S]*?\*\/|^\s*(?:\/\/|#).*$/gm, "").matchAll(PHP_INCLUDE)]);
@@ -6965,10 +6873,7 @@ function includePaths(text) {
 	}
 	return out;
 }
-/**
-* 불러온 파일들의 글자 (안에서 또 불러온 것까지).
-* 웹앱 루트(WebContent · webapp)를 몰라서, 파일 폴더에서 위로 올라가며 처음 있는 곳
-*/
+/** 웹앱 루트를 알 수 없어 상위 폴더로 올라가며 첫 번째 파일 사용 */
 async function includedTexts(fs, dir, text) {
 	const out = [];
 	const seen = /* @__PURE__ */ new Set();
@@ -6994,13 +6899,10 @@ async function includedTexts(fs, dir, text) {
 	return out;
 }
 // src/vendor.ts
-/** 메이저만 적힌 주소(swiper@11)는 그 메이저의 마지막으로 봐요 → 11.x 중간에 들어온 옵션을 "없음"으로 잘못 띄우지 않게 */
+/** 메이저만 아는 버전은 마지막 버전으로 처리 (중간에 추가된 옵션의 오탐 방지) */
 var MAJOR_ONLY = (major) => `${major}.999.999`;
 var V = String.raw`v?(\d+(?:\.\d+){0,2})`;
-/**
-* 파일 이름 · 주소 → 버전. 라이브러리 이름 바로 뒤에 숫자가 와야 해요
-* (jquery-ui-1.12.1 · jquery.form-4.3.0 같은 플러그인은 이름 뒤가 숫자가 아니라서 안 걸림)
-*/
+/** jquery-ui-1.12.1 같은 플러그인 제외를 위해 이름 바로 뒤 숫자만 인정 */
 var NAME_PATTERNS = [
 	["jquery", new RegExp(String.raw`/libs/jquery/${V}/`, "i")],
 	["gsap", new RegExp(String.raw`/libs/gsap/${V}/`, "i")],
@@ -7013,7 +6915,6 @@ var NAME_PATTERNS = [
 	["gsap", new RegExp(String.raw`(?:^|/)gsap[-.]${V}(?:\.min)?\.js`, "i")],
 	["swiper", new RegExp(String.raw`(?:^|/)swiper(?:-bundle)?[-.]${V}(?:\.min)?\.js`, "i")]
 ];
-/** 파일 경로 · <script src> 주소 → 라이브러리 버전 */
 function versionFromName(pathOrUrl) {
 	const s = pathOrUrl.replace(/\\/g, "/").split(/[?#]/)[0];
 	for (const [lib, re] of NAME_PATTERNS) {
@@ -7024,15 +6925,13 @@ function versionFromName(pathOrUrl) {
 		};
 	}
 }
-/** 파일 맨 위 주석 → 버전. 라이브러리가 직접 적어 둔 것만 (플러그인 주석 "requires jQuery v1.7+"는 x.y.z가 아니라서 안 걸림) */
+/** "requires jQuery v1.7+" 같은 플러그인 주석 제외를 위해 x.y.z만 인정 */
 var BANNERS = [
 	["jquery", /\bjQuery (?:JavaScript Library )?v(\d+\.\d+\.\d+)\b/],
 	["gsap", /\bGSAP (\d+\.\d+\.\d+)\b/],
 	["swiper", /\bSwiper (\d+\.\d+\.\d+)\b/]
 ];
-/** GSAP 2 (TweenMax · TweenLite) 주석: VERSION: 2.1.3 */
 var GSAP2 = /\b(?:TweenMax|TweenLite|TimelineMax|TimelineLite)\b[\s\S]*?\bVERSION:\s*(\d+\.\d+\.\d+)|\bVERSION:\s*(\d+\.\d+\.\d+)[\s\S]*?\b(?:TweenMax|TweenLite|TimelineMax|TimelineLite)\b/;
-/** 첫 주석만 봐요 (본문 코드 속 글자에 안 걸리게) */
 function versionFromBanner(head) {
 	const comment = /^\s*\/\*[\s\S]*?\*\//.exec(head.slice(0, 2e3))?.[0];
 	if (!comment) return void 0;
@@ -7049,9 +6948,7 @@ function versionFromBanner(head) {
 		version: m[1] ?? m[2]
 	};
 }
-/** 버전을 읽어 볼 만한 .js 파일 이름 (라이브러리 이름이 들어간 것만 열어요) */
 var isVendorCandidate = (name) => /\.js$/i.test(name) && /jquery|gsap|tween|swiper|lenis/i.test(name);
-/** HTML · JSP 같은 마크업에서 <script src> 주소 + 그 주소 글자 위치 (기준보다 낮은 버전 밑줄용) */
 function scriptSrcsAt(markup) {
 	return [...markup.matchAll(/<script\b[^>]*?\bsrc\s*=\s*(?:"([^"]+)"|'([^']+)')/dgi)].map((m) => {
 		const g = m[1] !== void 0 ? 1 : 2;
@@ -7064,15 +6961,9 @@ function scriptSrcsAt(markup) {
 	});
 }
 var scriptSrcs = (markup) => scriptSrcsAt(markup).map((s) => s.src);
-/**
-* 압축 · 번들 결과: 줄 평균이 아주 긴 스크립트 (머리말 없는 뷰어 · 에디터 플러그인).
-* "<"로 시작하는 마크업은 제외: 본문을 한 줄로 붙여 넣은 팀 JSP가 흔해요
-*/
+/** 본문이 한 줄인 JSP가 많아 마크업 제외 */
 var isMinified = (text) => !/^﻿?\s*</.test(text) && text.length > 5e3 && text.length / text.split("\n").length > 500;
-/**
-* 복사해 넣은 외부 라이브러리 · SDK인지 (맨 위 주석의 라이선스 문구). 팀 코드로 검사하지 않아요.
-* "Copyright 회사명"만 있는 팀 파일은 안 걸리게 라이선스 이름 · SDK 표기만 봐요
-*/
+/** 회사 저작권 표시만 있는 팀 파일을 제외하기 위해 라이선스 이름만 확인 */
 function isExternalCode(text) {
 	if (isMinified(text)) return true;
 	const comment = /^﻿?\s*\/\*[\s\S]*?\*\//.exec(text.slice(0, 8e3))?.[0];
@@ -7081,21 +6972,14 @@ function isExternalCode(text) {
 	if (/@license|Licensed under|MIT License|Apache License|BSD License|SPDX-License-Identifier|opensource\.org\/licenses|sheetjs\.com|\bSDK\b/i.test(comment)) return true;
 	return /Ken Wheeler|bxSlider v\d|jQuery UI - v\d|Owl Carousel v\d|jQuery JavaScript Library v\d/i.test(comment);
 }
-/**
-* 라이브러리 원본으로만 쓰는 파일 이름 (jquery-3.7.1.js · jquery-ui.js · jquery.bxslider.min.js · swiper-bundle.js). 팀 코드로 검사 안 함.
-* swiper.js · gsap.js · slick.js · aos.js 같은 이름은 팀 초기화 코드에도 흔해서 이름으로 안 빼요 (원본이면 머리말 주석으로 isExternalCode가 뺌)
-*/
+/** swiper.js · gsap.js 등은 팀 코드에도 흔한 이름이라 제외 */
 var isLibraryFile = (path) => /(?:^|[\\/])(?:jquery(?:-\d[\d.]*)?|jquery-ui|jquery\.bxslider|owl\.carousel|swiper-bundle)(?:\.min)?\.js$/i.test(path);
-/** 팀 코드 검사 · 버전 근거에서 뺄 파일: 외부 코드 · 라이브러리 원본 · 라이브러리 예제 페이지 */
 var isThirdParty = (path, text, markup, vendorDirs) => isExternalCode(text) || isLibraryFile(path) || markup && isLibraryPage(path, vendorDirs);
-/** 주소 끝 경로 → 실제 파일 찾기용: ${contextPath}/resources/js/a.js · ../../resources/js/a.js → "resources/js/a.js" */
+/** "${contextPath}/resources/js/a.js" → "resources/js/a.js" */
 function srcTail(src) {
 	return src.split(/[?#]/)[0].replace(/\\/g, "/").replace(/<%[\s\S]*?%>|<[^>]*>|\$\{[^}]*\}|\{\{[^}]*\}\}/g, "").replace(/^[a-z]+:\/\/[^/]+/i, "").split("/").filter((p) => p && p !== "." && p !== "..").join("/").toLowerCase();
 }
-/**
-* 라이브러리에 딸려 온 예제 · 데모 페이지인지 (amcharts/examples/index.html · jquery-ui-1.13.2/index.html).
-* 예제 · 데모 · 샘플 · 문서 폴더 안이거나, 같은 폴더에 라이브러리 파일(jquery-ui.js 등)이 있으면. 팀 코드 검사 · 버전 근거에서 빼요
-*/
+/** 라이브러리에 포함된 예제 · 문서 페이지 */
 function isLibraryPage(path, vendorDirs) {
 	const p = path.replace(/\\/g, "/").toLowerCase();
 	const dir = p.slice(0, p.lastIndexOf("/"));
@@ -7105,9 +6989,7 @@ function isLibraryPage(path, vendorDirs) {
 	const above = p.slice(0, m.index);
 	return LIB_DIR.test(above + "/") || [...vendorDirs].some((v) => above.startsWith(v));
 }
-/** 라이브러리를 넣어 두는 폴더 이름 (resources/js/amcharts · plugins · component …) */
 var LIB_DIR = /\/(?:js|scripts?|libs?|vendors?|plugins?|components?|third[-_]?party|external|assets\/js)\//;
-/** isLibraryPage용: 라이브러리 파일이 있는 폴더들 (소문자 · / 구분) */
 var vendorDirsOf = (vendors) => new Set([...vendors].map((v) => v.replace(/\\/g, "/").toLowerCase()).map((v) => v.slice(0, v.lastIndexOf("/"))));
 var VENDOR_LIBS = [
 	"jquery",
@@ -7116,17 +6998,13 @@ var VENDOR_LIBS = [
 	"lenis"
 ];
 var lower = (a, b) => !a || compareVersions(b.version, a.version) < 0 ? b : a;
-/** 같은 라이브러리 여러 개 → 가장 낮은 버전 (한 페이지 · 한 파일 안에서는 낮은 쪽 기준이 안전) */
+/** 한 페이지에서는 낮은 버전이 안전한 기준 */
 function lowestPerLib(found) {
 	const out = {};
 	for (const f of found) out[f.lib] = lower(out[f.lib], f);
 	return out;
 }
-/**
-* 프로젝트 전체 기본 버전 (자기 페이지에서 버전을 못 알아낸 파일용).
-* 실제로 불러오는 것(script)이 있으면 가장 많이 불러오는 버전(같으면 낮은 쪽), 없으면 폴더의 파일 중 가장 낮은 버전.
-* "가장 낮은 버전"으로 하면 외부 라이브러리 예제 페이지 하나(jQuery 1.4)가 프로젝트 전체 검사를 꺼 버려서 많이 쓰는 쪽
-*/
+/** 외부 예제 페이지의 영향을 피하기 위해 가장 많이 불러오는 버전 사용 */
 function pickVersions(evidence) {
 	const out = {};
 	for (const lib of VENDOR_LIBS) {
@@ -7181,7 +7059,7 @@ function versionsFromIndex(ix) {
 		path,
 		key: keyOf$2(path)
 	}));
-	/** 주소 끝 경로가 맞는 파일들 (앞의 컨텍스트 경로 /app 같은 건 한 칸씩 떼며 다시, 최소 2칸) */
+	/** 컨텍스트 경로(/app)를 한 칸씩 제거하며 비교 (최소 2칸) */
 	const hitsByTail = (src, keys) => {
 		const parts = srcTail(src).split("/");
 		for (let i = 0; i <= parts.length - 2; i++) {
@@ -7199,7 +7077,6 @@ function versionsFromIndex(ix) {
 		}
 		return resolved.get(src);
 	};
-	/** 주소 → 가리키는 스크립트 파일. 페이지마다 같은 주소가 반복돼서 한 번만 찾아요 */
 	const targets = /* @__PURE__ */ new Map();
 	const targetsOf = (src) => {
 		let hits = targets.get(src);
@@ -7254,9 +7131,8 @@ function versionsFromIndex(ix) {
 			libs.set(lib, count.set(version, (count.get(version) ?? 0) + 1));
 		}
 	}
-	/** 많이 쓰는 버전, 같으면 낮은 쪽 */
+	/** 같으면 낮은 버전 */
 	const mostUsed = (count) => [...count].reduce((x, y) => y[1] > x[1] || y[1] === x[1] && compareVersions(y[0], x[0]) < 0 ? y : x)[0];
-	/** 스크립트: 가장 가까운 상위 폴더에 있는 라이브러리 파일 (crosseditor/js/a.js → crosseditor/lib/jquery-1.7.2) */
 	const nearestFiles = (path) => {
 		for (let d = dirOf(keyOf$2(path)); !isRootOrAbove(d); d = dirOf(d)) {
 			const hit = underDir.get(d);
@@ -7264,10 +7140,7 @@ function versionsFromIndex(ix) {
 		}
 		return {};
 	};
-	/**
-	* <script>가 없는 조각 페이지: 라이브러리마다 가장 가까운 상위 폴더에서, 그 아래 페이지들이 실제로 불러오는 버전 → 없으면 라이브러리 파일.
-	* (파일만 보면 공통 폴더에 같이 있는 외부 에디터의 jQuery 1.7을 집어요)
-	*/
+	/** 외부 에디터의 jQuery보다 페이지가 불러오는 버전 우선 */
 	const nearestPages = (path) => {
 		const out = {};
 		for (let d = dirOf(keyOf$2(path)); !isRootOrAbove(d); d = dirOf(d)) {
@@ -7299,19 +7172,16 @@ function versionsFromIndex(ix) {
 		parts.set(path, [...parts.get(path) ?? [], hit]);
 		includers.set(hit, [...includers.get(hit) ?? [], path]);
 	}
-	/** 페이지가 실제로 갖게 되는 것: 자기 <script> + 끼워 넣은 조각들의 <script> (안에서 또 끼워 넣은 것까지) */
 	const loadedBy = (path, seen = /* @__PURE__ */ new Set()) => {
 		if (seen.has(path)) return [];
 		seen.add(path);
 		return [...pageOwn.get(path) ?? [], ...(parts.get(path) ?? []).flatMap((p) => loadedBy(p, seen))];
 	};
-	/** 조각을 끼워 넣는 페이지들이 가진 것 (조각이 또 조각 안에 있으면 위로) */
 	const loadedAround = (path, seen = /* @__PURE__ */ new Set()) => {
 		if (seen.has(path)) return [];
 		seen.add(path);
 		return (includers.get(path) ?? []).flatMap((p) => [...loadedBy(p), ...loadedAround(p, seen)]);
 	};
-	/** 파일을 결국 쓰는 완성된 페이지들: 조각이면 끼워 넣는 쪽으로 끝까지 올라가요 */
 	const finalPages = (path) => {
 		const out = /* @__PURE__ */ new Set();
 		const seen = /* @__PURE__ */ new Set();
@@ -7325,7 +7195,6 @@ function versionsFromIndex(ix) {
 		}
 		return out;
 	};
-	/** 완성된 페이지 → 라이브러리 버전. 공통 JS는 수천 페이지가 같이 써서 한 번만 계산 */
 	const finals = /* @__PURE__ */ new Map();
 	const finalOf = (page) => {
 		let found = finals.get(page);
@@ -7389,7 +7258,7 @@ var LIB_LABEL = {
 	sass: "Sass",
 	tailwind: "Tailwind CSS"
 };
-/** 이 라이브러리를 쓰는 파일인지 (아니면 그 라이브러리 규칙은 안 봐요: 다른 코드의 .bind()에 안 걸리게) */
+/** 다른 라이브러리의 같은 이름 메서드 제외용 */
 var USES = {
 	swiper: /swiper/i,
 	gsap: /\b(?:gsap|TweenMax|TweenLite|TimelineMax|TimelineLite|ScrollTrigger)\b/,
@@ -7399,7 +7268,7 @@ var USES = {
 	sass: /[\s\S]/,
 	tailwind: /\bclass(?:Name|List)?\b|@apply\b|@tailwind\b|tailwindcss|corePlugins|safelist/
 };
-/** 새 JSX 방식(React 17+)은 import 없이도 React라서, React를 설치한 프로젝트의 .jsx · .tsx는 전부 */
+/** React 17+ JSX는 import가 없으므로 설치 여부로 판단 */
 function usesLibrary(lib, text, { lang, installed }) {
 	if (lib === "sass") return lang === "scss";
 	return USES[lib].test(text) || lib === "react" && lang === "jsx" && installed?.react !== void 0;
@@ -7416,7 +7285,6 @@ var STATUS_EN = {
 };
 var replaceTitle = (to) => tr(`${to}(으)로 바꾸기`, `Replace with '${to}'`);
 var libOfScope = (scope) => scope.split(".")[0];
-/** 규칙이 이 파일 · 버전에 해당하는지 */
 function applies$1(rule, env, text) {
 	if (env.lang === "css" || rule.upgradeOnly && !env.upgrading) return false;
 	if (rule.library === "sass" !== (env.lang === "scss")) return false;
@@ -7442,7 +7310,7 @@ function ruleFinding(rule, start, end, fixText, env) {
 	};
 }
 var isCodeRule = (rule) => "code" in rule.find;
-/** 글자 규칙 하나를 src에서 찾기. text는 원래 글자 (test · fix가 봄), context는 라이브러리 흔적을 볼 글자 */
+/** text: 원본 · context: 라이브러리 사용 여부 확인용 */
 function ruleMatches(rule, src, text, env, context) {
 	if (!applies$1(rule, env, context)) return [];
 	const re = new RegExp(rule.find.code.source, rule.find.code.flags.replace(/[gd]/g, "") + "gd");
@@ -7461,22 +7329,18 @@ function ruleMatches(rule, src, text, env, context) {
 		return found;
 	});
 }
-/** 코드 글자 규칙 */
 function codeFindings(text, env) {
 	const masked = mask(text);
 	const withStrings = mask(text, true);
 	return legacyRules.filter(isCodeRule).flatMap((rule) => ruleMatches(rule, rule.find.strings ? withStrings : masked, text, env, withStrings));
 }
-/**
-* 마크업 규칙(find.markup): HTML · JSP의 <script> · <style> · <!-- --> 밖 글자에서 (class 속성 같은 것).
-* JS 주석 처리(mask)는 https:// 같은 글자를 주석으로 잘못 볼 수 있어서 안 써요
-*/
+/** https:// 가 주석으로 처리되므로 mask() 사용 금지 */
 function markupFindings(text, env) {
 	const blank = (s) => s.replace(/[^\n]/g, " ");
 	const src = text.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>|<!--[\s\S]*?-->/gi, blank);
 	return legacyRules.filter(isCodeRule).filter((rule) => rule.find.markup).flatMap((rule) => ruleMatches(rule, src, text, env, src));
 }
-/** 두 글자 거리 (편집 거리 + 이웃 글자 순서 바뀜도 1: dealy → delay) */
+/** 이웃 글자 교환도 거리 1 (dealy → delay) */
 function distance(a, b) {
 	const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => i === 0 ? j : j === 0 ? i : 0));
 	for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
@@ -7486,10 +7350,7 @@ function distance(a, b) {
 	}
 	return d[a.length][b.length];
 }
-/**
-* 비슷한 이름 하나. 대소문자만 다르면 바로, 아니면 5~7글자 1자 · 8글자 이상 2자 차이까지.
-* 4글자 이하(loop · lerp)는 짧은 진짜 옵션과 헷갈려서 안 봐요
-*/
+/** 4글자 이하는 실제 옵션과 혼동되어 제외 */
 function closest(key, candidates) {
 	const lower = key.toLowerCase();
 	let best;
@@ -7504,9 +7365,8 @@ function closest(key, candidates) {
 	const limit = key.length >= 8 ? 2 : 1;
 	return bestD <= limit ? best : void 0;
 }
-/** 오타 검사를 하는 scope. GSAP 트윈 옵션은 CSS 속성을 아무거나 받아서 빼요 */
+/** GSAP 트윈은 CSS 속성을 모두 허용하므로 제외 */
 var TYPO_SCOPES = (scope) => scope !== "gsap";
-/** 옵션 객체 키 검사 */
 function keyFindings(text, env) {
 	if (env.lang === "scss") return [];
 	const typeScopes = (scope) => env.types?.[libOfScope(scope)]?.get(scope);
@@ -7552,7 +7412,6 @@ function keyFindings(text, env) {
 	}
 	return out;
 }
-/** 설치된 버전보다 나중에 들어온 옵션 */
 function versionFinding(e, key, lib, installed) {
 	const since = e.item.since?.replace(/^v/, "");
 	if (!installed || !since || compareVersions(installed, since) >= 0) return void 0;
@@ -7589,12 +7448,11 @@ function unknownFinding(key, scope, lib, installed, typed, note) {
 		} : void 0
 	};
 }
-/** 파일 전체 검사. 위치 순, 같은 자리 중복은 하나만 */
 function lint(text, env) {
 	const all = [...keyFindings(text, env), ...codeFindings(text, env)].sort((a, b) => a.start - b.start || b.end - a.end);
 	return all.filter((f, i) => i === 0 || f.start >= all[i - 1].end || f.start !== all[i - 1].start);
 }
-/** HTML · Vue · Svelte: <script> 안만 남기고 나머지는 공백 (글자 위치 그대로) */
+/** <script> 밖을 공백으로 치환 (위치 유지) */
 function scriptOnly(text) {
 	let out = "";
 	let at = 0;
@@ -7608,24 +7466,16 @@ function scriptOnly(text) {
 var blankOut = (s) => s.replace(/[^\n]/g, " ");
 // src/a11y.ts
 var A11Y_RULE_IDS = ["a11y-motion-stop"];
-/** WCAG 2.2.2 Pause, Stop, Hide (KWCAG "정지 기능 제공"과 같은 내용) */
+/** WCAG 2.2.2 = KWCAG "정지 기능 제공" */
 var PAUSE_STOP_HIDE = "https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html";
-/** 객체 키 뒤 값의 첫 단어 (autoplay: false → "false", autoplay: { … } → "{", repeat: -1 → "-1") */
 function valueAfter(masked, end) {
 	return /^\s*:\s*(-?[\w$.]+|\{)/.exec(masked.slice(end))?.[1] ?? "";
 }
-/** 정지 · 재생 버튼 글자 (버튼 안 글자 · aria-label · title) */
 var PAUSE_WORD = /정지|일시\s*정지|멈춤|재생|\bpause\b|\bstop\b|\bplay\b/i;
-/** 멈추는 호출 */
 var STOP_CALL = /\.\s*(?:autoplay\s*\.\s*(?:stop|pause)|pause|stop|stopAuto)\s*\(|\bclearInterval\s*\(/g;
-/** Slick 정지는 문자열 메서드 이름이라 문자열을 남긴 글자에서: $(el).slick('slickPause') (kenwheeler.github.io/slick Methods) */
+/** Slick 정지는 문자열 메서드라 문자열을 포함해 검색 */
 var SLICK_PAUSE = /\.slick\([^;]{0,120}?["']slickPause["']/g;
-/**
-* 사용자가 직접 멈출 수단이 있는지.
-* - 정지 · 재생 버튼(<button> 글자 · aria-label · title)
-* - click 처리 안에서 멈추는 호출
-* mouseenter · focusin · prefers-reduced-motion 안에서만 멈추는 건 아님 (마우스 · OS 설정 사용자만)
-*/
+/** 마우스 올림 · 포커스 · prefers-reduced-motion만으로 멈추는 경우는 불인정 */
 function hasPauseControl(text, masked, withStrings) {
 	for (const m of text.matchAll(/<(button|a)\b([^>]*)>([\s\S]*?)<\/\1>/gi)) {
 		const attr = (name) => new RegExp(`${name}\\s*=\\s*["']([^"']*)`, "i").exec(m[2])?.[1];
@@ -7643,24 +7493,16 @@ function hasPauseControl(text, masked, withStrings) {
 	}
 	return /(?:['"][^'"]*(?:play|stop|pause|toggle)[^'"]*['"]\s*\)|\b\w*(?:play|stop|pause|toggle)\w*)\s*\.\s*(?:on\(\s*['"]click|click\(|addEventListener\(\s*['"]click|onclick\s*=)/i.test(withStrings);
 }
-/**
-* Swiper 인스턴스를 다른 함수에 넘기는지 (on: { init() { swiperOption(".sel", this) } }).
-* 다른 파일의 공통 함수가 정지 버튼을 붙이는 구조라 이 파일만 보고는 판단 못 함 → 안 띄움
-*/
+/** 다른 파일의 함수가 정지 버튼을 붙이는 구조라 판단 제외 */
 var HANDS_OFF_SWIPER = /\binit\s*(?::\s*function\s*)?\([^)]*\)\s*\{[^}]*\b\w+\s*\([^)]*\bthis\b/;
-/** 짝 맞는 } 위치 (masked 글자라 문자열 · 주석 속 괄호는 없음) */
 function closeOf$1(src, open) {
 	let depth = 0;
 	for (let i = open; i < src.length; i++) if (src[i] === "{") depth++;
 	else if (src[i] === "}" && --depth === 0) return i;
 	return -1;
 }
-/**
-* 롤링 · 슬라이드 타이머로 볼 이름. controller · scroll · enroll 속의 roll과, 각도를 뜻하는 rotate · rotation은 아님
-* (공개 저장소에서 AbortController 옆 시계 · 돌아가는 버튼을 롤링으로 잘못 본 것)
-*/
+/** controller · scroll의 roll과 각도를 뜻하는 rotation 제외 */
 var ROLLING = /(?<![a-zA-Z])[rR]oll|(?<=[a-z\d])Roll|slide(?!down|up|toggle|Down|Up|Toggle)|Slide(?!down|up|toggle|Down|Up|Toggle)|[tT]icker|[cC]arousel|[bB]anner|[aA]uto[rR]otat|[rR]otat(?:or|ing)|[mM]arquee|ROLL|SLIDE|TICKER|CAROUSEL|BANNER|MARQUEE/;
-/** 자동으로 움직이는 것들의 위치 (Swiper autoplay · GSAP repeat: -1 · 롤링 setInterval · <video autoplay>) */
 function motions(text, masked) {
 	const out = [];
 	if (/swiper/i.test(text) || /gsap|TweenMax|TimelineMax/.test(text)) {
@@ -7734,7 +7576,7 @@ function motions(text, masked) {
 	}
 	return out;
 }
-/** 자동으로 움직이는데 사용자가 멈출 수단 없음 (AI 60파일 중 15건 · 10건 해당). 버튼이 다른 파일에 있을 수 있어서 info */
+/** 정지 버튼이 다른 파일에 있을 수 있어 info */
 function motionStop(text, masked, withStrings, included) {
 	const list = motions(text, masked);
 	if (!list.length || hasPauseControl(text, masked, withStrings)) return [];
@@ -7748,35 +7590,25 @@ function motionStop(text, masked, withStrings, included) {
 		docsUrl: PAUSE_STOP_HIDE
 	}));
 }
-/**
-* 파일 전체 접근성 검사. text는 원래 글자(마크업의 <button> · <video>용), script는 코드 부분
-* (마크업이면 scriptOnly 결과, 위치는 같음). 코드 판단은 script를 mask한 글자로
-*/
+/** script는 마크업이면 scriptOnly() 결과 (위치 동일) */
 function a11yFindings(text, script = text, included = []) {
 	return motionStop(text, mask(script), mask(script, true), included);
 }
 // src/builtin.ts
 var TABLE = { swiper: /*#__PURE__*/ JSON.parse("{\"6\":{\"version\":\"6.8.4\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"freeModeMinimumVelocity\",\"freeModeMomentum\",\"freeModeMomentumBounce\",\"freeModeMomentumBounceRatio\",\"freeModeMomentumRatio\",\"freeModeMomentumVelocityRatio\",\"freeModeSticky\",\"grabCursor\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"keyboard\",\"lazy\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopAdditionalSlides\",\"loopFillGroupWithBlank\",\"loopPreventsSlide\",\"loopedSlides\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"pagination\",\"parallax\",\"passiveListeners\",\"preloadImages\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideBlankClass\",\"slideClass\",\"slideDuplicateActiveClass\",\"slideDuplicateClass\",\"slideDuplicateNextClass\",\"slideDuplicatePrevClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerColumn\",\"slidesPerColumnFill\",\"slidesPerGroup\",\"slidesPerGroupSkip\",\"slidesPerView\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnImagesReady\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"watchSlidesVisibility\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"slideLabelMessage\",\"slideRole\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"slideShadows\",\"stretch\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\"],\"swiper.hashNavigation\":[\"replaceState\",\"watchState\"],\"swiper.history\":[\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\"],\"swiper.lazy\":[\"checkInView\",\"elementClass\",\"loadOnTransitionStart\",\"loadPrevNext\",\"loadPrevNextAmount\",\"loadedClass\",\"loadingClass\",\"preloaderClass\",\"scrollingElement\"],\"swiper.mousewheel\":[\"eventsTarget\",\"forceToAxis\",\"invert\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"disabledClass\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"modifierClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"hide\",\"lockClass\",\"snapOnRelease\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\"],\"swiper.zoom\":[\"containerClass\",\"maxRatio\",\"minRatio\",\"toggle\",\"zoomedSlideClass\"]}},\"7\":{\"version\":\"7.4.1\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"keyboard\",\"lazy\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopAdditionalSlides\",\"loopFillGroupWithBlank\",\"loopPreventsSlide\",\"loopedSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"pagination\",\"parallax\",\"passiveListeners\",\"preloadImages\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideBlankClass\",\"slideClass\",\"slideDuplicateActiveClass\",\"slideDuplicateClass\",\"slideDuplicateNextClass\",\"slideDuplicatePrevClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnImagesReady\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"slideLabelMessage\",\"slideRole\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\",\"transformEl\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\",\"transformEl\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\",\"transformEl\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\",\"transformEl\"],\"swiper.cardsEffect\":[\"slideShadows\",\"transformEl\"],\"swiper.hashNavigation\":[\"replaceState\",\"watchState\"],\"swiper.history\":[\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\"],\"swiper.lazy\":[\"checkInView\",\"elementClass\",\"loadOnTransitionStart\",\"loadPrevNext\",\"loadPrevNextAmount\",\"loadedClass\",\"loadingClass\",\"preloaderClass\",\"scrollingElement\"],\"swiper.mousewheel\":[\"eventsTarget\",\"forceToAxis\",\"invert\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"disabledClass\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"hide\",\"lockClass\",\"snapOnRelease\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\"],\"swiper.zoom\":[\"containerClass\",\"maxRatio\",\"minRatio\",\"toggle\",\"zoomedSlideClass\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"]}},\"8\":{\"version\":\"8.4.7\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"keyboard\",\"lazy\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopAdditionalSlides\",\"loopFillGroupWithBlank\",\"loopPreventsSlide\",\"loopedSlides\",\"loopedSlidesLimit\",\"maxBackfaceHiddenSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"pagination\",\"parallax\",\"passiveListeners\",\"preloadImages\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideBlankClass\",\"slideClass\",\"slideDuplicateActiveClass\",\"slideDuplicateClass\",\"slideDuplicateNextClass\",\"slideDuplicatePrevClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnImagesReady\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"id\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"slideLabelMessage\",\"slideRole\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\",\"transformEl\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\",\"transformEl\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\",\"transformEl\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\",\"transformEl\"],\"swiper.cardsEffect\":[\"perSlideOffset\",\"perSlideRotate\",\"rotate\",\"slideShadows\",\"transformEl\"],\"swiper.hashNavigation\":[\"replaceState\",\"watchState\"],\"swiper.history\":[\"enabled\",\"keepQuery\",\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\"],\"swiper.lazy\":[\"checkInView\",\"elementClass\",\"enabled\",\"loadOnTransitionStart\",\"loadPrevNext\",\"loadPrevNextAmount\",\"loadedClass\",\"loadingClass\",\"preloaderClass\",\"scrollingElement\"],\"swiper.mousewheel\":[\"eventsTarget\",\"forceToAxis\",\"invert\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"disabledClass\",\"enabled\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"navigationDisabledClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"enabled\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"paginationDisabledClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"enabled\",\"hide\",\"horizontalClass\",\"lockClass\",\"scrollbarDisabledClass\",\"snapOnRelease\",\"verticalClass\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\"],\"swiper.zoom\":[\"containerClass\",\"maxRatio\",\"minRatio\",\"toggle\",\"zoomedSlideClass\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"]}},\"9\":{\"version\":\"9.4.1\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"injectStyles\",\"injectStylesUrls\",\"keyboard\",\"lazyPreloadPrevNext\",\"lazyPreloaderClass\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopPreventsSliding\",\"loopedSlides\",\"maxBackfaceHiddenSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"oneWayMovement\",\"pagination\",\"parallax\",\"passiveListeners\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"id\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"slideLabelMessage\",\"slideRole\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\"],\"swiper.cardsEffect\":[\"perSlideOffset\",\"perSlideRotate\",\"rotate\",\"slideShadows\"],\"swiper.hashNavigation\":[\"getSlideIndex\",\"replaceState\",\"watchState\"],\"swiper.history\":[\"enabled\",\"keepQuery\",\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\"],\"swiper.mousewheel\":[\"eventsTarget\",\"forceToAxis\",\"invert\",\"noMousewheelClass\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"disabledClass\",\"enabled\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"navigationDisabledClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"enabled\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"paginationDisabledClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"enabled\",\"hide\",\"horizontalClass\",\"lockClass\",\"scrollbarDisabledClass\",\"snapOnRelease\",\"verticalClass\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\"],\"swiper.zoom\":[\"containerClass\",\"maxRatio\",\"minRatio\",\"toggle\",\"zoomedSlideClass\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"]}},\"10\":{\"version\":\"10.3.1\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"injectStyles\",\"injectStylesUrls\",\"keyboard\",\"lazyPreloadPrevNext\",\"lazyPreloaderClass\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopPreventsSliding\",\"loopedSlides\",\"maxBackfaceHiddenSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"oneWayMovement\",\"pagination\",\"parallax\",\"passiveListeners\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"id\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"slideLabelMessage\",\"slideRole\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\"],\"swiper.cardsEffect\":[\"perSlideOffset\",\"perSlideRotate\",\"rotate\",\"slideShadows\"],\"swiper.hashNavigation\":[\"getSlideIndex\",\"replaceState\",\"watchState\"],\"swiper.history\":[\"enabled\",\"keepQuery\",\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\"],\"swiper.mousewheel\":[\"eventsTarget\",\"forceToAxis\",\"invert\",\"noMousewheelClass\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"disabledClass\",\"enabled\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"navigationDisabledClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"enabled\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"paginationDisabledClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"enabled\",\"hide\",\"horizontalClass\",\"lockClass\",\"scrollbarDisabledClass\",\"snapOnRelease\",\"verticalClass\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\"],\"swiper.zoom\":[\"containerClass\",\"maxRatio\",\"minRatio\",\"toggle\",\"zoomedSlideClass\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"]}},\"11\":{\"version\":\"11.2.10\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"eventsPrefix\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"injectStyles\",\"injectStylesUrls\",\"keyboard\",\"lazyPreloadPrevNext\",\"lazyPreloaderClass\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopAddBlankSlides\",\"loopAdditionalSlides\",\"loopPreventsSliding\",\"maxBackfaceHiddenSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"oneWayMovement\",\"pagination\",\"parallax\",\"passiveListeners\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideBlankClass\",\"slideClass\",\"slideFullyVisibleClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"swiperElementNodeName\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRole\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"id\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"scrollOnFocus\",\"slideLabelMessage\",\"slideRole\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\"],\"swiper.cardsEffect\":[\"perSlideOffset\",\"perSlideRotate\",\"rotate\",\"slideShadows\"],\"swiper.hashNavigation\":[\"getSlideIndex\",\"replaceState\",\"watchState\"],\"swiper.history\":[\"enabled\",\"keepQuery\",\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\"],\"swiper.mousewheel\":[\"enabled\",\"eventsTarget\",\"forceToAxis\",\"invert\",\"noMousewheelClass\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"disabledClass\",\"enabled\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"navigationDisabledClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"enabled\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"paginationDisabledClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"enabled\",\"hide\",\"horizontalClass\",\"lockClass\",\"scrollbarDisabledClass\",\"snapOnRelease\",\"verticalClass\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\"],\"swiper.zoom\":[\"containerClass\",\"limitToOriginalSize\",\"maxRatio\",\"minRatio\",\"panOnMouseMove\",\"toggle\",\"zoomedSlideClass\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"]}},\"12\":{\"version\":\"12.2.0\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"eventsPrefix\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"injectStyles\",\"injectStylesUrls\",\"keyboard\",\"lazyPreloadPrevNext\",\"lazyPreloaderClass\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopAddBlankSlides\",\"loopAdditionalSlides\",\"loopPreventsSliding\",\"maxBackfaceHiddenSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"oneWayMovement\",\"pagination\",\"parallax\",\"passiveListeners\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideBlankClass\",\"slideClass\",\"slideFullyVisibleClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"snapToSlideEdge\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"swiperElementNodeName\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRole\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"id\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"scrollOnFocus\",\"slideLabelMessage\",\"slideRole\",\"wrapperLiveRegion\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\"],\"swiper.cardsEffect\":[\"perSlideOffset\",\"perSlideRotate\",\"rotate\",\"slideShadows\"],\"swiper.hashNavigation\":[\"getSlideIndex\",\"replaceState\",\"watchState\"],\"swiper.history\":[\"enabled\",\"keepQuery\",\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\",\"speed\"],\"swiper.mousewheel\":[\"enabled\",\"eventsTarget\",\"forceToAxis\",\"invert\",\"noMousewheelClass\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"addIcons\",\"disabledClass\",\"enabled\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"navigationDisabledClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"enabled\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"paginationDisabledClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"enabled\",\"hide\",\"horizontalClass\",\"lockClass\",\"scrollbarDisabledClass\",\"snapOnRelease\",\"verticalClass\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\",\"slidesPerViewAutoSlideSize\"],\"swiper.zoom\":[\"containerClass\",\"limitToOriginalSize\",\"maxRatio\",\"minRatio\",\"panOnMouseMove\",\"toggle\",\"zoomedSlideClass\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"]}},\"14\":{\"version\":\"14.5.0\",\"scopes\":{\"swiper\":[\"_emitClasses\",\"_loopSwapReset\",\"a11y\",\"allowSlideNext\",\"allowSlidePrev\",\"allowTouchMove\",\"autoHeight\",\"autoplay\",\"breakpoints\",\"breakpointsBase\",\"cardsEffect\",\"centerInsufficientSlides\",\"centeredSlides\",\"centeredSlidesBounds\",\"containerModifierClass\",\"controller\",\"coverflowEffect\",\"createElements\",\"creativeEffect\",\"cssMode\",\"cubeEffect\",\"direction\",\"edgeSwipeDetection\",\"edgeSwipeThreshold\",\"effect\",\"enabled\",\"eventsPrefix\",\"fadeEffect\",\"flipEffect\",\"focusableElements\",\"followFinger\",\"freeMode\",\"grabCursor\",\"grid\",\"hashNavigation\",\"height\",\"history\",\"init\",\"initialSlide\",\"injectStyles\",\"injectStylesUrls\",\"keyboard\",\"lazyPreload\",\"lazyPreloadPrevNext\",\"lazyPreloaderClass\",\"longSwipes\",\"longSwipesMs\",\"longSwipesRatio\",\"loop\",\"loopAddBlankSlides\",\"loopAdditionalSlides\",\"loopPreventsSliding\",\"maxBackfaceHiddenSlides\",\"modules\",\"mousewheel\",\"navigation\",\"nested\",\"noSwiping\",\"noSwipingClass\",\"noSwipingSelector\",\"normalizeSlideIndex\",\"observeParents\",\"observeSlideChildren\",\"observer\",\"on\",\"onAny\",\"oneWayMovement\",\"pagination\",\"parallax\",\"passiveListeners\",\"preventClicks\",\"preventClicksPropagation\",\"preventInteractionOnTransition\",\"resistance\",\"resistanceRatio\",\"resizeObserver\",\"rewind\",\"roundLengths\",\"runCallbacksOnInit\",\"scrollbar\",\"setWrapperSize\",\"shortSwipes\",\"simulateTouch\",\"slideActiveClass\",\"slideBlankClass\",\"slideClass\",\"slideFullyVisibleClass\",\"slideNextClass\",\"slidePrevClass\",\"slideToClickedSlide\",\"slideVisibleClass\",\"slidesOffsetAfter\",\"slidesOffsetBefore\",\"slidesPerGroup\",\"slidesPerGroupAuto\",\"slidesPerGroupSkip\",\"slidesPerView\",\"snapToSlideEdge\",\"spaceBetween\",\"speed\",\"swipeHandler\",\"swiperElementNodeName\",\"threshold\",\"thumbs\",\"touchAngle\",\"touchEventsTarget\",\"touchMoveStopPropagation\",\"touchRatio\",\"touchReleaseOnEdges\",\"touchStartForcePreventDefault\",\"touchStartPreventDefault\",\"uniqueNavElements\",\"updateOnWindowResize\",\"url\",\"userAgent\",\"virtual\",\"virtualTranslate\",\"watchOverflow\",\"watchSlidesProgress\",\"width\",\"wrapperClass\",\"zoom\"],\"swiper.a11y\":[\"containerMessage\",\"containerRole\",\"containerRoleDescriptionMessage\",\"enabled\",\"firstSlideMessage\",\"id\",\"itemRoleDescriptionMessage\",\"lastSlideMessage\",\"nextSlideMessage\",\"notificationClass\",\"paginationBulletMessage\",\"prevSlideMessage\",\"scrollOnFocus\",\"slideLabelMessage\",\"slideRole\",\"wrapperLiveRegion\"],\"swiper.autoplay\":[\"delay\",\"disableOnInteraction\",\"enabled\",\"pauseOnMouseEnter\",\"reverseDirection\",\"stopOnLastSlide\",\"waitForTransition\"],\"swiper.controller\":[\"by\",\"control\",\"inverse\"],\"swiper.cardsEffect\":[\"perSlideOffset\",\"perSlideRotate\",\"rotate\",\"slideShadows\"],\"swiper.coverflowEffect\":[\"depth\",\"modifier\",\"rotate\",\"scale\",\"slideShadows\",\"stretch\"],\"swiper.creativeEffect\":[\"limitProgress\",\"next\",\"perspective\",\"prev\",\"progressMultiplier\",\"shadowPerProgress\"],\"swiper.cubeEffect\":[\"shadow\",\"shadowOffset\",\"shadowScale\",\"slideShadows\"],\"swiper.fadeEffect\":[\"crossFade\",\"mode\"],\"swiper.flipEffect\":[\"limitRotation\",\"slideShadows\"],\"swiper.freeMode\":[\"enabled\",\"minimumVelocity\",\"momentum\",\"momentumBounce\",\"momentumBounceRatio\",\"momentumRatio\",\"momentumVelocityRatio\",\"sticky\"],\"swiper.grid\":[\"fill\",\"rows\"],\"swiper.hashNavigation\":[\"enabled\",\"getSlideIndex\",\"replaceState\",\"watchState\"],\"swiper.history\":[\"enabled\",\"keepQuery\",\"key\",\"replaceState\",\"root\"],\"swiper.keyboard\":[\"enabled\",\"onlyInViewport\",\"pageUpDown\",\"speed\"],\"swiper.mousewheel\":[\"enabled\",\"eventsTarget\",\"forceToAxis\",\"invert\",\"noMousewheelClass\",\"releaseOnEdges\",\"sensitivity\",\"thresholdDelta\",\"thresholdTime\"],\"swiper.navigation\":[\"addIcons\",\"disabledClass\",\"enabled\",\"hiddenClass\",\"hideOnClick\",\"lockClass\",\"navigationDisabledClass\",\"nextEl\",\"prevEl\"],\"swiper.pagination\":[\"bulletActiveClass\",\"bulletClass\",\"bulletElement\",\"clickable\",\"clickableClass\",\"currentClass\",\"dynamicBullets\",\"dynamicMainBullets\",\"el\",\"enabled\",\"formatFractionCurrent\",\"formatFractionTotal\",\"hiddenClass\",\"hideOnClick\",\"horizontalClass\",\"lockClass\",\"modifierClass\",\"paginationDisabledClass\",\"progressbarFillClass\",\"progressbarOpposite\",\"progressbarOppositeClass\",\"renderBullet\",\"renderCustom\",\"renderFraction\",\"renderProgressbar\",\"totalClass\",\"type\",\"verticalClass\"],\"swiper.parallax\":[\"enabled\"],\"swiper.scrollbar\":[\"dragClass\",\"dragSize\",\"draggable\",\"el\",\"enabled\",\"hide\",\"horizontalClass\",\"lockClass\",\"scrollbarDisabledClass\",\"snapOnRelease\",\"verticalClass\"],\"swiper.thumbs\":[\"autoScrollOffset\",\"multipleActiveThumbs\",\"slideThumbActiveClass\",\"swiper\",\"thumbsContainerClass\"],\"swiper.virtual\":[\"addSlidesAfter\",\"addSlidesBefore\",\"cache\",\"enabled\",\"renderExternal\",\"renderExternalUpdate\",\"renderSlide\",\"slides\",\"slidesPerViewAutoSlideSize\"],\"swiper.zoom\":[\"containerClass\",\"enabled\",\"limitToOriginalSize\",\"maxRatio\",\"minRatio\",\"panOnMouseMove\",\"toggle\",\"zoomedSlideClass\"]}}}") };
-/** 이 라이브러리 · 메이저의 내장 타입이 있는지 */
 var builtinMajors = (lib) => Object.keys(TABLE[lib] ?? {}).map(Number).sort((a, b) => a - b);
 var toKeys = (scopes) => new Map(Object.entries(scopes).map(([s, keys]) => [s, new Set(keys)]));
-/** 메이저 전부 합친 키 (버전을 모를 때: 어느 버전에도 없는 옵션만 잡으려고) */
+/** 버전을 모를 때 사용하는 전체 메이저 합집합 */
 function unionOf(lib) {
 	const out = /* @__PURE__ */ new Map();
 	for (const { scopes } of Object.values(TABLE[lib] ?? {})) for (const [s, keys] of Object.entries(scopes)) out.set(s, /* @__PURE__ */ new Set([...out.get(s) ?? [], ...keys]));
 	return out;
 }
-/** 이 옵션이 처음 들어온 내장 메이저 (지금 메이저보다 뒤에서) → "Swiper 11부터" */
 function laterMajor(lib, after, scope, key) {
 	const m = builtinMajors(lib).find((x) => x > after && TABLE[lib][x].scopes[scope]?.includes(key));
 	return m === void 0 ? void 0 : tr(`${LIB_LABEL[lib]} ${m}부터`, `added in ${LIB_LABEL[lib]} ${m}`);
 }
-/**
-* 버전 → 내장 타입.
-* - 버전을 알면 그 메이저 (메이저 마지막 버전 기준: 같은 메이저 중간에 들어온 옵션은 since 검사가 맡음)
-* - 내장 안 된 메이저(Swiper 5 이하 · 13 · 새 메이저)면 undefined: 근거 없으면 안 띄움
-* - 버전을 모르면 전부 합친 키, 정보(info)로
-*/
+/** 메이저 마지막 버전 기준. 내장되지 않은 메이저면 undefined */
 function builtinTypes(lib, version) {
 	const majors = builtinMajors(lib);
 	if (!majors.length) return void 0;
@@ -7796,7 +7628,6 @@ function builtinTypes(lib, version) {
 		later: (scope, key) => laterMajor(lib, Number(major), scope, key)
 	};
 }
-/** 설치된 .d.ts를 못 읽은 라이브러리에 내장 타입 채우기 */
 function withBuiltinTypes(env) {
 	const types = { ...env.types };
 	const typeNotes = { ...env.typeNotes };
@@ -7825,7 +7656,7 @@ var LEVELS = [
 	"warning"
 ];
 var LIBS = Object.keys(LIB_LABEL);
-/** lint · check가 내는 규칙 id 전부 (설정 오타를 잡으려고) */
+/** 설정 오타 확인용 */
 var RULE_IDS = [
 	...legacyRules.map((r) => r.id),
 	"unknown-option",
@@ -7835,14 +7666,12 @@ var RULE_IDS = [
 	...A11Y_RULE_IDS
 ];
 var VERSION = /^\d+(?:\.\d+){0,2}$/;
-/** 위로 올라가는 최대 단계 */
 var MAX_UP$1 = 30;
 var emptyConfig = () => ({
 	baseline: {},
 	rules: {}
 });
 var isObject = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
-/** 설정 값(keydocs.json 내용 · VS Code 설정) → 검사한 설정 + 잘못된 부분 */
 function parseConfig(raw) {
 	const config = emptyConfig();
 	const errors = [];
@@ -7868,7 +7697,6 @@ function parseConfig(raw) {
 		errors
 	};
 }
-/** keydocs.json 글자 → 설정 */
 function parseConfigText(text) {
 	try {
 		return parseConfig(JSON.parse(text.charCodeAt(0) === 65279 ? text.slice(1) : text));
@@ -7879,7 +7707,6 @@ function parseConfigText(text) {
 		};
 	}
 }
-/** 폴더에서 위로 올라가며 가장 가까운 keydocs.json */
 async function findConfig(fs, dir) {
 	let d = dir;
 	for (let i = 0; d !== void 0 && i < MAX_UP$1; i++, d = fs.parent(d)) {
@@ -7898,18 +7725,13 @@ async function findConfig(fs, dir) {
 		errors: []
 	};
 }
-/**
-* 기준 버전 → 검사에 쓰는 버전. 적지 않은 자리는 그 안의 마지막으로 봐요 ("11" → 11.999.999, "3.7" → 3.7.999).
-* "11"이라고만 했는데 11.1에 들어온 옵션을 "없음"으로 잘못 띄우지 않게
-*/
+/** "11" → 11.999.999. 중간 버전에 추가된 옵션의 오탐 방지 */
 function asVersion(v) {
 	const parts = v.split(".");
 	while (parts.length < 3) parts.push("999");
 	return parts.join(".");
 }
-/** 기준 버전 전부 → 검사용 버전 (installed 맨 아래에 깔아요: 실제로 찾은 버전이 늘 우선) */
 var baselineVersions = (baseline) => Object.fromEntries(Object.entries(baseline).map(([lib, v]) => [lib, asVersion(v)]));
-/** 규칙 설정 적용: off는 빼고, 세기는 바꿔요 */
 function applyRules(list, rules) {
 	const out = [];
 	for (const f of list) {
@@ -7923,7 +7745,7 @@ function applyRules(list, rules) {
 	return out;
 }
 // src/disable.ts
-/** 주석 기호 바로 뒤에 온 것만 (문자열 속 글자에 안 걸리게) */
+/** 문자열 속 글자 제외를 위해 주석 기호 바로 뒤만 인정 */
 var DIRECTIVE = /(?:\/\/|\/\*|<!--|<%--)[ \t]*keydocs-disable(-next-line|-line)?(?![\w-])([^\n]*)/g;
 function lineOf$1(starts, offset) {
 	let lo = 0;
@@ -7935,7 +7757,6 @@ function lineOf$1(starts, offset) {
 	}
 	return lo;
 }
-/** 주석으로 끈 결과 빼기 */
 function withoutDisabled(text, findings) {
 	if (!findings.length || !text.includes("keydocs-disable")) return findings;
 	const starts = [0];
@@ -7952,12 +7773,9 @@ function withoutDisabled(text, findings) {
 	return findings.filter((f) => !directives.some((d) => covers(d, f)));
 }
 // src/mixed.ts
-/** 버전마다 한 번씩 더 검사하니까 너무 많으면 많이 쓰는 쪽만 */
+/** 버전마다 다시 검사하므로 상한 필요 */
 var MAX_VERSIONS = 6;
-/**
-* 메시지에서 권하는 새 코드가 언제부터 되는지 (api.jquery.com "version added" · 업그레이드 가이드 · React CHANGELOG, 2026-12-29 확인).
-* 쓰는 버전이 여럿이거나 버전을 올리기 전이면, 지금 버전에서도 되는 수정인지 여기서 판단. 없는 규칙은 "모름" = 안 되는 걸로
-*/
+/** 대체 코드가 동작하는 최소 버전 (공식 문서, 2026-12-29 확인). 없는 규칙은 동작하지 않는 것으로 처리 */
 var REPLACEMENT_SINCE = {
 	"jquery-bind": "1.7",
 	"jquery-unbind": "1.7",
@@ -8036,20 +7854,15 @@ var REPLACEMENT_SINCE = {
 };
 var LIB_OF = new Map(legacyRules.map((r) => [r.id, r.library]));
 var keyOf$1 = (f) => `${f.code}@${f.start}`;
-/** node_modules에 깔린 라이브러리는 그 버전 하나로 확실해서 빼요 */
+/** node_modules에 설치된 라이브러리는 버전이 하나라 제외 */
 var mixedWithout = (mixed, installed = {}) => Object.fromEntries(Object.entries(mixed).filter(([lib]) => !installed[lib]));
-/** 어느 페이지 얘기인지 뒤에 붙이는 글자 */
 function whereText(lib, hit, all) {
 	const sum = (list) => list.reduce((n, u) => n + u.pages, 0);
 	const versions = `${LIB_LABEL[lib]} ${hit.map((u) => shownVersion(u.version)).join(", ")}`;
 	const file = hit[0].example.split("/").pop();
 	return tr(` · ${versions} 페이지 ${sum(hit)}곳에서 문제 (이 파일을 쓰는 ${sum(all)}곳 중, 예: ${file})`, ` · On ${sum(hit)} of ${sum(all)} pages that use this file, with ${versions} (e.g. ${file})`);
 }
-/**
-* 라이브러리마다 버전을 바꿔 가며 검사한 결과를 합치기. run(lib, version): 그 라이브러리만 그 버전으로 본 결과.
-* 모든 버전에서 같으면 그대로, 일부 버전에서만 나오는 건 고장(warning)만 어느 페이지인지 붙여서:
-* 새 버전에서만 deprecated인 건 낮은 버전 때문에 못 바꾸는 경우가 많아 알려도 할 일이 없어요
-*/
+/** 일부 버전에서만 나온 deprecated는 제외 (낮은 버전 때문에 수정 불가) */
 function checkMixed(base, mixed, run) {
 	const out = new Map(base.map((f) => [keyOf$1(f), f]));
 	for (const [lib, every] of Object.entries(mixed)) {
@@ -8080,27 +7893,24 @@ function checkMixed(base, mixed, run) {
 // src/tailwind.ts
 var RULES$2 = new Map(legacyRules.filter((r) => r.library === "tailwind").map((r) => [r.id, r]));
 var blank = (s) => s.replace(/[^\n]/g, " ");
-/** 클래스 이름 앞(변형 hover: · ! 포함)과 뒤 */
 var HEAD = String.raw`(?<![\w\-./[])`;
 var TAIL = String.raw`(?![\w\-/.])`;
 var OPACITY = new RegExp(String.raw`${HEAD}(?:bg|text|border|divide|ring|placeholder)-opacity-(?:\d+${TAIL}|\[[^\]\s]+\])`, "g");
 var TRANSFORM_NONE = new RegExp(`${HEAD}transform-none${TAIL}`, "g");
 var TRANSITION = new RegExp(String.raw`${HEAD}transition-\[([^\]\s]*)\]`, "g");
-/** scale · rotate · translate를 같이 쓰는 덩어리에서만 문제 */
+/** scale · rotate · translate와 함께 쓸 때만 문제 */
 var INDIVIDUAL = new RegExp(String.raw`${HEAD}-?(?:scale|rotate|translate)-[\w[(]`);
-/** 3과 4에서 같은 이름이 다른 크기인 것 */
+/** 3과 4에서 크기가 다른 이름 */
 var RESIZED = String.raw`(?:drop-shadow|shadow|backdrop-blur|blur|rounded(?:-[trblse]{1,2})?)-`;
 var DISPLAY = /(?<![\w\-:[])(?:inline-flex|inline-block|inline-grid|flex|block|grid|inline|table|contents|flow-root)(?![\w\-/])/;
-/** 이 파일 안에서 Tailwind를 이미 불러옴 */
 var LOADED = /@reference\b|@import\s+(?:url\(\s*)?["'][^"']*tailwind/;
-/** 문자열 리터럴의 안쪽 (주석 제외) */
 function strings(text) {
 	return [...mask(text).matchAll(/(["'`])(\s*)\1/g)].map((m) => ({
 		start: m.index + 1,
 		text: text.slice(m.index + 1, m.index + 1 + m[2].length)
 	}));
 }
-/** 마크업의 class 속성 값. JSP의 <% %> · ${ } 안에 있는 따옴표에서는 안 끊겨요 */
+/** <% %> · ${ } 안의 따옴표 무시 */
 function classAttributes(html) {
 	return [...html.matchAll(/(?<=[\s:])class(?:Name)?\s*=\s*(["'])/g)].map((m) => {
 		const start = m.index + m[0].length;
@@ -8116,7 +7926,7 @@ function classAttributes(html) {
 		};
 	});
 }
-/** @apply 뒤 클래스 이름들. css는 주석을 지운 글자 */
+/** css는 주석을 제거한 글자 */
 var applies = (css, offset = 0) => [...css.matchAll(/@apply\s+([^;}]+)/g)].map((m) => ({
 	start: offset + m.index + m[0].length - m[1].length,
 	text: m[1]
@@ -8126,7 +7936,6 @@ var all = (region, re, keep = () => true) => [...region.text.matchAll(re)].filte
 	start: region.start + m.index,
 	end: region.start + m.index + m[0].length
 }));
-/** 파일에서 한 번만 (같은 이유가 줄마다 반복되지 않게) */
 var first = (text, re, offset = 0) => {
 	const m = re.exec(text);
 	return m ? [{
@@ -8134,7 +7943,7 @@ var first = (text, re, offset = 0) => {
 		end: offset + m.index + m[0].length
 	}] : [];
 };
-/** 설정 객체 맨 바깥에 있는 키 (theme 안의 같은 이름 제외) */
+/** theme 안의 같은 이름 제외 */
 function configKeys(text) {
 	const code = mask(text);
 	let depth = 0;
@@ -8147,7 +7956,6 @@ function configKeys(text) {
 	});
 	return out;
 }
-/** hidden 속성과 flex · block 같은 클래스를 같이 쓰는 태그 */
 function hiddenTags(text) {
 	return [...text.matchAll(/<[a-zA-Z][^<>]*>/g)].flatMap((tag) => {
 		const attr = /(?<=\s)hidden(?=[\s=/>])/.exec(tag[0].replace(/"[^"]*"|'[^']*'/g, blank));
@@ -8159,12 +7967,9 @@ function hiddenTags(text) {
 		}];
 	});
 }
-/** 태그 하나를 이 글자 안에서만 찾아요 (닫는 >가 없는 깨진 코드 대비) */
+/** 닫는 >가 없는 코드 대비 */
 var MAX_TAG = 3e3;
-/**
-* 이 자리를 감싸는 태그 전체. 클래스를 나눠 적는 경우가 많아서:
-* class="transition-[…]" :class="{ 'scale-105': on }" · class:translate-y-3={on} · cn("transition-[…]", on && "scale-105")
-*/
+/** 클래스를 class · :class · class: · cn()에 나눠 적은 경우 대응 */
 function tagAround(text, at) {
 	const before = text.slice(Math.max(0, at - MAX_TAG), at);
 	const open = [...before.matchAll(/<[A-Za-z]/g)].pop();
@@ -8182,12 +7987,9 @@ function tagAround(text, at) {
 	}
 	return "";
 }
-/** 이름을 조립하는 곳: `shadow-${size}` · "shadow-" + size */
+/** `shadow-${size}` · "shadow-" + size */
 var assembled = (text, region) => [...all(region, new RegExp(String.raw`${HEAD}${RESIZED}(?=\$\{)`, "g")), .../^["'`]\s*\+/.test(text.slice(region.start + region.text.length)) ? all(region, new RegExp(`${HEAD}${RESIZED}$`, "g")) : []];
-/**
-* @param version 쓰는 Tailwind 버전. 모르거나 4보다 낮으면 빈 배열
-* @param upgrading 버전 올리기 계획: 3에서 넘어올 때만 문제인 것도 (4에서 새로 쓴 코드면 정상)
-*/
+/** 버전을 모르거나 4 미만이면 빈 배열. upgrading: 3에서 올릴 때만 문제인 규칙 포함 */
 function tailwindFindings(text, kind, version, upgrading = false) {
 	if (!version || compareVersions(version, "4.0") < 0) return [];
 	const out = [];
@@ -8244,7 +8046,7 @@ function tailwindFindings(text, kind, version, upgrading = false) {
 	return out.sort((a, b) => a.start - b.start);
 }
 // src/check.ts
-/** 확장자 → 검사 언어. markup은 <script> 안만 (JSP · PHP 같은 서버 템플릿도 HTML처럼) */
+/** markup은 <script> 안만 검사 */
 var EXT = {
 	".js": { lang: "js" },
 	".mjs": { lang: "js" },
@@ -8284,7 +8086,6 @@ var EXT = {
 	}
 };
 Object.keys(EXT);
-/** 파일 이름 → 검사 언어. 검사 안 하는 파일(.min.js 등)은 undefined */
 function langOf(path) {
 	const name = path.toLowerCase();
 	if (/\.min\.(js|css)$/.test(name) || name.endsWith(".d.ts")) return void 0;
@@ -8300,7 +8101,6 @@ function langOf(path) {
 	};
 	return kind;
 }
-/** 글자 위치(offset) → 1부터 세는 줄 · 칸 */
 function positioner(text) {
 	const starts = [0];
 	for (let i = 0; i < text.length; i++) if (text[i] === "\n") starts.push(i + 1);
@@ -8318,10 +8118,7 @@ function positioner(text) {
 		};
 	};
 }
-/**
-* keydocs 데이터 기준 버전: library.versionRange 최솟값 (Swiper ">=14 <15" → 14, jQuery ">=3.7 <4" → 3.7).
-* keydocs.json baseline이 없을 때 낮은 버전 경고 기준
-*/
+/** keydocs.json baseline이 없을 때의 기준 */
 var DATA_BASELINE = (() => {
 	const out = {};
 	for (const i of allItems) {
@@ -8332,7 +8129,6 @@ var DATA_BASELINE = (() => {
 	}
 	return out;
 })();
-/** <script src>로 기준보다 낮은 버전을 불러오는 곳 (AI가 학습 시점 버전을 CDN으로 끌어오는 경우) */
 function behindFindings(text, resolveSrc, config, ownBaselineOnly = false) {
 	const out = [];
 	for (const { src, start, end } of scriptSrcsAt(text)) {
@@ -8352,14 +8148,12 @@ function behindFindings(text, resolveSrc, config, ownBaselineOnly = false) {
 	}
 	return out;
 }
-/** 글자 하나 검사 (CLI · 훅 · VS Code 확장 공용). 위치는 글자 번호 */
 function analyze(text, kind, project = {}, opts = {}) {
 	const installed = {
 		...baselineVersions(opts.config?.baseline ?? {}),
 		...project.installed
 	};
 	const script = kind.markup ? scriptOnly(text) : text;
-	/** 버전에 따라 달라지는 검사 */
 	const lintWith = (versions) => [
 		...kind.lang === "css" ? [] : lint(script, withBuiltinTypes({
 			lang: kind.lang,
@@ -8381,7 +8175,6 @@ function analyze(text, kind, project = {}, opts = {}) {
 	if (kind.markup && opts.resolveSrc) findings.push(...behindFindings(text, opts.resolveSrc, opts.config, opts.ownBaselineOnly));
 	return withoutDisabled(text, applyRules(findings, opts.config?.rules ?? {}));
 }
-/** 파일 하나 검사 → 줄 · 칸. 검사 안 하는 확장자면 빈 배열 */
 function checkText(file, raw, project = {}, opts = {}) {
 	const kind = langOf(file);
 	if (!kind) return [];
@@ -8412,12 +8205,10 @@ function summarize(results, files, skipped = []) {
 		...skipped.length ? { skipped } : {}
 	};
 }
-/** 프로젝트 파일에서 찾은 버전 한 줄 (결과가 왜 이렇게 나왔는지 설명용). 없으면 빈 글자 */
 function versionLine(detected = {}) {
 	const parts = Object.values(detected).map((e) => `${LIB_LABEL[e.lib]} ${shownVersion(e.version)}`);
 	return parts.length ? `찾은 버전: ${parts.join(" · ")} (페이지에서 불러오는 버전을 못 찾은 파일용 기본값. 페이지별 <script> · node_modules가 우선)` : "";
 }
-/** keydocs.json 한 줄: "keydocs.json: 기준 Swiper 11 · jQuery 1.12 · 규칙 끔 version-behind" */
 function configLine(c) {
 	const base = Object.entries(c.baseline).map(([lib, v]) => `${LIB_LABEL[lib]} ${v}`);
 	const off = Object.entries(c.rules).filter(([, v]) => v === "off").map(([id]) => id);
@@ -8429,12 +8220,10 @@ function configLine(c) {
 	].filter(Boolean);
 	return `${c.file}: ${parts.join(" / ") || "설정 없음"}`;
 }
-/** 맨 위 줄: 적용된 keydocs.json · 찾은 버전 */
 function headLines(detected, configs) {
 	const head = versionLine(detected);
 	return [...configs.map(configLine), ...head ? [head] : []];
 }
-/** 맨 아래 줄: 개수 요약 · 건너뛴 외부 코드 (sum 기준) */
 function tailLines(sum) {
 	const out = [sum.warnings + sum.infos === 0 ? `✓ 파일 ${sum.files}개 검사, 문제 없음` : `파일 ${sum.files}개 검사: 경고 ${sum.warnings}개 · 정보 ${sum.infos}개`];
 	if (sum.skipped?.length) {
@@ -8443,13 +8232,12 @@ function tailLines(sum) {
 	}
 	return out;
 }
-/** 같은 내용이 이만큼이면 사람용 출력에서 묶음 (version-behind · Sass @import가 결과를 덮어서) */
+/** 같은 내용이 이 개수 이상이면 묶어서 출력 */
 var GROUP_MIN = 10;
 var GROUP_EXAMPLES = 3;
 var severityText = (r) => r.severity === "warning" ? "경고" : "정보";
 var position = (r) => `${r.file}:${r.line}:${r.column}`;
 var fixText$1 = (r) => r.fix !== void 0 ? ` → ${r.fix}` : "";
-/** 같은 규칙 · 메시지끼리 묶기: 적은 건 한 줄씩, 많은 건 곳 수 · 파일 수 · 예시 위치 */
 function textLines(results, all) {
 	const groups = /* @__PURE__ */ new Map();
 	for (const r of results) {
@@ -8475,7 +8263,6 @@ function textLines(results, all) {
 	if (many.length) lines.push(`같은 내용 ${GROUP_MIN}곳 이상은 묶음 (전부 보기: --all)`);
 	return lines;
 }
-/** 사람용 출력: 파일:줄:칸  경고  메시지  [규칙] (터미널 · 에디터가 파일 위치로 바로 이동) */
 function formatText(results, sum, detected = {}, configs = [], { all = false } = {}) {
 	const lines = textLines(results, all);
 	return [
@@ -8484,20 +8271,16 @@ function formatText(results, sum, detected = {}, configs = [], { all = false } =
 		...tailLines(sum)
 	].join("\n") + "\n";
 }
-/** 에이전트 · CI용 JSON */
 var formatJson = (results, sum, detected = {}, configs = []) => JSON.stringify({
 	summary: sum,
 	...configs.length ? { configs } : {},
 	versions: detected,
 	results
 }, null, 2) + "\n";
-/** GitHub Actions 메시지 글자: % · 줄바꿈 이스케이프 (속성 값은 : · ,도) */
+/** 속성 값은 : · ,도 이스케이프 */
 var ghText = (s) => s.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
 var ghProp = (s) => ghText(s).replace(/:/g, "%3A").replace(/,/g, "%2C");
-/**
-* GitHub Actions 출력: ::warning / ::notice → PR 화면 해당 줄에 표시.
-* 파일 경로는 저장소 맨 위 기준이어야 해서 저장소 맨 위에서 실행 (Actions 기본 작업 폴더)
-*/
+/** 저장소 최상위에서 실행 필수 (경로 기준) */
 function formatGithub(results, sum, detected = {}, configs = []) {
 	const lines = results.map((r) => {
 		const props = [
@@ -8519,22 +8302,20 @@ function formatGithub(results, sum, detected = {}, configs = []) {
 	].join("\n") + "\n";
 }
 // src/types.ts
-/** 타입을 읽을 수 있는 라이브러리와 최상위 옵션 타입 이름. GSAP 트윈 옵션은 아무 키나 받는 타입이라 제외 */
+/** GSAP 트윈은 모든 키를 허용하므로 제외 */
 var TYPED_ROOT = {
 	swiper: "SwiperOptions",
 	lenis: "LenisOptions"
 };
-/** 이보다 적게 읽히면 파싱이 깨진 걸로 보고 안 써요 (Swiper 14 약 100개, Lenis 1.3 약 27개) */
+/** 이보다 적으면 읽기 실패로 처리 (Swiper 14 약 100개, Lenis 1.3 약 27개) */
 var MIN_ROOT_KEYS = 10;
 var stripComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:])\/\/[^\n]*/g, "$1");
-/** 짝 맞는 } 위치 */
 function closeOf(src, open) {
 	let depth = 0;
 	for (let i = open; i < src.length; i++) if (src[i] === "{") depth++;
 	else if (src[i] === "}" && --depth === 0) return i;
 	return -1;
 }
-/** 블록 맨 바깥 멤버: `name?: type;` · `name(...)` · `readonly name: type` */
 function membersOf(body) {
 	const out = [];
 	let depth = 0;
@@ -8557,7 +8338,7 @@ function membersOf(body) {
 	flush(body.length);
 	return out;
 }
-/** 파일들 → 이름별 블록 (같은 이름 interface는 합쳐요: Swiper 모듈이 SwiperOptions에 키를 더하는 방식) */
+/** Swiper 모듈처럼 나뉜 같은 이름의 interface 병합 */
 function blocksOf(files) {
 	const blocks = /* @__PURE__ */ new Map();
 	const alias = /* @__PURE__ */ new Map();
@@ -8589,10 +8370,7 @@ function membersFor(name, data, seen = /* @__PURE__ */ new Set()) {
 	seen.add(real);
 	return (data.blocks.get(real) ?? []).flatMap((b) => [...b.members, ...b.extends.flatMap((e) => membersFor(e, data, seen))]);
 }
-/**
-* .d.ts 글자들 → scope별 옵션 키. 최상위 키의 타입이 XxxOptions면 그 키 안도 scope로 (swiper.autoplay)
-* @param known 데이터에 있는 키 (이게 타입에서 거의 안 보이면 파싱이 깨진 걸로 봐요)
-*/
+/** known: 읽기 실패 확인용 */
 function typeKeys(lib, files, known = []) {
 	const data = blocksOf(files);
 	const root = membersFor(TYPED_ROOT[lib], data);
@@ -8608,7 +8386,7 @@ function typeKeys(lib, files, known = []) {
 	}
 	return out;
 }
-/** 이 폴더들은 프레임워크 래퍼 타입이라 안 읽어요 (vue/swiper.d.ts의 props 목록 등) */
+/** 프레임워크 래퍼 타입 */
 var SKIP_TYPE_DIRS = /* @__PURE__ */ new Set([
 	"react",
 	"vue",
@@ -8619,7 +8397,7 @@ var SKIP_TYPE_DIRS = /* @__PURE__ */ new Set([
 	"node_modules"
 ]);
 // src/project.ts
-/** 라이브러리 → npm 패키지 (scripts/check-versions.mjs의 NPM 표와 같아요) */
+/** scripts/check-versions.mjs의 NPM 표와 동기화 */
 var NPM = {
 	swiper: "swiper",
 	gsap: "gsap",
@@ -8629,11 +8407,9 @@ var NPM = {
 	sass: "sass",
 	tailwind: "tailwindcss"
 };
-/** .d.ts를 이보다 많이 읽지 않아요 (Swiper 14 약 130개) */
 var MAX_DTS = 400;
-/** 위로 올라가는 최대 단계 */
 var MAX_UP = 30;
-/** 폴더에서 위로 올라가며 node_modules/<이름> 찾기 (모노레포 끌어올림 대응) */
+/** 모노레포의 상위 node_modules 포함 */
 async function findPackage(fs, dir, name) {
 	let d = dir;
 	for (let i = 0; d !== void 0 && i < MAX_UP; i++, d = fs.parent(d)) {
@@ -8649,7 +8425,6 @@ async function findPackage(fs, dir, name) {
 		} catch {}
 	}
 }
-/** 패키지 안 .d.ts 글자들 (프레임워크 래퍼 폴더는 빼요) */
 async function readDts(fs, root) {
 	const out = [];
 	const walk = async (dir) => {
@@ -8668,7 +8443,6 @@ async function readDts(fs, root) {
 	await walk(root);
 	return out;
 }
-/** 폴더 기준 설치된 라이브러리 버전 (AI 규칙 파일 만들기에서도 사용) */
 async function installedVersions(fs, dir) {
 	const installed = {};
 	await Promise.all(Object.keys(NPM).map(async (lib) => {
@@ -8677,7 +8451,6 @@ async function installedVersions(fs, dir) {
 	}));
 	return installed;
 }
-/** 설치 버전 + 타입 있는 라이브러리(Swiper · Lenis)의 옵션 키 */
 async function loadProject(fs, dir) {
 	const installed = {};
 	const types = {};
@@ -8732,27 +8505,22 @@ var CONVENTIONS = {
 };
 var START = /<!-- keydocs:start([^>]*)-->/;
 var END = "<!-- keydocs:end -->";
-/** keydocs 데이터의 기준 버전 (swiper → "14") */
 function baseline(lib) {
 	for (const item of allItems) if (item.kind !== "shortcut" && item.library?.name === lib) return versionLabel(item.library.versionRange);
 }
-/** 이 버전에 해당하는 옛 문법 (설치 버전이 since보다 낮으면 아직 쓰는 문법이라 빼요) */
 function rulesFor(lib, version) {
 	return legacyRules.filter((r) => r.library === lib && !r.upgradeOnly && (!version || compareVersions(version, r.since) >= 0));
 }
-/** 옛 문법 한 줄: `lazy` → Lazy 모듈 삭제 … (9.0에서 삭제). 같은 문구는 한 번만 */
 function ruleLine(r, version) {
 	const { status, since } = effectiveRule(r, version);
 	const old = "key" in r.find ? r.find.key : r.old;
 	return `- ${old ? `\`${old}\` → ` : ""}${r.message} (${since}${STATUS_TEXT[status]})`;
 }
-/** 표시용 라이브러리 이름 */
 function libTitle({ lib, version }) {
 	if (version) return `${LIB_LABEL[lib]} ${shownVersion(version)}`;
 	const base = baseline(lib);
 	return `${LIB_LABEL[lib]} (설치 정보 없음${base ? `, v${base} 기준` : ""})`;
 }
-/** keydocs 구간 전체 (시작 · 끝 표시 포함) */
 function rulesBlock({ libs, conventions }) {
 	const order = (l) => LIBRARIES.indexOf(l);
 	const sorted = [...libs].sort((a, b) => order(a.lib) - order(b.lib));
@@ -8786,7 +8554,6 @@ function rulesBlock({ libs, conventions }) {
 	out.push(END);
 	return out.join("\n");
 }
-/** AGENTS.md에 구간 넣기 · 바꾸기. 파일이 없으면 구간만 */
 function upsertBlock(existing, block) {
 	if (!existing?.trim()) return `${block}\n`;
 	const start = START.exec(existing);
@@ -8794,7 +8561,6 @@ function upsertBlock(existing, block) {
 	if (start && end >= 0) return existing.slice(0, start.index) + block + existing.slice(end + 20);
 	return `${existing.replace(/\s*$/, "")}\n\n${block}\n`;
 }
-/** 지난번에 고른 것 (구간 시작 표시에서 읽기) */
 function previousChoices(agents) {
 	const attrs = agents && START.exec(agents)?.[1];
 	if (!attrs) return {};
@@ -8805,7 +8571,6 @@ function previousChoices(agents) {
 	};
 }
 // src/session.ts
-/** 프로젝트에서 찾은 라이브러리 버전. node_modules가 있으면 그게 우선 (npm 프로젝트) */
 function projectLibs(ix, installed = {}) {
 	const v = versionsFromIndex(ix);
 	const counts = /* @__PURE__ */ new Map();
@@ -8858,9 +8623,8 @@ function projectLibs(ix, installed = {}) {
 		others: void 0
 	});
 }
-/** 컨텍스트 최대 길이 (Claude Code는 1만 자에서 자름, 여유 있게) */
+/** Claude Code 제한(1만 자)보다 여유 있게 설정 */
 var MAX = 6e3;
-/** 세션 시작 때 에이전트에게 줄 글. 찾은 게 없으면 빈 글자 */
 function sessionContext(libs, config) {
 	const base = Object.entries(config?.baseline ?? {});
 	if (!libs.length && !base.length) return "";
@@ -8896,7 +8660,6 @@ function sessionContext(libs, config) {
 }
 // src/scan.ts
 var MAX_CHARS = 1e6;
-/** 한 번에 여는 파일 수 (수천 개를 한꺼번에 열지 않게) */
 var PARALLEL = 32;
 var isPage = (path) => /\.(?:html?|jsp|php)$/i.test(path);
 var isScript = (path) => {
@@ -8904,7 +8667,6 @@ var isScript = (path) => {
 	return !!kind && !kind.markup && kind.lang !== "scss" && kind.lang !== "css";
 };
 var nameOf = (path) => path.slice(path.lastIndexOf("/") + 1);
-/** 순서를 지키면서 PARALLEL개씩 */
 async function mapLimit(items, fn) {
 	const out = new Array(items.length);
 	let next = 0;
@@ -8947,7 +8709,7 @@ async function indexFiles(paths, read, roots) {
 	};
 }
 // src/baseline.ts
-/** 안 들어가는 폴더 (cli.ts의 SKIP_DIRS와 같은 목록). 점(.)으로 시작하는 폴더도 */
+/** cli.ts와 공용. 점(.)으로 시작하는 폴더도 제외 */
 var SKIP_DIRS = /* @__PURE__ */ new Set([
 	"node_modules",
 	"dist",
@@ -8959,7 +8721,6 @@ var SKIP_DIRS = /* @__PURE__ */ new Set([
 	"fixtures",
 	"__fixtures__"
 ]);
-/** 프로젝트를 훑어 라이브러리 버전 찾기. path는 D → "/"로 나뉜 경로 글자 */
 async function detectLibs(fs, root, path) {
 	const files = /* @__PURE__ */ new Map();
 	const walk = async (dir) => {
@@ -8974,12 +8735,12 @@ async function detectLibs(fs, root, path) {
 	await walk(root);
 	return projectLibs(await indexFiles([...files.keys()], (p) => fs.readText(files.get(p)), [path(root)]), await fs.readText(fs.join(root, "package.json")) !== void 0 ? await installedVersions(fs, root) : {});
 }
-/** 찾은 버전 → baseline에 적을 글자: "11.999.999"(메이저만 앎) → "11". 적을 수 없는 꼴이면 undefined */
+/** "11.999.999" → "11". 변환 불가면 undefined */
 function baselineValue(version) {
 	const v = shownVersion(version).replace(/(\.x)+$/, "");
 	return /^\d+(\.\d+){0,2}$/.test(v) ? v : void 0;
 }
-/** "14"는 14.2.0과 같은 것으로: 적은 자리까지만 비교 */
+/** "14"와 14.2.0은 같은 값으로 비교 */
 var covers = (current, found) => current.split(".").every((part, i) => part === found.split(".")[i]);
 function compareBaseline(libs, current) {
 	return libs.flatMap((info) => {
@@ -8996,7 +8757,7 @@ function compareBaseline(libs, current) {
 		}];
 	});
 }
-/** 지금 keydocs.json 글자(없으면 undefined) → baseline. 잘못 쓴 파일이면 errors (덮어쓰지 않게) */
+/** errors가 있으면 덮어쓰기 금지 */
 function readBaseline(text) {
 	if (text === void 0) return {
 		baseline: {},
@@ -9008,7 +8769,6 @@ function readBaseline(text) {
 		errors
 	};
 }
-/** 고른 항목만 baseline에 반영한 새 파일 글자. rules · $schema · 다른 baseline은 그대로 */
 function applyBaseline(text, rows) {
 	const json = text === void 0 ? {} : JSON.parse(text.charCodeAt(0) === 65279 ? text.slice(1) : text);
 	const baseline = { ...json.baseline ?? {} };
@@ -9020,15 +8780,12 @@ function applyBaseline(text, rows) {
 }
 // src/fix.ts
 var always = () => true;
-/** $(…) 체인에서 부른 것만. 다른 라이브러리도 같은 이름을 써요 (d3의 .select(함수)) */
+/** d3의 .select(함수) 등 같은 이름의 메서드 제외 */
 var onlyJquery = (text, f) => onJquery(text, f.start - 1);
-/** import로 가져온 파일은 호출만 바꾸면 이름이 없어서 깨져요 */
+/** import한 이름은 호출만 바꾸면 오류 발생 */
 var notImported = (text) => !/\bimport\b[^;]*\b(?:TweenMax|TweenLite|TimelineMax|TimelineLite)\b/.test(text);
 var withSassMap = (text) => /@use\s+["']sass:map["']\s*;/.test(text);
-/**
-* 묻지 않고 한꺼번에 고쳐도 되는 규칙과 조건. 여기 없는 규칙은 하나씩 누를 때만 고쳐요:
-* 오타 추측(typo · unknown-option) · 패키지를 새로 설치해야 하는 것(lenis) · CSS나 다른 파일도 같이 바꿔야 하는 것(swiper-container · ThrowPropsPlugin)
-*/
+/** 일괄 수정해도 안전한 규칙. 나머지는 하나씩만 수정 */
 var SAFE = {
 	"gsap-tweenmax-call": notImported,
 	"gsap-timeline-new": notImported,
@@ -9061,13 +8818,11 @@ var SAFE = {
 	"sass-map-values": withSassMap,
 	"sass-map-remove": withSassMap
 };
-/** 문제 하나를 고치는 자리들 */
 var editsOf = (f) => f.fix ? f.fix.edits ?? [{
 	start: f.start,
 	end: f.end,
 	text: f.fix.text
 }] : [];
-/** 한꺼번에 고칠 수 있는 문제만, 겹치지 않게 앞에서부터 */
 function fixable(text, findings) {
 	const out = [];
 	const taken = [];
@@ -9089,7 +8844,7 @@ function applyEdits(text, edits) {
 	}
 	return out + text.slice(at);
 }
-/** 고친 자리에서 새로 고칠 게 나올 수 있어서 몇 번 되풀이 */
+/** 수정한 자리에서 새 문제가 나올 수 있어 반복 */
 function fixText(text, check) {
 	let count = 0;
 	for (let pass = 0; pass < 5; pass++) {
@@ -9104,7 +8859,7 @@ function fixText(text, check) {
 	};
 }
 // src/hook.ts
-/** 고친 글자가 파일 어디에 들어갔는지. 같은 글자가 여러 번 있으면 전부 (어느 쪽인지 몰라서 덜 놓치는 쪽) */
+/** 같은 글자가 여러 곳이면 모두 포함 */
 function editedRanges(input, text) {
 	const ti = input.tool_input ?? {};
 	const pieces = ti.edits ? ti.edits.map((e) => e.new_string ?? "") : ti.new_string !== void 0 ? [ti.new_string] : void 0;
@@ -9119,13 +8874,11 @@ function editedRanges(input, text) {
 	}
 	return out;
 }
-/** 글자 위치 → 1부터 세는 줄 번호 */
 var lineAt = (text, offset) => {
 	let line = 1;
 	for (let i = 0; i < offset && i < text.length; i++) if (text.charCodeAt(i) === 10) line++;
 	return line;
 };
-/** 고친 줄에 걸친 결과만 */
 function onlyEdited(results, text, edited) {
 	if (edited === "all") return results;
 	const body = text.charCodeAt(0) === 65279 ? text.slice(1) : text;
@@ -9136,7 +8889,6 @@ function onlyEdited(results, text, edited) {
 	}));
 	return results.filter((r) => lines.some((l) => r.line <= l.to && r.endLine >= l.from));
 }
-/** 에이전트에게 돌려줄 글자 (stderr → Claude가 읽고 고침) */
 function hookMessage(file, results) {
 	const lines = results.map((r) => {
 		const fix = r.fix !== void 0 ? ` → ${r.fix}` : "";
@@ -9200,7 +8952,7 @@ var RULES$1 = [
 		find: /\.toggleClass\((?:!0|!1|true|false)?\)/
 	}
 ];
-/** jQuery 4에서 없어진 $.이름(값). now 말고는 인자가 있을 때만: 글자의 s.trim()과 헷갈리지 않게 */
+/** jQuery 4에서 삭제. now 외에는 인자 필수 (문자열 s.trim() 제외) */
 var STATIC = {
 	"jquery-is-array": "isArray",
 	"jquery-parse-json": "parseJSON",
@@ -9214,9 +8966,9 @@ var STATIC = {
 	"jquery-node-name": "nodeName",
 	"jquery-camel-case": "camelCase"
 };
-/** 압축하면서 $가 바뀐 이름: a.fn.slick = … → a. jQuery에만 있는 $.Deferred( · $.inArray( 앞도 */
+/** 압축으로 바뀐 $의 이름 (a.fn.slick → a) */
 var jqueryNames = (text) => [...new Set([...text.matchAll(/(?<![.\w$])([\w$]+)\.(?:fn\b|(?:Deferred|inArray)\()/g)].map((m) => m[1]).concat("$", "jQuery"))].map((n) => n.replace(/\$/g, "\\$&")).join("|");
-/** 이 파일에서 쓰는 $.이름 규칙들. 플러그인이 $.이름을 직접 만들어 두면(a.trim = a.trim || …) 4에서도 동작 */
+/** 플러그인이 직접 정의한 $.이름 제외 */
 function staticRules(text) {
 	const names = jqueryNames(text);
 	return Object.entries(STATIC).map(([code, name]) => ({
@@ -9225,19 +8977,16 @@ function staticRules(text) {
 		unless: new RegExp(String.raw`(?<![.\w$])(?:${names})\.${name}=[^=]`)
 	}));
 }
-/** jQuery 플러그인인지 ($.fn에 더하는 파일). jQuery Migrate는 옛 이름을 일부러 갖고 있어서 빼요 */
+/** 옛 이름을 의도적으로 가진 jQuery Migrate 제외 */
 var isMinifiedPlugin = (path, text) => /\.min\.js$/i.test(path) && /\.fn\b/.test(text) && !/migrate/i.test(path.split(/[\\/]/).pop());
-/**
-* 맨 위 주석의 버전: "Owl Carousel v2.3.4". 여러 파일을 합친 플러그인은 남의 주석이 먼저 나와서(customSelect 안의 jQuery UI),
-* 버전 앞 글자에 파일 이름이 들어 있을 때만
-*/
+/** 합쳐진 다른 라이브러리의 주석을 피하기 위해 파일 이름과 일치할 때만 */
 function pluginVersion(path, text) {
 	const [, before, version] = /^\s*\/\*([^]{0,200}?)\bv?(\d+\.\d+(?:\.\d+)?)/i.exec(text) ?? [];
 	const letters = (s) => s.toLowerCase().replace(/[^a-z]/g, "");
 	const name = letters(path.split(/[\\/]/).pop().replace(/\.js$/i, "").replace(/\b(?:jquery|min|concat|pkgd|custom)\b/gi, ""));
 	return version && name && letters(before).includes(name) ? version : void 0;
 }
-/** from보다 높고 to 이하에서 없어지는 것. from이 없으면 to에서 이미 없는 것 전부 */
+/** from이 없으면 to에 없는 기능 전체 */
 function minifiedFindings(text, from, to, english) {
 	return [...RULES$1, ...staticRules(text)].flatMap(({ code, find, unless }) => {
 		const rule = legacyRules.find((r) => r.id === code);
@@ -9251,7 +9000,7 @@ function minifiedFindings(text, from, to, english) {
 	});
 }
 // src/upgrade.ts
-/** GSAP 4는 베타(2026-12-30 4.0.0-beta.6)이고 공식 업그레이드 가이드도 아직 없어서 규칙이 없어요. 3 기준 결과는 "4에서도 된다"로 읽혀서 계획을 안 만들어요 */
+/** GSAP 4는 베타이며 공식 가이드 미공개 (2026-12-30) */
 var notReleased = (lib, to) => lib === "gsap" && compareVersions(to, "4.0") >= 0;
 var RULES = new Map(legacyRules.map((r) => [r.id, r]));
 var keyOf = (f) => `${f.code}@${f.start}`;
@@ -9260,13 +9009,11 @@ function lineOf(text, offset) {
 	for (let i = text.indexOf("\n"); i >= 0 && i < offset; i = text.indexOf("\n", i + 1)) n++;
 	return n;
 }
-/** 바꿀 코드가 지금 쓰는 가장 낮은 버전에서도 되는지 */
 var worksNow = (code, lowest) => {
 	const since = REPLACEMENT_SINCE[code];
 	return since !== void 0 && compareVersions(lowest, since) >= 0;
 };
 var lowestOf = (versions) => versions.reduce((a, b) => compareVersions(b, a) < 0 ? b : a);
-/** 파일 하나에서 새로 생기는 문제 */
 function diff(f, lib, to) {
 	const kind = langOf(f.file);
 	const at = (version, upgrading = false) => analyze(f.text, kind, {
@@ -9365,7 +9112,6 @@ function planUpgrade(files, lib, to) {
 		brokenPlugins
 	};
 }
-/** 1단계만 고친 글자: 지금 버전에서도 되는 자동 수정. 고칠 게 없으면 count 0 */
 function prepare(f, lib, to) {
 	const current = f.current.filter((v) => compareVersions(v, to) < 0);
 	if (notReleased(lib, to) || f.external || f.minified || !langOf(f.file) || !current.length) return {
@@ -9390,7 +9136,7 @@ function prepare(f, lib, to) {
 		count
 	};
 }
-/** 글자만 봐서는 알 수 없는 것. 공식 가이드의 해당 절 */
+/** 코드만으로 알 수 없는 변화 (공식 가이드) */
 var BY_HAND = {
 	jquery: [
 		{
@@ -9562,7 +9308,6 @@ var GUIDE = {
 };
 var MAX_PLACES = 5;
 var plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
-/** 같은 규칙끼리 묶어서 많은 순 */
 function section(items, { all, linkOf }) {
 	const groups = /* @__PURE__ */ new Map();
 	for (const i of items) groups.set(i.message, [...groups.get(i.message) ?? [], i]);
@@ -9631,11 +9376,11 @@ function formatPlan(plan, options = {}) {
 	return lines.join("\n") + "\n";
 }
 // src/upgradeFiles.ts
-/** jquery.이름.js로 $.fn에 기능을 더하는 파일: 라이선스 주석이 없어도 받아 온 플러그인으로 봐요 (고치지 말고 새 버전으로) */
+/** 라이선스 주석이 없는 플러그인 판별 */
 var isPlugin = (path, text) => /(?:^|[\\/])jquery\.[^\\/]+\.js$/i.test(path) && /\.fn\b/.test(text);
-/** GSAP 2는 파일 이름이 gsap.js가 아니에요 (TweenMax.js 하나 · 플러그인마다 따로) */
+/** GSAP 2는 플러그인마다 별도 파일 */
 var GSAP_OWN = /(?:^|[\\/])(?:gsap-core|TweenMax|TweenLite|TimelineMax|TimelineLite|EasePack|jquery\.gsap|(?:Attr|Bezier|ColorProps|CSS|CSSRule|DirectionalRotation|Easel|EndArray|Modifiers|Pixi|RoundProps|ScrollTo|Text|MotionPath|Inertia|ThrowProps|MorphSVG|DrawSVG)Plugin|ScrollTrigger|ScrollSmoother|SplitText|Draggable)(?:\.min)?\.js$/;
-/** 올리는 라이브러리 자신: 통째로 바뀌는 파일이라 볼 게 없어요. 그 위에서 도는 것(jquery-ui · owl.carousel)은 봐야 해요 */
+/** 통째로 교체되는 라이브러리 원본. jquery-ui 등 플러그인은 검사 대상 */
 var isOwnSource = (lib, path) => lib === "gsap" && GSAP_OWN.test(path) || new RegExp(String.raw`(?:^|[\\/])${lib}(?:-bundle)?(?:[.-]\d[\d.]*)?(?:\.slim)?(?:\.min)?\.js$`, "i").test(path);
 async function upgradeFiles(lib, src) {
 	const out = [];
@@ -9679,11 +9424,10 @@ async function upgradeFiles(lib, src) {
 	return out;
 }
 // src/cli.ts
-/** 안 들어가는 폴더: 설치물 · 빌드 결과 · 테스트 샘플(SKIP_DIRS, baseline.ts). 점(.)으로 시작하는 폴더(.git · .metadata)도. 검사 경로로 직접 주면 검사 */
 var skipDir = (name) => SKIP_DIRS.has(name) || name.startsWith(".");
-/** 이보다 큰 파일은 번들 · 생성물로 보고 건너뜀 */
+/** 번들 · 생성물로 보는 크기 */
 var MAX_BYTES = 1e6;
-/** 훅 색인 캐시 유효 시간: 라이브러리 파일 · 페이지 <script>가 바뀌어도 이 안에는 옛 색인 (고친 페이지 자신은 늘 새로 읽음) */
+/** 훅 색인 캐시 유효 시간 */
 var INDEX_TTL_MS = 6e5;
 var HELP = `keydocs: AI가 쓴 프론트엔드 코드 검수 (옛 문법 · 버전 안 맞는 옵션 · 기준보다 낮은 라이브러리)
 
@@ -9735,10 +9479,9 @@ var nodeFs = {
 	}
 };
 var shownPath = (cwd, file) => (0, node_path.relative)(cwd, file).replace(/\\/g, "/") || file;
-/** 경로들 → 검사할 파일 · 라이브러리 파일 목록 (폴더는 안까지) */
 async function collect(roots) {
 	const files = [];
-	/** 버전을 읽어 볼 라이브러리 파일 (.min.js 포함, 검사는 안 함) */
+	/** 버전 확인용 (검사 제외) */
 	const vendors = [];
 	const walk = async (p) => {
 		let s;
@@ -9762,10 +9505,6 @@ async function collect(roots) {
 		vendors
 	};
 }
-/**
-* 프로젝트 읽기: 검사할 글자들 + 버전 색인.
-* 복사해 넣은 외부 라이브러리 · SDK(맨 위 라이선스 주석)와 라이브러리 예제 · 데모 페이지는 팀 코드 검사 · 버전 근거에서 빼요
-*/
 async function scan(roots) {
 	const { files, vendors } = await collect(roots);
 	const texts = /* @__PURE__ */ new Map();
@@ -9779,7 +9518,7 @@ async function scan(roots) {
 		vendorFound.set(path, versionFromName(path) ?? (head === void 0 ? void 0 : versionFromBanner(head)));
 	}
 	const skipped = [];
-	/** 건너뛴 외부 코드의 글자 (버전 올리기 계획에서 플러그인 확인용) */
+	/** 버전 올리기 계획의 플러그인 확인용 */
 	const external = /* @__PURE__ */ new Map();
 	const vendorDirs = vendorDirsOf(vendors);
 	for (const [file, text] of texts) if (isThirdParty(file, text, !!langOf(file)?.markup, vendorDirs)) {
@@ -9799,7 +9538,6 @@ async function scan(roots) {
 		})
 	};
 }
-/** 폴더마다 node_modules 설치 버전 · 타입 한 번만 읽기 */
 function projectReader() {
 	const cache = /* @__PURE__ */ new Map();
 	return (file) => {
@@ -9812,7 +9550,6 @@ function projectReader() {
 		return p;
 	};
 }
-/** 폴더마다 가장 가까운 keydocs.json 한 번만 읽기 */
 function configReader() {
 	const cache = /* @__PURE__ */ new Map();
 	return (file) => {
@@ -9871,7 +9608,6 @@ async function runCheck(rest) {
 	const versions = versionsFromIndex(index);
 	const projectOf = projectReader();
 	const configOf = configReader();
-	/** 쓴 keydocs.json (경로 → 설정), 잘못 쓴 부분 */
 	const used = /* @__PURE__ */ new Map();
 	const configErrors = /* @__PURE__ */ new Map();
 	const results = [];
@@ -9949,7 +9685,6 @@ async function runCheck(rest) {
 		process.exitCode = 2;
 	}
 }
-/** 폴더 안 압축된 jQuery 플러그인들 (경로 → 글자) */
 async function minifiedPlugins(root) {
 	const out = /* @__PURE__ */ new Map();
 	const walk = async (dir) => {
@@ -9966,7 +9701,7 @@ async function minifiedPlugins(root) {
 	await walk(root);
 	return out;
 }
-/** 버전 올리기 미리 보기. 종료 코드 0 새로 깨지는 곳 없음 · 1 있음 · 2 사용법 */
+/** 종료 코드: 0 문제 없음 · 1 새로 깨지는 곳 있음 · 2 사용법 오류 */
 async function runUpgrade(rest) {
 	const flags = {
 		write: false,
@@ -10029,10 +9764,7 @@ async function runUpgrade(rest) {
 	process.stdout.write(flags.json ? JSON.stringify(plan, null, 2) + "\n" : formatPlan(plan, { all: flags.all }));
 	process.exitCode = plan.items.some((i) => i.phase !== "later") ? 1 : 0;
 }
-/**
-* git에서 바뀐 파일 (커밋 안 한 수정 · 스테이징 · 새 파일). base가 있으면 base 브랜치와 갈라진 뒤 바뀐 것도 (PR · CI용: 체크아웃한 상태라 커밋 안 한 변경이 없음).
-* 절대 경로 소문자. git이 아니거나 base를 못 찾으면 null
-*/
+/** 절대 경로 소문자. git이 아니거나 base가 없으면 null */
 function changedFiles(cwd, base) {
 	const git = (args) => (0, node_child_process.execFileSync)("git", args, {
 		cwd,
@@ -10076,13 +9808,12 @@ function readStdin() {
 		process.stdin.on("end", () => ok(data));
 	});
 }
-/** 같은 글자 → 같은 숫자 (캐시 파일 이름용, FNV-1a) */
+/** FNV-1a */
 function hash(s) {
 	let h = 0x811c9dc5;
 	for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0;
 	return h.toString(16);
 }
-/** 프로젝트 버전 색인: 임시 폴더 캐시 → 없거나 오래됐으면 새로 훑기 (큰 프로젝트도 파일 고칠 때마다 수십 초 안 걸리게) */
 async function cachedIndex(root) {
 	const file = (0, node_path.join)((0, node_os.tmpdir)(), "keydocs", `index-${hash(root.toLowerCase())}.json`);
 	try {
@@ -10133,7 +9864,7 @@ async function runHook() {
 	process.stderr.write(hookMessage(shown, results) + "\n");
 	process.exitCode = 2;
 }
-/** 프로젝트로 보기 어려운 곳(홈 · 드라이브 맨 위)은 안 훑어요: 세션 시작이 느려지지 않게 */
+/** 세션 시작 지연 방지를 위해 홈 · 드라이브 최상위 제외 */
 var tooBroad = (root) => (0, node_path.resolve)(root) === (0, node_path.resolve)((0, node_os.homedir)()) || (0, node_path.dirname)((0, node_path.resolve)(root)) === (0, node_path.resolve)(root);
 async function projectInfo(root) {
 	const npm = await nodeFs.readText((0, node_path.join)(root, "package.json")) !== void 0;
@@ -10147,7 +9878,7 @@ async function projectInfo(root) {
 		config
 	};
 }
-/** SessionStart 훅: 찾은 버전이 있을 때만 additionalContext. 어떤 경우에도 세션을 막지 않음 */
+/** 오류가 나도 세션을 막지 않음 */
 async function runSession() {
 	let input = {};
 	if (!process.stdin.isTTY) try {
@@ -10163,7 +9894,6 @@ async function runSession() {
 		additionalContext: text
 	} }) + "\n");
 }
-/** AGENTS.md keydocs 구간 만들기 · 바꾸기 (지난번 컨벤션 선택은 유지) */
 async function runInit(rest) {
 	const root = (0, node_path.resolve)(rest.find((a) => !a.startsWith("-")) ?? ".");
 	const { libs } = await projectInfo(root);
@@ -10184,7 +9914,7 @@ async function runInit(rest) {
 	const names = libs.map((l) => `${LIB_LABEL[l.lib]} ${shownVersion(l.version)}`).join(" · ");
 	process.stdout.write(`✓ ${shownPath(process.cwd(), file)}: ${names}\n  Cursor · Copilot · Codex가 읽음. Claude Code는 keydocs 플러그인이 세션 시작 때 알려 줌\n`);
 }
-/** keydocs.json 기준 버전 비교 · 반영. 종료 코드 0 같음 · 1 다름(반영 안 함) · 2 사용법 · 파일 오류 */
+/** 종료 코드: 0 같음 · 1 다름 · 2 사용법 · 파일 오류 */
 async function runConfig(rest) {
 	const unknown = rest.find((a) => a.startsWith("-") && a !== "--write");
 	if (unknown) {

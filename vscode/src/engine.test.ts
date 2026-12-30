@@ -36,7 +36,6 @@ describe("검사 엔진 (IntelliJ)", () => {
     const foot = `${ROOT}/inc/foot.jsp`;
     const first = await e.check(foot, files[foot]);
     expect(first.versions).toEqual(["jQuery 1.12.4"]);
-    // 1.12에서 .bind()는 정상
     expect(first.findings.map((f) => f.message)).toEqual([expect.stringMatching(/^Removed in jQuery 1\.9/)]);
 
     files[`${ROOT}/list.jsp`] = files[`${ROOT}/list.jsp`].replace("1.12.4", "3.7.1");

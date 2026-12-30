@@ -3,7 +3,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { EditorContext } from "../lib/host";
 
-// VS Code webview 흉내: acquireVsCodeApi + 확장이 넣어 주는 저장값 meta
+// VS Code webview 환경 대체
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 let posted: { type: string; [k: string]: unknown }[];
@@ -69,10 +69,8 @@ describe("사이드바", () => {
     expect(titles()[0]).toBe("커서 위치");
     const openRow = () => host.querySelector(".sb-row.is-open [data-row]")?.getAttribute("data-row");
     expect(openRow()).toBe("swiper-autoplay");
-    // 나머지 카테고리는 접힘
     expect(host.querySelectorAll(".sb-sec__head")[1].getAttribute("aria-expanded")).toBe("false");
 
-    // 다른 이름으로 옮기면 그걸 펼쳐요
     send({ focusId: "swiper-loop", cats: ["swiper"] });
     expect(openRow()).toBe("swiper-loop");
   });
@@ -197,7 +195,6 @@ describe("즐겨찾기 저장", () => {
     await mount({ "keydocs:favs": ["swiper-loop"] });
     send({ cats: [] });
     expect(titles()).toContain("즐겨찾기");
-    // 그려질 때는 저장하지 않아요 (옛 값으로 덮어쓰기 방지)
     expect(posted.some((m) => m.type === "save")).toBe(false);
 
     click(host.querySelector(".sb-fav.is-on"));

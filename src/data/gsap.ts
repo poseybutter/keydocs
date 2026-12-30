@@ -6,10 +6,7 @@ const TWEEN = `${V3}GSAP/Tween#`;
 const CSS = `${V3}GSAP/CorePlugins/CSS#`;
 const ST = `${V3}Plugins/ScrollTrigger/`;
 
-/**
- * 공식 문서에서 그 항목 위치로 바로 가는 주소 (gsap.com에서 확인).
- * 트윈 옵션은 Tween 페이지 #앵커, 메서드는 페이지가 따로, ScrollTrigger 옵션은 ScrollTrigger 페이지 #앵커
- */
+/** 항목별 공식 문서 주소 */
 const DOCS: Record<string, string> = {
   duration: `${TWEEN}duration`,
   delay: `${TWEEN}delay`,
@@ -71,22 +68,17 @@ const DOCS: Record<string, string> = {
   batch: `${ST}static.batch()`,
 };
 
-/**
- * 처음 들어온 버전 (2026-12-07 확인). GSAP은 CHANGELOG가 없어서
- * 공식 문서의 "added in v3.x" 표기 + gsap.com/blog/3-x 버전별 발표 글에 새 기능으로 적힌 것만.
- * 문서와 발표 글이 다르면 비움 (Flip: 발표 글은 3.6 "Introducing", 문서 머리는 3.9)
- * ScrollTrigger 기본 옵션은 플러그인이 3.3.0에 나왔다는 것만 확인돼서 비움. useGSAP()은 @gsap/react 별도 패키지라 없음
- */
+/** 추가 버전 (공식 문서 · gsap.com/blog/3-x, 2026-12-07 확인). 근거가 없거나 서로 다르면 제외 */
 export const SINCE: Record<string, string> = {
   "container-anim": "3.8.0",
   "fast-end": "3.8.0", // fastScrollEnd · preventOverlaps
-  "quick-to": "3.10.0", // 문서 "requires GSAP 3.10.0 or later"
+  "quick-to": "3.10.0", // 문서: "requires GSAP 3.10.0 or later"
   normalize: "3.10.0",
   observer: "3.10.0",
   smoother: "3.10.0",
   "match-media": "3.11.0",
   context: "3.11.0",
-  free: "3.13.0", // "GSAP is now 100% FREE" (3.13 발표 글)
+  free: "3.13.0", // 발표 글: "GSAP is now 100% FREE"
 };
 
 const make = (group: string) => (id: string, name: string, title: string, o: Opt = {}): OptionItem => ({
@@ -173,10 +165,7 @@ const options: OptionItem[] = [
 
 ];
 
-/**
- * 뼈대 코드. 에디터에서 접두어(gs-)로 넣으면 $0 자리(옵션 객체 안)에서 옵션 목록이 바로 떠요.
- * 코드는 gsap.com 문서 · GSAP README 예제 그대로 (2026-12-08 확인), 웹 화면 · 복사는 자리 표시자를 뺀 코드(lib/snippet.ts)
- */
+/** 공식 문서 예제 (2026-12-08 확인). $0은 옵션 목록이 열리는 자리 */
 const sk = (id: string, title: string, code: string, keywords: string[], o: { lang?: "js" | "html"; note?: string; docsUrl?: string } = {}): SnippetItem => ({
   kind: "snippet",
   verified: true,

@@ -1,6 +1,4 @@
-// keydocs CLI: 터미널 · CI · AI 에이전트 훅에서 쓰는 검사 명령 (VS Code 없이 Node만)
-//   keydocs check [경로...] [--json] [--fail-on warning|info|none]   폴더 · 파일 검사
-//   keydocs hook                                                     Claude Code PostToolUse 훅 (stdin JSON)
+// keydocs CLI (Node 전용)
 import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { homedir, tmpdir } from "node:os";
@@ -36,11 +34,10 @@ import {
   type ProjectIndex,
 } from "./vendor";
 
-/** 안 들어가는 폴더: 설치물 · 빌드 결과 · 테스트 샘플(SKIP_DIRS, baseline.ts). 점(.)으로 시작하는 폴더(.git · .metadata)도. 검사 경로로 직접 주면 검사 */
 const skipDir = (name: string) => SKIP_DIRS.has(name) || name.startsWith(".");
-/** 이보다 큰 파일은 번들 · 생성물로 보고 건너뜀 */
+/** 번들 · 생성물로 보는 크기 */
 const MAX_BYTES = 1_000_000;
-/** 훅 색인 캐시 유효 시간: 라이브러리 파일 · 페이지 <script>가 바뀌어도 이 안에는 옛 색인 (고친 페이지 자신은 늘 새로 읽음) */
+/** 훅 색인 캐시 유효 시간 */
 const INDEX_TTL_MS = 10 * 60 * 1000;
 
 const HELP = `keydocs: AI가 쓴 프론트엔드 코드 검수 (옛 문법 · 버전 안 맞는 옵션 · 기준보다 낮은 라이브러리)
@@ -96,10 +93,9 @@ const nodeFs: ProjectFs<string> = {
 
 const shownPath = (cwd: string, file: string) => relative(cwd, file).replace(/\\/g, "/") || file;
 
-/** 경로들 → 검사할 파일 · 라이브러리 파일 목록 (폴더는 안까지) */
 async function collect(roots: string[]): Promise<{ files: string[]; vendors: string[] }> {
   const files: string[] = [];
-  /** 버전을 읽어 볼 라이브러리 파일 (.min.js 포함, 검사는 안 함) */
+  /** 버전 확인용 (검사 제외) */
   const vendors: string[] = [];
   const walk = async (p: string) => {
     let s;
@@ -123,10 +119,6 @@ async function collect(roots: string[]): Promise<{ files: string[]; vendors: str
   return { files, vendors };
 }
 
-/**
- * 프로젝트 읽기: 검사할 글자들 + 버전 색인.
- * 복사해 넣은 외부 라이브러리 · SDK(맨 위 라이선스 주석)와 라이브러리 예제 · 데모 페이지는 팀 코드 검사 · 버전 근거에서 빼요
- */
 async function scan(roots: string[]): Promise<{ texts: Map<string, string>; skipped: string[]; external: Map<string, string>; index: ProjectIndex }> {
   const { files, vendors } = await collect(roots);
   const texts = new Map<string, string>();
@@ -140,7 +132,7 @@ async function scan(roots: string[]): Promise<{ texts: Map<string, string>; skip
     vendorFound.set(path, versionFromName(path) ?? (head === undefined ? undefined : versionFromBanner(head)));
   }
   const skipped: string[] = [];
-  /** 건너뛴 외부 코드의 글자 (버전 올리기 계획에서 플러그인 확인용) */
+  /** 버전 올리기 계획의 플러그인 확인용 */
   const external = new Map<string, string>();
   const vendorDirs = vendorDirsOf(vendors);
   for (const [file, text] of texts) {
@@ -153,7 +145,6 @@ async function scan(roots: string[]): Promise<{ texts: Map<string, string>; skip
   return { texts, skipped, external, index: indexOf({ texts, isMarkup: (p) => !!langOf(p)?.markup, vendors: vendorFound, roots }) };
 }
 
-/** 폴더마다 node_modules 설치 버전 · 타입 한 번만 읽기 */
 function projectReader() {
   const cache = new Map<string, Promise<Project>>();
   return (file: string) => {
@@ -167,7 +158,6 @@ function projectReader() {
   };
 }
 
-/** 폴더마다 가장 가까운 keydocs.json 한 번만 읽기 */
 function configReader() {
   const cache = new Map<string, Promise<LoadedConfig<string>>>();
   return (file: string) => {
@@ -180,8 +170,6 @@ function configReader() {
     return p;
   };
 }
-
-/* ── check ───────────────────────────────────────────── */
 
 type Format = "text" | "json" | "github";
 type Args = { paths: string[]; format: Format; all: boolean; fix: boolean; changed: boolean; base?: string; failOn: "warning" | "info" | "none" };
@@ -227,7 +215,6 @@ async function runCheck(rest: string[]) {
   const versions = versionsFromIndex(index);
   const projectOf = projectReader();
   const configOf = configReader();
-  /** 쓴 keydocs.json (경로 → 설정), 잘못 쓴 부분 */
   const used = new Map<string, UsedConfig>();
   const configErrors = new Map<string, string[]>();
   const results: CheckResult[] = [];
@@ -248,7 +235,7 @@ async function runCheck(rest: string[]) {
       used.set(shown, { file: shown, baseline: config.baseline, rules: config.rules });
       if (config.errors.length) configErrors.set(shown, config.errors);
     }
-    // node_modules에서 찾은 버전이 파일 · 페이지에서 찾은 버전보다 우선 (keydocs.json 기준 버전은 그 아래, checkText에서)
+    // node_modules > 페이지 > keydocs.json
     const installed = { ...versions.versionsOf(file), ...project.installed };
     const included = await includedTexts(nodeFs, dirname(file), text);
     const info = { ...project, installed };
@@ -258,7 +245,7 @@ async function runCheck(rest: string[]) {
       const bom = original.startsWith("\uFEFF") ? "\uFEFF" : "";
       const next = fixText(original.slice(bom.length), (t) => analyze(t, kind, info, opts));
       if (next.count) {
-        // UTF-8이 아닌 파일(EUC-KR 등)은 다시 쓰면 글자가 깨져서 건드리지 않아요
+        // UTF-8이 아닌 파일은 다시 쓰면 글자가 깨져 제외
         if (!original.includes("\uFFFD")) {
           text = bom + next.text;
           await writeFile(file, text);
@@ -280,18 +267,15 @@ async function runCheck(rest: string[]) {
   }
   const failed = args.failOn === "warning" ? sum.warnings > 0 : args.failOn === "info" ? results.length > 0 : false;
   process.exitCode = failed ? 1 : 0;
-  // 설정을 잘못 쓰면 그 부분은 빼고 검사했지만, 모르고 넘어가지 않게 실패(2)
+  // 잘못된 설정은 제외하고 검사하되 종료 코드 2
   for (const [file, errors] of configErrors) {
     process.stderr.write(errors.map((e) => `${file}: ${e}`).join("\n") + "\n");
     process.exitCode = 2;
   }
 }
 
-/* ── upgrade ─────────────────────────────────────────── */
-
 const UPGRADE_USAGE = "사용법: keydocs upgrade <라이브러리>@<버전> [폴더] [--only 폴더] [--write] [--json] [--all]\n예: keydocs upgrade jquery@3.7.1 · keydocs upgrade react@19\n";
 
-/** 폴더 안 압축된 jQuery 플러그인들 (경로 → 글자) */
 async function minifiedPlugins(root: string): Promise<Map<string, string>> {
   const out = new Map<string, string>();
   const walk = async (dir: string) => {
@@ -309,7 +293,7 @@ async function minifiedPlugins(root: string): Promise<Map<string, string>> {
   return out;
 }
 
-/** 버전 올리기 미리 보기. 종료 코드 0 새로 깨지는 곳 없음 · 1 있음 · 2 사용법 */
+/** 종료 코드: 0 문제 없음 · 1 새로 깨지는 곳 있음 · 2 사용법 오류 */
 async function runUpgrade(rest: string[]) {
   const flags = { write: false, json: false, all: false };
   const words: string[] = [];
@@ -331,7 +315,7 @@ async function runUpgrade(rest: string[]) {
   const scope = only === undefined ? undefined : resolve(root, only);
   const inScope = (file: string) => !scope || !relative(scope, file).startsWith("..");
   const target = asVersion(to);
-  // 아직 안 나온 버전: "깨지는 곳 없음"으로 읽히지 않게 사용법 오류와 같은 코드로
+  // "깨지는 곳 없음"으로 오해하지 않도록 종료 코드 2
   if (notReleased(lib, target)) {
     process.stderr.write(formatPlan(planUpgrade([], lib, target)));
     process.exitCode = 2;
@@ -339,7 +323,6 @@ async function runUpgrade(rest: string[]) {
   }
   const { texts, external, index } = await scan([root]);
   const minified = await minifiedPlugins(root);
-  // 어느 페이지가 불러오는지 알 수 있게 색인에도
   index.scripts.push(...minified.keys());
   const versions = versionsFromIndex(index);
   const projectOf = projectReader();
@@ -352,7 +335,7 @@ async function runUpgrade(rest: string[]) {
     let count = 0;
     for (const { path, file } of files) {
       const next = prepare(file, lib, target);
-      // UTF-8이 아닌 파일(EUC-KR 등)은 다시 쓰면 글자가 깨져서 안 건드려요
+      // UTF-8이 아닌 파일은 다시 쓰면 글자가 깨져 제외
       if (!next.count || file.text.includes("\uFFFD")) continue;
       await writeFile(path, (texts.get(path)?.startsWith("\uFEFF") ? "\uFEFF" : "") + next.text);
       file.text = next.text;
@@ -366,10 +349,7 @@ async function runUpgrade(rest: string[]) {
   process.exitCode = plan.items.some((i) => i.phase !== "later") ? 1 : 0;
 }
 
-/**
- * git에서 바뀐 파일 (커밋 안 한 수정 · 스테이징 · 새 파일). base가 있으면 base 브랜치와 갈라진 뒤 바뀐 것도 (PR · CI용: 체크아웃한 상태라 커밋 안 한 변경이 없음).
- * 절대 경로 소문자. git이 아니거나 base를 못 찾으면 null
- */
+/** 절대 경로 소문자. git이 아니거나 base가 없으면 null */
 function changedFiles(cwd: string, base?: string): Set<string> | null {
   const git = (args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
   try {
@@ -377,7 +357,7 @@ function changedFiles(cwd: string, base?: string): Set<string> | null {
     const list = [
       ...git(["diff", "--name-only", "HEAD"]).split("\n"),
       ...git(["ls-files", "--others", "--exclude-standard"]).split("\n"),
-      // A...HEAD: base와 갈라진 지점부터 HEAD까지 (base 쪽 새 커밋은 안 섞임). 지운 파일은 빼요
+      // base와 갈라진 지점부터 비교
       ...(base ? git(["diff", "--name-only", "--diff-filter=d", `${base}...HEAD`]).split("\n") : []),
     ];
     return new Set(list.filter(Boolean).map((p) => resolve(top, p).toLowerCase()));
@@ -385,8 +365,6 @@ function changedFiles(cwd: string, base?: string): Set<string> | null {
     return null;
   }
 }
-
-/* ── hook ────────────────────────────────────────────── */
 
 function readStdin(): Promise<string> {
   return new Promise((ok) => {
@@ -397,28 +375,26 @@ function readStdin(): Promise<string> {
   });
 }
 
-/** 같은 글자 → 같은 숫자 (캐시 파일 이름용, FNV-1a) */
+/** FNV-1a */
 function hash(s: string): string {
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0;
   return h.toString(16);
 }
 
-/** 프로젝트 버전 색인: 임시 폴더 캐시 → 없거나 오래됐으면 새로 훑기 (큰 프로젝트도 파일 고칠 때마다 수십 초 안 걸리게) */
 async function cachedIndex(root: string): Promise<ProjectIndex> {
   const file = join(tmpdir(), "keydocs", `index-${hash(root.toLowerCase())}.json`);
   try {
     const s = await stat(file);
     if (Date.now() - s.mtimeMs < INDEX_TTL_MS) return JSON.parse(await readFile(file, "utf8")) as ProjectIndex;
   } catch {
-    /* 없으면 새로 */
   }
   const { index } = await scan([root]);
   try {
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, JSON.stringify(index));
   } catch {
-    /* 캐시를 못 써도 검사는 계속 */
+    /* 캐시 실패 시에도 검사 계속 */
   }
   return index;
 }
@@ -428,7 +404,7 @@ async function runHook() {
   try {
     input = JSON.parse(await readStdin()) as HookInput;
   } catch {
-    return; // 훅 입력이 아니면 조용히 통과 (에이전트 작업을 막지 않게)
+    return; // 에이전트 작업을 막지 않도록 통과
   }
   const file = input.tool_input?.file_path;
   if (!file || !langOf(file)) return;
@@ -437,15 +413,14 @@ async function runHook() {
 
   const root = resolve(process.env.CLAUDE_PROJECT_DIR || input.cwd || dirname(file));
   const index = await cachedIndex(root);
-  // 고친 파일이 페이지면 <script>는 지금 글자로 (캐시는 고치기 전일 수 있어서)
+  // 캐시가 수정 전일 수 있어 다시 읽기
   if (langOf(file)?.markup) index.pages = [...index.pages.filter(([p]) => p !== file), [file, scriptSrcs(text)]];
   const versions = versionsFromIndex(index);
   const project = await projectReader()(file);
   const installed = { ...versions.versionsOf(file), ...project.installed };
-  // 프로젝트 밖 파일은 ../../ 대신 그대로
   const rel = shownPath(root, file);
   const shown = rel.startsWith("..") ? file.replace(/\\/g, "/") : rel;
-  // keydocs.json을 잘못 쓴 부분은 빼고 적용 (훅에서는 에이전트 작업을 막지 않게 오류로 안 멈춤)
+  // 에이전트 작업을 막지 않도록 설정 오류 무시
   const config = await findConfig(nodeFs, dirname(file));
   const included = await includedTexts(nodeFs, dirname(file), text);
   const all = checkText(shown, text, { ...project, installed }, { resolveSrc: versions.resolveSrc, config, included, mixed: mixedWithout(versions.mixedOf(file), project.installed) });
@@ -455,29 +430,26 @@ async function runHook() {
   process.exitCode = 2;
 }
 
-/* ── session · init ─────────────────────────────────── */
-
-/** 프로젝트로 보기 어려운 곳(홈 · 드라이브 맨 위)은 안 훑어요: 세션 시작이 느려지지 않게 */
+/** 세션 시작 지연 방지를 위해 홈 · 드라이브 최상위 제외 */
 const tooBroad = (root: string) => resolve(root) === resolve(homedir()) || dirname(resolve(root)) === resolve(root);
 
 async function projectInfo(root: string) {
-  // node_modules는 프로젝트 폴더에 package.json이 있을 때만 (없으면 위로 올라가다 바깥 폴더 · 홈의 node_modules를 잘못 읽음)
+  // 바깥 폴더의 node_modules를 읽지 않도록 package.json이 있을 때만
   const npm = (await nodeFs.readText(join(root, "package.json"))) !== undefined;
   const [index, installed, config] = await Promise.all([cachedIndex(root), npm ? installedVersions(nodeFs, root) : {}, findConfig(nodeFs, root)]);
   return { libs: projectLibs(index, installed), config };
 }
 
-/** SessionStart 훅: 찾은 버전이 있을 때만 additionalContext. 어떤 경우에도 세션을 막지 않음 */
+/** 오류가 나도 세션을 막지 않음 */
 async function runSession() {
   let input: { cwd?: string } = {};
   if (!process.stdin.isTTY) {
     try {
       input = JSON.parse(await readStdin()) as { cwd?: string };
     } catch {
-      /* 훅 입력이 아니어도 지금 폴더로 */
     }
   }
-  // 빈 값("")은 없는 걸로 (??는 빈 글자를 그대로 써서 엉뚱한 폴더를 훑음)
+  // 빈 문자열도 없는 값으로 처리
   const root = resolve(process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd());
   if (tooBroad(root)) return;
   const { libs, config } = await projectInfo(root);
@@ -486,7 +458,6 @@ async function runSession() {
   process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: text } }) + "\n");
 }
 
-/** AGENTS.md keydocs 구간 만들기 · 바꾸기 (지난번 컨벤션 선택은 유지) */
 async function runInit(rest: string[]) {
   const root = resolve(rest.find((a) => !a.startsWith("-")) ?? ".");
   const { libs } = await projectInfo(root);
@@ -502,7 +473,7 @@ async function runInit(rest: string[]) {
   process.stdout.write(`✓ ${shownPath(process.cwd(), file)}: ${names}\n  Cursor · Copilot · Codex가 읽음. Claude Code는 keydocs 플러그인이 세션 시작 때 알려 줌\n`);
 }
 
-/** keydocs.json 기준 버전 비교 · 반영. 종료 코드 0 같음 · 1 다름(반영 안 함) · 2 사용법 · 파일 오류 */
+/** 종료 코드: 0 같음 · 1 다름 · 2 사용법 · 파일 오류 */
 async function runConfig(rest: string[]) {
   const unknown = rest.find((a) => a.startsWith("-") && a !== "--write");
   if (unknown) {
@@ -556,6 +527,6 @@ async function main() {
 
 main().catch((e) => {
   process.stderr.write(`keydocs 오류: ${e instanceof Error ? e.message : String(e)}\n`);
-  // 훅에서 keydocs 자체 오류로 에이전트 작업을 막지 않게 1(비차단 오류)
+  // 비차단 오류 코드
   process.exitCode = 1;
 });

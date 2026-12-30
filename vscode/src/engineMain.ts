@@ -1,8 +1,8 @@
-// engine.ts ↔ IntelliJ(KeydocsEngine.kt) 창구. 웹 페이지 안에서 돌고, 주고받는 건 전부 JSON 글자
+// engine.ts ↔ KeydocsEngine.kt 통신 (JSON 문자열)
 import { createEngine } from "./engine";
 
 type Bridge = {
-  /** 여기 → Kotlin (KeydocsEngine이 페이지에 넣어 줌) */
+  /** KeydocsEngine이 페이지에 추가하는 함수 */
   keydocsSend(json: string): void;
   keydocsReply(answers: [number, unknown][]): void;
   keydocsCall(id: number, method: "check" | "changed" | "ruleOff" | "upgrade", args: unknown[]): void;
@@ -12,13 +12,12 @@ const w = globalThis as unknown as Bridge;
 
 const waiting = new Map<number, (value: unknown) => void>();
 let next = 0;
-/** 한꺼번에 보낼 물음들. 하나씩 오가면 파일 수천 개를 훑을 때 느려요 */
+/** 파일 수천 개를 읽을 때의 지연을 줄이는 묶음 요청 */
 let queue: { op: string; id: number; path: string }[] = [];
 function flush() {
   w.keydocsSend(JSON.stringify({ op: "files", asks: queue }));
   queue = [];
 }
-/** 파일 창구에 묻고 답 기다리기. 못 읽으면 null → undefined */
 function ask<T>(op: string, path: string): Promise<T | undefined> {
   return new Promise((ok) => {
     const id = ++next;

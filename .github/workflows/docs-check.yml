@@ -1,11 +1,10 @@
-# 매달 1번: 라이브러리 새 메이저 버전 + 공식 타입 옵션 비교(Swiper) + 공식 문서 링크 점검.
-# 문제가 있으면 "docs-check" 라벨 이슈로 알림 (이미 열린 이슈가 있으면 댓글로). GitHub 알림·메일로 받아요
+# 매달 라이브러리 새 버전 · 공식 타입 · 문서 링크 점검. 문제가 있으면 docs-check 이슈 생성
 name: 문서·버전 점검
 
 on:
   schedule:
     - cron: "0 0 1 * *" # 매달 1일 09:00 (한국 시간)
-  workflow_dispatch: # Actions 탭에서 직접 실행
+  workflow_dispatch:
 
 permissions:
   contents: read

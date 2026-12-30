@@ -1,6 +1,4 @@
-// `npm run bench`: AI가 짠 코드 샘플(bench/fixtures, Haiku · Sonnet · Opus 90개)을 keydocs check로 검사해서
-// 사람이 검토한 정답표(bench/expected.json)와 비교. 규칙 · 데이터를 고치다 생긴 오탐 · 놓침을 바로 알려 줌.
-// 결과가 달라지면 실패(종료 코드 1). 달라진 게 맞으면 검토 후 `npm run bench -- --update`로 정답표 갱신
+// AI 코드 샘플 검사 결과와 정답표(bench/expected.json) 비교. 검토 후 갱신: npm run bench -- --update
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
@@ -10,7 +8,7 @@ const update = process.argv.includes("--update");
 const out = execFileSync(process.execPath, ["vscode/dist-cli/keydocs.cjs", "check", "bench/fixtures", "--json", "--fail-on", "none"], { encoding: "utf8" });
 const { results } = JSON.parse(out);
 
-/** 파일 → "줄 규칙" 목록 (메시지 문구는 빼요: 문구만 다듬어도 실패하지 않게) */
+/** 문구 수정에 영향받지 않도록 메시지 제외 */
 const actual = {};
 for (const r of results) {
   const file = r.file.replace(/\\/g, "/").replace(/^.*?bench\/fixtures\//, "");
@@ -19,7 +17,6 @@ for (const r of results) {
 for (const list of Object.values(actual)) list.sort((a, b) => parseInt(a) - parseInt(b) || a.localeCompare(b));
 const sorted = Object.fromEntries(Object.entries(actual).sort(([a], [b]) => a.localeCompare(b)));
 
-/** 규칙별 개수 (한눈에 보기) */
 const byCode = {};
 for (const r of results) byCode[r.code] = (byCode[r.code] ?? 0) + 1;
 const counts = Object.entries(byCode).sort(([, a], [, b]) => b - a).map(([c, n]) => `${c} ${n}`).join(" · ");

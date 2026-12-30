@@ -49,7 +49,6 @@ describe("바뀐 것 (changesAfter)", () => {
   });
 
   it("마이너 구간 · 미만 칸", () => {
-    // jQuery: 3.0 미만 칸 → 3.0 이상에서 바뀐 것 전부
     const below = changesAfter("jquery", { value: "<3.0", min: "3.0", below: true });
     expect(below.length).toBeGreaterThan(0);
     expect(below.every((c) => c.since >= "3.0")).toBe(true);

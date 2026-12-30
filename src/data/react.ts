@@ -6,10 +6,7 @@ const COMMON = `${DOM}components/common`;
 const BLOG_19 = "https://react.dev/blog/2024/12/05/react-19";
 
 type Opt = { type?: string; note?: string; tip?: string; kw?: string[]; docs?: string };
-/**
- * 처음 들어온 버전. facebook/react CHANGELOG.md의 "Add ~" · "New ~" 기준 (2026-12-07 확인).
- * JSX 속성(className, key …)처럼 처음부터 있던 건 비움
- */
+/** 추가 버전 (facebook/react CHANGELOG.md, 2026-12-07 확인). 처음부터 있던 항목 제외 */
 export const SINCE: Record<string, string> = {
   portal: "16.0.0",
   fragment: "16.2.0", // Fragment named export
@@ -18,7 +15,7 @@ export const SINCE: Record<string, string> = {
   memo: "16.6.0",
   lazy: "16.6.0",
   suspense: "16.6.0", // unstable_Placeholder → Suspense
-  // 16.8.0 "Add Hooks"
+  // 16.8.0: "Add Hooks"
   "use-state": "16.8.0", "use-reducer": "16.8.0", "use-ref": "16.8.0", "use-context": "16.8.0",
   "use-effect": "16.8.0", "use-layout-effect": "16.8.0", "use-memo": "16.8.0", "use-callback": "16.8.0",
   "use-id": "18.0.0", "use-transition": "18.0.0", "use-deferred-value": "18.0.0", "create-root": "18.0.0",
@@ -40,7 +37,6 @@ const make = (group: string) => (id: string, name: string, title: string, o: Opt
   keywords: ["react", "리액트", ...(o.kw ?? [])],
   group,
   library: { name: "react", versionRange: ">=19 <20" },
-  // 따로 안 주면 Hook·API 이름 그대로 react.dev 레퍼런스 주소
   docsUrl: o.docs ?? `${REF}${name}`,
 });
 

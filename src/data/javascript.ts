@@ -5,10 +5,7 @@ const API = "https://developer.mozilla.org/en-US/docs/Web/API/";
 const JS = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/";
 const REF = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/";
 
-/**
- * 순수 JavaScript (브라우저 내장 API · 언어 기본 객체). 라이브러리가 아니라서 library · since 없음.
- * 문서는 MDN 항목 페이지 (여러 개를 묶은 건 첫 번째). jQuery 파일의 "모던 JS랑 같이 쓰기"(const · 화살표 함수 등)는 거기 그대로
- */
+/** MDN 문서 경로. 묶은 항목은 첫 번째 기준 */
 const DOCS: Record<string, string> = {
   qs: `${API}Document/querySelector`,
   closest: `${API}Element/closest`,

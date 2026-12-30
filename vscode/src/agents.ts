@@ -1,4 +1,3 @@
-// 명령 "keydocs: AI 규칙 파일 만들기" 화면: 폴더 · 라이브러리 · 팀 컨벤션 고르기 → AGENTS.md · CLAUDE.md 쓰기. 글자는 rules.ts
 import * as vscode from "vscode";
 import type { Library } from "../../src/types/item";
 import { installedVersions } from "./diagnostics";
@@ -30,7 +29,6 @@ export async function makeAgentRules() {
   const [agents, claude, installed] = await Promise.all([readText(agentsUri), readText(claudeUri), installedVersions(folder.uri)]);
   const prev = previousChoices(agents);
 
-  // 설치된 라이브러리는 기본 선택, 지난번에 고른 것도 다시 선택. 컨벤션은 지난번에 고른 것만
   const libItems: Choice[] = LIBRARIES.map((lib) => ({
     label: LIB_LABEL[lib],
     description: installed[lib] ? `설치됨 ${installed[lib]}` : `설치 정보 없음 · v${baseline(lib)} 기준`,

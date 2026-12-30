@@ -17,10 +17,6 @@ const KEYMAPS: { id: Keymap; label: () => string }[] = [
   { id: "default", label: () => t().keymapDefault },
 ];
 
-/**
- * 에디터 기준(툴) + IntelliJ면 키맵 탭.
- * 데스크톱 에디터 메뉴에서는 툴은 LNB 2depth가 대신해서 숨기고, 키맵 탭만 남겨요
- */
 export function ToolSegment({
   value,
   onChange,
@@ -63,10 +59,6 @@ export function ToolSegment({
   );
 }
 
-/**
- * 라이브러리 카테고리 위 "내 버전" select. 고르면 그 버전 → 최신 바뀐 것(공식 마이그레이션 문서) 목록 +
- * 그 버전에 없는 옵션은 아래 목록에서 흐리게. 선택지가 길 수 있어서(Swiper v12~v3) 세그먼트 대신 네이티브 select
- */
 export function VersionBar({
   lib,
   latest,
@@ -80,7 +72,6 @@ export function VersionBar({
   choices: VersionChoice[];
   value: string;
   onChange: (v: string) => void;
-  /** 고른 버전에 없는(나중에 생긴) 옵션 수 */
   newCount: number;
 }) {
   const choice = choices.find((c) => c.value === value);

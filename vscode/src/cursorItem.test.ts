@@ -4,7 +4,6 @@ import { itemAtCursor, wordAt } from "./cursorItem";
 
 const idOf = (cat: string, name: string) => allItems.find((i) => i.category === cat && i.kind === "option" && i.name === name)?.id ?? `없음:${name}`;
 
-/** 커서 자리를 | 로 표시한 한 줄 → 항목 id */
 const at = (marked: string, cats: string[], languageId = "javascript") => {
   const col = marked.indexOf("|");
   const line = marked.replace("|", "");
@@ -24,7 +23,6 @@ describe("wordAt", () => {
 describe("itemAtCursor", () => {
   it("옵션 객체 키 → 그 옵션 (Hover와 같은 판단)", () => {
     expect(at(`new Swiper(".a", { auto|play: true })`, ["swiper"])).toBe("swiper-autoplay");
-    // 값 자리의 같은 이름은 아님
     expect(at(`new Swiper(".a", { loop: auto|play })`, ["swiper"])).toBeUndefined();
   });
 
@@ -48,7 +46,6 @@ describe("itemAtCursor", () => {
     expect(at(`await fet|ch(url)`, ["javascript"])).toBe("js-fetch");
     expect(at(`window.fet|ch(url)`, ["javascript"])).toBe("js-fetch");
     expect(at(`const [a, b] = useSt|ate(0)`, ["react"], "typescriptreact")).toBe("react-use-state");
-    // React 파일이 아니면 useState 안 띄움
     expect(at(`useSt|ate(0)`, ["javascript"])).toBeUndefined();
   });
 
@@ -63,7 +60,6 @@ describe("itemAtCursor", () => {
     expect(at(`@us|e "sass:map";`, ["scss"], "scss")).toBeDefined();
     expect(at(`$gap: 8px !defa|ult;`, ["scss"], "scss")).toBe(idOf("scss", "!default"));
     expect(at(`.card:ha|s(img) {}`, ["scss"], "scss")).toBe(idOf("scss", ":has()"));
-    // @ 없이 같은 단어는 아님
     expect(at(`$include: 1;`.replace("include", "incl|ude"), ["scss"], "scss")).toBeUndefined();
   });
 
@@ -75,7 +71,6 @@ describe("itemAtCursor", () => {
     expect(at(`el.addEventListener("click", fn, { on|ce: true })`, ["javascript"])).toBe("js-once");
     expect(at(`<div data-lenis-pre|vent>`, ["lenis"], "html")).toBe(idOf("lenis", "data-lenis-prevent"));
     expect(at(`<img loadi|ng="lazy">`, ["swiper"], "html")).toBe(idOf("swiper", 'loading="lazy"'));
-    // 변수 reachEnd는 아님
     expect(at(`const reachE|nd = 1`, ["swiper"])).toBeUndefined();
   });
 

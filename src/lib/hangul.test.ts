@@ -24,9 +24,7 @@ describe("초성", () => {
     expect(chosungIndex("자동재생", "자동ㅈ")).toBe(0);
     expect(chosungIndex("자동재생", "자ㄷ재")).toBe(0);
     expect(chosungIndex("자동재생", "ㅈㄷㅈㅈ")).toBe(-1);
-    // 글자 자리에 다른 글자는 안 맞아요
     expect(chosungIndex("자동재생", "자ㄷ저")).toBe(-1);
-    // 한글이 아닌 글자 사이에서도
     expect(chosungIndex("swiper자동재생", "rㅈㄷ")).toBe(5);
     expect(chosungIndex("", "ㅈ")).toBe(-1);
   });

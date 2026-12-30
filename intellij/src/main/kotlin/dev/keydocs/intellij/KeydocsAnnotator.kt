@@ -39,7 +39,6 @@ import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 
-/** 코드 검사 켜기 · 끄기 (IDE 전체 설정) */
 object LintSetting {
     private const val KEY = "keydocs.lint"
     var on: Boolean
@@ -51,7 +50,6 @@ private val EXTENSIONS = setOf("js", "mjs", "cjs", "ts", "mts", "cts", "jsx", "t
 
 private fun canCheck(file: PsiFile) = file.virtualFile?.let { it.isInLocalFileSystem && it.extension?.lowercase() in EXTENSIONS } == true
 
-/** 편집기 밑줄 · Alt+Enter 수정. 계산은 엔진이 백그라운드에서 */
 class KeydocsAnnotator : ExternalAnnotator<KeydocsAnnotator.Input, KeydocsAnnotator.Output>(), DumbAware {
     class Input(val project: Project, val path: String, val text: String, val stamp: Long)
     class Output(val result: CheckResult, val stamp: Long)
@@ -60,7 +58,7 @@ class KeydocsAnnotator : ExternalAnnotator<KeydocsAnnotator.Input, KeydocsAnnota
 
     override fun collectInformation(file: PsiFile): Input? {
         val views = file.viewProvider
-        // JSP · HTML은 언어마다 한 번씩 불려서 바탕 언어일 때만
+        // JSP · HTML은 언어마다 호출되므로 바탕 언어에서만 검사
         if (!LintSetting.on || !canCheck(file) || views.getPsi(views.baseLanguage) != file) return null
         val doc = views.document ?: return null
         return Input(file.project, file.virtualFile.path, doc.text, doc.modificationStamp)
@@ -69,7 +67,7 @@ class KeydocsAnnotator : ExternalAnnotator<KeydocsAnnotator.Input, KeydocsAnnota
     override fun doAnnotate(input: Input?): Output? {
         if (input == null) return null
         val job = KeydocsEngine.of(input.project).check(input.path, input.text)
-        // 큰 프로젝트를 처음 훑을 때는 몇 초 걸려요. 그사이 글자가 바뀌면 checkCanceled가 멈춰 줌
+        // 첫 검사는 수 초 소요. 글자가 바뀌면 checkCanceled로 중단
         repeat(MAX_WAIT_MS / STEP_MS) {
             ProgressManager.checkCanceled()
             try {
@@ -77,7 +75,6 @@ class KeydocsAnnotator : ExternalAnnotator<KeydocsAnnotator.Input, KeydocsAnnota
                 Versions.put(input.project, input.path, result.versions)
                 return Output(result, input.stamp)
             } catch (_: TimeoutException) {
-                // 계속 기다리기
             } catch (e: ProcessCanceledException) {
                 throw e
             } catch (e: ExecutionException) {
@@ -106,7 +103,6 @@ class KeydocsAnnotator : ExternalAnnotator<KeydocsAnnotator.Input, KeydocsAnnota
 
     companion object {
         private val LOG = logger<KeydocsAnnotator>()
-        // 물결 밑줄은 가늘어서 잘 안 보여요. VS Code 확장과 같은 노랑(고장) · 파랑(옛 문법) 배경
         private val WARNING = mark(JBColor(0xFFE8A3, 0x57481A), JBColor(0xC28A00, 0xE0B040))
         private val INFO = mark(JBColor(0xD3E4FF, 0x24405F), JBColor(0x0066FF, 0x5B9DFF))
         private fun mark(back: Color, line: Color) = TextAttributes(null, back, line, EffectType.WAVE_UNDERSCORE, Font.PLAIN)
@@ -117,7 +113,7 @@ class KeydocsAnnotator : ExternalAnnotator<KeydocsAnnotator.Input, KeydocsAnnota
 
 internal fun applyEdits(project: Project, doc: Document, edits: List<Edit>) {
     if (edits.isEmpty() || !FileDocumentManager.getInstance().requestWriting(doc, project)) return
-    // 뒤에서부터 바꿔야 앞 자리가 안 밀려요
+    // 위치가 밀리지 않도록 뒤에서부터 수정
     WriteCommandAction.runWriteCommandAction(project, "keydocs", null, {
         edits.sortedByDescending { it.start }.forEach { doc.replaceString(it.start, it.end, it.text) }
     })
@@ -130,7 +126,7 @@ private abstract class KeydocsFix(private val title: String) : IntentionAction {
     override fun generatePreview(project: Project, editor: Editor, file: PsiFile): IntentionPreviewInfo = IntentionPreviewInfo.EMPTY
 }
 
-/** 검사한 뒤 글자가 바뀌었으면 자리가 틀려서 안 보여 줌 (곧 다시 검사돼요) */
+/** 검사 후 글자가 바뀌면 숨김 */
 private class EditFix(title: String, private val edits: List<Edit>, private val stamp: Long) : KeydocsFix(title) {
     override fun isAvailable(project: Project, editor: Editor?, file: PsiFile?) = editor?.document?.modificationStamp == stamp
     override fun invoke(project: Project, editor: Editor?, file: PsiFile?) {
@@ -158,7 +154,6 @@ private class RuleOffFix(private val rule: String) : KeydocsFix(tr("이 프로�
 internal fun notify(project: Project, text: String) =
     NotificationGroupManager.getInstance().getNotificationGroup("keydocs.keyTips").createNotification("keydocs", text, NotificationType.INFORMATION).notify(project)
 
-/** 도구 메뉴 · Find Action "이 파일에서 모두 고치기" */
 class FixAllAction : AnAction(), DumbAware {
     override fun getActionUpdateThread() = ActionUpdateThread.BGT
 

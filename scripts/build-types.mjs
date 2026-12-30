@@ -1,13 +1,11 @@
-// 공식 npm 패키지의 .d.ts → 메이저별 옵션 키 목록 (src/data/builtin-types.json, 커밋 대상).
-// node_modules가 없는 JSP · CDN 프로젝트에서도 "그 버전에 없는 옵션"을 잡으려고 내장.
-// 각 메이저의 마지막 버전을 npm pack으로 받기만 함 (의존성 추가 없음). 실행: npm run build:types (인터넷 필요)
+// npm 패키지의 .d.ts → 메이저별 옵션 목록 (src/data/builtin-types.json, 인터넷 필요)
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { SKIP_TYPE_DIRS, typeKeys } from "../vscode/src/types.ts";
 
-/** 공식 타입이 들어 있는 메이저. Swiper는 6.0부터 swiper.d.ts 포함 (5 이하는 없음, 13은 발매 안 됨) */
+/** Swiper 공식 타입은 6부터 포함, 13은 미발매 */
 const LIBS = { swiper: { pkg: "swiper", majors: [6, 7, 8, 9, 10, 11, 12, 14] } };
 
 const npm = (args, cwd) => execFileSync("npm", args, { cwd, encoding: "utf8", shell: process.platform === "win32" });

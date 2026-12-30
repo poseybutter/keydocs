@@ -44,7 +44,6 @@ describe("버전이 다른 페이지들이 같이 쓰는 공통 JS", () => {
 
   it("가장 낮은 버전에서 안 되는 수정은 안 함", async () => {
     const js = '$(".a").find("b").andSelf();\n$(".a").size();';
-    // .addBack()은 1.8부터
     expect((await check(site(js, "1.7.2", "3.7.1"), "/w/js/common.js")).fixed).toBe('$(".a").find("b").andSelf();\n$(".a").length;');
     expect((await check(site(js, "1.12.4", "3.7.1"), "/w/js/common.js")).fixed).toBe('$(".a").find("b").addBack();\n$(".a").length;');
   });
