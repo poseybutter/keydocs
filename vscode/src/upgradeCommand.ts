@@ -21,7 +21,7 @@ const PARALLEL = 32;
 /** 데이터 기준 버전: 처음 적혀 있는 값으로 */
 function suggested(lib: Library): string {
   const item = allItems.find((i) => "library" in i && i.library?.name === lib);
-  return (item && "library" in item && item.library && parseRange(item.library.versionRange)?.min) || "";
+  return (item && "library" in item && item.library && parseRange(item.library.versionRange)?.min) || (lib === "tailwind" ? "4.0" : "");
 }
 
 /** 폴더마다 한 번만 */

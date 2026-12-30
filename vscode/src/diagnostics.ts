@@ -27,6 +27,7 @@ const BY_LANGUAGE: Record<string, FileKind> = {
   vue: { lang: "js", markup: true },
   svelte: { lang: "js", markup: true },
   scss: { lang: "scss" },
+  css: { lang: "css" },
 };
 /** 확장자가 먼저: PHP나 JSP 확장이 깔린 VS Code는 언어 이름이 html이 아님 */
 const kindOf = (doc: vscode.TextDocument): FileKind | undefined => langOf(doc.uri.path) ?? BY_LANGUAGE[doc.languageId];
@@ -211,7 +212,7 @@ export function registerLint(context: vscode.ExtensionContext, pageVersions: Pag
     // 복사해 넣은 라이브러리 원본은 팀 코드가 아니라서 검사 안 함 (CLI와 같음)
     if (!kind || !enabled() || isLibraryFile(path) || isExternalCode(doc.getText())) return clear(doc);
     const version = doc.version;
-    const pending = kind.lang === "scss" ? undefined : pageVersions.of(doc.uri);
+    const pending = kind.lang === "scss" || kind.lang === "css" ? undefined : pageVersions.of(doc.uri);
     showStatus();
     const [project, fileConfig, pages, included] = await Promise.all([
       projectOf(doc),

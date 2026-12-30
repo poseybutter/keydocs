@@ -47,7 +47,7 @@ object LintSetting {
         set(value) = PropertiesComponent.getInstance().setValue(KEY, value, true)
 }
 
-private val EXTENSIONS = setOf("js", "mjs", "cjs", "ts", "mts", "cts", "jsx", "tsx", "scss", "html", "htm", "vue", "svelte", "jsp", "php")
+private val EXTENSIONS = setOf("js", "mjs", "cjs", "ts", "mts", "cts", "jsx", "tsx", "scss", "css", "html", "htm", "vue", "svelte", "jsp", "php")
 
 private fun canCheck(file: PsiFile) = file.virtualFile?.let { it.isInLocalFileSystem && it.extension?.lowercase() in EXTENSIONS } == true
 

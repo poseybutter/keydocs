@@ -71,6 +71,8 @@ export const REPLACEMENT_SINCE: Record<string, string> = {
   "sass-color-functions": "1.23.0",
   "sass-slash-div": "1.33.0",
   "sass-feature-exists": "1.0.0",
+  // 색 투명도(bg-black/50)는 3부터 어디서나 (CHANGELOG 2.2 JIT "universal shorthand color opacity syntax"). 나머지 Tailwind는 4에서만
+  "tailwind-opacity": "3.0.0",
   // GSAP: 새 코드(gsap 객체 · 문자열 ease · MotionPath)는 전부 3부터, easeReverse는 3.15. SplitText는 빼면 모양이 달라질 수 있어서 비움
   "gsap-tweenmax-call": "3.0.0",
   "gsap-timeline-new": "3.0.0",

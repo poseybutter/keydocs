@@ -90,9 +90,9 @@ const lowestOf = (versions: string[]) => versions.reduce((a, b) => (compareVersi
 /** 파일 하나에서 새로 생기는 문제 */
 function diff(f: UpgradeFile, lib: Library, to: string): { fresh: Finding[]; brokenNow: number } {
   const kind = langOf(f.file)!;
-  const at = (version: string) => analyze(f.text, kind, { ...f.project, installed: { ...f.project.installed, [lib]: version }, types: undefined }, { ...f.opts, mixed: undefined });
+  const at = (version: string, upgrading = false) => analyze(f.text, kind, { ...f.project, installed: { ...f.project.installed, [lib]: version }, types: undefined }, { ...f.opts, mixed: undefined, upgrading });
   const now = new Map(at(lowestOf(f.current)).map((x) => [keyOf(x), x]));
-  const next = at(to);
+  const next = at(to, true);
   const fresh = next.filter((x) => {
     const before = now.get(keyOf(x));
     return x.code !== "version-behind" && (!before || (before.severity !== "warning" && x.severity === "warning"));
@@ -127,10 +127,14 @@ export function planUpgrade(files: UpgradeFile[], lib: Library, to: string): Upg
       for (const x of gone) items.push({ file: f.file, line: 1, ...x, phase: "together", auto: false, shared: !!f.shared, external: true, version });
       continue;
     }
-    if (!kind || !current.length || !usesLibrary(lib, f.text, { lang: kind.lang, installed: f.project.installed })) continue;
+    if (!kind || !current.length) continue;
+    const uses = usesLibrary(lib, f.text, { lang: kind.lang, installed: f.project.installed });
+    // 클래스 이름은 상수만 모아 둔 파일에도 있어서 Tailwind는 찾아보고 결정
+    if (!uses && lib !== "tailwind") continue;
+    const { fresh, brokenNow: broken } = diff({ ...f, current }, lib, to);
+    if (!uses && !fresh.length) continue;
     looked++;
     for (const v of current) from.set(v, (from.get(v) ?? 0) + 1);
-    const { fresh, brokenNow: broken } = diff({ ...f, current }, lib, to);
     brokenNow += broken;
     const auto = new Set(f.external ? [] : fixable(f.text, fresh).map(keyOf));
     for (const x of fresh) {
@@ -198,6 +202,12 @@ const BY_HAND: Partial<Record<Library, { from: string; ko: string; en: string; u
     { from: "3.8", ko: "ScrollTrigger `snap`이 가장 가까운 곳 대신 마지막으로 스크롤한 방향으로 붙음", en: "ScrollTrigger `snap` follows the last scroll direction instead of going to the closest value", url: "https://gsap.com/blog/3-8/#directional-snapping" },
     { from: "3.13", ko: "SplitText `wordsClass: \"word++\"` 번호가 요소마다 1부터 다시 시작: 그 클래스를 쓰는 CSS · 선택자", en: "SplitText numbering such as `wordsClass: \"word++\"` restarts for each element: check CSS and selectors that use those classes", url: "https://gsap.com/blog/3-13/#a-few-very-uncommon-breaking-changes-in-splittext-v313" },
   ],
+  tailwind: [
+    { from: "4.0", ko: "Safari 16.4 · Chrome 111 · Firefox 128 이상만 지원: 더 옛 브라우저를 지원해야 하면 3.4에 머무르기", en: "Requires Safari 16.4, Chrome 111 or Firefox 128. Stay on 3.4 if you support older browsers", url: "https://tailwindcss.com/docs/upgrade-guide#browser-requirements" },
+    { from: "4.0", ko: "버튼 커서가 손 모양에서 기본 화살표로 바뀜", en: "Buttons use the default cursor instead of a pointer", url: "https://tailwindcss.com/docs/upgrade-guide#buttons-use-the-default-cursor" },
+    { from: "4.0", ko: "`hover:`가 마우스를 쓸 수 있는 기기에서만 적용됨: 터치 화면에서 탭으로 열리던 것", en: "`hover:` only applies on devices that can hover: check anything that relied on tap on touch screens", url: "https://tailwindcss.com/docs/upgrade-guide#hover-styles-on-mobile" },
+    { from: "4.0", ko: "`space-y-*` · `divide-*` 여백과 선이 다음 요소의 위가 아니라 앞 요소의 아래에 붙음: 자식에 여백을 따로 준 곳", en: "`space-y-*` and `divide-*` now style the bottom of each item instead of the top of the next: check children with their own margins", url: "https://tailwindcss.com/docs/upgrade-guide#space-between-selector" },
+  ],
   sass: [
     { from: "1.92.0", ko: "중첩 규칙 뒤에 쓴 속성이 앞으로 당겨지지 않고 쓴 순서대로 나옴: 덮어쓰는 순서가 달라질 수 있음", en: "Declarations after nested rules stay in the order you wrote them, so what overrides what can change", url: "https://sass-lang.com/documentation/breaking-changes/mixed-decls/" },
     { from: "2.0.0", ko: "`15px -$size`처럼 붙여 쓴 - · +의 뜻이 달라짐: 양쪽을 띄우거나 괄호로", en: "Unary - and + such as `15px -$size` are read differently: add spaces on both sides or use parentheses", url: "https://sass-lang.com/documentation/breaking-changes/strict-unary/" },
@@ -209,6 +219,7 @@ const GUIDE: Partial<Record<Library, string>> = {
   gsap: "https://gsap.com/resources/3-migration/",
   swiper: "https://swiperjs.com/changelog",
   sass: "https://sass-lang.com/documentation/breaking-changes/",
+  tailwind: "https://tailwindcss.com/docs/upgrade-guide",
 };
 
 const MAX_PLACES = 5;
@@ -273,6 +284,12 @@ export function formatPlan(plan: UpgradePlan, options: FormatOptions = {}): stri
       .map((p) => `- ${tr("지금도 고장이 의심되는 플러그인", "Plugin that may be broken today")}: ${p.file}${p.version ? ` v${p.version}` : ""} (${p.message})`),
     ""
   );
+  // 클래스 이름 · 설정 변환은 공식 도구가 잘해서, 여기는 도구가 지나치는 것만
+  if (lib === "tailwind" && compareVersions(lowest, "4.0") < 0 && compareVersions(to, "4.0") >= 0)
+    lines.push(
+      `> ${tr("클래스 이름과 설정은 공식 도구로 변환: 새 브랜치에서 `npx @tailwindcss/upgrade`. 아래는 그 도구가 고치지 않는 것", "Convert class names and config with the official tool: run `npx @tailwindcss/upgrade` on a new branch. The list below is what the tool leaves behind")} ([${tr("공식 문서", "docs")}](https://tailwindcss.com/docs/upgrade-guide#using-the-upgrade-tool))`,
+      ""
+    );
   const add = (title: string, intro: string, list: UpgradeItem[]) => lines.push(`## ${title}`, "", ...(list.length ? [intro, "", ...section(list, options)] : [tr("없음", "Nothing to do")]), "");
   add(
     tr("1. 먼저 고치고 배포", "1. Fix and ship first"),

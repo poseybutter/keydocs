@@ -29,8 +29,8 @@ export type Finding = {
   fix?: Fix;
 };
 
-/** 파일 종류: js(ts 포함) · jsx(tsx) · scss */
-export type LintLang = "js" | "jsx" | "scss";
+/** 파일 종류: js(ts 포함) · jsx(tsx) · scss · css(Tailwind만) */
+export type LintLang = "js" | "jsx" | "scss" | "css";
 
 export type LintEnv = {
   lang: LintLang;
@@ -42,7 +42,7 @@ export type LintEnv = {
   typeNotes?: Partial<Record<TypedLib, TypeNote>>;
 };
 
-export const LIB_LABEL: Record<Library, string> = { swiper: "Swiper", gsap: "GSAP", lenis: "Lenis", jquery: "jQuery", react: "React", sass: "Sass" };
+export const LIB_LABEL: Record<Library, string> = { swiper: "Swiper", gsap: "GSAP", lenis: "Lenis", jquery: "jQuery", react: "React", sass: "Sass", tailwind: "Tailwind CSS" };
 
 /** 이 라이브러리를 쓰는 파일인지 (아니면 그 라이브러리 규칙은 안 봐요: 다른 코드의 .bind()에 안 걸리게) */
 const USES: Record<Library, RegExp> = {
@@ -52,6 +52,7 @@ const USES: Record<Library, RegExp> = {
   jquery: /\bjQuery\b|\$\s*\(|\$\.[a-z]/,
   react: /["']react(?:-dom)?(?:\/[\w-]+)?["']|\bReact\b/,
   sass: /[\s\S]/,
+  tailwind: /\bclass(?:Name|List)?\b|@apply\b|@tailwind\b|tailwindcss|corePlugins|safelist/,
 };
 
 /** 새 JSX 방식(React 17+)은 import 없이도 React라서, React를 설치한 프로젝트의 .jsx · .tsx는 전부 */
@@ -77,7 +78,7 @@ function applies(rule: LegacyRule, env: LintEnv, text: string): boolean {
   return v === undefined || compareVersions(v, rule.since) >= 0;
 }
 
-function ruleFinding(rule: LegacyRule, start: number, end: number, fixText: string | undefined, env?: LintEnv): Finding {
+export function ruleFinding(rule: LegacyRule, start: number, end: number, fixText: string | undefined, env?: LintEnv): Finding {
   // 설치 버전이 removedIn 이상이면 "삭제"로 (jQuery 3.2 deprecated → 4.0 삭제)
   const { status, since } = effectiveRule(rule, env?.installed?.[rule.library]);
   return {

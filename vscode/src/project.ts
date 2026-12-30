@@ -6,7 +6,7 @@ import { OPTION_SCOPES } from "./options";
 import { SKIP_TYPE_DIRS, TYPED_ROOT, typeKeys, type TypedLib, type TypeKeys } from "./types";
 
 /** 라이브러리 → npm 패키지 (scripts/check-versions.mjs의 NPM 표와 같아요) */
-export const NPM: Record<Library, string> = { swiper: "swiper", gsap: "gsap", lenis: "lenis", jquery: "jquery", react: "react", sass: "sass" };
+export const NPM: Record<Library, string> = { swiper: "swiper", gsap: "gsap", lenis: "lenis", jquery: "jquery", react: "react", sass: "sass", tailwind: "tailwindcss" };
 /** .d.ts를 이보다 많이 읽지 않아요 (Swiper 14 약 130개) */
 const MAX_DTS = 400;
 /** 위로 올라가는 최대 단계 */

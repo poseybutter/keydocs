@@ -9,7 +9,7 @@ import { compareVersions, versionLabel } from "../../src/lib/version";
 import { LIB_LABEL, STATUS_TEXT } from "./lint";
 import { shownVersion } from "./vendor";
 
-export const LIBRARIES: Library[] = ["swiper", "gsap", "lenis", "jquery", "react", "sass"];
+export const LIBRARIES: Library[] = ["swiper", "gsap", "lenis", "jquery", "react", "sass", "tailwind"];
 
 /** 고를 수 있는 팀 컨벤션 (회사 밖 프로젝트엔 안 맞을 수 있어서 기본은 꺼짐) */
 export type Convention = "jquery" | "a11y";
@@ -55,7 +55,7 @@ export function baseline(lib: Library): string | undefined {
 
 /** 이 버전에 해당하는 옛 문법 (설치 버전이 since보다 낮으면 아직 쓰는 문법이라 빼요) */
 export function rulesFor(lib: Library, version?: string): LegacyRule[] {
-  return legacyRules.filter((r) => r.library === lib && (!version || compareVersions(version, r.since) >= 0));
+  return legacyRules.filter((r) => r.library === lib && !r.upgradeOnly && (!version || compareVersions(version, r.since) >= 0));
 }
 
 /** 옛 문법 한 줄: `lazy` → Lazy 모듈 삭제 … (9.0에서 삭제). 같은 문구는 한 번만 */

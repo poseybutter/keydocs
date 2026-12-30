@@ -59,7 +59,7 @@
 
     <section id="overview">
     <h2>Overview</h2>
-    <p>keydocs is a VS Code extension that checks front-end code. It looks for these problems in React, Sass, jQuery, GSAP, Swiper and Lenis code:</p>
+    <p>keydocs is a VS Code extension that checks front-end code. It looks for these problems in React, Sass, Tailwind CSS, jQuery, GSAP, Swiper and Lenis code:</p>
     <ul>
       <li>Functions and options that have been removed and no longer work</li>
       <li>Options that your version does not have yet</li>
@@ -156,6 +156,7 @@ $(".menu").bind("click", openMenu);</code></pre>
       </tbody>
     </table></div>
     <p>Step 1 changes that are safe to automate can be applied with one button. The files are left unsaved so you can review them first.</p>
+    <p>When you upgrade Tailwind CSS from 3 to 4, use the official tool (<code>npx @tailwindcss/upgrade</code>) as well. It renames classes for you, and keydocs finds the parts it leaves unchanged.</p>
     <h3>Upgrading one folder</h3>
     <p>If the whole project is too much at once, right-click a folder in the Explorer and choose the same command. Only the pages in that folder are considered, and files shared with other pages are marked.</p>
     <h3>Pages with different versions</h3>

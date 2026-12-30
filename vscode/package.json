@@ -28,6 +28,7 @@
     "onLanguage:vue",
     "onLanguage:svelte",
     "onLanguage:scss",
+    "onLanguage:css",
     "onLanguage:php",
     "onLanguage:jsp"
   ],
@@ -116,6 +117,13 @@
           "order": 6,
           "pattern": "^(\\d+(\\.\\d+){0,2})?$", "patternErrorMessage": "%config.baseline.pattern%", "examples": ["1.77"],
           "markdownDescription": "%config.baseline.sass%"
+        },
+        "keydocs.baseline.tailwind": {
+          "type": "string",
+          "default": "",
+          "order": 7,
+          "pattern": "^(\\d+(\\.\\d+){0,2})?$", "patternErrorMessage": "%config.baseline.pattern%", "examples": ["4.3"],
+          "markdownDescription": "%config.baseline.tailwind%"
         },
         "keydocs.rules": {
           "type": "object",

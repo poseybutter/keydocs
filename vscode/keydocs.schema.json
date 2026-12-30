@@ -15,7 +15,7 @@
       "properties": {
         "swiper": {
           "type": "string",
-          "pattern": "^d+(.d+){0,2}$",
+          "pattern": "^\\d+(\\.\\d+){0,2}$",
           "examples": [
             "14",
             "12",
@@ -30,7 +30,7 @@
         },
         "gsap": {
           "type": "string",
-          "pattern": "^d+(.d+){0,2}$",
+          "pattern": "^\\d+(\\.\\d+){0,2}$",
           "examples": [
             "14",
             "3.7",
@@ -40,7 +40,7 @@
         },
         "lenis": {
           "type": "string",
-          "pattern": "^d+(.d+){0,2}$",
+          "pattern": "^\\d+(\\.\\d+){0,2}$",
           "examples": [
             "14",
             "3.7",
@@ -50,7 +50,7 @@
         },
         "jquery": {
           "type": "string",
-          "pattern": "^d+(.d+){0,2}$",
+          "pattern": "^\\d+(\\.\\d+){0,2}$",
           "examples": [
             "14",
             "3.7",
@@ -60,7 +60,7 @@
         },
         "react": {
           "type": "string",
-          "pattern": "^d+(.d+){0,2}$",
+          "pattern": "^\\d+(\\.\\d+){0,2}$",
           "examples": [
             "14",
             "3.7",
@@ -70,13 +70,23 @@
         },
         "sass": {
           "type": "string",
-          "pattern": "^d+(.d+){0,2}$",
+          "pattern": "^\\d+(\\.\\d+){0,2}$",
           "examples": [
             "14",
             "3.7",
             "3.7.1"
           ],
           "description": "Sass 기준 버전"
+        },
+        "tailwind": {
+          "type": "string",
+          "pattern": "^\\d+(\\.\\d+){0,2}$",
+          "examples": [
+            "14",
+            "3.7",
+            "3.7.1"
+          ],
+          "description": "Tailwind CSS 기준 버전"
         }
       }
     },
@@ -821,6 +831,69 @@
           ]
         },
         "a11y-motion-stop": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "tailwind-opacity": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "tailwind-transition-transform": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "tailwind-transform-none": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "tailwind-apply-reference": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "tailwind-sass": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "tailwind-config-options": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "tailwind-resolve-config": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "tailwind-assembled-class": {
+          "enum": [
+            "off",
+            "info",
+            "warning"
+          ]
+        },
+        "tailwind-hidden-display": {
           "enum": [
             "off",
             "info",

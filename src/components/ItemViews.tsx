@@ -18,7 +18,7 @@ function onlyTool(tools?: Target[]): Tool | undefined {
   const set = new Set(tools.map((t): Tool => (t === "intellij-default" ? "intellij" : t)));
   return set.size === 1 ? [...set][0] : undefined;
 }
-const LIB_LABEL = { swiper: "Swiper", gsap: "GSAP", lenis: "Lenis", jquery: "jQuery", sass: "Sass", react: "React" } as const;
+const LIB_LABEL = { swiper: "Swiper", gsap: "GSAP", lenis: "Lenis", jquery: "jQuery", sass: "Sass", react: "React", tailwind: "Tailwind CSS" } as const;
 
 function FavButton({ on, onToggle, title }: { on: boolean; onToggle: () => void; title: string }) {
   return (

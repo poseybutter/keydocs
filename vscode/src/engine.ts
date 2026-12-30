@@ -104,7 +104,7 @@ export function createEngine(host: EngineHost, roots: string[], lang: DiagLang) 
       const [project, config, pages, included] = await Promise.all([
         cached(projects, dir, () => loadProject(fs, dir).catch((): Project => ({}))),
         cached(configs, dir, () => findConfig(fs, dir)),
-        kind.lang === "scss" ? undefined : versionsOf(path),
+        kind.lang === "scss" || kind.lang === "css" ? undefined : versionsOf(path),
         includedTexts(fs, dir, text),
       ]);
       // 편집 중인 페이지는 저장 전 글자의 <script>로. 우선순위: node_modules > 페이지 > keydocs.json (analyze에서)

@@ -8,6 +8,7 @@ describe("langOf: 확장자 → 검사 언어", () => {
     expect(langOf("a.ts")).toEqual({ lang: "js" });
     expect(langOf("a.tsx")).toEqual({ lang: "jsx" });
     expect(langOf("a.scss")).toEqual({ lang: "scss" });
+    expect(langOf("a.css")).toEqual({ lang: "css" });
     expect(langOf("a.html")).toEqual({ lang: "js", markup: true });
     expect(langOf("index.jsp")).toEqual({ lang: "js", markup: true });
   });
@@ -15,7 +16,7 @@ describe("langOf: 확장자 → 검사 언어", () => {
   it("압축 파일 · 타입 선언 · 그 밖은 검사 안 함", () => {
     expect(langOf("jquery.min.js")).toBeUndefined();
     expect(langOf("swiper.d.ts")).toBeUndefined();
-    expect(langOf("a.css")).toBeUndefined();
+    expect(langOf("a.min.css")).toBeUndefined();
     expect(langOf("README")).toBeUndefined();
   });
 });

@@ -168,7 +168,7 @@ class KeydocsEngine(private val project: Project) : Disposable {
         private val WATCHED = Regex("""\.(?:html?|jsp|php|js)$|/(?:package\.json|package-lock\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|keydocs\.json)$""", RegexOption.IGNORE_CASE)
         private val INDEXED = Regex("""\.(?:html?|jsp|php|js)$""", RegexOption.IGNORE_CASE)
         // vscode/src/check.ts의 EXT와 같게
-        private val CHECKED = Regex("""\.(?:[cm]?[jt]s|[jt]sx|scss|html?|vue|svelte|jsp|php)$""", RegexOption.IGNORE_CASE)
+        private val CHECKED = Regex("""\.(?:[cm]?[jt]s|[jt]sx|scss|css|html?|vue|svelte|jsp|php)$""", RegexOption.IGNORE_CASE)
         // vscode/src/baseline.ts의 SKIP_DIRS · MAX_FILES와 같게
         private val SKIP_DIRS = setOf("node_modules", "dist", "build", "out", "coverage", "vendor", "target", "fixtures", "__fixtures__")
         private const val MAX_FILES = 30_000

@@ -10,6 +10,7 @@
   "config.baseline.lenis": "Lenis 기준 버전. 비우면 자동(node_modules · `<script src>` · 라이브러리 파일 주석). 프로젝트 폴더의 `keydocs.json` `baseline`이 있으면 그쪽이 우선",
   "config.baseline.react": "React 기준 버전. 비우면 자동(node_modules · `<script src>` · 라이브러리 파일 주석). 프로젝트 폴더의 `keydocs.json` `baseline`이 있으면 그쪽이 우선",
   "config.baseline.sass": "Sass 기준 버전. 비우면 자동(node_modules · `<script src>` · 라이브러리 파일 주석). 프로젝트 폴더의 `keydocs.json` `baseline`이 있으면 그쪽이 우선",
+  "config.baseline.tailwind": "Tailwind CSS 기준 버전. 비우면 자동(node_modules · `<script src>` · 라이브러리 파일 주석). 프로젝트 폴더의 `keydocs.json` `baseline`이 있으면 그쪽이 우선",
   "config.baseline.pattern": "14 · 3.7 · 3.7.1 꼴 (비우면 자동)",
   "config.baseline.auto": "자동",
   "config.rules": "규칙 끄기 · 세기: `off` · `info` · `warning`. 예: `{ \"typo\": \"off\" }`. 규칙 이름은 밑줄 설명 끝 `[규칙]`. 프로젝트 폴더의 `keydocs.json`이 있으면 규칙마다 그쪽이 우선",

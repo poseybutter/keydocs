@@ -23,7 +23,9 @@ export type LegacyFind =
       strings?: boolean;
       /** HTML · JSP 마크업(<script> 밖)도 봐요 (class 속성 같은 것) */
       markup?: boolean;
-    };
+    }
+  /** 글자 하나로 못 정하는 것: vscode/src/tailwind.ts가 직접 찾아요 */
+  | { custom: true };
 
 export type LegacyRule = {
   id: string;
@@ -43,6 +45,8 @@ export type LegacyRule = {
   message: string;
   /** 빠른 수정: hit(키 규칙은 키 이름)을 이 글자로. 함수가 undefined를 돌려주면 수정 없음 */
   fix?: string | ((m: RegExpMatchArray, text: string) => string | undefined);
+  /** 버전 올리기 계획에서만. 새 버전에서 새로 쓴 코드라면 정상이라 평소 검사 · AI 규칙 파일에서는 빼요 */
+  upgradeOnly?: boolean;
   /** jsx · tsx 파일에서만 (문자열 ref) */
   jsxOnly?: boolean;
   /** 이 줄에만 해당하는지 더 따질 때 (함수 컴포넌트의 defaultProps) */
@@ -183,6 +187,7 @@ const GSAP2_GLOBAL = "pauseAll|resumeAll|killAll|globalTimeScale";
 const GSAP2_DEFAULTS = "defaultEase|defaultOverwrite";
 /** new SplitText(대상, { … 옵션 · SplitText.create(대상, { … 옵션 */
 const splitTextOption = (option: string) => new RegExp(String.raw`\bSplitText(?:\s*\.\s*create)?\s*\([^{};]*\{[^{}]*?\b` + option);
+const TAILWIND4 = "https://tailwindcss.com/docs/upgrade-guide";
 const SWIPER_CHANGELOG = "https://github.com/nolimits4web/swiper/blob/master/CHANGELOG.md";
 const R19 = "https://react.dev/blog/2024/04/25/react-19-upgrade-guide";
 const jq = (name: string) => `https://api.jquery.com/${name}/`;
@@ -1198,5 +1203,97 @@ export const legacyRules: LegacyRule[] = [
     find: { code: /(?<![\w.$-])(?<hit>darken|lighten|adjust-hue|desaturate|transparentize|fade-out|fade-in|opacify)\s*\(/ },
     message: "color.scale() · color.adjust() 사용 (@use \"sass:color\")",
     docsUrl: "https://sass-lang.com/documentation/breaking-changes/color-functions/#single-channel-adjustment-functions",
+  },
+
+  /* ── Tailwind CSS 4 (tailwindcss.com/docs/upgrade-guide) ── 찾는 방법은 vscode/src/tailwind.ts */
+  {
+    id: "tailwind-opacity",
+    old: "bg-opacity-50 · text-opacity-50",
+    library: "tailwind",
+    status: "removed",
+    since: "4.0",
+    find: { custom: true },
+    message: "투명도 클래스 삭제. 색에 붙여 bg-black/50처럼",
+    docsUrl: `${TAILWIND4}#removed-deprecated-utilities`,
+  },
+  {
+    id: "tailwind-transition-transform",
+    old: "transition-[opacity,transform]",
+    library: "tailwind",
+    status: "removed",
+    since: "4.0",
+    find: { custom: true },
+    message: "transform만 적으면 scale · rotate · translate가 전환되지 않음. transition-[opacity,scale]처럼 직접 적기",
+    docsUrl: `${TAILWIND4}#individual-transform-properties`,
+  },
+  {
+    id: "tailwind-transform-none",
+    old: "transform-none",
+    library: "tailwind",
+    status: "removed",
+    since: "4.0",
+    find: { custom: true },
+    message: "scale · rotate · translate가 초기화되지 않음. scale-none · rotate-none · translate-none 사용",
+    docsUrl: `${TAILWIND4}#individual-transform-properties`,
+  },
+  {
+    id: "tailwind-apply-reference",
+    old: "@reference 없는 @apply",
+    library: "tailwind",
+    status: "removed",
+    since: "4.0",
+    find: { custom: true },
+    message: 'CSS 모듈 · Vue · Svelte의 <style>에서 @apply를 쓰려면 @reference "메인 CSS 경로" 필요 (없으면 빌드 오류)',
+    docsUrl: `${TAILWIND4}#using-apply-with-vue-svelte-or-css-modules`,
+  },
+  {
+    id: "tailwind-sass",
+    old: ".scss 안의 @apply · @tailwind",
+    library: "tailwind",
+    status: "removed",
+    since: "4.0",
+    find: { custom: true },
+    message: "Tailwind 4는 Sass · Less · Stylus와 같이 쓸 수 없음. Tailwind를 쓰는 부분은 .css로",
+    docsUrl: `${TAILWIND4}#using-sass-less-and-stylus`,
+  },
+  {
+    id: "tailwind-config-options",
+    old: "corePlugins · safelist · separator",
+    library: "tailwind",
+    status: "removed",
+    since: "4.0",
+    find: { custom: true },
+    message: "설정의 corePlugins · safelist · separator 지원 안 함. safelist는 CSS의 @source inline()으로",
+    docsUrl: `${TAILWIND4}#using-a-javascript-config-file`,
+  },
+  {
+    id: "tailwind-resolve-config",
+    old: "tailwindcss/resolveConfig",
+    library: "tailwind",
+    status: "removed",
+    since: "4.0",
+    find: { custom: true },
+    message: "resolveConfig 삭제. CSS 변수 var(--color-blue-500) · getComputedStyle() 사용",
+    docsUrl: `${TAILWIND4}#theme-values-in-javascript`,
+  },
+  {
+    id: "tailwind-assembled-class",
+    library: "tailwind",
+    status: "removed",
+    since: "4.0",
+    upgradeOnly: true,
+    find: { custom: true },
+    message: "조립한 클래스 이름은 공식 도구가 못 바꿈. shadow · blur · rounded는 크기 이름이 한 칸씩 밀림 (sm → xs, 이름 없음 → sm)",
+    docsUrl: `${TAILWIND4}#renamed-utilities`,
+  },
+  {
+    id: "tailwind-hidden-display",
+    library: "tailwind",
+    status: "removed",
+    since: "4.0",
+    upgradeOnly: true,
+    find: { custom: true },
+    message: "hidden 속성이 flex · block 클래스보다 우선. 보여야 하는 요소면 hidden 속성 빼기",
+    docsUrl: `${TAILWIND4}#hidden-attribute-takes-priority`,
   },
 ];

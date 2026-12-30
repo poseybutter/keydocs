@@ -59,7 +59,7 @@
 
     <section id="overview">
     <h2>개요</h2>
-    <p>keydocs는 프론트엔드 코드를 검사하는 VS Code 확장입니다. React, Sass, jQuery, GSAP, Swiper, Lenis 코드에서 다음과 같은 문제를 찾습니다.</p>
+    <p>keydocs는 프론트엔드 코드를 검사하는 VS Code 확장입니다. React, Sass, Tailwind CSS, jQuery, GSAP, Swiper, Lenis 코드에서 다음과 같은 문제를 찾습니다.</p>
     <ul>
       <li>이미 삭제되어 동작하지 않는 함수와 옵션</li>
       <li>지금 쓰는 버전에는 아직 없는 옵션</li>
@@ -156,6 +156,7 @@ $(".menu").bind("click", openMenu);</code></pre>
       </tbody>
     </table></div>
     <p>1단계에서 자동으로 고칠 수 있는 곳은 버튼 한 번으로 바꿀 수 있습니다. 바꾼 파일은 저장되지 않은 상태로 열리므로 확인한 뒤 저장하세요.</p>
+    <p>Tailwind CSS 3에서 4로 올릴 때는 공식 도구(<code>npx @tailwindcss/upgrade</code>)를 함께 사용하세요. 클래스 이름은 공식 도구가 바꾸고, keydocs는 그 도구가 바꾸지 않는 부분을 찾습니다.</p>
     <h3>일부 폴더만 올리기</h3>
     <p>프로젝트 전체를 한 번에 올리기 어렵다면 탐색기에서 폴더를 마우스 오른쪽 버튼으로 누르고 같은 메뉴를 고릅니다. 그 폴더의 페이지만 기준으로 계산하고, 다른 페이지와 함께 쓰는 파일은 따로 표시합니다.</p>
     <h3>페이지마다 버전이 다를 때</h3>

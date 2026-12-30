@@ -10,10 +10,11 @@ import { tr } from "./messages";
 import { checkMixed, type Mixed } from "./mixed";
 import { LIB_LABEL, lint, markupFindings, scriptOnly, type Finding, type LintLang } from "./lint";
 import type { Project } from "./project";
+import { tailwindFindings } from "./tailwind";
 import { scriptSrcsAt, shownVersion, VENDOR_LIBS, type Detected, type Found, type VendorLib } from "./vendor";
 
 /** 확장자 → 검사 언어. markup은 <script> 안만 (JSP · PHP 같은 서버 템플릿도 HTML처럼) */
-const EXT: Record<string, { lang: LintLang; markup?: boolean }> = {
+const EXT: Record<string, FileKind> = {
   ".js": { lang: "js" },
   ".mjs": { lang: "js" },
   ".cjs": { lang: "js" },
@@ -23,10 +24,11 @@ const EXT: Record<string, { lang: LintLang; markup?: boolean }> = {
   ".jsx": { lang: "jsx" },
   ".tsx": { lang: "jsx" },
   ".scss": { lang: "scss" },
+  ".css": { lang: "css" },
   ".html": { lang: "js", markup: true },
   ".htm": { lang: "js", markup: true },
-  ".vue": { lang: "js", markup: true },
-  ".svelte": { lang: "js", markup: true },
+  ".vue": { lang: "js", markup: true, role: "component" },
+  ".svelte": { lang: "js", markup: true, role: "component" },
   ".jsp": { lang: "js", markup: true },
   ".php": { lang: "js", markup: true },
 };
@@ -34,11 +36,14 @@ const EXT: Record<string, { lang: LintLang; markup?: boolean }> = {
 export const CHECK_EXTS = Object.keys(EXT);
 
 /** 파일 이름 → 검사 언어. 검사 안 하는 파일(.min.js 등)은 undefined */
-export function langOf(path: string): { lang: LintLang; markup?: boolean } | undefined {
+export function langOf(path: string): FileKind | undefined {
   const name = path.toLowerCase();
   if (/\.min\.(js|css)$/.test(name) || name.endsWith(".d.ts")) return undefined;
   const ext = name.match(/\.[a-z]+$/)?.[0];
-  return ext ? EXT[ext] : undefined;
+  const kind = ext ? EXT[ext] : undefined;
+  if (name.endsWith(".module.css")) return { lang: "css", role: "module" };
+  if (/(?:^|[\\/])tailwind\.config\.[cm]?[jt]s$/.test(name)) return { lang: "js", role: "config" };
+  return kind;
 }
 
 export type CheckResult = {
@@ -97,9 +102,12 @@ export type CheckOptions = {
   ownBaselineOnly?: boolean;
   /** 버전이 다른 페이지들이 같이 쓰는 파일 (vendor.ts mixedOf): 그 버전 전부로 검사 */
   mixed?: Mixed;
+  /** 버전 올리기 계획: 옛 버전에서 넘어올 때만 문제인 규칙도 (legacy.ts upgradeOnly) */
+  upgrading?: boolean;
 };
 
-export type FileKind = { lang: LintLang; markup?: boolean };
+/** role: Tailwind 검사에서 자리를 가려요 (CSS 모듈 · .vue/.svelte · tailwind.config) */
+export type FileKind = { lang: LintLang; markup?: boolean; role?: "module" | "component" | "config" };
 
 /** <script src>로 기준보다 낮은 버전을 불러오는 곳 (AI가 학습 시점 버전을 CDN으로 끌어오는 경우) */
 function behindFindings(text: string, resolveSrc: (src: string) => Found | undefined, config: KeydocsConfig | undefined, ownBaselineOnly = false): Finding[] {
@@ -135,11 +143,12 @@ export function analyze(text: string, kind: FileKind, project: Project = {}, opt
   /** 버전에 따라 달라지는 검사 */
   const lintWith = (versions: typeof installed) => [
     // 설치된 .d.ts가 없으면 내장 공식 타입 (그 버전 메이저, 버전 모르면 전부 합친 것)
-    ...lint(script, withBuiltinTypes({ lang: kind.lang, ...project, installed: versions })),
+    ...(kind.lang === "css" ? [] : lint(script, withBuiltinTypes({ lang: kind.lang, ...project, installed: versions }))),
     ...(kind.markup ? markupFindings(text, { lang: kind.lang, installed: versions }) : []),
+    ...tailwindFindings(text, kind, versions.tailwind, opts.upgrading),
   ];
   const findings = checkMixed(lintWith(installed), opts.mixed ?? {}, (lib, version) => lintWith({ ...installed, [lib]: version }));
-  if (kind.lang !== "scss") findings.push(...a11yFindings(text, script, opts.included));
+  if (kind.lang === "js" || kind.lang === "jsx") findings.push(...a11yFindings(text, script, opts.included));
   if (kind.markup && opts.resolveSrc) findings.push(...behindFindings(text, opts.resolveSrc, opts.config, opts.ownBaselineOnly));
   return withoutDisabled(text, applyRules(findings, opts.config?.rules ?? {}));
 }

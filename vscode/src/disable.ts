@@ -53,5 +53,6 @@ export function disableComment(text: string, offset: number, code: string, kind:
   if (kind.markup && !inScript) return wrap("<!--", "-->");
   // JSX 태그 사이에서는 // 가 화면에 글자로 나와요. 여는 괄호 · 화살표 바로 다음 줄은 아직 코드 자리
   if (kind.lang === "jsx" && line.trimStart().startsWith("<") && !/(?:[(,?:&|=]|=>|return)\s*$/.test(before)) return wrap("{/*", "*/}");
+  if (kind.lang === "css") return wrap("/*", "*/");
   return wrap("//");
 }

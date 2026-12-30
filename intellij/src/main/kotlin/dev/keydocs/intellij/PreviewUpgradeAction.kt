@@ -110,7 +110,7 @@ internal fun applyReady(project: Project, ready: List<ReadyFile>) {
 
 private class UpgradeDialog(project: Project, private val folder: String?) : DialogWrapper(project) {
     // 이름 → 처음 적혀 있는 버전 (데이터 기준 버전)
-    private val libs = linkedMapOf("jQuery" to "3.7.1", "React" to "19", "Swiper" to "14", "GSAP" to "3", "Sass" to "2", "Lenis" to "1")
+    private val libs = linkedMapOf("jQuery" to "3.7.1", "React" to "19", "Swiper" to "14", "GSAP" to "3.15", "Sass" to "2", "Lenis" to "1", "Tailwind" to "4")
     private val libBox = ComboBox(libs.keys.toTypedArray())
     private val versionField = JBTextField(libs.values.first(), 12)
 

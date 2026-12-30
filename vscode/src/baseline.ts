@@ -21,7 +21,7 @@ export async function detectLibs<D>(fs: ProjectFs<D>, root: D, path: (at: D) => 
       if (files.size >= MAX_FILES) return;
       const at = fs.join(dir, name);
       if (!isDir) {
-        if (isVendorCandidate(name) || langOf(name)) files.set(path(at), at);
+        if (isVendorCandidate(name) || (langOf(name) && !name.endsWith(".css"))) files.set(path(at), at);
       } else if (!SKIP_DIRS.has(name) && !name.startsWith(".")) await walk(at);
     }
   };

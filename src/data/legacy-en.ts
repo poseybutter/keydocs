@@ -103,4 +103,13 @@ export const LEGACY_EN: Record<string, string> = {
   "sass-map-merge": 'Use map.merge() instead of the global map-merge() (requires @use "sass:map")',
   "sass-map-has-key": 'Use map.has-key() instead of the global map-has-key() (requires @use "sass:map")',
   "sass-color-functions": 'Use color.scale() or color.adjust() (@use "sass:color")',
+  "tailwind-opacity": "Opacity utilities were removed. Put it on the color instead, such as bg-black/50",
+  "tailwind-transition-transform": "Listing only transform no longer transitions scale, rotate or translate. List them, such as transition-[opacity,scale]",
+  "tailwind-transform-none": "This no longer resets scale, rotate or translate. Use scale-none, rotate-none or translate-none",
+  "tailwind-apply-reference": '@apply in CSS modules and Vue or Svelte <style> blocks needs @reference "path/to/main.css" (the build fails without it)',
+  "tailwind-sass": "Tailwind 4 cannot be used with Sass, Less or Stylus. Move the Tailwind parts to a .css file",
+  "tailwind-config-options": "corePlugins, safelist and separator are not supported in the config. Replace safelist with @source inline() in CSS",
+  "tailwind-resolve-config": "resolveConfig was removed. Use CSS variables such as var(--color-blue-500), or getComputedStyle()",
+  "tailwind-assembled-class": "The upgrade tool cannot rename class names built at runtime. shadow, blur and rounded sizes moved by one step (sm is now xs, the bare name is now sm)",
+  "tailwind-hidden-display": "The hidden attribute now wins over classes such as flex and block. Remove it if the element should be visible",
 };

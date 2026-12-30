@@ -5516,6 +5516,7 @@ var GSAP2_GLOBAL = "pauseAll|resumeAll|killAll|globalTimeScale";
 var GSAP2_DEFAULTS = "defaultEase|defaultOverwrite";
 /** new SplitText(대상, { … 옵션 · SplitText.create(대상, { … 옵션 */
 var splitTextOption = (option) => new RegExp(String.raw`\bSplitText(?:\s*\.\s*create)?\s*\([^{};]*\{[^{}]*?\b` + option);
+var TAILWIND4 = "https://tailwindcss.com/docs/upgrade-guide";
 var SWIPER_CHANGELOG = "https://github.com/nolimits4web/swiper/blob/master/CHANGELOG.md";
 var R19 = "https://react.dev/blog/2024/04/25/react-19-upgrade-guide";
 var jq = (name) => `https://api.jquery.com/${name}/`;
@@ -6612,6 +6613,96 @@ var legacyRules = [
 		find: { code: /(?<![\w.$-])(?<hit>darken|lighten|adjust-hue|desaturate|transparentize|fade-out|fade-in|opacify)\s*\(/ },
 		message: "color.scale() · color.adjust() 사용 (@use \"sass:color\")",
 		docsUrl: "https://sass-lang.com/documentation/breaking-changes/color-functions/#single-channel-adjustment-functions"
+	},
+	{
+		id: "tailwind-opacity",
+		old: "bg-opacity-50 · text-opacity-50",
+		library: "tailwind",
+		status: "removed",
+		since: "4.0",
+		find: { custom: true },
+		message: "투명도 클래스 삭제. 색에 붙여 bg-black/50처럼",
+		docsUrl: `${TAILWIND4}#removed-deprecated-utilities`
+	},
+	{
+		id: "tailwind-transition-transform",
+		old: "transition-[opacity,transform]",
+		library: "tailwind",
+		status: "removed",
+		since: "4.0",
+		find: { custom: true },
+		message: "transform만 적으면 scale · rotate · translate가 전환되지 않음. transition-[opacity,scale]처럼 직접 적기",
+		docsUrl: `${TAILWIND4}#individual-transform-properties`
+	},
+	{
+		id: "tailwind-transform-none",
+		old: "transform-none",
+		library: "tailwind",
+		status: "removed",
+		since: "4.0",
+		find: { custom: true },
+		message: "scale · rotate · translate가 초기화되지 않음. scale-none · rotate-none · translate-none 사용",
+		docsUrl: `${TAILWIND4}#individual-transform-properties`
+	},
+	{
+		id: "tailwind-apply-reference",
+		old: "@reference 없는 @apply",
+		library: "tailwind",
+		status: "removed",
+		since: "4.0",
+		find: { custom: true },
+		message: "CSS 모듈 · Vue · Svelte의 <style>에서 @apply를 쓰려면 @reference \"메인 CSS 경로\" 필요 (없으면 빌드 오류)",
+		docsUrl: `${TAILWIND4}#using-apply-with-vue-svelte-or-css-modules`
+	},
+	{
+		id: "tailwind-sass",
+		old: ".scss 안의 @apply · @tailwind",
+		library: "tailwind",
+		status: "removed",
+		since: "4.0",
+		find: { custom: true },
+		message: "Tailwind 4는 Sass · Less · Stylus와 같이 쓸 수 없음. Tailwind를 쓰는 부분은 .css로",
+		docsUrl: `${TAILWIND4}#using-sass-less-and-stylus`
+	},
+	{
+		id: "tailwind-config-options",
+		old: "corePlugins · safelist · separator",
+		library: "tailwind",
+		status: "removed",
+		since: "4.0",
+		find: { custom: true },
+		message: "설정의 corePlugins · safelist · separator 지원 안 함. safelist는 CSS의 @source inline()으로",
+		docsUrl: `${TAILWIND4}#using-a-javascript-config-file`
+	},
+	{
+		id: "tailwind-resolve-config",
+		old: "tailwindcss/resolveConfig",
+		library: "tailwind",
+		status: "removed",
+		since: "4.0",
+		find: { custom: true },
+		message: "resolveConfig 삭제. CSS 변수 var(--color-blue-500) · getComputedStyle() 사용",
+		docsUrl: `${TAILWIND4}#theme-values-in-javascript`
+	},
+	{
+		id: "tailwind-assembled-class",
+		library: "tailwind",
+		status: "removed",
+		since: "4.0",
+		upgradeOnly: true,
+		find: { custom: true },
+		message: "조립한 클래스 이름은 공식 도구가 못 바꿈. shadow · blur · rounded는 크기 이름이 한 칸씩 밀림 (sm → xs, 이름 없음 → sm)",
+		docsUrl: `${TAILWIND4}#renamed-utilities`
+	},
+	{
+		id: "tailwind-hidden-display",
+		library: "tailwind",
+		status: "removed",
+		since: "4.0",
+		upgradeOnly: true,
+		find: { custom: true },
+		message: "hidden 속성이 flex · block 클래스보다 우선. 보여야 하는 요소면 hidden 속성 빼기",
+		docsUrl: `${TAILWIND4}#hidden-attribute-takes-priority`
 	}
 ];
 // src/options.ts
@@ -6777,7 +6868,16 @@ var LEGACY_EN = {
 	"sass-map-get": "Use map.get() instead of the global map-get() (requires @use \"sass:map\")",
 	"sass-map-merge": "Use map.merge() instead of the global map-merge() (requires @use \"sass:map\")",
 	"sass-map-has-key": "Use map.has-key() instead of the global map-has-key() (requires @use \"sass:map\")",
-	"sass-color-functions": "Use color.scale() or color.adjust() (@use \"sass:color\")"
+	"sass-color-functions": "Use color.scale() or color.adjust() (@use \"sass:color\")",
+	"tailwind-opacity": "Opacity utilities were removed. Put it on the color instead, such as bg-black/50",
+	"tailwind-transition-transform": "Listing only transform no longer transitions scale, rotate or translate. List them, such as transition-[opacity,scale]",
+	"tailwind-transform-none": "This no longer resets scale, rotate or translate. Use scale-none, rotate-none or translate-none",
+	"tailwind-apply-reference": "@apply in CSS modules and Vue or Svelte <style> blocks needs @reference \"path/to/main.css\" (the build fails without it)",
+	"tailwind-sass": "Tailwind 4 cannot be used with Sass, Less or Stylus. Move the Tailwind parts to a .css file",
+	"tailwind-config-options": "corePlugins, safelist and separator are not supported in the config. Replace safelist with @source inline() in CSS",
+	"tailwind-resolve-config": "resolveConfig was removed. Use CSS variables such as var(--color-blue-500), or getComputedStyle()",
+	"tailwind-assembled-class": "The upgrade tool cannot rename class names built at runtime. shadow, blur and rounded sizes moved by one step (sm is now xs, the bare name is now sm)",
+	"tailwind-hidden-display": "The hidden attribute now wins over classes such as flex and block. Remove it if the element should be visible"
 };
 // src/messages.ts
 var lang = "ko";
@@ -7285,7 +7385,8 @@ var LIB_LABEL = {
 	lenis: "Lenis",
 	jquery: "jQuery",
 	react: "React",
-	sass: "Sass"
+	sass: "Sass",
+	tailwind: "Tailwind CSS"
 };
 /** 이 라이브러리를 쓰는 파일인지 (아니면 그 라이브러리 규칙은 안 봐요: 다른 코드의 .bind()에 안 걸리게) */
 var USES = {
@@ -7294,7 +7395,8 @@ var USES = {
 	lenis: /lenis/i,
 	jquery: /\bjQuery\b|\$\s*\(|\$\.[a-z]/,
 	react: /["']react(?:-dom)?(?:\/[\w-]+)?["']|\bReact\b/,
-	sass: /[\s\S]/
+	sass: /[\s\S]/,
+	tailwind: /\bclass(?:Name|List)?\b|@apply\b|@tailwind\b|tailwindcss|corePlugins|safelist/
 };
 /** 새 JSX 방식(React 17+)은 import 없이도 React라서, React를 설치한 프로젝트의 .jsx · .tsx는 전부 */
 function usesLibrary(lib, text, { lang, installed }) {
@@ -7314,7 +7416,7 @@ var STATUS_EN = {
 var replaceTitle = (to) => tr(`${to}(으)로 바꾸기`, `Replace with '${to}'`);
 var libOfScope = (scope) => scope.split(".")[0];
 /** 규칙이 이 파일 · 버전에 해당하는지 */
-function applies(rule, env, text) {
+function applies$1(rule, env, text) {
 	if (rule.library === "sass" !== (env.lang === "scss")) return false;
 	if (rule.jsxOnly && env.lang !== "jsx") return false;
 	if (!usesLibrary(rule.library, text, env)) return false;
@@ -7340,7 +7442,7 @@ function ruleFinding(rule, start, end, fixText, env) {
 var isCodeRule = (rule) => "code" in rule.find;
 /** 글자 규칙 하나를 src에서 찾기. text는 원래 글자 (test · fix가 봄), context는 라이브러리 흔적을 볼 글자 */
 function ruleMatches(rule, src, text, env, context) {
-	if (!applies(rule, env, context)) return [];
+	if (!applies$1(rule, env, context)) return [];
 	const re = new RegExp(rule.find.code.source, rule.find.code.flags.replace(/[gd]/g, "") + "gd");
 	return [...src.matchAll(re)].filter((m) => !rule.test || rule.test(m, text)).map((m) => {
 		const [start, end] = m.indices?.groups?.hit ?? [m.index, m.index + m[0].length];
@@ -7408,7 +7510,7 @@ function keyFindings(text, env) {
 	const typeScopes = (scope) => env.types?.[libOfScope(scope)]?.get(scope);
 	const known = (scope) => OPTION_SCOPES.has(scope) || typeScopes(scope) !== void 0;
 	const withStrings = mask(text, true);
-	const keyRules = legacyRules.filter((r) => "scope" in r.find && applies(r, env, withStrings));
+	const keyRules = legacyRules.filter((r) => "scope" in r.find && applies$1(r, env, withStrings));
 	const out = [];
 	for (const obj of scanObjects(mask(text), known)) {
 		const lib = libOfScope(obj.scope);
@@ -7895,6 +7997,7 @@ var REPLACEMENT_SINCE = {
 	"sass-color-functions": "1.23.0",
 	"sass-slash-div": "1.33.0",
 	"sass-feature-exists": "1.0.0",
+	"tailwind-opacity": "3.0.0",
 	"gsap-tweenmax-call": "3.0.0",
 	"gsap-timeline-new": "3.0.0",
 	"gsap-old-class": "3.0.0",
@@ -7967,6 +8070,172 @@ function checkMixed(base, mixed, run) {
 	}
 	return [...out.values()].sort((a, b) => a.start - b.start);
 }
+// src/tailwind.ts
+var RULES$2 = new Map(legacyRules.filter((r) => r.library === "tailwind").map((r) => [r.id, r]));
+var blank = (s) => s.replace(/[^\n]/g, " ");
+/** 클래스 이름 앞(변형 hover: · ! 포함)과 뒤 */
+var HEAD = String.raw`(?<![\w\-./[])`;
+var TAIL = String.raw`(?![\w\-/.])`;
+var OPACITY = new RegExp(String.raw`${HEAD}(?:bg|text|border|divide|ring|placeholder)-opacity-(?:\d+${TAIL}|\[[^\]\s]+\])`, "g");
+var TRANSFORM_NONE = new RegExp(`${HEAD}transform-none${TAIL}`, "g");
+var TRANSITION = new RegExp(String.raw`${HEAD}transition-\[([^\]\s]*)\]`, "g");
+/** scale · rotate · translate를 같이 쓰는 덩어리에서만 문제 */
+var INDIVIDUAL = new RegExp(String.raw`${HEAD}-?(?:scale|rotate|translate)-[\w[(]`);
+/** 3과 4에서 같은 이름이 다른 크기인 것 */
+var RESIZED = String.raw`(?:drop-shadow|shadow|backdrop-blur|blur|rounded(?:-[trblse]{1,2})?)-`;
+var DISPLAY = /(?<![\w\-:[])(?:inline-flex|inline-block|inline-grid|flex|block|grid|inline|table|contents|flow-root)(?![\w\-/])/;
+/** 이 파일 안에서 Tailwind를 이미 불러옴 */
+var LOADED = /@reference\b|@import\s+(?:url\(\s*)?["'][^"']*tailwind/;
+/** 문자열 리터럴의 안쪽 (주석 제외) */
+function strings(text) {
+	return [...mask(text).matchAll(/(["'`])(\s*)\1/g)].map((m) => ({
+		start: m.index + 1,
+		text: text.slice(m.index + 1, m.index + 1 + m[2].length)
+	}));
+}
+/** 마크업의 class 속성 값. JSP의 <% %> · ${ } 안에 있는 따옴표에서는 안 끊겨요 */
+function classAttributes(html) {
+	return [...html.matchAll(/(?<=[\s:])class(?:Name)?\s*=\s*(["'])/g)].map((m) => {
+		const start = m.index + m[0].length;
+		let i = start;
+		while (i < html.length && html[i] !== m[1]) {
+			const close = html.startsWith("${", i) ? "}" : html.startsWith("<%", i) ? "%>" : void 0;
+			const end = close ? html.indexOf(close, i) : -1;
+			i = end < 0 ? i + 1 : end + close.length;
+		}
+		return {
+			start,
+			text: html.slice(start, i)
+		};
+	});
+}
+/** @apply 뒤 클래스 이름들. css는 주석을 지운 글자 */
+var applies = (css, offset = 0) => [...css.matchAll(/@apply\s+([^;}]+)/g)].map((m) => ({
+	start: offset + m.index + m[0].length - m[1].length,
+	text: m[1]
+}));
+var withoutCssComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, blank);
+var all = (region, re, keep = () => true) => [...region.text.matchAll(re)].filter(keep).map((m) => ({
+	start: region.start + m.index,
+	end: region.start + m.index + m[0].length
+}));
+/** 파일에서 한 번만 (같은 이유가 줄마다 반복되지 않게) */
+var first = (text, re, offset = 0) => {
+	const m = re.exec(text);
+	return m ? [{
+		start: offset + m.index,
+		end: offset + m.index + m[0].length
+	}] : [];
+};
+/** 설정 객체 맨 바깥에 있는 키 (theme 안의 같은 이름 제외) */
+function configKeys(text) {
+	const code = mask(text);
+	let depth = 0;
+	const out = [];
+	for (const m of code.matchAll(/[{}]|(?<![\w$.])(?:corePlugins|safelist|separator)(?=\s*:)/g)) if (m[0] === "{") depth++;
+	else if (m[0] === "}") depth--;
+	else if (depth === 1) out.push({
+		start: m.index,
+		end: m.index + m[0].length
+	});
+	return out;
+}
+/** hidden 속성과 flex · block 같은 클래스를 같이 쓰는 태그 */
+function hiddenTags(text) {
+	return [...text.matchAll(/<[a-zA-Z][^<>]*>/g)].flatMap((tag) => {
+		const attr = /(?<=\s)hidden(?=[\s=/>])/.exec(tag[0].replace(/"[^"]*"|'[^']*'/g, blank));
+		if (!attr || /^hidden\s*=\s*(?:\{\s*false\s*\}|["']until-found)/.test(tag[0].slice(attr.index))) return [];
+		if (!classAttributes(tag[0]).some((r) => DISPLAY.test(r.text))) return [];
+		return [{
+			start: tag.index + attr.index,
+			end: tag.index + attr.index + attr[0].length
+		}];
+	});
+}
+/** 태그 하나를 이 글자 안에서만 찾아요 (닫는 >가 없는 깨진 코드 대비) */
+var MAX_TAG = 3e3;
+/**
+* 이 자리를 감싸는 태그 전체. 클래스를 나눠 적는 경우가 많아서:
+* class="transition-[…]" :class="{ 'scale-105': on }" · class:translate-y-3={on} · cn("transition-[…]", on && "scale-105")
+*/
+function tagAround(text, at) {
+	const before = text.slice(Math.max(0, at - MAX_TAG), at);
+	const open = [...before.matchAll(/<[A-Za-z]/g)].pop();
+	if (!open) return "";
+	const start = at - before.length + open.index;
+	let quote = "";
+	let depth = 0;
+	for (let i = start; i < text.length && i < start + MAX_TAG; i++) {
+		const c = text[i];
+		if (quote) quote = c === quote ? "" : quote;
+		else if (c === "\"" || c === "'" || c === "`") quote = c;
+		else if (c === "{") depth++;
+		else if (c === "}") depth--;
+		else if (c === ">" && depth <= 0) return i > at ? text.slice(start, i) : "";
+	}
+	return "";
+}
+/** 이름을 조립하는 곳: `shadow-${size}` · "shadow-" + size */
+var assembled = (text, region) => [...all(region, new RegExp(String.raw`${HEAD}${RESIZED}(?=\$\{)`, "g")), .../^["'`]\s*\+/.test(text.slice(region.start + region.text.length)) ? all(region, new RegExp(`${HEAD}${RESIZED}$`, "g")) : []];
+/**
+* @param version 쓰는 Tailwind 버전. 모르거나 4보다 낮으면 빈 배열
+* @param upgrading 버전 올리기 계획: 3에서 넘어올 때만 문제인 것도 (4에서 새로 쓴 코드면 정상)
+*/
+function tailwindFindings(text, kind, version, upgrading = false) {
+	if (!version || compareVersions(version, "4.0") < 0) return [];
+	const out = [];
+	const add = (id, hits) => {
+		const rule = RULES$2.get(id);
+		if (!rule.upgradeOnly || upgrading) for (const h of hits) out.push(ruleFinding(rule, h.start, h.end, void 0, {
+			lang: kind.lang,
+			installed: { tailwind: version }
+		}));
+	};
+	const regions = [];
+	if (kind.lang === "scss" || kind.lang === "css") {
+		const css = kind.lang === "scss" ? mask(text, true) : withoutCssComments(text);
+		regions.push(...applies(css));
+		if (kind.lang === "scss") add("tailwind-sass", first(css, /@tailwind\b|@apply\b|@(?:use|import|forward)\s+["']tailwindcss/));
+		else if (kind.role === "module" && !LOADED.test(css)) add("tailwind-apply-reference", first(css, /@apply\b/));
+	} else {
+		const script = kind.markup ? scriptOnly(text) : text;
+		const literals = strings(script);
+		regions.push(...literals);
+		add("tailwind-resolve-config", literals.flatMap((r) => all(r, /^tailwindcss\/resolveConfig(?:\.js)?$/g)));
+		for (const r of literals) add("tailwind-assembled-class", assembled(script, r));
+		if (kind.role === "config") add("tailwind-config-options", configKeys(text));
+		const html = kind.markup ? text.replace(/<!--[\s\S]*?-->|<%--[\s\S]*?--%>/g, blank) : mask(text, true);
+		add("tailwind-hidden-display", hiddenTags(html));
+		if (kind.markup) {
+			const outside = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, blank);
+			const attributes = classAttributes(outside);
+			regions.push(...attributes);
+			for (const r of attributes) add("tailwind-assembled-class", assembled(outside, r));
+			if (kind.role === "component") for (const m of html.matchAll(/(<style\b([^>]*)>)([\s\S]*?)<\/style\s*>/gi)) {
+				const at = m.index + m[1].length;
+				const css = withoutCssComments(m[3]);
+				regions.push(...applies(css, at));
+				if (/\blang\s*=\s*["'](?:scss|sass|less|stylus|styl)["']/.test(m[2])) add("tailwind-sass", first(css, /@tailwind\b|@apply\b/, at));
+				else if (!LOADED.test(css)) add("tailwind-apply-reference", first(css, /@apply\b/, at));
+			}
+		}
+	}
+	for (const r of regions) {
+		add("tailwind-opacity", all(r, OPACITY));
+		if (!/transform/.test(r.text) || !(INDIVIDUAL.test(r.text) || (kind.markup || kind.lang === "jsx" ? INDIVIDUAL.test(tagAround(text, r.start)) : false))) continue;
+		add("tailwind-transform-none", all(r, TRANSFORM_NONE));
+		add("tailwind-transition-transform", all(r, TRANSITION, (m) => {
+			const props = m[1].split(",");
+			return props.includes("transform") && !props.some((p) => [
+				"scale",
+				"rotate",
+				"translate",
+				"all"
+			].includes(p));
+		}));
+	}
+	return out.sort((a, b) => a.start - b.start);
+}
 // src/check.ts
 /** 확장자 → 검사 언어. markup은 <script> 안만 (JSP · PHP 같은 서버 템플릿도 HTML처럼) */
 var EXT = {
@@ -7979,6 +8248,7 @@ var EXT = {
 	".jsx": { lang: "jsx" },
 	".tsx": { lang: "jsx" },
 	".scss": { lang: "scss" },
+	".css": { lang: "css" },
 	".html": {
 		lang: "js",
 		markup: true
@@ -7989,11 +8259,13 @@ var EXT = {
 	},
 	".vue": {
 		lang: "js",
-		markup: true
+		markup: true,
+		role: "component"
 	},
 	".svelte": {
 		lang: "js",
-		markup: true
+		markup: true,
+		role: "component"
 	},
 	".jsp": {
 		lang: "js",
@@ -8010,7 +8282,16 @@ function langOf(path) {
 	const name = path.toLowerCase();
 	if (/\.min\.(js|css)$/.test(name) || name.endsWith(".d.ts")) return void 0;
 	const ext = name.match(/\.[a-z]+$/)?.[0];
-	return ext ? EXT[ext] : void 0;
+	const kind = ext ? EXT[ext] : void 0;
+	if (name.endsWith(".module.css")) return {
+		lang: "css",
+		role: "module"
+	};
+	if (/(?:^|[\\/])tailwind\.config\.[cm]?[jt]s$/.test(name)) return {
+		lang: "js",
+		role: "config"
+	};
+	return kind;
 }
 /** 글자 위치(offset) → 1부터 세는 줄 · 칸 */
 function positioner(text) {
@@ -8072,19 +8353,23 @@ function analyze(text, kind, project = {}, opts = {}) {
 	};
 	const script = kind.markup ? scriptOnly(text) : text;
 	/** 버전에 따라 달라지는 검사 */
-	const lintWith = (versions) => [...lint(script, withBuiltinTypes({
-		lang: kind.lang,
-		...project,
-		installed: versions
-	})), ...kind.markup ? markupFindings(text, {
-		lang: kind.lang,
-		installed: versions
-	}) : []];
+	const lintWith = (versions) => [
+		...kind.lang === "css" ? [] : lint(script, withBuiltinTypes({
+			lang: kind.lang,
+			...project,
+			installed: versions
+		})),
+		...kind.markup ? markupFindings(text, {
+			lang: kind.lang,
+			installed: versions
+		}) : [],
+		...tailwindFindings(text, kind, versions.tailwind, opts.upgrading)
+	];
 	const findings = checkMixed(lintWith(installed), opts.mixed ?? {}, (lib, version) => lintWith({
 		...installed,
 		[lib]: version
 	}));
-	if (kind.lang !== "scss") findings.push(...a11yFindings(text, script, opts.included));
+	if (kind.lang === "js" || kind.lang === "jsx") findings.push(...a11yFindings(text, script, opts.included));
 	if (kind.markup && opts.resolveSrc) findings.push(...behindFindings(text, opts.resolveSrc, opts.config, opts.ownBaselineOnly));
 	return withoutDisabled(text, applyRules(findings, opts.config?.rules ?? {}));
 }
@@ -8333,7 +8618,8 @@ var NPM = {
 	lenis: "lenis",
 	jquery: "jquery",
 	react: "react",
-	sass: "sass"
+	sass: "sass",
+	tailwind: "tailwindcss"
 };
 /** .d.ts를 이보다 많이 읽지 않아요 (Swiper 14 약 130개) */
 var MAX_DTS = 400;
@@ -8409,7 +8695,8 @@ var LIBRARIES = [
 	"lenis",
 	"jquery",
 	"react",
-	"sass"
+	"sass",
+	"tailwind"
 ];
 var CONVENTIONS = {
 	jquery: {
@@ -8443,7 +8730,7 @@ function baseline(lib) {
 }
 /** 이 버전에 해당하는 옛 문법 (설치 버전이 since보다 낮으면 아직 쓰는 문법이라 빼요) */
 function rulesFor(lib, version) {
-	return legacyRules.filter((r) => r.library === lib && (!version || compareVersions(version, r.since) >= 0));
+	return legacyRules.filter((r) => r.library === lib && !r.upgradeOnly && (!version || compareVersions(version, r.since) >= 0));
 }
 /** 옛 문법 한 줄: `lazy` → Lazy 모듈 삭제 … (9.0에서 삭제). 같은 문구는 한 번만 */
 function ruleLine(r, version) {
@@ -8549,7 +8836,11 @@ function projectLibs(ix, installed = {}) {
 			others: others.length ? others : void 0
 		});
 	}
-	for (const lib of ["react", "sass"]) if (installed[lib]) out.push({
+	for (const lib of [
+		"react",
+		"sass",
+		"tailwind"
+	]) if (installed[lib]) out.push({
 		lib,
 		version: installed[lib],
 		where: "node_modules"
@@ -8602,7 +8893,7 @@ var PARALLEL = 32;
 var isPage = (path) => /\.(?:html?|jsp|php)$/i.test(path);
 var isScript = (path) => {
 	const kind = langOf(path.replace(/\.min\.js$/i, ".js"));
-	return !!kind && !kind.markup && kind.lang !== "scss";
+	return !!kind && !kind.markup && kind.lang !== "scss" && kind.lang !== "css";
 };
 var nameOf = (path) => path.slice(path.lastIndexOf("/") + 1);
 /** 순서를 지키면서 PARALLEL개씩 */
@@ -8668,7 +8959,7 @@ async function detectLibs(fs, root, path) {
 			if (files.size >= 3e4) return;
 			const at = fs.join(dir, name);
 			if (!isDir) {
-				if (isVendorCandidate(name) || langOf(name)) files.set(path(at), at);
+				if (isVendorCandidate(name) || langOf(name) && !name.endsWith(".css")) files.set(path(at), at);
 			} else if (!SKIP_DIRS.has(name) && !name.startsWith(".")) await walk(at);
 		}
 	};
@@ -8970,7 +9261,7 @@ var lowestOf = (versions) => versions.reduce((a, b) => compareVersions(b, a) < 0
 /** 파일 하나에서 새로 생기는 문제 */
 function diff(f, lib, to) {
 	const kind = langOf(f.file);
-	const at = (version) => analyze(f.text, kind, {
+	const at = (version, upgrading = false) => analyze(f.text, kind, {
 		...f.project,
 		installed: {
 			...f.project.installed,
@@ -8979,10 +9270,11 @@ function diff(f, lib, to) {
 		types: void 0
 	}, {
 		...f.opts,
-		mixed: void 0
+		mixed: void 0,
+		upgrading
 	});
 	const now = new Map(at(lowestOf(f.current)).map((x) => [keyOf(x), x]));
-	const next = at(to);
+	const next = at(to, true);
 	return {
 		fresh: next.filter((x) => {
 			const before = now.get(keyOf(x));
@@ -9028,16 +9320,19 @@ function planUpgrade(files, lib, to) {
 			});
 			continue;
 		}
-		if (!kind || !current.length || !usesLibrary(lib, f.text, {
+		if (!kind || !current.length) continue;
+		const uses = usesLibrary(lib, f.text, {
 			lang: kind.lang,
 			installed: f.project.installed
-		})) continue;
-		looked++;
-		for (const v of current) from.set(v, (from.get(v) ?? 0) + 1);
+		});
+		if (!uses && lib !== "tailwind") continue;
 		const { fresh, brokenNow: broken } = diff({
 			...f,
 			current
 		}, lib, to);
+		if (!uses && !fresh.length) continue;
+		looked++;
+		for (const v of current) from.set(v, (from.get(v) ?? 0) + 1);
 		brokenNow += broken;
 		const auto = new Set(f.external ? [] : fixable(f.text, fresh).map(keyOf));
 		for (const x of fresh) items.push({
@@ -9211,6 +9506,32 @@ var BY_HAND = {
 			url: "https://gsap.com/blog/3-13/#a-few-very-uncommon-breaking-changes-in-splittext-v313"
 		}
 	],
+	tailwind: [
+		{
+			from: "4.0",
+			ko: "Safari 16.4 · Chrome 111 · Firefox 128 이상만 지원: 더 옛 브라우저를 지원해야 하면 3.4에 머무르기",
+			en: "Requires Safari 16.4, Chrome 111 or Firefox 128. Stay on 3.4 if you support older browsers",
+			url: "https://tailwindcss.com/docs/upgrade-guide#browser-requirements"
+		},
+		{
+			from: "4.0",
+			ko: "버튼 커서가 손 모양에서 기본 화살표로 바뀜",
+			en: "Buttons use the default cursor instead of a pointer",
+			url: "https://tailwindcss.com/docs/upgrade-guide#buttons-use-the-default-cursor"
+		},
+		{
+			from: "4.0",
+			ko: "`hover:`가 마우스를 쓸 수 있는 기기에서만 적용됨: 터치 화면에서 탭으로 열리던 것",
+			en: "`hover:` only applies on devices that can hover: check anything that relied on tap on touch screens",
+			url: "https://tailwindcss.com/docs/upgrade-guide#hover-styles-on-mobile"
+		},
+		{
+			from: "4.0",
+			ko: "`space-y-*` · `divide-*` 여백과 선이 다음 요소의 위가 아니라 앞 요소의 아래에 붙음: 자식에 여백을 따로 준 곳",
+			en: "`space-y-*` and `divide-*` now style the bottom of each item instead of the top of the next: check children with their own margins",
+			url: "https://tailwindcss.com/docs/upgrade-guide#space-between-selector"
+		}
+	],
 	sass: [{
 		from: "1.92.0",
 		ko: "중첩 규칙 뒤에 쓴 속성이 앞으로 당겨지지 않고 쓴 순서대로 나옴: 덮어쓰는 순서가 달라질 수 있음",
@@ -9228,7 +9549,8 @@ var GUIDE = {
 	react: "https://react.dev/blog/2024/04/25/react-19-upgrade-guide",
 	gsap: "https://gsap.com/resources/3-migration/",
 	swiper: "https://swiperjs.com/changelog",
-	sass: "https://sass-lang.com/documentation/breaking-changes/"
+	sass: "https://sass-lang.com/documentation/breaking-changes/",
+	tailwind: "https://tailwindcss.com/docs/upgrade-guide"
 };
 var MAX_PLACES = 5;
 var plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -9279,6 +9601,7 @@ function formatPlan(plan, options = {}) {
 	].join("\n");
 	const lowest = plan.from[0][0];
 	lines.push(`- ${tr("지금 버전", "Current versions")}: ${from}`, `- ${tr(`새로 고장 나는 곳 ${before.length + together.length + external.length}`, `New breakages: ${before.length + together.length + external.length}`)} (${tr(`미리 고칠 수 있음 ${before.length} · 같이 바꿔야 함 ${together.length} · 외부 코드 ${external.length}`, `${before.length} can be fixed first, ${together.length} must change together, ${external.length} in third-party code`)})`, ...plan.brokenNow ? [`- ${tr(`올리기와 상관없이 지금도 고장 난 곳 ${plan.brokenNow}: \`keydocs check\`로 확인`, `Already broken today: ${plan.brokenNow}. See \`keydocs check\``)}`] : [], ...plan.brokenPlugins.slice(0, options.all ? void 0 : MAX_PLACES).map((p) => `- ${tr("지금도 고장이 의심되는 플러그인", "Plugin that may be broken today")}: ${p.file}${p.version ? ` v${p.version}` : ""} (${p.message})`), "");
+	if (lib === "tailwind" && compareVersions(lowest, "4.0") < 0 && compareVersions(to, "4.0") >= 0) lines.push(`> ${tr("클래스 이름과 설정은 공식 도구로 변환: 새 브랜치에서 `npx @tailwindcss/upgrade`. 아래는 그 도구가 고치지 않는 것", "Convert class names and config with the official tool: run `npx @tailwindcss/upgrade` on a new branch. The list below is what the tool leaves behind")} ([${tr("공식 문서", "docs")}](https://tailwindcss.com/docs/upgrade-guide#using-the-upgrade-tool))`, "");
 	const add = (title, intro, list) => lines.push(`## ${title}`, "", ...list.length ? [
 		intro,
 		"",
