@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>keydocs help</title>
-  <meta name="description" content="Front-end code checks for VS Code: outdated APIs, options your library version does not have, and auto-playing motion with no way to pause it.">
+  <meta name="description" content="How to install and use keydocs in VS Code, IntelliJ, the terminal, Claude Code and Chrome.">
   <link rel="icon" href="../favicon.svg">
   <link rel="stylesheet" href="help.css">
 </head>
@@ -24,10 +24,12 @@
     <div>
       <div class="badge-row"><img src="../favicon.svg" alt=""><span class="badge">Free · Open source</span></div>
       <h1>keydocs</h1>
-      <p class="lead">A VS Code extension that finds front-end code that builds fine but breaks on the page.</p>
+      <p class="lead">Finds front-end code that builds fine but breaks on the page. Works in VS Code, IntelliJ, the terminal and Claude Code.</p>
       <div class="actions">
         <a class="button primary" href="https://marketplace.visualstudio.com/items?itemName=poseybutter.keydocs-vscode">VS Code Marketplace</a>
-        <a class="button" href="https://open-vsx.org/extension/poseybutter/keydocs-vscode">Open VSX</a>
+        <a class="button" href="https://plugins.jetbrains.com/plugin/37931-keydocs">JetBrains Marketplace</a>
+        <a class="button" href="https://www.npmjs.com/package/keydocs">npm</a>
+        <a class="button" href="https://chromewebstore.google.com/detail/iddbapbodoaggdemhmihagoipiiobcko">Chrome Web Store</a>
       </div>
     </div>
     <figure class="demo">
@@ -48,9 +50,11 @@
       <li><a href="#a11y">Accessibility check</a></li>
       <li><a href="#insert">Search and completion</a></li>
       <li><a href="#sidebar">Sidebar</a></li>
+      <li><a href="#intellij">IntelliJ</a></li>
       <li><a href="#settings">Settings</a></li>
       <li><a href="#cli">Command line</a></li>
       <li><a href="#claude">Claude Code plugin</a></li>
+      <li><a href="#chrome">Web and Chrome extension</a></li>
       <li><a href="#privacy">Privacy</a></li>
       <li><a href="#troubleshooting">Troubleshooting</a></li>
     </ul>
@@ -59,7 +63,7 @@
 
     <section id="overview">
     <h2>Overview</h2>
-    <p>keydocs is a VS Code extension that checks front-end code. It looks for these problems in React, Next.js, Sass, Tailwind CSS, jQuery, GSAP, Swiper and Lenis code:</p>
+    <p>keydocs checks front-end code. It looks for these problems in React, Next.js, Sass, Tailwind CSS, jQuery, GSAP, Swiper and Lenis code:</p>
     <ul>
       <li>Functions and options that have been removed and no longer work</li>
       <li>Options that your version does not have yet</li>
@@ -68,6 +72,17 @@
     </ul>
     <p>The same code can be right or wrong depending on the library version. React 19 ignores <code>defaultProps</code> on function components without any error or warning. keydocs finds the version each page loads and checks against it. You can also use it in JSP, PHP and HTML projects that do not use npm.</p>
     <p>It does not replace ESLint or TypeScript. Use them together.</p>
+    <h3>Where you can use it</h3>
+    <div class="table"><table>
+      <thead><tr><th>Where</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><a href="#start">VS Code, Cursor</a></td><td>Checks and fixes code, searches options, completes code</td></tr>
+        <tr><td><a href="#intellij">IntelliJ</a></td><td>Checks and fixes code, searches options, shows shortcut tips</td></tr>
+        <tr><td><a href="#cli">Terminal, CI</a></td><td>Checks a whole project and shows results on GitHub pull requests</td></tr>
+        <tr><td><a href="#claude">Claude Code</a></td><td>Checks the code Claude edits</td></tr>
+        <tr><td><a href="#chrome">Web, Chrome</a></td><td>Searches shortcuts and library options. It does not check code.</td></tr>
+      </tbody>
+    </table></div>
     <h3 id="ai">Using keydocs with AI assistants</h3>
     <p>When Claude starts working, the Claude Code plugin tells it which library versions the project uses and which have known vulnerabilities. It then checks the changed lines after each edit. We asked three Claude models to build three pages with sliders, twice each (<a href="https://github.com/poseybutter/keydocs/tree/main/bench/claude">prompts and results</a>).</p>
     <div class="table"><table>
@@ -89,6 +104,7 @@
 
     <section id="start">
     <h2>Installation</h2>
+    <h3>VS Code, Cursor</h3>
     <ol class="steps">
       <li><strong>Install the extension</strong>Search for keydocs in the Extensions view, or get it from the <a href="https://marketplace.visualstudio.com/items?itemName=poseybutter.keydocs-vscode">VS Code Marketplace</a>. For Cursor, use <a href="https://open-vsx.org/extension/poseybutter/keydocs-vscode">Open VSX</a>.</li>
       <li><strong>Open your project folder</strong>Open the folder rather than a single file, so keydocs can see which libraries your other pages load.</li>
@@ -100,13 +116,12 @@
       <img src="img/en-problems.png" alt="A JavaScript file with highlighted code, and the same findings listed in the Problems panel">
       <figcaption>The Problems panel lists every finding.</figcaption>
     </figure>
-    <h3 id="intellij">IntelliJ</h3>
-    <p>In IntelliJ, open <strong>Settings → Plugins → Marketplace</strong> and search for keydocs, or get it from the <a href="https://plugins.jetbrains.com/plugin/37931-keydocs">JetBrains Marketplace</a>. IntelliJ 2026.3 or later is required.</p>
+    <h3>Other environments</h3>
     <ul>
-      <li>To fix or ignore a problem, press <code>Alt+Enter</code> on the highlighted code.</li>
-      <li>Fix All and Preview Upgrade are in the <strong>Tools</strong> menu.</li>
-      <li>Search is in the keydocs tool window on the right.</li>
-      <li>Set rules and baseline versions in <a href="#settings">keydocs.json</a>. Completion and fix on save are available in VS Code only.</li>
+      <li>IntelliJ: install it from the <a href="https://plugins.jetbrains.com/plugin/37931-keydocs">JetBrains Marketplace</a>. <a href="#intellij">How to use it in IntelliJ</a></li>
+      <li>Terminal: run <code>npx keydocs check</code> without installing anything. <a href="#cli">How to use the command line</a></li>
+      <li>Claude Code: install the plugin. <a href="#claude">How to use the plugin</a></li>
+      <li>Chrome: install it from the <a href="https://chromewebstore.google.com/detail/iddbapbodoaggdemhmihagoipiiobcko">Chrome Web Store</a>. <a href="#chrome">How to use the extension</a></li>
     </ul>
     </section>
 
@@ -247,6 +262,26 @@ $(".menu").bind("click", openMenu);</code></pre>
     </figure>
     </section>
 
+    <section id="intellij">
+    <h2>IntelliJ</h2>
+    <p>Open <strong>Settings → Plugins → Marketplace</strong> and search for keydocs, or get it from the <a href="https://plugins.jetbrains.com/plugin/37931-keydocs">JetBrains Marketplace</a>. IntelliJ 2026.3 or later is required.</p>
+    <p>The code check uses the same rules as VS Code.</p>
+    <div class="table"><table>
+      <thead><tr><th>Feature</th><th>How to use it</th></tr></thead>
+      <tbody>
+        <tr><td>Fix or ignore a problem</td><td>Press <code>Alt+Enter</code> on the highlighted code.</td></tr>
+        <tr><td>Fix all problems in a file</td><td>Open the <strong>Tools</strong> menu.</td></tr>
+        <tr><td>Preview an upgrade</td><td>Open the <strong>Tools</strong> menu, or right-click a folder in the Project window.</td></tr>
+        <tr><td>See library versions</td><td>Look at the status bar at the bottom.</td></tr>
+        <tr><td>Search options and shortcuts</td><td>Open the keydocs tool window on the right. Click an item to insert it at the cursor.</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Shortcut tips</h3>
+    <p>When you use the mouse to run an action that has a shortcut, keydocs shows you the shortcut, including keys you have changed. Each action is shown once a day at most. You can turn the tips off in the <strong>Tools</strong> menu.</p>
+    <h3>Differences from VS Code</h3>
+    <p>Rules and baseline versions can only be set in <a href="#settings">keydocs.json</a>. Completion and fix on save are not available.</p>
+    </section>
+
     <section id="settings">
     <h2>Settings</h2>
     <div class="table"><table>
@@ -270,7 +305,7 @@ $(".menu").bind("click", openMenu);</code></pre>
 
     <section id="cli">
     <h2>Command line</h2>
-    <p>You can run the same checks in a terminal or in CI with Node.js 18 or later. Nothing needs to be installed first. Its messages are in Korean.</p>
+    <p>You can run the same checks in a terminal or in CI. keydocs is on <a href="https://www.npmjs.com/package/keydocs">npm</a>, so you can run it with <code>npx</code> without installing it. Node.js 18 or later is required. Its messages are in Korean.</p>
 <pre class="term" data-label="Terminal"><code>npx keydocs check path/to/project</code></pre>
     <div class="table"><table>
       <thead><tr><th>Option</th><th>Description</th></tr></thead>
@@ -288,6 +323,24 @@ $(".menu").bind("click", openMenu);</code></pre>
     <h3>Upgrade plan</h3>
     <p>Prints what an upgrade would break as Markdown. Use <code>--only</code> to limit it to a folder. <code>--write</code> applies the safe step 1 changes.</p>
 <pre class="term" data-label="Terminal"><code>npx keydocs upgrade jquery@3.7.1 path/to/project --only shop</code></pre>
+    <h3>Installing in a project</h3>
+    <p>To use the same version across a team, install it as a development dependency. <code>npx keydocs</code> then runs the installed version.</p>
+<pre class="term" data-label="Terminal"><code>npm install --save-dev keydocs</code></pre>
+    <h3>GitHub Actions</h3>
+    <p>This workflow checks the files changed in a pull request and shows results on the affected lines.</p>
+<pre data-label=".github/workflows/keydocs.yml"><code>name: keydocs
+on: pull_request
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npx keydocs check --base origin/${{ github.base_ref }} --format github</code></pre>
     </section>
 
     <section id="claude">
@@ -295,6 +348,18 @@ $(".menu").bind("click", openMenu);</code></pre>
     <p>Whenever Claude Code edits a file, the changed lines are checked and any problems are reported back to Claude.</p>
 <pre class="term" data-label="Claude Code"><code>/plugin install keydocs --marketplace poseybutter/keydocs</code></pre>
     <p>Run <code>/keydocs:review</code> to check all your changed files at once. Messages are in Korean.</p>
+    </section>
+
+    <section id="chrome">
+    <h2>Web and Chrome extension</h2>
+    <p>Search for app shortcuts and library options. Use the <a href="https://keydocs.netlify.app">website</a>, or install the extension from the <a href="https://chromewebstore.google.com/detail/iddbapbodoaggdemhmihagoipiiobcko">Chrome Web Store</a> and open it from the browser toolbar.</p>
+    <ul>
+      <li>Search for what you want to do, such as “duplicate line”.</li>
+      <li>Click the keyboard button next to the search box and press a shortcut to find out what it does.</li>
+      <li>Mac and Windows shortcuts are shown together.</li>
+      <li>Click the star to add an item to your favorites. Favorites are stored only in your browser.</li>
+    </ul>
+    <p>The extension asks for no permissions and works offline. To check code, use VS Code, IntelliJ, the terminal or Claude Code.</p>
     </section>
 
     <section id="privacy">
@@ -309,7 +374,7 @@ $(".menu").bind("click", openMenu);</code></pre>
     <h3>A slider with a pause button is still reported</h3>
     <p>The button is probably created in another file. Press <code>Ctrl+.</code> to ignore the line or turn the rule off for the project.</p>
     <h3>The language is wrong</h3>
-    <p>Set <code>keydocs.language</code>. Command names follow the VS Code display language.</p>
+    <p>Set <code>keydocs.language</code>. Command names follow the VS Code display language. In IntelliJ, keydocs uses your computer's language.</p>
     <h3>A result looks wrong</h3>
     <p>Open a <a href="https://github.com/poseybutter/keydocs/issues">GitHub issue</a> with the code and the library version.</p>
     </section>

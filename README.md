@@ -61,7 +61,7 @@ Claude가 파일을 고칠 때마다 바뀐 줄을 검사. [자세히](claude-pl
 
 ### 터미널
 
-Node 18 이상
+[npm](https://www.npmjs.com/package/keydocs) (Node 18 이상)
 
 ```bash
 npx keydocs check
@@ -76,7 +76,7 @@ https://keydocs.netlify.app
 - VS Code, Cursor, IntelliJ, Figma, Chrome DevTools, Excel, PowerPoint, Word, 한글 단축키
 - Swiper, GSAP, Lenis, JavaScript, jQuery, React, SCSS 옵션과 문법
 - 키를 직접 눌러서 찾기, 초성 검색
-- Chrome 확장 프로그램으로도 사용 가능
+- [Chrome 확장 프로그램](https://chromewebstore.google.com/detail/iddbapbodoaggdemhmihagoipiiobcko)으로도 사용 가능
 
 ## 개발
 
