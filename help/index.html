@@ -270,12 +270,8 @@ $(".menu").bind("click", openMenu);</code></pre>
 
     <section id="cli">
     <h2>Command line</h2>
-    <p>You can run the same checks in a terminal or in CI with Node.js 18 or later. The tool is not on npm yet, so clone the repository to use it. Its messages are in Korean.</p>
-<pre class="term" data-label="Terminal"><code>git clone https://github.com/poseybutter/keydocs.git
-cd keydocs
-npm install
-npm run build:cli
-node vscode/dist-cli/keydocs.cjs check path/to/project</code></pre>
+    <p>You can run the same checks in a terminal or in CI with Node.js 18 or later. Nothing needs to be installed first. Its messages are in Korean.</p>
+<pre class="term" data-label="Terminal"><code>npx keydocs check path/to/project</code></pre>
     <div class="table"><table>
       <thead><tr><th>Option</th><th>Description</th></tr></thead>
       <tbody>
@@ -291,7 +287,7 @@ node vscode/dist-cli/keydocs.cjs check path/to/project</code></pre>
     </table></div>
     <h3>Upgrade plan</h3>
     <p>Prints what an upgrade would break as Markdown. Use <code>--only</code> to limit it to a folder. <code>--write</code> applies the safe step 1 changes.</p>
-<pre class="term" data-label="Terminal"><code>node vscode/dist-cli/keydocs.cjs upgrade jquery@3.7.1 path/to/project --only shop</code></pre>
+<pre class="term" data-label="Terminal"><code>npx keydocs upgrade jquery@3.7.1 path/to/project --only shop</code></pre>
     </section>
 
     <section id="claude">

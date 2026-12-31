@@ -270,12 +270,8 @@ $(".menu").bind("click", openMenu);</code></pre>
 
     <section id="cli">
     <h2>명령줄 도구</h2>
-    <p>터미널이나 CI에서도 같은 검사를 실행할 수 있습니다. Node.js 18 이상이 필요합니다. 아직 npm에 배포하지 않아서 저장소를 내려받아 사용해야 합니다.</p>
-<pre class="term" data-label="터미널"><code>git clone https://github.com/poseybutter/keydocs.git
-cd keydocs
-npm install
-npm run build:cli
-node vscode/dist-cli/keydocs.cjs check 프로젝트경로</code></pre>
+    <p>터미널이나 CI에서도 같은 검사를 실행할 수 있습니다. Node.js 18 이상이 필요합니다. 따로 설치하지 않아도 됩니다.</p>
+<pre class="term" data-label="터미널"><code>npx keydocs check 프로젝트경로</code></pre>
     <div class="table"><table>
       <thead><tr><th>옵션</th><th>설명</th></tr></thead>
       <tbody>
@@ -291,7 +287,7 @@ node vscode/dist-cli/keydocs.cjs check 프로젝트경로</code></pre>
     </table></div>
     <h3>버전 올리기 계획</h3>
     <p>버전을 올리면 깨지는 곳을 마크다운으로 출력합니다. <code>--only</code>로 폴더를 정할 수 있고, <code>--write</code>를 붙이면 1단계만 자동으로 고칩니다.</p>
-<pre class="term" data-label="터미널"><code>node vscode/dist-cli/keydocs.cjs upgrade jquery@3.7.1 프로젝트경로 --only shop</code></pre>
+<pre class="term" data-label="터미널"><code>npx keydocs upgrade jquery@3.7.1 프로젝트경로 --only shop</code></pre>
     </section>
 
     <section id="claude">

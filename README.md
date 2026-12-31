@@ -61,12 +61,10 @@ Claude가 파일을 고칠 때마다 바뀐 줄을 검사. [자세히](claude-pl
 
 ### 터미널
 
-아직 npm에 배포하지 않아 저장소에서 실행
+Node 18 이상
 
 ```bash
-npm install
-npm run build:cli
-npm run check -- <경로>
+npx keydocs check
 ```
 
 옵션과 CI 설정은 [npm/README.md](npm/README.md) 참고
